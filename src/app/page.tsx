@@ -1,6 +1,6 @@
 "use client";
 
-import Image from "next/image";
+import { LogoClaret } from "@/components/ui";
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { supabase } from "@/lib/supabase";
@@ -35,9 +35,7 @@ export default function Inicio() {
       <section className="bg-[#3A0611] text-white">
         <header className="mx-auto flex max-w-6xl items-center justify-between px-6 py-5">
           <div className="flex items-center gap-3">
-            <span className="flex h-10 w-10 items-center justify-center overflow-hidden rounded-lg border border-white/15 bg-[#1a0a10]">
-              <Image src="/logo-claret-eagle-v2.jpg" alt="" width={40} height={40} unoptimized priority className="h-8 w-8 object-contain" />
-            </span>
+            <LogoClaret className="h-10 w-10" />
             <p className="text-sm font-semibold leading-tight">
               EduClaret Interactive
               <span className="block text-xs font-normal text-[#D9A075]">Colegio Claret</span>

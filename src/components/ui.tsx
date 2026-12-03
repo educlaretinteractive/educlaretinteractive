@@ -180,6 +180,28 @@ export function Icono({
   );
 }
 
+export function LogoClaret({ className = "h-10 w-10" }: { className?: string }) {
+  return (
+    <svg className={className} viewBox="0 0 48 48" role="img" aria-label="EduClaret">
+      <rect width="48" height="48" rx="10" fill="#3A0611" />
+      <path
+        d="M24 8 38 13v12c0 8-7 13.500-14 16-7-2.500-14-8-14-16V13Z"
+        fill="none"
+        stroke="#D9A075"
+        strokeWidth="2"
+        strokeLinejoin="round"
+      />
+      <path
+        d="M29.500 20.500a7 7 0 1 0 0 8"
+        fill="none"
+        stroke="#D9A075"
+        strokeWidth="3"
+        strokeLinecap="round"
+      />
+    </svg>
+  );
+}
+
 export function MascotaClaret({
   className = "h-28 w-28",
   feliz = false,

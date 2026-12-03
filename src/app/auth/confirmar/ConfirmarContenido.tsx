@@ -1,10 +1,9 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import Image from "next/image";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
-import { Boton, Icono } from "@/components/ui";
+import { Boton, Icono, LogoClaret } from "@/components/ui";
 import { accesoActivo, destinoSegunRol } from "@/lib/acceso";
 import { perfilActual, refrescarPerfil } from "@/lib/usePerfil";
 import {
@@ -61,17 +60,8 @@ export default function ConfirmarContenido() {
 
   return (
     <main className="flex min-h-screen items-center justify-center bg-duo-panel px-4 py-10 sm:px-6 dark:bg-[#08090D]">
-      <div className="animar-entrada w-full max-w-lg rounded-[1.75rem] border border-duo-line bg-white p-7 text-center sm:p-9 dark:border-white/10 dark:bg-[#0E1119]">
-        <div className="mx-auto mb-5 flex h-16 w-16 items-center justify-center overflow-hidden rounded-xl border border-white/10 bg-[#1a0a10]">
-          <Image
-            src="/logo-claret-eagle-v2.jpg"
-            alt="Logo EduClaret"
-            width={64}
-            height={64}
-            unoptimized
-            className="h-14 w-14 object-contain"
-          />
-        </div>
+      <div className="animar-entrada w-full max-w-lg rounded-2xl border border-duo-line bg-white p-7 text-center sm:p-9 dark:border-white/10 dark:bg-[#0E1119]">
+        <LogoClaret className="mx-auto mb-5 h-16 w-16" />
 
         <h1 className="titulo-editorial text-2xl text-duo-ink dark:text-white">
           {estado === "listo"

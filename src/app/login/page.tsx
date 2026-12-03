@@ -1,12 +1,11 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
-import Image from "next/image";
 import { useRouter } from "next/navigation";
 import { supabase } from "@/lib/supabase";
 import { accesoActivo, destinoSegunRol } from "@/lib/acceso";
 import { perfilActual, refrescarPerfil } from "@/lib/usePerfil";
-import { Boton, MascotaClaret } from "@/components/ui";
+import { Boton, LogoClaret, MascotaClaret } from "@/components/ui";
 import {
   mensajeErrorVerificacion,
   reenviarConfirmacion,
@@ -202,16 +201,7 @@ export default function Login() {
       >
         <div className="mx-auto w-full max-w-md">
           <div className="flex items-center gap-3 lg:mb-10">
-            <span className="flex h-12 w-12 items-center justify-center overflow-hidden rounded-xl border border-white/15 bg-[#1a0a10]">
-              <Image
-                src="/logo-claret-eagle-v2.jpg"
-                alt="Logo EduClaret"
-                width={48}
-                height={48}
-                unoptimized
-                className="h-10 w-10 object-contain"
-              />
-            </span>
+            <LogoClaret className="h-12 w-12" />
             <div>
               <p className="text-xs font-medium text-[#D9A075]">
                 Colegio Claret

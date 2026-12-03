@@ -340,7 +340,7 @@ export default function Dashboard() {
           <ElementoEscalonado className="min-w-0">
             <motion.section
               suppressHydrationWarning
-              className="relative overflow-hidden rounded-[1.75rem] border border-[#4C0C1C] p-5 shadow-[0_30px_70px_-48px_rgba(58,6,17,0.85)] sm:p-7 lg:p-9"
+              className="relative overflow-hidden rounded-2xl border border-[#4C0C1C] p-5 sm:p-7 lg:p-9"
               style={{
                 backgroundImage:
                   "radial-gradient(circle at 8% 0%, rgba(180,43,67,0.38), transparent 38%), radial-gradient(circle at 92% 112%, rgba(217,160,117,0.16), transparent 44%), linear-gradient(125deg, #23030A 0%, #3A0611 48%, #5A0B1A 100%)",
@@ -389,7 +389,7 @@ export default function Dashboard() {
                   </motion.button>
                 </div>
 
-                <div className="min-w-0 rounded-[1.25rem] border border-white/12 bg-white/[0.06] p-5 backdrop-blur-sm">
+                <div className="min-w-0 rounded-[1.25rem] border border-white/12 bg-white/[0.06] p-5">
                   <div className="flex items-start justify-between gap-3">
                     <div>
                       <p className="micro-suave text-white/65">Tu nivel de inglés</p>
@@ -400,7 +400,7 @@ export default function Dashboard() {
                     <button
                       type="button"
                       onClick={() => setVistaEtapas(true)}
-                      className="rounded-md text-[11px] font-semibold text-[#D9A075] transition-colors hover:text-white"
+                      className="rounded-md text-xs font-semibold text-[#D9A075] transition-colors hover:text-white"
                     >
                       Ver etapas
                     </button>
@@ -417,7 +417,7 @@ export default function Dashboard() {
                         Etapa {etapaSeleccionada} de 8 · {cfgEtapaSeleccionada.nivelIngles}
                       </p>
                       <BarraAnimada valor={xpEnNivel} color="bg-[#D9A075]" className="mt-2" />
-                      <p className="mt-1 text-[11px] font-medium text-white/70">
+                      <p className="mt-1 text-xs font-medium text-white/70">
                         {100 - xpEnNivel} XP para el nivel {perfil.nivel + 1}
                       </p>
                     </div>
@@ -431,13 +431,13 @@ export default function Dashboard() {
                     <div className="mt-3 space-y-3">
                       <div>
                         <div className="flex items-center justify-between gap-2">
-                          <span className="text-[11px] font-semibold text-white">Sube de nivel</span>
+                          <span className="text-xs font-semibold text-white">Sube de nivel</span>
                           <span className="cifra-editorial text-sm text-[#D9A075]">
                             +{xpParaNivel} XP
                           </span>
                         </div>
                         <BarraAnimada valor={xpEnNivel} color="bg-[#D9A075]" className="mt-1.5" />
-                        <p className="micro-suave mt-1 text-[10px] text-white/65">
+                        <p className="micro-suave mt-1 text-xs text-white/65">
                           Nivel {perfil.nivel} → {perfil.nivel + 1}
                         </p>
                       </div>
@@ -447,10 +447,10 @@ export default function Dashboard() {
                             nombre={siguienteLogro?.icono ?? "medalla"}
                             className="h-4 w-4 shrink-0 text-[#D9A075]"
                           />
-                          <p className="min-w-0 flex-1 truncate text-[11px] font-semibold text-white">
+                          <p className="min-w-0 flex-1 truncate text-xs font-semibold text-white">
                             Desafío: {siguienteLogro?.nombre ?? "Todos completados"}
                           </p>
-                          <span className="shrink-0 text-[11px] font-medium tabular-nums text-white/75">
+                          <span className="shrink-0 text-xs font-medium tabular-nums text-white/75">
                             {siguienteLogro ? `${siguienteLogro.progreso}/${siguienteLogro.meta}` : "✓"}
                           </span>
                         </div>
@@ -460,7 +460,7 @@ export default function Dashboard() {
                               ? (siguienteLogro.progreso / siguienteLogro.meta) * 100
                               : 100
                           }
-                          color="bg-gradient-to-r from-[#B42B43] to-[#D9A075]"
+                          color="bg-[#B42B43]"
                           className="mt-1.5"
                         />
                       </div>
@@ -503,7 +503,7 @@ export default function Dashboard() {
                   )}
 
                   <div className="min-w-[11rem] flex-1">
-                    <div className="flex flex-wrap justify-between gap-x-3 text-[11px] font-semibold text-white/70">
+                    <div className="flex flex-wrap justify-between gap-x-3 text-xs font-semibold text-white/70">
                       <span>Progreso de la etapa</span>
                       <span className="tabular-nums">
                         {completadasEtapa}/{TOTAL_SECCIONES_POR_ETAPA} estrellas · {porcentajeEtapa}%
@@ -511,12 +511,12 @@ export default function Dashboard() {
                     </div>
                     <BarraAnimada
                       valor={porcentajeEtapa}
-                      color="bg-gradient-to-r from-[#B42B43] to-[#D9A075]"
+                      color="bg-[#B42B43]"
                       className="mt-2"
                     />
                   </div>
 
-                  <span className="shrink-0 rounded-lg border border-white/12 bg-white/8 px-3 py-2 text-[11px] font-medium text-white">
+                  <span className="shrink-0 rounded-lg border border-white/12 bg-white/8 px-3 py-2 text-xs font-medium text-white">
                     +{xpParaNivel} XP al nivel {perfil.nivel + 1}
                   </span>
 
@@ -535,7 +535,7 @@ export default function Dashboard() {
                             valor={dato.valor}
                             className="cifra-editorial block text-lg text-white"
                           />
-                          <span className="micro-suave block text-[10px] text-white/65">
+                          <span className="micro-suave block text-xs text-white/65">
                             {dato.texto}
                           </span>
                         </div>
@@ -550,7 +550,7 @@ export default function Dashboard() {
                     transition={transicion}
                     suppressHydrationWarning
                     aria-expanded={mostrarGuiaEtapa}
-                    className="min-h-[42px] shrink-0 rounded-xl border border-white/20 bg-white/8 px-3 py-2 text-[11px] font-semibold text-white transition-colors hover:bg-white/15"
+                    className="min-h-[42px] shrink-0 rounded-xl border border-white/20 bg-white/8 px-3 py-2 text-xs font-semibold text-white transition-colors hover:bg-white/15"
                   >
                     {mostrarGuiaEtapa ? "Cerrar guía" : "Ver guía"}
                   </motion.button>
@@ -570,9 +570,9 @@ export default function Dashboard() {
                         <li key={item.ingles} className="rounded-lg bg-white/10 p-3">
                           <div className="flex flex-wrap items-baseline justify-between gap-2">
                             <span className="text-sm font-semibold">{item.ingles}</span>
-                            <span className="text-[11px] font-normal text-white/75">{item.espanol}</span>
+                            <span className="text-xs font-normal text-white/75">{item.espanol}</span>
                           </div>
-                          <p className="mt-1 text-[11px] font-normal italic text-white/75">“{item.ejemplo}”</p>
+                          <p className="mt-1 text-xs font-normal italic text-white/75">“{item.ejemplo}”</p>
                         </li>
                       ))}
                     </ul>
@@ -634,7 +634,7 @@ export default function Dashboard() {
                     </Etiqueta>
                   </div>
 
-                  <EntradaEscalonada className="superficie-editorial bento-brillo divide-y divide-duo-line overflow-hidden rounded-3xl border shadow-[0_24px_60px_-42px_rgba(63,17,33,0.7)] dark:divide-white/10">
+                  <EntradaEscalonada className="superficie-editorial bento-brillo divide-y divide-duo-line overflow-hidden rounded-2xl border dark:divide-white/10">
                     {CONFIGURACION_ETAPAS.map((etapaCfg) => {
                       const desbloqueada = etapaCfg.etapaNumero <= etapaDesbloqueada;
                       const esActual = etapaSeleccionada === etapaCfg.etapaNumero;
@@ -687,7 +687,7 @@ export default function Dashboard() {
                                   <span className="micro-suave text-duo-muted dark:text-[#A28E96]">
                                     {etapaCfg.nivelIngles}
                                   </span>
-                                  <span className="micro-suave text-[10px] text-duo-muted dark:text-[#A28E96]">
+                                  <span className="micro-suave text-xs text-duo-muted dark:text-[#A28E96]">
                                     Etapa {etapaCfg.etapaNumero} de 8
                                   </span>
                                   {esActual && (
@@ -733,7 +733,7 @@ export default function Dashboard() {
                                     {completadasCfg}/{TOTAL_SECCIONES_POR_ETAPA}
                                   </span>
                                 </div>
-                                <p className="mt-1 text-[10px] font-semibold italic text-duo-muted dark:text-[#A28E96]">
+                                <p className="mt-1 text-xs font-semibold italic text-duo-muted dark:text-[#A28E96]">
                                   “{FRASES_ETAPA[etapaCfg.etapaNumero]}”
                                 </p>
                               </div>
@@ -773,7 +773,7 @@ export default function Dashboard() {
                   {estaEtapaDesbloqueada && seccionesEtapa.length > 0 && (
                     <section
                       aria-label="Camino de la etapa"
-                      className="superficie-editorial bento-brillo relative overflow-hidden rounded-[2rem] border p-5 shadow-[0_24px_60px_-42px_rgba(63,17,33,0.7)] sm:p-6"
+                      className="superficie-editorial bento-brillo relative overflow-hidden rounded-2xl border p-5 sm:p-6"
                     >
                       <div
                         aria-hidden="true"
@@ -846,11 +846,11 @@ export default function Dashboard() {
                                   <span className="text-xs font-bold text-duo-ink dark:text-white">
                                     {item.ingles}
                                   </span>
-                                  <span className="text-[11px] font-semibold text-duo-muted dark:text-[#A28E96]">
+                                  <span className="text-xs font-semibold text-duo-muted dark:text-[#A28E96]">
                                     {item.espanol}
                                   </span>
                                 </div>
-                                <p className="mt-0.5 line-clamp-1 text-[10px] italic text-duo-muted dark:text-[#A28E96]">
+                                <p className="mt-0.5 line-clamp-1 text-xs italic text-duo-muted dark:text-[#A28E96]">
                                   “{item.ejemplo}”
                                 </p>
                               </li>
@@ -972,7 +972,7 @@ export default function Dashboard() {
                                         {seccionGrupo?.habilidad}
                                       </span>
                                     </p>
-                                    <span className="micro-suave shrink-0 text-[10px] text-duo-muted dark:text-[#8A7680]">
+                                    <span className="micro-suave shrink-0 text-xs text-duo-muted dark:text-[#8A7680]">
                                       Parte {grupo + 1} de {GRUPOS_CAMINO}
                                     </span>
                                     <span
@@ -1144,7 +1144,7 @@ export default function Dashboard() {
                                               <span className="mt-0.5 line-clamp-2 block text-xs font-semibold leading-snug text-duo-muted dark:text-[#A28E96]">
                                                 {seccion.habilidad}
                                               </span>
-                                              <span className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-0.5 text-[11px] font-semibold text-duo-muted dark:text-[#A28E96]">
+                                              <span className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-0.5 text-xs font-semibold text-duo-muted dark:text-[#A28E96]">
                                                 <span className="rounded-md bg-duo-panel px-1.5 py-0.5 dark:bg-[#141824]">
                                                   {actividad.etiqueta}
                                                 </span>
@@ -1228,10 +1228,10 @@ export default function Dashboard() {
                                   </span>
                                   <div className="min-w-0">
                                     <div className="flex flex-wrap items-center gap-2">
-                                      <span className="micro-suave text-[10px] text-claret-700 dark:text-duo-yellow">
+                                      <span className="micro-suave text-xs text-claret-700 dark:text-duo-yellow">
                                         Estrella {seccionDetalle.numero} · {estadoDetalle}
                                       </span>
-                                      <span className="rounded-md bg-white/80 px-1.5 py-0.5 text-[11px] font-semibold text-claret-700 dark:bg-[#141824] dark:text-duo-yellow">
+                                      <span className="rounded-md bg-white/80 px-1.5 py-0.5 text-xs font-semibold text-claret-700 dark:bg-[#141824] dark:text-duo-yellow">
                                         {actividadDetalle.etiqueta}
                                       </span>
                                     </div>
@@ -1268,7 +1268,7 @@ export default function Dashboard() {
                                     {desgloseDetalle.map((ejercicio) => (
                                       <span
                                         key={ejercicio.tipo}
-                                        className="flex items-center gap-1 rounded-lg bg-duo-panel px-2 py-1 text-[11px] font-semibold text-duo-ink dark:bg-[#141824] dark:text-[#EFE7EA]"
+                                        className="flex items-center gap-1 rounded-lg bg-duo-panel px-2 py-1 text-xs font-semibold text-duo-ink dark:bg-[#141824] dark:text-[#EFE7EA]"
                                       >
                                         <Icono nombre={ejercicio.icono} className="h-3 w-3" />
                                         {ejercicio.cantidad} · {ejercicio.etiqueta}
@@ -1289,10 +1289,10 @@ export default function Dashboard() {
                                         <span className="text-xs font-semibold text-duo-ink dark:text-white">
                                           {punto.ingles}
                                         </span>
-                                        <span className="text-[11px] font-semibold text-duo-muted dark:text-[#A28E96]">
+                                        <span className="text-xs font-semibold text-duo-muted dark:text-[#A28E96]">
                                           {punto.espanol}
                                         </span>
-                                        <span className="w-full line-clamp-1 text-[10px] italic text-duo-muted dark:text-[#A28E96]">
+                                        <span className="w-full line-clamp-1 text-xs italic text-duo-muted dark:text-[#A28E96]">
                                           “{punto.ejemplo}”
                                         </span>
                                       </li>
@@ -1311,13 +1311,13 @@ export default function Dashboard() {
                               )}
 
                               <div className="flex flex-wrap items-center justify-between gap-3 border-t border-claret-500/20 pt-3">
-                                <span className="text-[11px] font-semibold text-duo-muted dark:text-[#A28E96]">
+                                <span className="text-xs font-semibold text-duo-muted dark:text-[#A28E96]">
                                   {estadoDetalle} · {actividadDetalle.etiqueta}
                                 </span>
                                 {desbloqueadaDetalle ? (
                                   <Link
                                     href={`/seccion/${seccionDetalle.id}`}
-                                    className="boton-amigable inline-flex min-h-[42px] w-full items-center justify-center gap-1.5 rounded-lg border border-claret-700 bg-claret-700 px-3 py-2 text-[11px] font-semibold text-white hover:bg-claret-600 sm:w-auto"
+                                    className="boton-amigable inline-flex min-h-[42px] w-full items-center justify-center gap-1.5 rounded-lg border border-claret-700 bg-claret-700 px-3 py-2 text-xs font-semibold text-white hover:bg-claret-600 sm:w-auto"
                                   >
                                     Jugar estrella {seccionDetalle.numero}
                                     <Icono nombre="flecha" className="h-3.5 w-3.5" />
@@ -1340,7 +1340,7 @@ export default function Dashboard() {
                   )}
 
                   <section aria-label="Accesos rápidos">
-                    <EntradaEscalonada className="superficie-editorial grid grid-cols-2 gap-px overflow-hidden rounded-3xl border sm:grid-cols-4">
+                    <EntradaEscalonada className="superficie-editorial grid grid-cols-2 gap-px overflow-hidden rounded-2xl border sm:grid-cols-4">
                       {[
                         {
                           href: "/practica",
@@ -1561,7 +1561,7 @@ export default function Dashboard() {
                             />
                           </div>
 
-                          <div className="relative overflow-hidden rounded-3xl border border-duo-line bg-[#faf7f8] p-4 sm:p-6 dark:border-white/10 dark:bg-[#0c0e15]">
+                          <div className="relative overflow-hidden rounded-2xl border border-duo-line bg-[#faf7f8] p-4 sm:p-6 dark:border-white/10 dark:bg-[#0c0e15]">
                             <div aria-hidden="true" className="pointer-events-none absolute inset-0">
                               <span className="absolute left-5 top-6 flex h-12 w-12 items-center justify-center rounded-full bg-duo-yellow/30 text-duo-yellow-dark dark:text-duo-yellow">
                                 <Icono nombre="ruta" className="h-7 w-7" />
@@ -1688,7 +1688,7 @@ export default function Dashboard() {
                                         const info = (
                                           <div className="w-full max-w-sm rounded-xl border border-duo-line bg-white/95 p-5 dark:border-white/10 dark:bg-[#141824]/95">
                                             <div className="flex items-center justify-between gap-2">
-                                              <span className="micro-suave text-[10px] text-duo-muted dark:text-[#A28E96]">
+                                              <span className="micro-suave text-xs text-duo-muted dark:text-[#A28E96]">
                                                 Sección {seccion.numero} · {seccion.nivelIngles}
                                               </span>
                                               <span
@@ -1697,7 +1697,7 @@ export default function Dashboard() {
                                                 {estado}
                                               </span>
                                             </div>
-                                            <p className="mt-2 text-base font-bold uppercase leading-tight text-duo-ink dark:text-white">
+                                            <p className="mt-2 text-base font-bold leading-tight text-duo-ink dark:text-white">
                                               {seccion.habilidad}
                                             </p>
                                             <p className="mt-1 text-sm font-bold text-duo-muted dark:text-[#D9CDD2]">
@@ -1757,7 +1757,7 @@ export default function Dashboard() {
           </main>
 
           <aside className="min-w-0 space-y-5 lg:sticky lg:top-20">
-            <TarjetaBento className="space-y-5 rounded-[2rem] border border-duo-line/70 bg-white/80 p-5 backdrop-blur-sm dark:border-white/10 dark:bg-[#0E1119]/75">
+            <TarjetaBento className="space-y-5 rounded-2xl border border-duo-line/70 bg-white/80 p-5 dark:border-white/10 dark:bg-[#0E1119]/75">
               <div className="flex items-center justify-between gap-3">
                 <div>
                   <p className="micro-suave text-duo-muted dark:text-[#A28E96]">
@@ -1832,7 +1832,7 @@ export default function Dashboard() {
                           style={{ height: `${altura}%`, transformOrigin: "bottom" }}
                           className={`w-full max-w-7 rounded-t-lg ${
                             xp > 0
-                              ? "bg-gradient-to-t from-duo-green to-duo-yellow shadow-[inset_0_1px_0_rgba(255,255,255,0.4)]"
+                              ? "bg-duo-green"
                               : "bg-duo-line dark:bg-[#1A1F2B]"
                           }`}
                         />
@@ -1849,12 +1849,12 @@ export default function Dashboard() {
                     );
                   })}
                 </div>
-                <p className="micro-suave mt-2 text-[10px] text-duo-muted dark:text-[#A28E96]">
+                <p className="micro-suave mt-2 text-xs text-duo-muted dark:text-[#A28E96]">
                   Meta semanal · {Math.round((diasActivos / 7) * 100)}% completada
                 </p>
                 <BarraAnimada
                   valor={(diasActivos / 7) * 100}
-                  color="bg-gradient-to-r from-duo-green to-duo-yellow"
+                  color="bg-duo-green"
                   className="mt-1"
                 />
               </div>

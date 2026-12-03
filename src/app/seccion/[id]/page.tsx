@@ -412,7 +412,7 @@ function Leccion({ seccion }: { seccion: SeccionExtendida }) {
     <div className="flex min-h-screen flex-col">
       <Header perfil={perfil} ocultarNavInferior />
 
-      <div className="border-b border-duo-line/80 bg-white/70 px-4 py-3 backdrop-blur-sm dark:border-white/10 dark:bg-[#0c0e15]/70">
+      <div className="border-b border-duo-line/80 bg-white/70 px-4 py-3 dark:border-white/10 dark:bg-[#0c0e15]/70">
         <div className="mx-auto flex max-w-3xl items-center gap-4">
           <Link
             href="/dashboard"
@@ -686,7 +686,7 @@ function Leccion({ seccion }: { seccion: SeccionExtendida }) {
       </main>
 
       {ejercicio && !terminado && !sinVidas && (
-        <div className="fixed inset-x-0 bottom-0 z-40 border-t border-duo-line/80 bg-white/95 px-4 py-3 backdrop-blur-xl dark:border-white/10 dark:bg-[#08090D]/95">
+        <div className="fixed inset-x-0 bottom-0 z-40 border-t border-duo-line/80 bg-white/95 px-4 py-3 dark:border-white/10 dark:bg-[#08090D]/95">
           <div className="mx-auto flex max-w-3xl items-center justify-between gap-3">
             <button
               type="button"

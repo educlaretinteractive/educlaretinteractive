@@ -647,7 +647,7 @@ export default function PerfilContenido({
 
       <main className="mx-auto max-w-[1440px] space-y-5 px-4 py-6 sm:px-6 lg:px-8 lg:space-y-6 lg:py-8">
         <section
-          className={`relative overflow-hidden rounded-[1.75rem] border border-[#4C0C1C] p-5 text-white sm:p-7 ${
+          className={`relative overflow-hidden rounded-2xl border border-[#4C0C1C] p-5 text-white sm:p-7 ${
             conFondo ? `bg-gradient-to-r ${fondo?.valor}` : "bg-[#3A0611]"
           }`}
           style={
@@ -673,7 +673,7 @@ export default function PerfilContenido({
                 </div>
               </div>
               <div className="min-w-0">
-                <div className="flex flex-wrap items-center gap-2 text-[11px] font-semibold">
+                <div className="flex flex-wrap items-center gap-2 text-xs font-semibold">
                   <Etiqueta color="bg-[#D9A075] text-[#2A130A]">
                     {rangoActual} · {estadoRanked.rp} RP
                   </Etiqueta>
@@ -805,7 +805,7 @@ export default function PerfilContenido({
                 <div className="min-w-[150px] flex-1 space-y-3">
                   <BarraProgreso
                     valor={xpMostrado}
-                    color="bg-gradient-to-r from-duo-purple to-duo-yellow"
+                    color="bg-duo-purple"
                     etiqueta={`${xpMostrado}/100 XP de nivel`}
                   />
                   <BarraProgreso
@@ -921,7 +921,7 @@ export default function PerfilContenido({
                       >
                         <AvatarPersonaje personaje={skin} sizeClass="h-10 w-10" />
                       </div>
-                      <p className={`mt-1.5 text-xs font-semibold uppercase ${r.badgeText}`}>
+                      <p className={`mt-1.5 text-xs font-semibold ${r.badgeText}`}>
                         {r.sigla} · {r.nombre}
                       </p>
                       <p className="text-xs font-semibold text-duo-muted">{r.rpMinimo}+ RP</p>
@@ -1326,7 +1326,7 @@ export default function PerfilContenido({
                 className="tarjeta-premium relative overflow-hidden rounded-2xl border border-duo-line bg-white p-4 sm:p-5 dark:border-white/10 dark:bg-[#0E1119]"
               >
                 <div
-                  className="absolute inset-x-0 top-0 h-1.5 bg-gradient-to-r from-claret-800 via-claret-500 to-duo-yellow"
+                  className="absolute inset-x-0 top-0 h-1.5 bg-claret-700"
                   aria-hidden="true"
                 />
                 <TransicionPresencia clave={articuloVisto.id} className="relative">
@@ -1769,7 +1769,7 @@ export default function PerfilContenido({
                 </div>
               )}
 
-              <p className="text-[11px] font-semibold text-duo-muted dark:text-[#A28E96]">
+              <p className="text-xs font-semibold text-duo-muted dark:text-[#A28E96]">
                 Tu lista se guarda en este dispositivo. “Retar” abre Ranked y envía
                 una invitación automática si el compañero está conectado.
               </p>
@@ -1844,7 +1844,7 @@ export default function PerfilContenido({
               )}
 
               <div className="flex flex-wrap items-center justify-between gap-2">
-                <p className="text-[11px] font-semibold text-duo-muted dark:text-[#A28E96]">
+                <p className="text-xs font-semibold text-duo-muted dark:text-[#A28E96]">
                   {rivalesEnLinea.length} de la red aún no están en tu lista.
                 </p>
                 <Link href="/ranked" className={botonEnlace}>

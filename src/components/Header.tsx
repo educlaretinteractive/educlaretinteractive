@@ -1,6 +1,5 @@
 "use client";
 
-import Image from "next/image";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { supabase } from "@/lib/supabase";
@@ -11,20 +10,11 @@ import { useAvatarId } from "@/lib/progreso";
 import { useSincronizacionMoneda } from "@/lib/tienda";
 import { useSfxActivo } from "@/lib/sfx";
 import { AvatarPersonaje, PERSONAJES_CLARET } from "@/lib/personajesClaret";
-import { Icono } from "./ui";
+import { Icono, LogoClaret } from "./ui";
 import { IndicadorCompartido } from "./motion";
 
 export function LogoHeaderClaret({ className = "h-9 w-9" }: { className?: string }) {
-  return (
-    <Image
-      src="/logo-claret-eagle-v2.jpg"
-      alt="Logo EduClaret"
-      width={220}
-      height={220}
-      unoptimized
-      className={`${className} object-contain`}
-    />
-  );
+  return <LogoClaret className={className} />;
 }
 
 function Dato({
@@ -42,7 +32,7 @@ function Dato({
     <div
       title={titulo}
       aria-label={`${titulo}: ${valor}`}
-      className={`flex shrink-0 items-center gap-1 whitespace-nowrap text-[11px] font-semibold sm:gap-1.5 sm:text-sm ${color}`}
+      className={`flex shrink-0 items-center gap-1 whitespace-nowrap text-xs font-semibold sm:gap-1.5 sm:text-sm ${color}`}
     >
       <Icono nombre={icono} className="h-4 w-4 sm:h-[18px] sm:w-[18px]" />
       <span className="tabular-nums">{valor}</span>
@@ -70,7 +60,7 @@ function NavInferior({ esDocente }: { esDocente: boolean }) {
   return (
     <nav
       aria-label="Navegación principal"
-      className="nav-amigable fixed inset-x-0 bottom-0 z-30 border-t border-duo-line/80 bg-[#faf7f8]/95 pb-[env(safe-area-inset-bottom)] backdrop-blur-xl lg:hidden dark:border-white/10 dark:bg-[#0c0e15]/95"
+      className="nav-amigable fixed inset-x-0 bottom-0 z-30 border-t border-duo-line/80 bg-[#faf7f8]/95 pb-[env(safe-area-inset-bottom)] lg:hidden dark:border-white/10 dark:bg-[#0c0e15]/95"
     >
       <div
         className={`mx-auto grid max-w-lg ${esDocente ? "grid-cols-4" : "grid-cols-5"} items-stretch gap-0.5 px-1 py-1.5 sm:px-2`}
@@ -82,7 +72,7 @@ function NavInferior({ esDocente }: { esDocente: boolean }) {
               key={href}
               href={href}
               aria-current={activo ? "page" : undefined}
-              className={`relative flex min-w-0 flex-col items-center gap-1 rounded-lg px-0.5 py-1.5 text-[11px] font-semibold leading-none tracking-tight sm:px-2 ${
+              className={`relative flex min-w-0 flex-col items-center gap-1 rounded-lg px-0.5 py-1.5 text-xs font-semibold leading-none tracking-tight sm:px-2 ${
                 activo
                   ? "text-claret-700 dark:text-[#E3B08A]"
                   : "text-duo-muted dark:text-[#A28E96]"
@@ -147,16 +137,14 @@ export default function Header({
 
   return (
     <>
-      <header className="sticky top-0 z-30 border-b border-duo-line/80 bg-[#f8f5f6]/88 backdrop-blur-xl dark:border-white/10 dark:bg-[#08090d]/88">
+      <header className="sticky top-0 z-30 border-b border-duo-line/80 bg-[#f8f5f6]/88 dark:border-white/10 dark:bg-[#08090d]/88">
         <div className="mx-auto flex max-w-[1440px] items-center justify-between gap-3 px-4 py-2.5 sm:px-6 lg:px-8">
           <Link
             href="/dashboard"
             aria-label="Ir al inicio EduClaret"
             className="group flex shrink-0 items-center gap-2 rounded-xl py-0.5 focus:outline-none sm:gap-2.5"
           >
-            <span className="flex h-9 w-9 shrink-0 items-center justify-center overflow-hidden rounded-lg border border-white/10 bg-[#1a0a10] sm:h-10 sm:w-10">
-              <LogoHeaderClaret className="h-7 w-7 sm:h-8 sm:w-8" />
-            </span>
+            <LogoClaret className="h-9 w-9 shrink-0 sm:h-10 sm:w-10" />
             <span className="hidden text-base font-bold tracking-tight text-duo-ink sm:block dark:text-white">
               EduClaret
             </span>
@@ -176,7 +164,7 @@ export default function Header({
                     key={enlace.href}
                     href={enlace.href}
                     aria-current={activo ? "page" : undefined}
-                    className={`rounded-lg px-3 py-2 text-[11px] font-semibold transition ${
+                    className={`rounded-lg px-3 py-2 text-xs font-semibold transition ${
                       activo
                         ? "bg-claret-50 text-claret-700 dark:bg-white/5 dark:text-[#E3B08A]"
                         : "text-duo-muted hover:bg-white/70 hover:text-duo-ink dark:text-[#A28E96] dark:hover:bg-white/5 dark:hover:text-white"
