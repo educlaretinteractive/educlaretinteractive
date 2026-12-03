@@ -447,3 +447,7 @@ button:focus-visible {
     transform: none !important;
   }
 }
+
+/* Landing: tipografía redondeada y siempre en claro. */
+.landing { font-family: var(--font-landing-cuerpo), system-ui, sans-serif; color-scheme: light; }
+.landing .titulo-editorial { font-family: var(--font-landing-titulo), var(--font-landing-cuerpo), sans-serif; letter-spacing: 0; }

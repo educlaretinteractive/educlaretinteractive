@@ -3,7 +3,7 @@
 import { LogoClaret } from "@/components/ui";
 import Link from "next/link";
 import Image from "next/image";
-import { Children, useEffect, useRef, useState, type ReactElement, type ReactNode } from "react";
+import { Children, useEffect, useRef, useState, type CSSProperties, type ReactElement, type ReactNode } from "react";
 import { AnimatePresence, motion, useReducedMotion, useScroll, useTransform, type MotionValue } from "framer-motion";
 import { supabase } from "@/lib/supabase";
 import { EASE_SALIDA } from "@/components/motion/movimiento";
@@ -11,11 +11,23 @@ import { EntradaEscalonada, ElementoEscalonado } from "@/components/motion/Entra
 import { Audio, Aventura, Completar, RankedDemo, OpcionMultiple, OrdenarFrase } from "./Demos";
 
 const EJERCICIOS = [
-  { id: "opcion", nombre: "Opción múltiple", texto: "Elige la respuesta correcta y lee por qué las otras no lo son." },
-  { id: "completar", nombre: "Completar", texto: "Escribe la palabra que falta. Sin pistas visibles, como en un examen." },
-  { id: "ordenar", nombre: "Ordenar frase", texto: "Arma la oración tocando las palabras en el orden correcto." },
-  { id: "audio", nombre: "Audio", texto: "Escucha una frase en inglés y elige lo que entendiste." },
+  { id: "opcion", nombre: "Opción múltiple", texto: "Elige la respuesta correcta y lee por qué las otras no lo son.", c: "#58CC02", cd: "#46A302", ct: "#EDFBDD", tx: "#fff" },
+  { id: "completar", nombre: "Completar", texto: "Escribe la palabra que falta. Sin pistas visibles, como en un examen.", c: "#12B3A8", cd: "#0C8A82", ct: "#DDF6F4", tx: "#fff" },
+  { id: "ordenar", nombre: "Ordenar frase", texto: "Arma la oración tocando las palabras en el orden correcto.", c: "#FFC41F", cd: "#D99E00", ct: "#FFF4D0", tx: "#3b2a00" },
+  { id: "audio", nombre: "Audio", texto: "Escucha una frase en inglés y elige lo que entendiste.", c: "#B3122F", cd: "#7E0C20", ct: "#FBE3E8", tx: "#fff" },
 ] as const;
+
+const BANDAS = [
+  { c: "#58CC02", cd: "#46A302", ct: "#EDFBDD" },
+  { c: "#12B3A8", cd: "#0C8A82", ct: "#DDF6F4" },
+  { c: "#FFC41F", cd: "#D99E00", ct: "#FFF4D0" },
+  { c: "#B3122F", cd: "#7E0C20", ct: "#FBE3E8" },
+  { c: "#7A1830", cd: "#4C0C1C", ct: "#F3E1E6" },
+];
+const banda = (g: number) => BANDAS[g <= 3 ? 0 : g <= 5 ? 1 : g <= 7 ? 2 : g <= 9 ? 3 : 4];
+const BTN = "inline-flex items-center justify-center rounded-2xl px-8 py-3.5 text-base font-bold transition active:translate-y-1 active:shadow-none";
+const BTN_ROJO = BTN + " bg-[#B3122F] text-white shadow-[0_4px_0_0_#7E0C20] hover:bg-[#c4163a]";
+const BTN_BORDE = BTN + " border-2 border-[#E5E5E5] bg-white text-[#B3122F] shadow-[0_4px_0_0_#E5E5E5] hover:bg-[#f7f7f7]";
 
 const GRADOS = Array.from({ length: 11 }, (_, i) => i + 1);
 
@@ -35,32 +47,21 @@ const ICONOS: Record<string, ReactNode> = {
 };
 
 const RUTA = [
-  { t: "Ruta por etapas", d: "Avanza por secciones de gramática y desbloquea la siguiente etapa. Si ya dominas una, presenta el examen de salto.", ic: <path d="M4 19l5-7 4 3 7-10M16 5h4v4" /> },
-  { t: "Práctica libre", d: "Elige el tema que quieres reforzar y practica sin presión ni calificación.", ic: <path d="M12 3l2.6 5.6 6.1.7-4.5 4.2 1.2 6L12 16.5 6.6 19.5l1.2-6L3.3 9.3l6.1-.7L12 3Z" /> },
-  { t: "Panel docente", d: "Crea salones, genera códigos de acceso y sigue el progreso de cada estudiante.", ic: <path d="M3 20h18M6 20V10l6-6 6 6v10M10 20v-5h4v5" /> },
+  { c: "#58CC02", cd: "#46A302", t: "Ruta por etapas", d: "Avanza por secciones de gramática y desbloquea la siguiente etapa. Si ya dominas una, presenta el examen de salto.", ic: <path d="M4 19l5-7 4 3 7-10M16 5h4v4" /> },
+  { c: "#FFC41F", cd: "#D99E00", t: "Práctica libre", d: "Elige el tema que quieres reforzar y practica sin presión ni calificación.", ic: <path d="M12 3l2.6 5.6 6.1.7-4.5 4.2 1.2 6L12 16.5 6.6 19.5l1.2-6L3.3 9.3l6.1-.7L12 3Z" /> },
+  { c: "#12B3A8", cd: "#0C8A82", t: "Panel docente", d: "Crea salones, genera códigos de acceso y sigue el progreso de cada estudiante.", ic: <path d="M3 20h18M6 20V10l6-6 6 6v10M10 20v-5h4v5" /> },
 ];
 
 function Icono({ children, className = "h-5 w-5" }: { children: ReactNode; className?: string }) {
   return (
-    <svg viewBox="0 0 24 24" className={className} fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+    <svg viewBox="0 0 24 24" className={className} fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
       {children}
     </svg>
   );
 }
 
 function Revelar({ children, className = "" }: { children: ReactNode; className?: string }) {
-  const reducir = useReducedMotion();
-  return (
-    <motion.div
-      className={className}
-      initial={reducir ? false : { opacity: 0, y: 16 }}
-      whileInView={{ opacity: 1, y: 0 }}
-      viewport={{ once: true, amount: 0.2 }}
-      transition={{ duration: 0.4, ease: EASE_SALIDA }}
-    >
-      {children}
-    </motion.div>
-  );
+  return <div className={className}>{children}</div>;
 }
 
 type Panel = { fondo: string; contenido: ReactNode };
@@ -120,8 +121,8 @@ function Deslizante({ paneles }: { paneles: Panel[] }) {
             <PanelDeslizante key={i} p={p} i={i} n={n} progreso={scrollYProgress} />
           ))}
         </motion.div>
-        <div className="absolute inset-x-0 bottom-5 mx-auto h-1 w-32 overflow-hidden rounded-full bg-[#7a1830]/15">
-          <motion.div className="h-full origin-left rounded-full bg-[#7a1830]" style={{ scaleX: scrollYProgress }} />
+        <div className="absolute inset-x-0 bottom-5 mx-auto h-1 w-32 overflow-hidden rounded-full bg-black/15">
+          <motion.div className="h-full origin-left rounded-full bg-black/55" style={{ scaleX: scrollYProgress }} />
         </div>
       </div>
     </section>
@@ -158,162 +159,150 @@ export default function Inicio() {
   const destino = sesion ? "/dashboard" : "/login";
 
   return (
-    <div className="bg-[#faf7f8] text-duo-ink dark:bg-[#08090D] dark:text-white">
+    <div className="landing bg-white text-[#3c3c3c]">
       <BarraScroll />
-      <section ref={heroRef} className="bg-[#3A0611] text-white">
-        <header className="mx-auto flex max-w-6xl items-center justify-between px-6 py-5">
+      <section ref={heroRef}>
+        <header className="mx-auto flex max-w-6xl items-center justify-between px-5 py-4 sm:px-6">
           <div className="flex items-center gap-3">
-            <LogoClaret className="h-10 w-10" />
-            <p className="text-sm font-semibold leading-tight">
-              EduClaret Interactive
-              <span className="block text-xs font-normal text-[#D9A075]">Colegio Claret</span>
+            <LogoClaret className="h-11 w-11" />
+            <p className="titulo-editorial text-xl font-semibold leading-none text-[#B3122F]">
+              EduClaret
+              <span className="mt-1 block text-xs font-medium text-[#777]">Colegio Claret</span>
             </p>
           </div>
-          <Link href={destino} className="rounded-2xl border border-white/30 px-4 py-2 text-sm font-medium transition-colors hover:bg-white/10">
+          <Link href={destino} className="rounded-2xl border-2 border-[#E5E5E5] px-5 py-2 text-sm font-bold text-[#B3122F] shadow-[0_3px_0_0_#E5E5E5] transition hover:bg-[#f7f7f7] active:translate-y-0.5 active:shadow-none">
             {sesion ? "Continuar" : "Entrar"}
           </Link>
         </header>
 
-        <div className="mx-auto grid max-w-6xl gap-12 px-6 pb-20 pt-12 lg:grid-cols-[1.05fr_0.95fr] lg:items-center lg:pb-28 lg:pt-20">
+        <div className="mx-auto grid max-w-6xl gap-12 px-5 pb-16 pt-8 sm:px-6 lg:grid-cols-2 lg:items-center lg:gap-14 lg:pb-24 lg:pt-14">
           <EntradaEscalonada>
             <ElementoEscalonado>
-              <h1 className="titulo-editorial text-4xl font-bold leading-[1.1] sm:text-5xl lg:text-6xl">
-                ¡Aprende inglés jugando, a tu ritmo!
+              <h1 className="titulo-editorial text-[2.6rem] font-semibold leading-[1.08] text-[#3c3c3c] sm:text-6xl">
+                Aprende inglés jugando, a tu ritmo
               </h1>
             </ElementoEscalonado>
             <ElementoEscalonado>
-              <p className="mt-6 max-w-lg text-lg leading-relaxed text-[#EBD3D9]">
-                Para todo el Colegio Claret, de primero a once. Retos cortos, te explicamos cada respuesta al instante y compites con tu salón.
+              <p className="mt-5 max-w-md text-lg leading-relaxed text-[#6b6b6b]">
+                Para todo el Colegio Claret, de primero a once. Retos cortos, respuestas explicadas al instante y un ranking con tu salón.
               </p>
             </ElementoEscalonado>
             <ElementoEscalonado>
-              <div className="mt-8 flex flex-wrap gap-3">
-                <Link href={destino} className="rounded-full bg-[#E9B94B] px-8 py-4 text-base font-bold text-[#2a0710] shadow-[0_4px_0_0_#b8862a] transition hover:-translate-y-0.5 hover:bg-[#f1c660] active:translate-y-0.5 active:shadow-none">
+              <div className="mt-8 flex max-w-sm flex-col gap-3 sm:max-w-none sm:flex-row">
+                <Link href={destino} className={BTN_ROJO}>
                   {sesion ? "Continuar mi ruta" : "Crear cuenta"}
                 </Link>
                 {!sesion && (
-                  <Link href="/login" className="rounded-full border border-white/40 px-8 py-4 text-base font-medium transition-colors hover:bg-white/10">
+                  <Link href="/login" className={BTN_BORDE}>
                     Ya tengo cuenta
                   </Link>
                 )}
               </div>
-              {!sesion && <p className="mt-4 text-sm text-[#cfa9b4]">Necesitas el código de acceso que te da tu docente.</p>}
+              {!sesion && <p className="mt-4 text-sm text-[#777]">Necesitas el código de acceso que te da tu docente.</p>}
             </ElementoEscalonado>
           </EntradaEscalonada>
 
           <motion.div style={{ y: heroY }}>
-          <motion.div
-            initial={reducir ? false : { opacity: 0, y: 24 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.55, delay: 0.25, ease: EASE_SALIDA }}
-            className="relative mt-10 rounded-3xl bg-[#faf7f8] p-6 text-duo-ink shadow-[0_6px_0_0_#E9B94B] sm:p-8"
-          >
             <motion.div
-              className="absolute -top-9 right-5 rounded-2xl bg-white p-1.5 shadow-[0_4px_0_0_#E9B94B] sm:-top-10 sm:right-8"
-              animate={reducir ? undefined : { y: [0, -7, 0], rotate: [-2, 2, -2] }}
-              transition={{ duration: 4, repeat: Infinity, ease: "easeInOut" }}
+              initial={reducir ? false : { opacity: 0, y: 24 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.55, delay: 0.25, ease: EASE_SALIDA }}
+              className="relative mt-10 rounded-3xl border-2 border-[#E5E5E5] bg-white p-6 shadow-[0_5px_0_0_#E5E5E5] sm:p-8"
             >
-              <Image src="/colegio-escudo.jpg" alt="Escudo del Colegio Claret" width={930} height={1040} className="h-16 w-auto rounded-xl sm:h-20" />
+              <motion.div
+                className="absolute -top-10 right-5 flex h-24 w-24 items-center justify-center rounded-full bg-[#FFC41F] shadow-[0_5px_0_0_#D99E00] sm:right-8 sm:h-28 sm:w-28"
+                animate={reducir ? undefined : { y: [0, -8, 0], rotate: [-3, 3, -3] }}
+                transition={{ duration: 4, repeat: Infinity, ease: "easeInOut" }}
+              >
+                <Image src="/colegio-escudo.jpg" alt="Escudo del Colegio Claret" width={930} height={1040} className="h-[4.5rem] w-auto rounded-lg sm:h-20" />
+              </motion.div>
+              <p className="mb-4 max-w-[55%] text-base font-bold text-[#B3122F]">Completa la oración</p>
+              <OpcionMultiple inicio onResultado={() => {}} />
             </motion.div>
-            <p className="mb-4 max-w-[60%] text-sm font-semibold text-[#7a1830]">¡Pruébalo ahora! Completa la oración</p>
-            <OpcionMultiple inicio onResultado={() => {}} />
-          </motion.div>
           </motion.div>
         </div>
       </section>
 
-      <section className="border-b border-duo-line dark:border-white/10">
-        <div className="mx-auto grid max-w-6xl gap-6 px-6 py-8 lg:grid-cols-[auto_1fr] lg:items-center lg:gap-10">
-          <div>
-            <p className="text-base font-semibold">Hay retos para cada grado</p>
-            <p className="mt-1 text-sm text-duo-muted dark:text-[#A28E96]">Toca tu grado para ver qué vas a practicar.</p>
-          </div>
-          <div>
-            <div role="radiogroup" aria-label="Grado" className="flex flex-wrap gap-2">
-              {GRADOS.map((g) => {
-                const sel = g === grado;
-                return (
-                  <motion.button
-                    key={g}
-                    type="button"
-                    role="radio"
-                    aria-checked={sel}
-                    aria-label={`Grado ${g}`}
-                    onClick={() => setGrado(g)}
-                    whileHover={{ y: -2 }}
-                    whileTap={{ scale: 0.92 }}
-                    className={`relative flex h-11 w-11 items-center justify-center rounded-full text-base font-bold shadow-sm transition-colors ${sel ? "text-white" : g <= 5 ? "bg-[#FBE7A8] text-[#5c3f00]" : g <= 9 ? "bg-[#F3C9CF] text-[#7a1830]" : "bg-[#e7c9d0] text-[#5a0f22]"}`}
-                  >
-                    {sel && (
-                      <motion.span
-                        layoutId="pildora-grado"
-                        className="absolute inset-0 rounded-full bg-[#7a1830] shadow-[0_0_0_3px_#E9B94B,0_0_18px_rgba(233,185,75,0.6)]"
-                        transition={{ type: "spring", stiffness: 420, damping: 30 }}
-                      />
-                    )}
-                    <span className="relative">{g}°</span>
-                  </motion.button>
-                );
-              })}
-            </div>
-            <div className="mt-4 min-h-[5.5rem] rounded-2xl border border-duo-line bg-white p-4 dark:border-white/10 dark:bg-white/5" aria-live="polite">
-              <AnimatePresence mode="wait" initial={false}>
-                <motion.div
-                  key={grado}
-                  initial={reducir ? false : { opacity: 0, y: 8 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  exit={{ opacity: 0 }}
-                  transition={{ duration: 0.2, ease: EASE_SALIDA }}
+      <section className="border-y-2 border-[#E5E5E5] bg-[#f7f7f7]">
+        <div className="mx-auto max-w-3xl px-5 py-14 text-center sm:px-6">
+          <h2 className="titulo-editorial text-3xl font-semibold sm:text-4xl">Hay retos para cada grado</h2>
+          <p className="mt-2 text-[#6b6b6b]">Toca tu grado y mira qué vas a practicar.</p>
+          <div role="radiogroup" aria-label="Grado" className="mx-auto mt-8 flex max-w-xl flex-wrap justify-center gap-x-3 gap-y-5">
+            {GRADOS.map((g) => {
+              const sel = g === grado;
+              const b = banda(g);
+              return (
+                <motion.button
+                  key={g}
+                  type="button"
+                  role="radio"
+                  aria-checked={sel}
+                  aria-label={`Grado ${g}`}
+                  onClick={() => setGrado(g)}
+                  whileHover={{ y: -3 }}
+                  whileTap={{ y: 3 }}
+                  animate={{ scale: sel ? 1.18 : 1 }}
+                  transition={{ type: "spring", stiffness: 420, damping: 22 }}
+                  style={{ backgroundColor: b.c, boxShadow: sel ? `0 5px 0 0 ${b.cd}, 0 0 0 5px ${b.ct}, 0 0 0 7px ${b.c}` : `0 5px 0 0 ${b.cd}`, color: g >= 6 && g <= 7 ? "#3b2a00" : "#fff" }}
+                  className={`titulo-editorial flex h-14 w-14 items-center justify-center rounded-full text-lg font-semibold odd:translate-y-3 ${sel ? "z-10" : ""}`}
                 >
-                  <p className="text-sm font-semibold text-[#7a1830] dark:text-[#D9A075]">{grado}° grado · {infoGrado(grado).nivel}</p>
-                  <p className="mt-1 text-sm">{infoGrado(grado).temas}</p>
-                  <p className="mt-1 text-xs text-duo-muted dark:text-[#A28E96]">Ejercicios: {infoGrado(grado).ej}</p>
-                </motion.div>
-              </AnimatePresence>
-            </div>
+                  {g}°
+                </motion.button>
+              );
+            })}
+          </div>
+          <div className="mt-10 min-h-[7rem] rounded-2xl border-2 bg-white p-5 text-left" style={{ borderColor: banda(grado).c }} aria-live="polite">
+            <AnimatePresence mode="wait" initial={false}>
+              <motion.div
+                key={grado}
+                initial={reducir ? false : { opacity: 0, y: 8 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0 }}
+                transition={{ duration: 0.2, ease: EASE_SALIDA }}
+              >
+                <p className="titulo-editorial text-lg font-semibold" style={{ color: banda(grado).cd }}>{grado}° grado: {infoGrado(grado).nivel}</p>
+                <p className="mt-1">{infoGrado(grado).temas}</p>
+                <p className="mt-1 text-sm text-[#777]">Ejercicios: {infoGrado(grado).ej}</p>
+              </motion.div>
+            </AnimatePresence>
           </div>
         </div>
       </section>
 
-      <section className="mx-auto max-w-6xl px-6 py-20">
+      <section className="mx-auto max-w-6xl px-5 py-16 sm:px-6 sm:py-20">
         <Revelar className="max-w-2xl">
-          <h2 className="titulo-editorial text-3xl font-bold leading-tight sm:text-4xl">Elige un tipo de ejercicio y pruébalo</h2>
-          <p className="mt-4 text-duo-muted dark:text-[#A28E96]">
-            Son los mismos que usarás dentro de la plataforma. No necesitas cuenta para probarlos.
-          </p>
+          <h2 className="titulo-editorial text-3xl font-semibold leading-tight sm:text-4xl">Elige un tipo de ejercicio y pruébalo</h2>
+          <p className="mt-3 text-[#6b6b6b]">Son los mismos que usarás dentro de la plataforma. No necesitas cuenta.</p>
         </Revelar>
 
         <Revelar className="mt-10 grid gap-8 lg:grid-cols-[0.85fr_1.15fr]">
-          <div role="tablist" aria-label="Tipos de ejercicio" className="flex flex-col gap-1">
-            {EJERCICIOS.map((e) => (
-              <motion.button
-                key={e.id}
-                role="tab"
-                aria-selected={activo === e.id}
-                onClick={() => setActivo(e.id)}
-                whileHover={{ y: -2 }}
-                whileTap={{ scale: 0.98 }}
-                className={`relative flex items-start gap-4 rounded-2xl border px-4 py-4 text-left transition-shadow ${activo === e.id ? "border-[#7a1830]/40 shadow-[0_4px_0_0_#7a1830]" : "border-duo-line shadow-[0_2px_0_0_#eadde0] hover:shadow-[0_5px_0_0_#eadde0] dark:border-white/10"}`}
-              >
-                {activo === e.id && (
-                  <motion.span
-                    layoutId="pestana-ejercicio"
-                    className="absolute inset-0 rounded-2xl bg-[#7a1830]/8"
-                    transition={{ duration: 0.25, ease: EASE_SALIDA }}
-                  />
-                )}
-                <span className={`relative flex h-11 w-11 shrink-0 items-center justify-center rounded-xl transition-colors ${activo === e.id ? "bg-[#7a1830] text-white" : "bg-[#f6e9ec] text-[#7a1830]"}`}>
-                  <Icono>{ICONOS[e.id]}</Icono>
-                </span>
-                <span className="relative">
-                  <span className="block text-lg font-semibold">{e.nombre}</span>
-                  <span className="mt-1 block text-sm text-duo-muted dark:text-[#A28E96]">{e.texto}</span>
-                </span>
-              </motion.button>
-            ))}
-            <p className="mt-4 flex items-center gap-2 px-1 text-sm text-duo-muted" aria-live="polite">
+          <div role="tablist" aria-label="Tipos de ejercicio" className="flex flex-col gap-3">
+            {EJERCICIOS.map((e) => {
+              const on = activo === e.id;
+              return (
+                <motion.button
+                  key={e.id}
+                  role="tab"
+                  aria-selected={on}
+                  onClick={() => setActivo(e.id)}
+                  whileHover={{ y: -2 }}
+                  whileTap={{ y: 2 }}
+                  style={{ "--c": e.c, "--ct": e.ct } as CSSProperties}
+                  className={`flex items-center gap-4 rounded-2xl border-2 px-4 py-3.5 text-left transition-colors ${on ? "border-[var(--c)] bg-[var(--ct)] shadow-[0_4px_0_0_var(--c)]" : "border-[#E5E5E5] bg-white shadow-[0_4px_0_0_#E5E5E5]"}`}
+                >
+                  <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full" style={{ backgroundColor: e.c, color: e.tx, boxShadow: `0 3px 0 0 ${e.cd}` }}>
+                    <Icono className="h-6 w-6">{ICONOS[e.id]}</Icono>
+                  </span>
+                  <span>
+                    <span className="titulo-editorial block text-lg font-semibold">{e.nombre}</span>
+                    <span className="mt-0.5 block text-sm text-[#6b6b6b]">{e.texto}</span>
+                  </span>
+                </motion.button>
+              );
+            })}
+            <p className="mt-2 flex items-center gap-2 px-1 text-sm text-[#6b6b6b]" aria-live="polite">
               Aciertos en esta visita:
-              <span className="relative inline-flex h-8 min-w-8 items-center justify-center overflow-hidden rounded-full bg-[#fbf3df] px-2 font-bold text-[#7a1830] ring-1 ring-[#E9B94B]">
+              <span className="relative inline-flex h-9 min-w-9 items-center justify-center overflow-hidden rounded-full bg-[#FFC41F] px-2 font-bold text-[#3b2a00] shadow-[0_3px_0_0_#D99E00]">
                 <AnimatePresence mode="popLayout" initial={false}>
                   <motion.span
                     key={aciertos}
@@ -329,7 +318,7 @@ export default function Inicio() {
             </p>
           </div>
 
-          <div className="rounded-2xl border border-duo-line bg-[#faf7f8] p-6 shadow-[0_2px_0_0_#D9A075] dark:text-duo-ink sm:p-8" role="tabpanel" aria-label={ejercicio.nombre}>
+          <div className="rounded-3xl border-2 border-[#E5E5E5] bg-white p-6 shadow-[0_5px_0_0_#E5E5E5] sm:p-8" role="tabpanel" aria-label={ejercicio.nombre}>
             <AnimatePresence mode="wait">
               <motion.div
                 key={activo}
@@ -348,12 +337,12 @@ export default function Inicio() {
       <Deslizante
         paneles={[
           {
-            fondo: "bg-white dark:bg-[#10121a]",
+            fondo: "bg-[#0B7C74] text-white",
             contenido: (
               <>
                 <div>
-                  <h2 className="titulo-editorial text-2xl font-bold sm:text-4xl">Aventura: aprende dentro de una historia</h2>
-                  <p className="mt-4 max-w-md text-duo-muted dark:text-[#A28E96]">
+                  <h2 className="titulo-editorial text-3xl font-semibold leading-tight sm:text-5xl">Aventura: aprende dentro de una historia</h2>
+                  <p className="mt-4 max-w-md text-lg text-white/90">
                     Cada reto te pide aplicar la gramática para que la historia siga. Si fallas, lo intentas de nuevo sin perder el hilo.
                   </p>
                 </div>
@@ -362,12 +351,12 @@ export default function Inicio() {
             ),
           },
           {
-            fondo: "bg-[#f6e9ec] dark:bg-[#1a1015]",
+            fondo: "bg-[#FFC41F] text-[#2b1f00]",
             contenido: (
               <>
                 <div>
-                  <h2 className="titulo-editorial text-2xl font-bold sm:text-4xl">Ranked: compite con tu salón</h2>
-                  <p className="mt-4 max-w-md text-duo-muted dark:text-[#A28E96]">
+                  <h2 className="titulo-editorial text-3xl font-semibold leading-tight sm:text-5xl">Ranked: compite con tu salón</h2>
+                  <p className="mt-4 max-w-md text-lg">
                     Gana puntos en cada partida y sube de rango. La tabla se reinicia por periodos para que todos tengan opción.
                   </p>
                 </div>
@@ -376,16 +365,16 @@ export default function Inicio() {
             ),
           },
           {
-            fondo: "bg-[#faf7f8] dark:bg-[#08090D]",
+            fondo: "bg-[#B3122F] text-white",
             contenido: (
               <>
                 <figure>
-                  <Image src="/colegio-entrada.jpg" alt="Entrada del Colegio Claret en Cali" width={1168} height={440} className="w-full rounded-3xl" />
-                  <figcaption className="mt-3 text-sm text-duo-muted dark:text-[#A28E96]">Colegio Claret, Cali. Cra 122 #15-21, vía Pance.</figcaption>
+                  <Image src="/colegio-entrada.jpg" alt="Entrada del Colegio Claret en Cali" width={1168} height={440} className="w-full rounded-3xl border-4 border-white" />
+                  <figcaption className="mt-3 text-sm text-white/85">Colegio Claret, Cali. Cra 122 #15-21, vía Pance.</figcaption>
                 </figure>
                 <div className="flex items-center gap-6">
-                  <Image src="/colegio-escudo.jpg" alt="Escudo del Colegio Claret" width={930} height={1040} className="h-40 w-auto rounded-2xl bg-white p-2" />
-                  <p className="titulo-editorial text-2xl font-bold leading-snug sm:text-3xl">Ciencia y virtud, ahora también en inglés.</p>
+                  <Image src="/colegio-escudo.jpg" alt="Escudo del Colegio Claret" width={930} height={1040} className="h-36 w-auto rounded-2xl bg-white p-2 sm:h-40" />
+                  <p className="titulo-editorial text-2xl font-semibold leading-snug sm:text-4xl">Ciencia y virtud, ahora también en inglés.</p>
                 </div>
               </>
             ),
@@ -393,50 +382,38 @@ export default function Inicio() {
         ]}
       />
 
-      <section className="mx-auto max-w-6xl px-6 py-20">
-        <div className="grid gap-10 lg:grid-cols-[0.8fr_1.2fr]">
-          <Revelar>
-            <h2 className="titulo-editorial max-w-sm text-3xl font-bold leading-tight sm:text-4xl">Una ruta clara para cada estudiante.</h2>
-          </Revelar>
-          <div className="grid gap-4">
-            {RUTA.map((r, k) => (
-              <motion.div
-                key={r.t}
-                initial={reducir ? false : { opacity: 0, y: 24 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true, amount: 0.3 }}
-                transition={{ duration: 0.45, ease: EASE_SALIDA, delay: k * 0.1 }}
-                whileHover={{ y: -3 }}
-                className="flex gap-4 rounded-2xl border border-duo-line bg-white p-5 shadow-[0_3px_0_0_#eadde0] dark:border-white/10 dark:bg-white/5"
-              >
-                <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-[#7a1830] text-white">
-                  <Icono className="h-6 w-6">{r.ic}</Icono>
-                </span>
-                <div>
-                  <h3 className="text-lg font-semibold">{r.t}</h3>
-                  <p className="mt-1 text-duo-muted dark:text-[#A28E96]">{r.d}</p>
-                </div>
-              </motion.div>
-            ))}
-          </div>
+      <section className="mx-auto max-w-6xl px-5 py-16 sm:px-6 sm:py-20">
+        <h2 className="titulo-editorial mx-auto max-w-xl text-center text-3xl font-semibold leading-tight sm:text-4xl">Una ruta clara para cada estudiante</h2>
+        <div className="mt-10 grid gap-5 md:grid-cols-3">
+          {RUTA.map((r) => (
+            <motion.div
+              key={r.t}
+              whileHover={{ y: -3 }}
+              className="rounded-3xl border-2 border-[#E5E5E5] bg-white p-6 shadow-[0_4px_0_0_#E5E5E5]"
+            >
+              <span className="flex h-14 w-14 items-center justify-center rounded-full text-white" style={{ backgroundColor: r.c, boxShadow: `0 4px 0 0 ${r.cd}`, color: r.c === "#FFC41F" ? "#3b2a00" : "#fff" }}>
+                <Icono className="h-7 w-7">{r.ic}</Icono>
+              </span>
+              <h3 className="titulo-editorial mt-5 text-xl font-semibold">{r.t}</h3>
+              <p className="mt-2 text-[#6b6b6b]">{r.d}</p>
+            </motion.div>
+          ))}
         </div>
       </section>
 
-      <section className="border-t border-duo-line dark:border-white/10">
-        <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-6 px-6 py-14">
-          <div>
-            <h2 className="titulo-editorial text-2xl font-bold">¿Eres docente?</h2>
-            <p className="mt-2 max-w-md text-duo-muted dark:text-[#A28E96]">
-              Entra al panel para crear tus salones y ver cómo avanza cada estudiante.
-            </p>
-          </div>
-          <Link href="/login" className="rounded-2xl bg-[#7a1830] px-6 py-3 text-sm font-semibold text-white transition-colors hover:bg-[#8f1d38]">
-            Entrar al panel
-          </Link>
-        </div>
+      <section className="bg-[#B3122F] px-5 py-14 text-center text-white sm:px-6">
+        <h2 className="titulo-editorial text-3xl font-semibold sm:text-4xl">Tu primer reto te está esperando</h2>
+        <Link href={destino} className={BTN + " mt-7 bg-[#FFC41F] text-[#3b2a00] shadow-[0_4px_0_0_#D99E00] hover:bg-[#ffd043]"}>
+          {sesion ? "Continuar mi ruta" : "Crear cuenta"}
+        </Link>
       </section>
 
-      <footer className="bg-[#3A0611] px-6 py-8 text-center text-sm text-[#cfa9b4]">EduClaret Interactive, Colegio Claret</footer>
+      <footer className="px-5 py-8 text-center text-sm text-[#777] sm:px-6">
+        <p>EduClaret Interactive, Colegio Claret</p>
+        <p className="mt-2">
+          ¿Eres docente? <Link href="/login" className="font-bold text-[#B3122F] underline underline-offset-2">Entra al panel</Link> para crear salones y seguir el progreso.
+        </p>
+      </footer>
     </div>
   );
 }

@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Inter, Plus_Jakarta_Sans } from "next/font/google";
+import { Fredoka, Inter, Nunito, Plus_Jakarta_Sans } from "next/font/google";
 import { Suspense } from "react";
 import { SonidoGlobal } from "@/components/SonidoGlobal";
 import { ConfiguracionMovimiento } from "@/components/motion";
@@ -28,6 +28,10 @@ const fuenteTitulos = Plus_Jakarta_Sans({
   display: "swap",
 });
 
+// Voces de la landing: Fredoka (titulares) y Nunito (cuerpo), redondeadas y amigables.
+const fuenteLandingTitulo = Fredoka({ subsets: ["latin"], weight: ["500", "600", "700"], variable: "--font-landing-titulo", display: "swap" });
+const fuenteLandingCuerpo = Nunito({ subsets: ["latin"], weight: "variable", variable: "--font-landing-cuerpo", display: "swap" });
+
 // Se ejecuta de forma sincrónica mientras se parsea el HTML, antes del primer
 // pintado, para aplicar el tema guardado sin provocar un flash ni una
 // deshidratación. Va dentro de <body>, antes del contenido de la app.
@@ -41,7 +45,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   return (
     <html
       lang="es"
-      className={`${fuenteClaret.variable} ${fuenteTitulos.variable}`}
+      className={`${fuenteClaret.variable} ${fuenteTitulos.variable} ${fuenteLandingTitulo.variable} ${fuenteLandingCuerpo.variable}`}
       suppressHydrationWarning
     >
       <body className="min-h-screen antialiased" suppressHydrationWarning>
