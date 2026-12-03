@@ -3,8 +3,8 @@
 import { LogoClaret } from "@/components/ui";
 import Link from "next/link";
 import Image from "next/image";
-import { useEffect, useRef, useState, type ReactNode } from "react";
-import { AnimatePresence, motion, useReducedMotion, useScroll, useTransform } from "framer-motion";
+import { Children, useEffect, useRef, useState, type ReactElement, type ReactNode } from "react";
+import { AnimatePresence, motion, useReducedMotion, useScroll, useTransform, type MotionValue } from "framer-motion";
 import { supabase } from "@/lib/supabase";
 import { EASE_SALIDA } from "@/components/motion/movimiento";
 import { EntradaEscalonada, ElementoEscalonado } from "@/components/motion/EntradaEscalonada";
@@ -43,37 +43,62 @@ function Revelar({ children, className = "" }: { children: ReactNode; className?
 
 type Panel = { fondo: string; contenido: ReactNode };
 
+function PanelDeslizante({ p, i, n, progreso }: { p: Panel; i: number; n: number; progreso: MotionValue<number> }) {
+  const paso = 1 / (n - 1);
+  const c = i * paso;
+  const primero = i === 0;
+  const ultimo = i === n - 1;
+  const e0 = Math.max(c - paso * 0.55, 0);
+  const e1 = Math.max(c - paso * 0.1, 0.001);
+  const s0 = Math.min(c + paso * 0.1, 0.998);
+  const s1 = Math.min(c + paso * 0.55, 1);
+  const op = useTransform(
+    progreso,
+    primero ? [s0, s1] : ultimo ? [e0, e1] : [e0, e1, s0, s1],
+    primero ? [1, 0] : ultimo ? [0, 1] : [0, 1, 1, 0],
+  );
+  const rango = primero ? [0, 1] : [e0, e1];
+  const xi = useTransform(progreso, rango, primero ? [0, 0] : [-70, 0]);
+  const xd = useTransform(progreso, rango, primero ? [0, 0] : [90, 0]);
+  const esc = useTransform(progreso, rango, primero ? [1, 1] : [0.92, 1]);
+  const hijos = Children.toArray((p.contenido as ReactElement<{ children: ReactNode }>).props.children);
+  return (
+    <div className={`${p.fondo} flex h-full shrink-0 items-center`} style={{ width: `${100 / n}%` }}>
+      <div className="mx-auto grid w-full max-w-6xl items-center gap-6 px-5 sm:gap-10 sm:px-6 lg:grid-cols-2 lg:gap-16">
+        <motion.div style={{ opacity: op, x: xi }}>{hijos[0]}</motion.div>
+        <motion.div style={{ opacity: op, x: xd, scale: esc }}>{hijos[1]}</motion.div>
+      </div>
+    </div>
+  );
+}
+
 function Deslizante({ paneles }: { paneles: Panel[] }) {
   const reducir = useReducedMotion();
-  const [ancho, setAncho] = useState(false);
   const ref = useRef<HTMLDivElement>(null);
   const n = paneles.length;
   const { scrollYProgress } = useScroll({ target: ref, offset: ["start start", "end end"] });
   const x = useTransform(scrollYProgress, [0, 1], ["0%", `-${((n - 1) * 100) / n}%`]);
 
-  useEffect(() => {
-    const mq = window.matchMedia("(min-width: 1024px)");
-    const al = () => setAncho(mq.matches);
-    al();
-    mq.addEventListener("change", al);
-    return () => mq.removeEventListener("change", al);
-  }, []);
-
-  const interior = (p: Panel, i: number) => (
-    <div key={i} className={`${p.fondo} flex items-center`} style={ancho && !reducir ? { width: `${100 / n}%` } : undefined}>
-      <div className="mx-auto grid w-full max-w-6xl items-center gap-10 px-6 py-16 lg:grid-cols-2 lg:gap-16 lg:py-0">{p.contenido}</div>
-    </div>
-  );
-
-  if (!ancho || reducir) return <section>{paneles.map(interior)}</section>;
+  if (reducir)
+    return (
+      <section>
+        {paneles.map((p, i) => (
+          <div key={i} className={`${p.fondo} py-16`}>
+            <div className="mx-auto grid max-w-6xl gap-8 px-6 lg:grid-cols-2 lg:gap-16">{p.contenido}</div>
+          </div>
+        ))}
+      </section>
+    );
 
   return (
-    <section ref={ref} style={{ height: `${n * 100}vh` }}>
-      <div className="sticky top-0 h-screen overflow-hidden">
+    <section ref={ref} style={{ height: `${n * 100}svh` }}>
+      <div className="sticky top-0 h-svh overflow-hidden">
         <motion.div className="flex h-full" style={{ x, width: `${n * 100}%` }}>
-          {paneles.map(interior)}
+          {paneles.map((p, i) => (
+            <PanelDeslizante key={i} p={p} i={i} n={n} progreso={scrollYProgress} />
+          ))}
         </motion.div>
-        <div className="absolute inset-x-0 bottom-6 mx-auto h-1 w-40 overflow-hidden rounded-full bg-[#7a1830]/15">
+        <div className="absolute inset-x-0 bottom-5 mx-auto h-1 w-32 overflow-hidden rounded-full bg-[#7a1830]/15">
           <motion.div className="h-full origin-left rounded-full bg-[#7a1830]" style={{ scaleX: scrollYProgress }} />
         </div>
       </div>
@@ -245,7 +270,7 @@ export default function Inicio() {
             contenido: (
               <>
                 <div>
-                  <h2 className="titulo-editorial text-3xl font-bold sm:text-4xl">Aventura: aprende dentro de una historia</h2>
+                  <h2 className="titulo-editorial text-2xl font-bold sm:text-4xl">Aventura: aprende dentro de una historia</h2>
                   <p className="mt-4 max-w-md text-duo-muted dark:text-[#A28E96]">
                     Cada reto te pide aplicar la gramática para que la historia siga. Si fallas, lo intentas de nuevo sin perder el hilo.
                   </p>
@@ -267,7 +292,7 @@ export default function Inicio() {
             contenido: (
               <>
                 <div>
-                  <h2 className="titulo-editorial text-3xl font-bold sm:text-4xl">Ranked: compite con tu salón</h2>
+                  <h2 className="titulo-editorial text-2xl font-bold sm:text-4xl">Ranked: compite con tu salón</h2>
                   <p className="mt-4 max-w-md text-duo-muted dark:text-[#A28E96]">
                     Gana puntos en cada partida y sube de rango. La tabla se reinicia por periodos para que todos tengan opción.
                   </p>
