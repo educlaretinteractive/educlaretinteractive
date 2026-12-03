@@ -183,21 +183,13 @@ export function Icono({
 export function LogoClaret({ className = "h-10 w-10" }: { className?: string }) {
   return (
     <svg className={className} viewBox="0 0 48 48" role="img" aria-label="EduClaret">
-      <rect width="48" height="48" rx="10" fill="#3A0611" />
-      <path
-        d="M24 8 38 13v12c0 8-7 13.500-14 16-7-2.500-14-8-14-16V13Z"
-        fill="none"
-        stroke="#D9A075"
-        strokeWidth="2"
-        strokeLinejoin="round"
-      />
-      <path
-        d="M29.500 20.500a7 7 0 1 0 0 8"
-        fill="none"
-        stroke="#D9A075"
-        strokeWidth="3"
-        strokeLinecap="round"
-      />
+      <circle cx="24" cy="24" r="23" fill="#E9B94B" />
+      <circle cx="24" cy="24" r="21.600" fill="none" stroke="#fff" strokeOpacity=".7" strokeWidth=".8" />
+      <g fill="#8E1B25">
+        <path d="M12 18.500h6.500v1.500H12zM9.500 22h8v1.500h-8zM8.500 25.500h9v1.500h-9zM10 29h8.500v1.500H10zM13 32.500h7V34h-7z" />
+        <path d="M19.500 17.500C22 13.500 28 12 34 13.500l5-.5c1.500 0 2 1.500 1.500 3-.6 1.600-1.500 2.800-2.700 3.300.2-1.300-.4-2.200-1.600-2.500-5.500-1.300-10.500.2-12.800 3.700-2 3-1.200 7 2 9.200 2.500 1.700 6 1.900 9.500.6-2 3.500-7.500 5.200-12 3.700C17 33 14.500 27 16.500 22c.6-1.700 1.700-3.300 3-4.500Z" />
+        <path d="M28 21.500c4-1.700 8-1 9.500.8-2 .1-3.500 1.700-5.500 1.900-3 .4-5.300 1.500-5.300 3.700 0 1.500 1.200 2.500 3 2.800-3.800.5-6.200-1.300-6.200-4 0-2.500 1.700-4.200 4.500-5.200Z" />
+      </g>
     </svg>
   );
 }
