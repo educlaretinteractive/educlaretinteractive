@@ -2,6 +2,7 @@
 
 import { LogoClaret } from "@/components/ui";
 import Link from "next/link";
+import Image from "next/image";
 import { useEffect, useState, type ReactNode } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { supabase } from "@/lib/supabase";
@@ -229,6 +230,21 @@ export default function Inicio() {
             </ol>
           </Revelar>
         </div>
+      </section>
+
+      <section className="mx-auto max-w-6xl px-6 pt-20">
+        <Revelar>
+          <div className="grid items-center gap-8 lg:grid-cols-[1.5fr_1fr]">
+            <figure>
+              <Image src="/colegio-entrada.jpg" alt="Entrada del Colegio Claret en Cali" width={1168} height={440} className="w-full rounded-lg" />
+              <figcaption className="mt-3 text-sm text-duo-muted dark:text-[#A28E96]">Colegio Claret, Cali. Cra 122 #15-21, vía Pance.</figcaption>
+            </figure>
+            <div className="flex items-center gap-6">
+              <Image src="/colegio-escudo.jpg" alt="Escudo del Colegio Claret" width={930} height={1040} className="h-40 w-auto rounded-lg bg-white p-2" />
+              <p className="titulo-editorial text-2xl font-bold leading-snug">Ciencia y virtud, ahora también en inglés.</p>
+            </div>
+          </div>
+        </Revelar>
       </section>
 
       <section className="mx-auto max-w-6xl px-6 py-20">
