@@ -3,18 +3,18 @@
 import { LogoClaret } from "@/components/ui";
 import Link from "next/link";
 import Image from "next/image";
-import { useEffect, useState, type ReactNode } from "react";
-import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
+import { useEffect, useRef, useState, type ReactNode } from "react";
+import { AnimatePresence, motion, useReducedMotion, useScroll, useTransform } from "framer-motion";
 import { supabase } from "@/lib/supabase";
 import { EASE_SALIDA } from "@/components/motion/movimiento";
 import { EntradaEscalonada, ElementoEscalonado } from "@/components/motion/EntradaEscalonada";
 import { Audio, Completar, OpcionMultiple, OrdenarFrase } from "./Demos";
 
 const EJERCICIOS = [
-  { id: "opcion", icono: "🎯", nombre: "Opción múltiple", texto: "Elige la respuesta correcta y lee por qué las otras no lo son." },
-  { id: "completar", icono: "✏️", nombre: "Completar", texto: "Escribe la palabra que falta. Sin pistas visibles, como en un examen." },
-  { id: "ordenar", icono: "🧩", nombre: "Ordenar frase", texto: "Arma la oración tocando las palabras en el orden correcto." },
-  { id: "audio", icono: "🎧", nombre: "Audio", texto: "Escucha una frase en inglés y elige lo que entendiste." },
+  { id: "opcion", nombre: "Opción múltiple", texto: "Elige la respuesta correcta y lee por qué las otras no lo son." },
+  { id: "completar", nombre: "Completar", texto: "Escribe la palabra que falta. Sin pistas visibles, como en un examen." },
+  { id: "ordenar", nombre: "Ordenar frase", texto: "Arma la oración tocando las palabras en el orden correcto." },
+  { id: "audio", nombre: "Audio", texto: "Escucha una frase en inglés y elige lo que entendiste." },
 ] as const;
 
 const GRADOS = Array.from({ length: 11 }, (_, i) => i + 1);
@@ -41,6 +41,51 @@ function Revelar({ children, className = "" }: { children: ReactNode; className?
   );
 }
 
+type Panel = { fondo: string; contenido: ReactNode };
+
+function Deslizante({ paneles }: { paneles: Panel[] }) {
+  const reducir = useReducedMotion();
+  const [ancho, setAncho] = useState(false);
+  const ref = useRef<HTMLDivElement>(null);
+  const n = paneles.length;
+  const { scrollYProgress } = useScroll({ target: ref, offset: ["start start", "end end"] });
+  const x = useTransform(scrollYProgress, [0, 1], ["0%", `-${((n - 1) * 100) / n}%`]);
+
+  useEffect(() => {
+    const mq = window.matchMedia("(min-width: 1024px)");
+    const al = () => setAncho(mq.matches);
+    al();
+    mq.addEventListener("change", al);
+    return () => mq.removeEventListener("change", al);
+  }, []);
+
+  const interior = (p: Panel, i: number) => (
+    <div key={i} className={`${p.fondo} flex items-center`} style={ancho && !reducir ? { width: `${100 / n}%` } : undefined}>
+      <div className="mx-auto grid w-full max-w-6xl items-center gap-10 px-6 py-16 lg:grid-cols-2 lg:gap-16 lg:py-0">{p.contenido}</div>
+    </div>
+  );
+
+  if (!ancho || reducir) return <section>{paneles.map(interior)}</section>;
+
+  return (
+    <section ref={ref} style={{ height: `${n * 100}vh` }}>
+      <div className="sticky top-0 h-screen overflow-hidden">
+        <motion.div className="flex h-full" style={{ x, width: `${n * 100}%` }}>
+          {paneles.map(interior)}
+        </motion.div>
+        <div className="absolute inset-x-0 bottom-6 mx-auto h-1 w-40 overflow-hidden rounded-full bg-[#7a1830]/15">
+          <motion.div className="h-full origin-left rounded-full bg-[#7a1830]" style={{ scaleX: scrollYProgress }} />
+        </div>
+      </div>
+    </section>
+  );
+}
+
+function BarraScroll() {
+  const { scrollYProgress } = useScroll();
+  return <motion.div className="fixed inset-x-0 top-0 z-50 h-1 origin-left bg-[#E9B94B]" style={{ scaleX: scrollYProgress }} />;
+}
+
 function Demo({ id, onResultado }: { id: string; onResultado: (ok: boolean) => void }) {
   if (id === "completar") return <Completar onResultado={onResultado} />;
   if (id === "ordenar") return <OrdenarFrase onResultado={onResultado} />;
@@ -53,6 +98,9 @@ export default function Inicio() {
   const [activo, setActivo] = useState<string>("opcion");
   const [aciertos, setAciertos] = useState(0);
   const reducir = useReducedMotion();
+  const heroRef = useRef<HTMLElement>(null);
+  const { scrollYProgress: heroP } = useScroll({ target: heroRef, offset: ["start start", "end start"] });
+  const heroY = useTransform(heroP, [0, 1], [0, reducir ? 0 : -70]);
 
   useEffect(() => {
     supabase.auth.getSession().then(({ data }) => setSesion(!!data.session));
@@ -63,7 +111,8 @@ export default function Inicio() {
 
   return (
     <div className="bg-[#faf7f8] text-duo-ink dark:bg-[#08090D] dark:text-white">
-      <section className="bg-[#3A0611] text-white">
+      <BarraScroll />
+      <section ref={heroRef} className="bg-[#3A0611] text-white">
         <header className="mx-auto flex max-w-6xl items-center justify-between px-6 py-5">
           <div className="flex items-center gap-3">
             <LogoClaret className="h-10 w-10" />
@@ -91,8 +140,8 @@ export default function Inicio() {
             </ElementoEscalonado>
             <ElementoEscalonado>
               <div className="mt-6 flex flex-wrap gap-2 text-sm">
-                {["🎮 Aprende jugando", "💡 Explicación al instante", "🏆 Compite con tu salón"].map((t) => (
-                  <span key={t} className="rounded-full bg-white/10 px-3 py-1.5 text-[#F6E3D0]">{t}</span>
+                {["Aprende jugando", "Explicación al instante", "Compite con tu salón"].map((t) => (
+                  <span key={t} className="flex items-center gap-2 rounded-full bg-white/10 px-3 py-1.5 text-[#F6E3D0]"><span className="h-1.5 w-1.5 rounded-full bg-[#E9B94B]" />{t}</span>
                 ))}
               </div>
               <div className="mt-8 flex flex-wrap gap-3">
@@ -109,6 +158,7 @@ export default function Inicio() {
             </ElementoEscalonado>
           </EntradaEscalonada>
 
+          <motion.div style={{ y: heroY }}>
           <motion.div
             initial={reducir ? false : { opacity: 0, y: 24 }}
             animate={{ opacity: 1, y: 0 }}
@@ -118,6 +168,7 @@ export default function Inicio() {
             <Image src="/mascota-claret-owl.png" alt="" width={120} height={120} className="absolute -top-14 right-6 h-auto w-20 sm:w-24" />
             <p className="mb-4 text-sm font-medium text-duo-muted">¡Pruébalo ahora! Completa la oración</p>
             <OpcionMultiple onResultado={() => {}} />
+          </motion.div>
           </motion.div>
         </div>
       </section>
@@ -162,7 +213,7 @@ export default function Inicio() {
                     transition={{ duration: 0.25, ease: EASE_SALIDA }}
                   />
                 )}
-                <span className="relative block text-lg font-semibold"><span className="mr-2" aria-hidden>{e.icono}</span>{e.nombre}</span>
+                <span className="relative block text-lg font-semibold">{e.nombre}</span>
                 <span className="relative mt-1 block text-sm text-duo-muted dark:text-[#A28E96]">{e.texto}</span>
               </button>
             ))}
@@ -187,70 +238,78 @@ export default function Inicio() {
         </Revelar>
       </section>
 
-      <section className="bg-white dark:bg-white/[0.03]">
-        <div className="mx-auto grid max-w-6xl gap-px px-6 py-20 lg:grid-cols-2 lg:gap-16">
-          <Revelar>
-            <h2 className="titulo-editorial text-2xl font-bold sm:text-3xl">🗺️ Aventura: aprende dentro de una historia</h2>
-            <p className="mt-3 max-w-md text-duo-muted dark:text-[#A28E96]">
-              Cada reto te pide aplicar la gramática para que la historia siga. Si fallas, lo intentas de nuevo sin perder
-              el hilo.
-            </p>
-            <div className="mt-6 rounded-2xl border border-duo-line bg-[#faf7f8] p-5 text-duo-ink">
-              <p className="text-sm text-duo-muted">Capítulo 2: la puerta cerrada</p>
-              <p className="titulo-editorial mt-2 text-lg font-semibold">
-                «If you ______ the key, the door would open.»
-              </p>
-              <div className="mt-4 flex flex-wrap gap-2">
-                {["find", "found", "will find"].map((o) => (
-                  <span key={o} className="rounded-2xl border border-duo-line bg-white px-3 py-2 text-sm font-medium">
-                    {o}
-                  </span>
-                ))}
-              </div>
-            </div>
-          </Revelar>
-
-          <Revelar className="mt-12 lg:mt-0">
-            <h2 className="titulo-editorial text-2xl font-bold sm:text-3xl">🏆 Ranked: compite con tu salón</h2>
-            <p className="mt-3 max-w-md text-duo-muted dark:text-[#A28E96]">
-              Gana puntos en cada partida y sube de rango. La tabla se reinicia por periodos para que todos tengan opción.
-            </p>
-            <ol className="mt-6 grid gap-3 rounded-2xl border border-duo-line bg-[#faf7f8] p-5 text-duo-ink">
-              {RANKING.map(([nombre, pts], i) => (
-                <li key={nombre} className="grid grid-cols-[1.5rem_6.5rem_1fr_2.5rem] items-center gap-3 text-sm">
-                  <span className="font-semibold text-duo-muted">{i + 1}</span>
-                  <span className={nombre === "Tú" ? "font-semibold text-[#7a1830]" : "font-medium"}>{nombre}</span>
-                  <span className="h-2 overflow-hidden rounded-full bg-[#eadde0]">
-                    <motion.span
-                      className={`block h-full rounded-full ${nombre === "Tú" ? "bg-[#D9A075]" : "bg-[#7a1830]"}`}
-                      initial={reducir ? false : { width: 0 }}
-                      whileInView={{ width: `${pts}%` }}
-                      viewport={{ once: true }}
-                      transition={{ duration: 0.8, delay: i * 0.1, ease: EASE_SALIDA }}
-                    />
-                  </span>
-                  <span className="text-right tabular-nums text-duo-muted">{pts}</span>
-                </li>
-              ))}
-            </ol>
-          </Revelar>
-        </div>
-      </section>
-
-      <section className="mx-auto max-w-6xl px-6 pt-20">
-        <Revelar>
-          <div className="grid items-center gap-8 lg:grid-cols-[1.5fr_1fr]">
-            <figure>
-              <Image src="/colegio-entrada.jpg" alt="Entrada del Colegio Claret en Cali" width={1168} height={440} className="w-full rounded-2xl" />
-              <figcaption className="mt-3 text-sm text-duo-muted dark:text-[#A28E96]">Colegio Claret, Cali. Cra 122 #15-21, vía Pance.</figcaption>
-            </figure>
-            <div className="flex items-center gap-6">
-              <Image src="/colegio-escudo.jpg" alt="Escudo del Colegio Claret" width={930} height={1040} className="h-40 w-auto rounded-2xl bg-white p-2" />
-              <p className="titulo-editorial text-2xl font-bold leading-snug">Ciencia y virtud, ahora también en inglés.</p>
-            </div>
-          </div>
-        </Revelar>
-      </section>
+      <Deslizante
+        paneles={[
+          {
+            fondo: "bg-white dark:bg-[#10121a]",
+            contenido: (
+              <>
+                <div>
+                  <h2 className="titulo-editorial text-3xl font-bold sm:text-4xl">Aventura: aprende dentro de una historia</h2>
+                  <p className="mt-4 max-w-md text-duo-muted dark:text-[#A28E96]">
+                    Cada reto te pide aplicar la gramática para que la historia siga. Si fallas, lo intentas de nuevo sin perder el hilo.
+                  </p>
+                </div>
+                <div className="rounded-3xl border border-duo-line bg-[#faf7f8] p-6 text-duo-ink shadow-[0_6px_0_0_#E9B94B]">
+                  <p className="text-sm text-duo-muted">Capítulo 2: la puerta cerrada</p>
+                  <p className="titulo-editorial mt-2 text-xl font-semibold">«If you ______ the key, the door would open.»</p>
+                  <div className="mt-4 flex flex-wrap gap-2">
+                    {["find", "found", "will find"].map((o) => (
+                      <span key={o} className="rounded-2xl border border-duo-line bg-white px-4 py-2.5 text-sm font-medium">{o}</span>
+                    ))}
+                  </div>
+                </div>
+              </>
+            ),
+          },
+          {
+            fondo: "bg-[#f6e9ec] dark:bg-[#1a1015]",
+            contenido: (
+              <>
+                <div>
+                  <h2 className="titulo-editorial text-3xl font-bold sm:text-4xl">Ranked: compite con tu salón</h2>
+                  <p className="mt-4 max-w-md text-duo-muted dark:text-[#A28E96]">
+                    Gana puntos en cada partida y sube de rango. La tabla se reinicia por periodos para que todos tengan opción.
+                  </p>
+                </div>
+                <ol className="grid gap-3 rounded-3xl border border-duo-line bg-white p-6 text-duo-ink shadow-[0_6px_0_0_#E9B94B]">
+                  {RANKING.map(([nombre, pts], i) => (
+                    <li key={nombre} className="grid grid-cols-[1.5rem_6.5rem_1fr_2.5rem] items-center gap-3 text-sm">
+                      <span className="font-semibold text-duo-muted">{i + 1}</span>
+                      <span className={nombre === "Tú" ? "font-semibold text-[#7a1830]" : "font-medium"}>{nombre}</span>
+                      <span className="h-2.5 overflow-hidden rounded-full bg-[#eadde0]">
+                        <motion.span
+                          className={`block h-full rounded-full ${nombre === "Tú" ? "bg-[#D9A075]" : "bg-[#7a1830]"}`}
+                          initial={reducir ? false : { width: 0 }}
+                          whileInView={{ width: `${pts}%` }}
+                          viewport={{ once: true }}
+                          transition={{ duration: 0.8, delay: i * 0.1, ease: EASE_SALIDA }}
+                        />
+                      </span>
+                      <span className="text-right tabular-nums text-duo-muted">{pts}</span>
+                    </li>
+                  ))}
+                </ol>
+              </>
+            ),
+          },
+          {
+            fondo: "bg-[#faf7f8] dark:bg-[#08090D]",
+            contenido: (
+              <>
+                <figure>
+                  <Image src="/colegio-entrada.jpg" alt="Entrada del Colegio Claret en Cali" width={1168} height={440} className="w-full rounded-3xl" />
+                  <figcaption className="mt-3 text-sm text-duo-muted dark:text-[#A28E96]">Colegio Claret, Cali. Cra 122 #15-21, vía Pance.</figcaption>
+                </figure>
+                <div className="flex items-center gap-6">
+                  <Image src="/colegio-escudo.jpg" alt="Escudo del Colegio Claret" width={930} height={1040} className="h-40 w-auto rounded-2xl bg-white p-2" />
+                  <p className="titulo-editorial text-2xl font-bold leading-snug sm:text-3xl">Ciencia y virtud, ahora también en inglés.</p>
+                </div>
+              </>
+            ),
+          },
+        ]}
+      />
 
       <section className="mx-auto max-w-6xl px-6 py-20">
         <div className="grid gap-10 lg:grid-cols-[0.8fr_1.2fr]">
@@ -260,9 +319,9 @@ export default function Inicio() {
           <EntradaEscalonada alHacerScroll>
             <dl className="divide-y divide-duo-line dark:divide-white/10">
               {[
-                ["🪜 Ruta por etapas", "Avanza por secciones de gramática y desbloquea la siguiente etapa. Si ya dominas una, presenta el examen de salto."],
-                ["🎒 Práctica libre", "Elige el tema que quieres reforzar y practica sin presión ni calificación."],
-                ["🍎 Panel docente", "Crea salones, genera códigos de acceso y sigue el progreso de cada estudiante."],
+                ["Ruta por etapas", "Avanza por secciones de gramática y desbloquea la siguiente etapa. Si ya dominas una, presenta el examen de salto."],
+                ["Práctica libre", "Elige el tema que quieres reforzar y practica sin presión ni calificación."],
+                ["Panel docente", "Crea salones, genera códigos de acceso y sigue el progreso de cada estudiante."],
               ].map(([t, d]) => (
                 <ElementoEscalonado key={t}>
                   <div className="grid gap-1 py-5 sm:grid-cols-[10rem_1fr] sm:gap-6">
