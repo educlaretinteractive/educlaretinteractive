@@ -185,7 +185,7 @@ export default function Inicio() {
           >
             <Image src="/mascota-claret-owl.png" alt="" width={120} height={120} className="absolute -top-14 right-6 h-auto w-20 sm:w-24" />
             <p className="mb-4 text-sm font-medium text-duo-muted">¡Pruébalo ahora! Completa la oración</p>
-            <OpcionMultiple onResultado={() => {}} />
+            <OpcionMultiple inicio onResultado={() => {}} />
           </motion.div>
           </motion.div>
         </div>

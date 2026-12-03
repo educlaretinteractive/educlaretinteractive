@@ -37,8 +37,12 @@ function clase(estado: "libre" | "ok" | "mal") {
   }`;
 }
 
-export function OpcionMultiple({ onResultado }: Props) {
-  const ops = [
+export function OpcionMultiple({ onResultado, inicio }: Props & { inicio?: boolean }) {
+  const ops = inicio ? [
+    { t: "play", ok: false, n: "Con «my brother» (tercera persona) el verbo lleva -s." },
+    { t: "plays", ok: true, n: "Correcto. Presente simple, tercera persona: plays." },
+    { t: "playing", ok: false, n: "«playing» necesita un auxiliar como «is»." },
+  ] : [
     { t: "have", ok: false, n: "«have» es presente. Con «would» en la segunda parte, la condición va en pasado." },
     { t: "had", ok: true, n: "Correcto. Segundo condicional: If + pasado simple, would + verbo." },
     { t: "would have", ok: false, n: "«would» solo va en el resultado, no después de «if»." },
@@ -48,11 +52,11 @@ export function OpcionMultiple({ onResultado }: Props) {
   return (
     <div>
       <p className="titulo-editorial text-2xl font-semibold leading-snug">
-        If I{" "}
+        {inicio ? "My brother" : "If I"}{" "}
         <span className="inline-block min-w-16 border-b-2 border-[#7a1830] px-1 text-center text-[#7a1830]">
           {sel ? sel.t : " "}
         </span>{" "}
-        more time, I would travel more.
+        {inicio ? "football every Saturday." : "more time, I would travel more."}
       </p>
       <div className="mt-5 grid gap-2">
         {ops.map((o, k) => (
@@ -261,9 +265,9 @@ export function Audio({ onResultado }: Props) {
 export function Aventura() {
   const [i, setI] = useState<number | null>(null);
   const ops = [
-    { t: "find", ok: false, n: "«will find» y «find» no encajan: con «would» la condición va en pasado simple." },
-    { t: "found", ok: true, n: "Correcto. Segundo condicional: If + pasado simple, would + verbo. La puerta se abre." },
-    { t: "will find", ok: false, n: "«will» va en el primer condicional. Aquí el resultado usa «would»." },
+    { t: "find", ok: true, n: "Correcto. Primer condicional: If + presente, will + verbo. La puerta se abre." },
+    { t: "found", ok: false, n: "«found» es pasado: aquí la puerta aún puede abrirse, así que usamos presente." },
+    { t: "will find", ok: false, n: "«will» va en el resultado, no después de «if»." },
   ];
   const abierta = i !== null && ops[i].ok;
   return (
@@ -286,7 +290,7 @@ export function Aventura() {
         <span className="inline-block min-w-16 border-b-2 border-[#7a1830] px-1 text-center text-[#7a1830]">
           {i === null ? " " : ops[i].t}
         </span>{" "}
-        the key, the door would open.»
+        the key, the door will open.»
       </p>
       <div className="mt-4 flex flex-wrap gap-2">
         {ops.map((o, k) => (
