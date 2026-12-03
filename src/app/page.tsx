@@ -413,6 +413,7 @@ export default function Inicio() {
         <p className="mt-2">
           ¿Eres docente? <Link href="/login" className="font-bold text-[#B3122F] underline underline-offset-2">Entra al panel</Link> para crear salones y seguir el progreso.
         </p>
+        <p className="mt-2"><Link href="/terminos" className="font-bold underline underline-offset-2">Términos y condiciones</Link></p>
       </footer>
     </div>
   );

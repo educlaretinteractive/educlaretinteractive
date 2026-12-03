@@ -433,6 +433,13 @@ export default function Login() {
               </div>
             )}
 
+            {modo !== "login" && (
+              <p className="text-center text-xs text-[var(--texto-suave,#777)]">
+                Al crear tu cuenta aceptas los{" "}
+                <a href="/terminos" target="_blank" rel="noreferrer" className="font-bold underline">términos y condiciones</a>.
+              </p>
+            )}
+
             <Boton type="submit" disabled={enviando} className="w-full py-3.5 text-sm">
               {enviando ? "Un momento…" : modo === "login" ? "Entrar" : "Crear cuenta"}
             </Boton>
