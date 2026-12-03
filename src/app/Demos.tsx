@@ -257,3 +257,99 @@ export function Audio({ onResultado }: Props) {
     </div>
   );
 }
+
+export function Aventura() {
+  const [i, setI] = useState<number | null>(null);
+  const ops = [
+    { t: "find", ok: false, n: "«will find» y «find» no encajan: con «would» la condición va en pasado simple." },
+    { t: "found", ok: true, n: "Correcto. Segundo condicional: If + pasado simple, would + verbo. La puerta se abre." },
+    { t: "will find", ok: false, n: "«will» va en el primer condicional. Aquí el resultado usa «would»." },
+  ];
+  const abierta = i !== null && ops[i].ok;
+  return (
+    <div className="rounded-3xl border border-duo-line bg-[#faf7f8] p-6 text-duo-ink shadow-[0_6px_0_0_#E9B94B]">
+      <div className="flex items-center justify-between gap-4">
+        <p className="text-sm text-duo-muted">Capítulo 2: la puerta cerrada</p>
+        <svg viewBox="0 0 48 56" className="h-14 w-12 shrink-0" aria-hidden>
+          <rect x="4" y="4" width="40" height="50" rx="3" fill={abierta ? "#E9B94B" : "#eadde0"} />
+          <motion.rect
+            x="4" y="4" width="40" height="50" rx="3" fill="#7a1830"
+            style={{ originX: 0 }}
+            animate={{ scaleX: abierta ? 0.18 : 1 }}
+            transition={{ duration: 0.6, ease: EASE_SALIDA }}
+          />
+          <motion.circle cx="37" cy="30" r="2" fill="#E9B94B" animate={{ opacity: abierta ? 0 : 1 }} />
+        </svg>
+      </div>
+      <p className="titulo-editorial mt-2 text-xl font-semibold">
+        «If you{" "}
+        <span className="inline-block min-w-16 border-b-2 border-[#7a1830] px-1 text-center text-[#7a1830]">
+          {i === null ? " " : ops[i].t}
+        </span>{" "}
+        the key, the door would open.»
+      </p>
+      <div className="mt-4 flex flex-wrap gap-2">
+        {ops.map((o, k) => (
+          <motion.button
+            key={o.t}
+            type="button"
+            whileTap={{ scale: 0.96 }}
+            onClick={() => setI(k)}
+            className={`${clase(i === k ? (o.ok ? "ok" : "mal") : "libre")} px-5 py-2.5 text-sm`}
+          >
+            {o.t}
+          </motion.button>
+        ))}
+      </div>
+      <Nota ok={i === null ? null : ops[i].ok} texto={i === null ? "Toca la palabra que completa la frase." : ops[i].n} />
+    </div>
+  );
+}
+
+export function RankedDemo() {
+  const reducir = useReducedMotion();
+  const [lista, setLista] = useState<[string, number][]>([
+    ["Valentina R.", 92], ["Santiago M.", 81], ["Camila P.", 74], ["Tú", 58],
+  ]);
+  const ordenada = [...lista].sort((a, b) => b[1] - a[1]);
+  const puesto = ordenada.findIndex(([n]) => n === "Tú") + 1;
+  const jugar = () => setLista((l) => l.map(([n, p]) => (n === "Tú" ? [n, Math.min(100, p + 9)] : [n, p])));
+  return (
+    <div className="rounded-3xl border border-duo-line bg-white p-6 text-duo-ink shadow-[0_6px_0_0_#E9B94B]">
+      <ol className="grid gap-3">
+        {ordenada.map(([nombre, pts], i) => (
+          <motion.li
+            layout={!reducir}
+            transition={{ duration: 0.4, ease: EASE_SALIDA }}
+            key={nombre}
+            className="grid grid-cols-[1.5rem_6.5rem_1fr_2.5rem] items-center gap-3 text-sm"
+          >
+            <span className="font-semibold text-duo-muted">{i + 1}</span>
+            <span className={nombre === "Tú" ? "font-semibold text-[#7a1830]" : "font-medium"}>{nombre}</span>
+            <span className="h-2.5 overflow-hidden rounded-full bg-[#eadde0]">
+              <motion.span
+                className={`block h-full rounded-full ${nombre === "Tú" ? "bg-[#D9A075]" : "bg-[#7a1830]"}`}
+                initial={reducir ? false : { width: 0 }}
+                animate={{ width: `${pts}%` }}
+                transition={{ duration: 0.6, ease: EASE_SALIDA }}
+              />
+            </span>
+            <span className="text-right tabular-nums text-duo-muted">{pts}</span>
+          </motion.li>
+        ))}
+      </ol>
+      <div className="mt-5 flex items-center gap-4">
+        <motion.button
+          type="button"
+          whileTap={{ scale: 0.96 }}
+          onClick={jugar}
+          disabled={lista.find(([n]) => n === "Tú")![1] >= 100}
+          className="rounded-2xl bg-[#7a1830] px-5 py-3 text-sm font-semibold text-white hover:bg-[#8f1d38] disabled:opacity-50"
+        >
+          Jugar una ronda
+        </motion.button>
+        <p className="text-sm text-duo-muted" aria-live="polite">Vas en el puesto {puesto}.</p>
+      </div>
+    </div>
+  );
+}

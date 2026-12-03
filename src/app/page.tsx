@@ -8,7 +8,7 @@ import { AnimatePresence, motion, useReducedMotion, useScroll, useTransform, typ
 import { supabase } from "@/lib/supabase";
 import { EASE_SALIDA } from "@/components/motion/movimiento";
 import { EntradaEscalonada, ElementoEscalonado } from "@/components/motion/EntradaEscalonada";
-import { Audio, Completar, OpcionMultiple, OrdenarFrase } from "./Demos";
+import { Audio, Aventura, Completar, RankedDemo, OpcionMultiple, OrdenarFrase } from "./Demos";
 
 const EJERCICIOS = [
   { id: "opcion", nombre: "Opción múltiple", texto: "Elige la respuesta correcta y lee por qué las otras no lo son." },
@@ -18,13 +18,6 @@ const EJERCICIOS = [
 ] as const;
 
 const GRADOS = Array.from({ length: 11 }, (_, i) => i + 1);
-
-const RANKING = [
-  ["Valentina R.", 92],
-  ["Santiago M.", 81],
-  ["Camila P.", 74],
-  ["Tú", 58],
-] as const;
 
 function Revelar({ children, className = "" }: { children: ReactNode; className?: string }) {
   const reducir = useReducedMotion();
@@ -275,15 +268,7 @@ export default function Inicio() {
                     Cada reto te pide aplicar la gramática para que la historia siga. Si fallas, lo intentas de nuevo sin perder el hilo.
                   </p>
                 </div>
-                <div className="rounded-3xl border border-duo-line bg-[#faf7f8] p-6 text-duo-ink shadow-[0_6px_0_0_#E9B94B]">
-                  <p className="text-sm text-duo-muted">Capítulo 2: la puerta cerrada</p>
-                  <p className="titulo-editorial mt-2 text-xl font-semibold">«If you ______ the key, the door would open.»</p>
-                  <div className="mt-4 flex flex-wrap gap-2">
-                    {["find", "found", "will find"].map((o) => (
-                      <span key={o} className="rounded-2xl border border-duo-line bg-white px-4 py-2.5 text-sm font-medium">{o}</span>
-                    ))}
-                  </div>
-                </div>
+                <Aventura />
               </>
             ),
           },
@@ -297,24 +282,7 @@ export default function Inicio() {
                     Gana puntos en cada partida y sube de rango. La tabla se reinicia por periodos para que todos tengan opción.
                   </p>
                 </div>
-                <ol className="grid gap-3 rounded-3xl border border-duo-line bg-white p-6 text-duo-ink shadow-[0_6px_0_0_#E9B94B]">
-                  {RANKING.map(([nombre, pts], i) => (
-                    <li key={nombre} className="grid grid-cols-[1.5rem_6.5rem_1fr_2.5rem] items-center gap-3 text-sm">
-                      <span className="font-semibold text-duo-muted">{i + 1}</span>
-                      <span className={nombre === "Tú" ? "font-semibold text-[#7a1830]" : "font-medium"}>{nombre}</span>
-                      <span className="h-2.5 overflow-hidden rounded-full bg-[#eadde0]">
-                        <motion.span
-                          className={`block h-full rounded-full ${nombre === "Tú" ? "bg-[#D9A075]" : "bg-[#7a1830]"}`}
-                          initial={reducir ? false : { width: 0 }}
-                          whileInView={{ width: `${pts}%` }}
-                          viewport={{ once: true }}
-                          transition={{ duration: 0.8, delay: i * 0.1, ease: EASE_SALIDA }}
-                        />
-                      </span>
-                      <span className="text-right tabular-nums text-duo-muted">{pts}</span>
-                    </li>
-                  ))}
-                </ol>
+                <RankedDemo />
               </>
             ),
           },
