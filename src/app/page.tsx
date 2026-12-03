@@ -187,11 +187,6 @@ export default function Inicio() {
               </p>
             </ElementoEscalonado>
             <ElementoEscalonado>
-              <div className="mt-6 flex flex-wrap gap-2 text-sm">
-                {["Aprende jugando", "Explicación al instante", "Compite con tu salón"].map((t) => (
-                  <span key={t} className="flex items-center gap-2 rounded-full bg-white/10 px-3 py-1.5 text-[#F6E3D0]"><span className="h-1.5 w-1.5 rounded-full bg-[#E9B94B]" />{t}</span>
-                ))}
-              </div>
               <div className="mt-8 flex flex-wrap gap-3">
                 <Link href={destino} className="rounded-full bg-[#E9B94B] px-8 py-4 text-base font-bold text-[#2a0710] shadow-[0_4px_0_0_#b8862a] transition hover:-translate-y-0.5 hover:bg-[#f1c660] active:translate-y-0.5 active:shadow-none">
                   {sesion ? "Continuar mi ruta" : "Crear cuenta"}
