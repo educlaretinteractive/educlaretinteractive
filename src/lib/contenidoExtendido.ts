@@ -1,0 +1,2213 @@
+import type { VocabularioItem } from "./rutaDuolingoClaret";
+
+export const TOTAL_SECCIONES_POR_ETAPA = 50;
+export const EJERCICIOS_POR_SECCION = 16;
+
+export type TipoEjercicioExtendido = "opcion_multiple" | "escribir" | "escuchar" | "hablar";
+
+export interface EjercicioExtendido {
+  id: string;
+  tipo: TipoEjercicioExtendido;
+  enunciado: string;
+  contexto?: string;
+  audioTexto?: string;
+  respuestaCorrecta: string;
+  opciones?: string[];
+  explicacion: string;
+  saltable: boolean;
+}
+
+export interface SeccionExtendida {
+  id: string;
+  etapaNumero: number;
+  numero: number;
+  titulo: string;
+  tema: string;
+  habilidad: string;
+  nivelIngles: "A1" | "A2" | "B1" | "B2" | "C1";
+  xp: number;
+  vocabulario: VocabularioItem[];
+  ejercicios: EjercicioExtendido[];
+}
+
+const HABILIDADES_POR_TEMA: Record<string, string> = {
+  // Etapa 1
+  Saludos: "Saying hello",
+  Presentaciones: "Introducing yourself",
+  "Edad y origen": "Age and origin",
+  "Objetos del aula": "Classroom objects",
+  "Cortesía básica": "Basic politeness",
+  "Números y colores": "Numbers and colors",
+  "Verbo to be": "Using to be",
+  "Rutinas de saludo": "Daily greetings",
+  "Datos personales": "Personal details",
+  "Expresiones útiles": "Useful expressions",
+  // Etapa 2
+  "En la cafetería": "Ordering at a café",
+  "Precios y dinero": "Prices and money",
+  "Comidas y bebidas": "Food and drinks",
+  "Números y cantidades": "Numbers and amounts",
+  "Compras simples": "Simple shopping",
+  "Cortesía en la tienda": "Shopping politely",
+  "How much": "Asking how much",
+  "Pedidos y opciones": "Making an order",
+  "Sustantivos y artículos": "Nouns and articles",
+  "Situaciones cotidianas": "Everyday situations",
+  // Etapa 3
+  "Lugares de la ciudad": "City places",
+  "Dar indicaciones": "Giving directions",
+  "Transporte urbano": "Public transport",
+  "Preposiciones de lugar": "Prepositions of place",
+  "Pedir ayuda": "Asking for help",
+  "Distancias y tiempo": "Distance and time",
+  "En la estación": "At the station",
+  "Verbos de movimiento": "Movement verbs",
+  "Preguntas con where y how": "Where and how questions",
+  "Situaciones en la calle": "Street situations",
+  // Etapa 4
+  "Rutinas diarias": "Daily routines",
+  Frecuencia: "Frequency adverbs",
+  "Horario escolar": "School schedule",
+  "Planes con amigos": "Making plans",
+  "Tercera persona singular": "Third person singular",
+  "Presente simple": "Present simple",
+  "Días y horas": "Days and times",
+  "Actividades de estudio": "Study activities",
+  "Hábitos saludables": "Healthy habits",
+  "Organizar la semana": "Planning your week",
+  // Etapa 5
+  "Cambios y devoluciones": "Returns and exchanges",
+  "Recibos y garantía": "Receipts and warranties",
+  "Quejas educadas": "Polite complaints",
+  "Disculpas y explicaciones": "Apologies and explanations",
+  "Resolver problemas": "Solving problems",
+  "Compras online": "Shopping online",
+  "Tallas y medidas": "Sizes and measurements",
+  "Servicio al cliente": "Customer service",
+  "Lenguaje de reclamación": "Making a claim",
+  "Cortesía y firmeza": "Polite but firm",
+  // Etapa 6
+  "Opiniones personales": "Sharing opinions",
+  Preferencias: "Expressing preferences",
+  Contrastes: "Contrasting ideas",
+  "Experiencias pasadas": "Past experiences",
+  Comparaciones: "Making comparisons",
+  "Acuerdos y desacuerdos": "Agreeing and disagreeing",
+  Argumentos: "Giving arguments",
+  "Experiencias compartidas": "Shared experiences",
+  "Comparativas cotidianas": "Everyday comparisons",
+  "Registro y tono": "Register and tone",
+  // Etapa 7
+  Condiciones: "Conditionals",
+  Hipótesis: "Hypothetical situations",
+  Persuasión: "Persuading someone",
+  "Matices de cortesía": "Polite nuance",
+  "Falsos amigos": "False friends",
+  "Conectores avanzados": "Advanced connectors",
+  Concesiones: "Concessions",
+  "Crítica constructiva": "Constructive criticism",
+  Negociación: "Negotiating",
+  "Precisión léxica": "Lexical precision",
+  // Etapa 8
+  "Expresiones idiomáticas": "Idioms",
+  "Colocaciones avanzadas": "Advanced collocations",
+  "Ironía y doble sentido": "Irony and nuance",
+  Subestimación: "Understatement",
+  "Matices pragmáticos": "Pragmatic nuance",
+  "Registro formal": "Formal register",
+  "Matizar la crítica": "Softening criticism",
+  "Cambio y resiliencia": "Change and resilience",
+  "Dominio conversacional": "Conversation mastery",
+};
+
+type NivelIngles = "A1" | "A2" | "B1" | "B2" | "C1";
+
+interface FamiliaBanco {
+  tema: string;
+  titulos: readonly string[];
+  vocabulario: readonly VocabularioItem[];
+}
+
+interface PatronGramatica {
+  enunciado: string;
+  opciones: readonly string[];
+  respuestaCorrecta: string;
+  explicacion: string;
+}
+
+interface BancoEtapa {
+  nivelIngles: NivelIngles;
+  familias: readonly FamiliaBanco[];
+  patrones: readonly PatronGramatica[];
+}
+
+const BANCOS_ETAPA: readonly BancoEtapa[] = [
+  {
+    nivelIngles: "A1",
+    familias: [
+      {
+        tema: "Saludos",
+        titulos: [
+          "Saludos por la mañana, tarde y noche",
+          "Saludar a un compañero nuevo",
+          "Saludos informales con amigos",
+          "Preguntar cómo está alguien",
+          "Despedirse al final del día",
+        ],
+        vocabulario: [
+          { ingles: "Good morning", espanol: "Buenos días", ejemplo: "Good morning, teacher!" },
+          { ingles: "Good afternoon", espanol: "Buenas tardes", ejemplo: "Good afternoon, everyone." },
+          { ingles: "Good evening", espanol: "Buenas noches al llegar", ejemplo: "Good evening, Mr. Smith." },
+          { ingles: "Hello", espanol: "Hola", ejemplo: "Hello, my name is Ana." },
+        ],
+      },
+      {
+        tema: "Presentaciones",
+        titulos: [
+          "Decir tu nombre en inglés",
+          "Presentar a un amigo",
+          "Preguntar el nombre de alguien",
+          "Presentarte en la primera clase",
+          "Responder a una presentación",
+        ],
+        vocabulario: [
+          { ingles: "Nice to meet you", espanol: "Mucho gusto en conocerte", ejemplo: "Hi, I'm Ana. Nice to meet you." },
+          { ingles: "My name is", espanol: "Mi nombre es", ejemplo: "My name is Juan and I'm a student." },
+          { ingles: "This is my friend", espanol: "Este es mi amigo", ejemplo: "This is my friend Luis." },
+          { ingles: "What's your name?", espanol: "¿Cómo te llamas?", ejemplo: "What's your name? — My name is Sara." },
+        ],
+      },
+      {
+        tema: "Edad y origen",
+        titulos: [
+          "Preguntar la edad con to be",
+          "Decir cuántos años tienes",
+          "Preguntar de dónde eres",
+          "Decir tu nacionalidad",
+          "Hablar de tu ciudad de origen",
+        ],
+        vocabulario: [
+          { ingles: "How old are you?", espanol: "¿Cuántos años tienes?", ejemplo: "How old are you? — I'm fifteen." },
+          { ingles: "I'm fifteen years old", espanol: "Tengo quince años", ejemplo: "I'm fifteen years old." },
+          { ingles: "Where are you from?", espanol: "¿De dónde eres?", ejemplo: "Where are you from? — I'm from Bogotá." },
+          { ingles: "I'm from Colombia", espanol: "Soy de Colombia", ejemplo: "I'm from Colombia." },
+        ],
+      },
+      {
+        tema: "Objetos del aula",
+        titulos: [
+          "Nombrar objetos de la clase",
+          "Pedir un lápiz o un libro",
+          "Preguntar qué es algo",
+          "Usar a y an con objetos",
+          "Contar objetos del aula",
+        ],
+        vocabulario: [
+          { ingles: "pencil", espanol: "lápiz", ejemplo: "This is my pencil." },
+          { ingles: "book", espanol: "libro", ejemplo: "The book is on the desk." },
+          { ingles: "desk", espanol: "pupitre", ejemplo: "My desk is near the window." },
+          { ingles: "ruler", espanol: "regla", ejemplo: "I need a ruler for maths." },
+        ],
+      },
+      {
+        tema: "Cortesía básica",
+        titulos: [
+          "Pedir cosas con please",
+          "Dar las gracias y responder",
+          "Pedir permiso en clase",
+          "Disculparse por llegar tarde",
+          "Ofrecer ayuda con un favor",
+        ],
+        vocabulario: [
+          { ingles: "please", espanol: "por favor", ejemplo: "Can I have a pencil, please?" },
+          { ingles: "Thank you", espanol: "Gracias", ejemplo: "Thank you for your help." },
+          { ingles: "You're welcome", espanol: "De nada", ejemplo: "You're welcome, have a nice day." },
+          { ingles: "Excuse me", espanol: "Perdón / Disculpe", ejemplo: "Excuse me, is this seat free?" },
+        ],
+      },
+      {
+        tema: "Números y colores",
+        titulos: [
+          "Números del uno al diez",
+          "Números hasta el cien",
+          "Identificar colores",
+          "Decir la hora en horas enteras",
+          "Contar lápices y libros",
+        ],
+        vocabulario: [
+          { ingles: "seven", espanol: "siete", ejemplo: "There are seven books on the desk." },
+          { ingles: "twenty", espanol: "veinte", ejemplo: "My class has twenty students." },
+          { ingles: "blue", espanol: "azul", ejemplo: "My pencil case is blue." },
+          { ingles: "red", espanol: "rojo", ejemplo: "The red book is mine." },
+        ],
+      },
+      {
+        tema: "Verbo to be",
+        titulos: [
+          "I am, you are, he is",
+          "Negar con am not",
+          "Preguntas con are you",
+          "Contracciones de to be",
+          "To be con sentimientos",
+        ],
+        vocabulario: [
+          { ingles: "I am", espanol: "yo soy / estoy", ejemplo: "I am a student at Claret." },
+          { ingles: "She is", espanol: "ella es / está", ejemplo: "She is my English teacher." },
+          { ingles: "They are", espanol: "ellos son / están", ejemplo: "They are in the classroom." },
+          { ingles: "Are you", espanol: "¿eres / estás?", ejemplo: "Are you ready for class?" },
+        ],
+      },
+      {
+        tema: "Rutinas de saludo",
+        titulos: [
+          "Saludar al llegar al colegio",
+          "Preguntar cómo va el día",
+          "Saludar por teléfono",
+          "Usar hello y hi",
+          "Repetir un saludo con naturalidad",
+        ],
+        vocabulario: [
+          { ingles: "How's it going?", espanol: "¿Cómo va todo?", ejemplo: "Hi, how's it going today?" },
+          { ingles: "Not bad, thanks", espanol: "No está mal, gracias", ejemplo: "Not bad, thanks! And you?" },
+          { ingles: "See you later", espanol: "Hasta luego", ejemplo: "See you later, after lunch." },
+          { ingles: "Take care", espanol: "Cuídate", ejemplo: "Take care on your way home." },
+        ],
+      },
+      {
+        tema: "Datos personales",
+        titulos: [
+          "Deletrear tu nombre",
+          "Dar tu apellido",
+          "Decir dónde vives",
+          "Preguntar por un número de teléfono",
+          "Completar un formulario simple",
+        ],
+        vocabulario: [
+          { ingles: "Spell your name", espanol: "Deletrea tu nombre", ejemplo: "Spell your name, please." },
+          { ingles: "phone number", espanol: "número de teléfono", ejemplo: "My phone number is 555-0134." },
+          { ingles: "address", espanol: "dirección", ejemplo: "Write your address on the form." },
+          { ingles: "last name", espanol: "apellido", ejemplo: "What is your last name?" },
+        ],
+      },
+      {
+        tema: "Expresiones útiles",
+        titulos: [
+          "Nice to meet you en contextos reales",
+          "How's it going? en la rutina diaria",
+          "Take care al despedirte",
+          "Excuse me para llamar la atención",
+          "See you later con amigos",
+        ],
+        vocabulario: [
+          { ingles: "Nice to meet you too", espanol: "Igualmente, mucho gusto", ejemplo: "Nice to meet you too, Juan." },
+          { ingles: "Let's go", espanol: "Vamos", ejemplo: "Let's go to class now." },
+          { ingles: "I'm sorry", espanol: "Lo siento", ejemplo: "I'm sorry, I'm late." },
+          { ingles: "Have a good day", espanol: "Que tengas un buen día", ejemplo: "Have a good day, everyone." },
+        ],
+      },
+    ],
+    patrones: [
+      {
+        enunciado: "Elige la forma correcta: 'I ___ a student.'",
+        opciones: ["am", "is", "are", "have"],
+        respuestaCorrecta: "am",
+        explicacion: "Con el pronombre I se usa am en el presente del verbo to be.",
+      },
+      {
+        enunciado: "Completa la pregunta de origen: 'Where ___ you from?'",
+        opciones: ["are", "is", "do", "have"],
+        respuestaCorrecta: "are",
+        explicacion: "La pregunta estándar es 'Where are you from?' con you + are.",
+      },
+      {
+        enunciado: "How old ___ your sister?",
+        opciones: ["is", "are", "am", "do"],
+        respuestaCorrecta: "is",
+        explicacion: "Your sister es tercera persona singular, por eso se usa is.",
+      },
+      {
+        enunciado: "Elige la frase gramaticalmente correcta:",
+        opciones: ["This is a pencil.", "This is pencil.", "This are a pencil.", "This pencil is a."],
+        respuestaCorrecta: "This is a pencil.",
+        explicacion: "This va con is y el sustantivo singular lleva el artículo a.",
+      },
+      {
+        enunciado: "Completa la expresión: 'Nice ___ meet you.'",
+        opciones: ["to", "for", "at", "of"],
+        respuestaCorrecta: "to",
+        explicacion: "La expresión fija es 'Nice to meet you'.",
+      },
+      {
+        enunciado: "Elige la forma educada de pedir un libro:",
+        opciones: ["Can I have a book, please?", "Give me book.", "I want book now.", "Book, please me."],
+        respuestaCorrecta: "Can I have a book, please?",
+        explicacion: "Can I have ..., please? es la forma natural y cortés de pedir algo.",
+      },
+    ],
+  },
+  {
+    nivelIngles: "A1",
+    familias: [
+      {
+        tema: "En la cafetería",
+        titulos: [
+          "Pedir un café con leche",
+          "Pedir un té o un zumo",
+          "Pedir algo para comer",
+          "Repetir un pedido en la cafetería",
+          "Preguntar por el menú del día",
+        ],
+        vocabulario: [
+          { ingles: "Can I have a coffee?", espanol: "¿Me da un café?", ejemplo: "Can I have a coffee, please?" },
+          { ingles: "a cup of tea", espanol: "una taza de té", ejemplo: "I'd like a cup of tea." },
+          { ingles: "some water", espanol: "un poco de agua", ejemplo: "Can I have some water?" },
+          { ingles: "the menu", espanol: "el menú", ejemplo: "Could I see the menu, please?" },
+        ],
+      },
+      {
+        tema: "Precios y dinero",
+        titulos: [
+          "Preguntar cuánto cuesta",
+          "Preguntar el precio de dos cosas",
+          "Pagar en efectivo",
+          "Pagar con tarjeta",
+          "Recibir el cambio",
+        ],
+        vocabulario: [
+          { ingles: "How much is it?", espanol: "¿Cuánto cuesta?", ejemplo: "Excuse me, how much is it?" },
+          { ingles: "How much are they?", espanol: "¿Cuánto cuestan?", ejemplo: "How much are they altogether?" },
+          { ingles: "Here's your change", espanol: "Aquí tiene su cambio", ejemplo: "Here's your change, thank you." },
+          { ingles: "I'll pay by card", espanol: "Pagaré con tarjeta", ejemplo: "I'll pay by card, please." },
+        ],
+      },
+      {
+        tema: "Comidas y bebidas",
+        titulos: [
+          "Nombrar desayunos comunes",
+          "Pedir un sándwich",
+          "Elegir una bebida fría",
+          "Pedir agua sin gas",
+          "Hablar de comida favorita",
+        ],
+        vocabulario: [
+          { ingles: "a sandwich", espanol: "un sándwich", ejemplo: "I'd like a sandwich, please." },
+          { ingles: "orange juice", espanol: "zumo de naranja", ejemplo: "Orange juice is my favourite drink." },
+          { ingles: "a cup of coffee", espanol: "una taza de café", ejemplo: "A cup of coffee costs two euros." },
+          { ingles: "a piece of cake", espanol: "un trozo de pastel", ejemplo: "Can I have a piece of cake?" },
+        ],
+      },
+      {
+        tema: "Números y cantidades",
+        titulos: [
+          "Números del uno al veinte",
+          "Los números del veinte al cien",
+          "Contar monedas",
+          "Decir la hora de un pedido",
+          "Cantidades: one, two, three",
+        ],
+        vocabulario: [
+          { ingles: "twelve", espanol: "doce", ejemplo: "Twelve euros, please." },
+          { ingles: "thirty", espanol: "treinta", ejemplo: "There are thirty chairs in the café." },
+          { ingles: "two euros", espanol: "dos euros", ejemplo: "It costs two euros." },
+          { ingles: "a hundred", espanol: "cien", ejemplo: "A hundred cents make one euro." },
+        ],
+      },
+      {
+        tema: "Compras simples",
+        titulos: [
+          "Comprar una libreta",
+          "Pedir ayuda a un dependiente",
+          "Elegir entre dos productos",
+          "Decir que no quieres algo",
+          "Llevarse la compra",
+        ],
+        vocabulario: [
+          { ingles: "Can I have this one?", espanol: "¿Me da este?", ejemplo: "Can I have this one, please?" },
+          { ingles: "How much is this notebook?", espanol: "¿Cuánto cuesta esta libreta?", ejemplo: "How much is this notebook?" },
+          { ingles: "I'll take it", espanol: "Me lo llevo", ejemplo: "I'll take it, thank you." },
+          { ingles: "Do you have another colour?", espanol: "¿Tiene otro color?", ejemplo: "Do you have another colour?" },
+        ],
+      },
+      {
+        tema: "Cortesía en la tienda",
+        titulos: [
+          "Saludar al dependiente",
+          "Decir please al pedir",
+          "Dar las gracias por el cambio",
+          "Responder a here you are",
+          "Despedirse de la cajera",
+        ],
+        vocabulario: [
+          { ingles: "Good morning", espanol: "Buenos días", ejemplo: "Good morning, how can I help?" },
+          { ingles: "Thank you very much", espanol: "Muchas gracias", ejemplo: "Thank you very much for the change." },
+          { ingles: "You're welcome", espanol: "De nada", ejemplo: "You're welcome, come again." },
+          { ingles: "Here you are", espanol: "Aquí tienes", ejemplo: "Here you are, your coffee." },
+        ],
+      },
+      {
+        tema: "How much",
+        titulos: [
+          "How much is it?",
+          "How much are these?",
+          "How much for the juice?",
+          "Preguntar el total",
+          "Comparar dos precios",
+        ],
+        vocabulario: [
+          { ingles: "How much is the coffee?", espanol: "¿Cuánto cuesta el café?", ejemplo: "How much is the coffee?" },
+          { ingles: "How much are these apples?", espanol: "¿Cuánto cuestan estas manzanas?", ejemplo: "How much are these apples?" },
+          { ingles: "That's all together", espanol: "Eso es todo en total", ejemplo: "That's all together, eight euros." },
+          { ingles: "It costs three euros", espanol: "Cuesta tres euros", ejemplo: "It costs three euros." },
+        ],
+      },
+      {
+        tema: "Pedidos y opciones",
+        titulos: [
+          "Would you like...?",
+          "Sí, please / No, thanks",
+          "Pedir con y sin azúcar",
+          "Elegir tamaño pequeño o grande",
+          "Añadir algo al pedido",
+        ],
+        vocabulario: [
+          { ingles: "Would you like a drink?", espanol: "¿Quieres una bebida?", ejemplo: "Would you like a drink with your meal?" },
+          { ingles: "Yes, please", espanol: "Sí, por favor", ejemplo: "Yes, please, I'd like some water." },
+          { ingles: "No, thanks", espanol: "No, gracias", ejemplo: "No, thanks, I'm fine." },
+          { ingles: "with sugar", espanol: "con azúcar", ejemplo: "I'd like a coffee with sugar." },
+        ],
+      },
+      {
+        tema: "Sustantivos y artículos",
+        titulos: [
+          "a y an antes de sustantivos",
+          "Plurales regulares: books, coffees",
+          "some y any en pedidos",
+          "This y these en la tienda",
+          "Contar con there is y there are",
+        ],
+        vocabulario: [
+          { ingles: "a bottle of water", espanol: "una botella de agua", ejemplo: "A bottle of water is on the table." },
+          { ingles: "some bread", espanol: "algo de pan", ejemplo: "Can I have some bread, please?" },
+          { ingles: "these cups", espanol: "estas tazas", ejemplo: "These cups are clean." },
+          { ingles: "There is a café", espanol: "Hay una cafetería", ejemplo: "There is a café next to the school." },
+        ],
+      },
+      {
+        tema: "Situaciones cotidianas",
+        titulos: [
+          "Comprar en el quiosco",
+          "Pedir en un puesto de comida",
+          "Preguntar si hay mesa libre",
+          "Pedir la cuenta",
+          "Volver a pedir lo mismo",
+        ],
+        vocabulario: [
+          { ingles: "Can I sit here?", espanol: "¿Puedo sentarme aquí?", ejemplo: "Can I sit here, please?" },
+          { ingles: "The bill, please", espanol: "La cuenta, por favor", ejemplo: "The bill, please." },
+          { ingles: "I'd like the same again", espanol: "Quiero lo mismo otra vez", ejemplo: "I'd like the same again, please." },
+          { ingles: "Is this seat free?", espanol: "¿Está libre este asiento?", ejemplo: "Is this seat free?" },
+        ],
+      },
+    ],
+    patrones: [
+      {
+        enunciado: "How ___ is this juice?",
+        opciones: ["much", "many", "old", "long"],
+        respuestaCorrecta: "much",
+        explicacion: "Para preguntar un precio se usa 'How much'.",
+      },
+      {
+        enunciado: "Completa el pedido: 'Can I ___ a coffee, please?'",
+        opciones: ["have", "has", "having", "had"],
+        respuestaCorrecta: "have",
+        explicacion: "Tras Can I va el verbo en forma base: 'Can I have...?'.",
+      },
+      {
+        enunciado: "How much ___ these two sandwiches?",
+        opciones: ["are", "is", "do", "does"],
+        respuestaCorrecta: "are",
+        explicacion: "These two sandwiches es plural, por eso se usa are.",
+      },
+      {
+        enunciado: "Elige la frase correcta:",
+        opciones: ["I'd like some water, please.", "I like some water please me.", "I'd like water some.", "Please some water I want."],
+        respuestaCorrecta: "I'd like some water, please.",
+        explicacion: "I'd like es la forma cortés de pedir y some va antes del sustantivo.",
+      },
+      {
+        enunciado: "'Here you are.' ¿Qué significa al entregar algo?",
+        opciones: ["Aquí tienes.", "Aquí estoy.", "Hazlo aquí.", "Es tuyo para siempre."],
+        respuestaCorrecta: "Aquí tienes.",
+        explicacion: "Here you are se usa al entregar algo a otra persona.",
+      },
+      {
+        enunciado: "Completa: 'I'll pay ___ card.'",
+        opciones: ["by", "with", "in", "on"],
+        respuestaCorrecta: "by",
+        explicacion: "La colocación estándar es 'pay by card'.",
+      },
+    ],
+  },
+  {
+    nivelIngles: "A2",
+    familias: [
+      {
+        tema: "Lugares de la ciudad",
+        titulos: [
+          "Encontrar la biblioteca",
+          "Buscar la farmacia",
+          "Ir al mercado municipal",
+          "Visitar el museo",
+          "Cerca del parque central",
+        ],
+        vocabulario: [
+          { ingles: "library", espanol: "biblioteca", ejemplo: "The library is open until eight." },
+          { ingles: "pharmacy", espanol: "farmacia", ejemplo: "The pharmacy is on Main Street." },
+          { ingles: "market", espanol: "mercado", ejemplo: "We buy fruit at the market." },
+          { ingles: "museum", espanol: "museo", ejemplo: "The museum is near the park." },
+        ],
+      },
+      {
+        tema: "Dar indicaciones",
+        titulos: [
+          "Seguir derecho dos manzanas",
+          "Girar a la izquierda en la esquina",
+          "Girar a la derecha tras el semáforo",
+          "Cruzar la calle",
+          "Preguntar si está lejos",
+        ],
+        vocabulario: [
+          { ingles: "Go straight ahead", espanol: "Sigue derecho", ejemplo: "Go straight ahead for two blocks." },
+          { ingles: "Turn left", espanol: "Gira a la izquierda", ejemplo: "Turn left at the corner." },
+          { ingles: "Turn right", espanol: "Gira a la derecha", ejemplo: "Turn right after the traffic light." },
+          { ingles: "Cross the street", espanol: "Cruza la calle", ejemplo: "Cross the street carefully." },
+        ],
+      },
+      {
+        tema: "Transporte urbano",
+        titulos: [
+          "Tomar el autobús",
+          "Comprar un billete de metro",
+          "Bajarse en la próxima parada",
+          "Cambiar de línea",
+          "Preguntar cada cuánto pasa",
+        ],
+        vocabulario: [
+          { ingles: "bus stop", espanol: "parada de autobús", ejemplo: "The bus stop is outside the school." },
+          { ingles: "ticket", espanol: "billete", ejemplo: "I need a ticket for the metro." },
+          { ingles: "get off", espanol: "bajarse de un transporte", ejemplo: "I get off at the next stop." },
+          { ingles: "line", espanol: "línea de metro", ejemplo: "Take line two to the centre." },
+        ],
+      },
+      {
+        tema: "Preposiciones de lugar",
+        titulos: [
+          "Next to la panadería",
+          "Across from el parque",
+          "Between dos tiendas",
+          "In front of la estación",
+          "Behind el edificio",
+        ],
+        vocabulario: [
+          { ingles: "next to", espanol: "al lado de", ejemplo: "The bakery is next to the bank." },
+          { ingles: "across from", espanol: "frente a", ejemplo: "The park is across from the station." },
+          { ingles: "between", espanol: "entre", ejemplo: "The shop is between two houses." },
+          { ingles: "in front of", espanol: "delante de", ejemplo: "The car is in front of the hotel." },
+        ],
+      },
+      {
+        tema: "Pedir ayuda",
+        titulos: [
+          "Preguntar por una dirección",
+          "Pedir ayuda a un policía",
+          "No entender una indicación",
+          "Repetir más despacio",
+          "Dar las gracias por la ayuda",
+        ],
+        vocabulario: [
+          { ingles: "Could you help me?", espanol: "¿Podría ayudarme?", ejemplo: "Excuse me, could you help me?" },
+          { ingles: "I'm lost", espanol: "Estoy perdido", ejemplo: "I'm lost, can you help me?" },
+          { ingles: "Say that again, please", espanol: "Diga eso otra vez, por favor", ejemplo: "Say that again, please." },
+          { ingles: "Thanks for your help", espanol: "Gracias por tu ayuda", ejemplo: "Thanks for your help, goodbye." },
+        ],
+      },
+      {
+        tema: "Distancias y tiempo",
+        titulos: [
+          "A cinco minutos a pie",
+          "A dos manzanas de aquí",
+          "Al final de la calle",
+          "¿Cuánto se tarda?",
+          "Muy cerca de aquí",
+        ],
+        vocabulario: [
+          { ingles: "five minutes on foot", espanol: "cinco minutos a pie", ejemplo: "It's five minutes on foot from here." },
+          { ingles: "two blocks away", espanol: "a dos manzanas", ejemplo: "The station is two blocks away." },
+          { ingles: "at the end of the street", espanol: "al final de la calle", ejemplo: "The shop is at the end of the street." },
+          { ingles: "near here", espanol: "cerca de aquí", ejemplo: "Is there a café near here?" },
+        ],
+      },
+      {
+        tema: "En la estación",
+        titulos: [
+          "Comprar un billete sencillo",
+          "Preguntar el andén",
+          "Esperar el tren",
+          "Preguntar la hora del próximo tren",
+          "Perder el autobús",
+        ],
+        vocabulario: [
+          { ingles: "single ticket", espanol: "billete sencillo", ejemplo: "I'd like a single ticket, please." },
+          { ingles: "platform", espanol: "andén", ejemplo: "The train leaves from platform three." },
+          { ingles: "wait for the train", espanol: "esperar el tren", ejemplo: "We wait for the train every morning." },
+          { ingles: "next train", espanol: "próximo tren", ejemplo: "When is the next train to the centre?" },
+        ],
+      },
+      {
+        tema: "Verbos de movimiento",
+        titulos: [
+          "Go straight ahead",
+          "Turn left y turn right",
+          "Walk past the bank",
+          "Get on the bus",
+          "Get off at the stop",
+        ],
+        vocabulario: [
+          { ingles: "get on", espanol: "subirse a un transporte", ejemplo: "Get on the bus at the corner." },
+          { ingles: "walk past", espanol: "pasar caminando por", ejemplo: "Walk past the bank and turn left." },
+          { ingles: "go straight", espanol: "seguir derecho", ejemplo: "Go straight until the traffic light." },
+          { ingles: "take the bus", espanol: "tomar el autobús", ejemplo: "I take the bus to school." },
+        ],
+      },
+      {
+        tema: "Preguntas con where y how",
+        titulos: [
+          "Where is the station?",
+          "How do I get to the museum?",
+          "Is there a bank near here?",
+          "Which bus goes downtown?",
+          "How far is it?",
+        ],
+        vocabulario: [
+          { ingles: "Where is the station?", espanol: "¿Dónde está la estación?", ejemplo: "Excuse me, where is the station?" },
+          { ingles: "How do I get there?", espanol: "¿Cómo llego allí?", ejemplo: "How do I get there from here?" },
+          { ingles: "Is there a bank near here?", espanol: "¿Hay un banco cerca de aquí?", ejemplo: "Is there a bank near here?" },
+          { ingles: "How far is it?", espanol: "¿Qué tan lejos está?", ejemplo: "How far is it to the museum?" },
+        ],
+      },
+      {
+        tema: "Situaciones en la calle",
+        titulos: [
+          "Preguntar por un baño público",
+          "Buscar una parada de taxi",
+          "Cruzar con cuidado",
+          "Preguntar por una calle concreta",
+          "Perderse en el centro",
+        ],
+        vocabulario: [
+          { ingles: "public restroom", espanol: "baño público", ejemplo: "Where is the public restroom?" },
+          { ingles: "taxi stand", espanol: "parada de taxis", ejemplo: "The taxi stand is outside the hotel." },
+          { ingles: "cross carefully", espanol: "cruzar con cuidado", ejemplo: "Cross carefully at the traffic light." },
+          { ingles: "I can't find it", espanol: "No lo encuentro", ejemplo: "I can't find the street on this map." },
+        ],
+      },
+    ],
+    patrones: [
+      {
+        enunciado: "The bakery is ___ the bookstore.",
+        opciones: ["next to", "since", "ago", "during"],
+        respuestaCorrecta: "next to",
+        explicacion: "Next to indica que un lugar está al lado de otro.",
+      },
+      {
+        enunciado: "Go ___ ahead and turn left at the corner.",
+        opciones: ["straight", "street", "strong", "sleep"],
+        respuestaCorrecta: "straight",
+        explicacion: "Go straight ahead significa seguir derecho.",
+      },
+      {
+        enunciado: "The bus reaches the centre. Please ___ at the third stop.",
+        opciones: ["get off", "get up", "get in", "take off"],
+        respuestaCorrecta: "get off",
+        explicacion: "Get off se usa para bajarse de un bus o tren.",
+      },
+      {
+        enunciado: "Elige la pregunta correcta:",
+        opciones: ["How do I get to the museum?", "How I get to the museum?", "How do get to museum?", "How to getting the museum?"],
+        respuestaCorrecta: "How do I get to the museum?",
+        explicacion: "En preguntas con do se mantiene el orden do + sujeto + verbo base.",
+      },
+      {
+        enunciado: "There ___ a pharmacy near here.",
+        opciones: ["is", "are", "have", "has"],
+        respuestaCorrecta: "is",
+        explicacion: "A pharmacy es singular, por eso se usa there is.",
+      },
+      {
+        enunciado: "'It's across from the park.' ¿Qué significa?",
+        opciones: ["Está frente al parque.", "Está al lado del parque.", "Está detrás del parque.", "Está dentro del parque."],
+        respuestaCorrecta: "Está frente al parque.",
+        explicacion: "Across from indica que algo está al otro lado, frente a otra cosa.",
+      },
+    ],
+  },
+  {
+    nivelIngles: "A2",
+    familias: [
+      {
+        tema: "Rutinas diarias",
+        titulos: [
+          "Despertarse temprano",
+          "Desayunar antes de clase",
+          "Ir al colegio en autobús",
+          "Estudiar por la tarde",
+          "Acostarse a las diez",
+        ],
+        vocabulario: [
+          { ingles: "wake up", espanol: "despertarse", ejemplo: "I wake up at six every day." },
+          { ingles: "have breakfast", espanol: "desayunar", ejemplo: "I have breakfast before school." },
+          { ingles: "go to school", espanol: "ir al colegio", ejemplo: "We go to school by bus." },
+          { ingles: "go to bed", espanol: "acostarse", ejemplo: "I go to bed at ten." },
+        ],
+      },
+      {
+        tema: "Frecuencia",
+        titulos: [
+          "Siempre y normalmente",
+          "A veces y rara vez",
+          "Nunca hacer algo",
+          "Adverbios con el verbo to be",
+          "Preguntas sobre frecuencia",
+        ],
+        vocabulario: [
+          { ingles: "usually", espanol: "normalmente", ejemplo: "I usually study after school." },
+          { ingles: "sometimes", espanol: "a veces", ejemplo: "Sometimes I walk to school." },
+          { ingles: "never", espanol: "nunca", ejemplo: "He never misses class." },
+          { ingles: "hardly ever", espanol: "casi nunca", ejemplo: "She hardly ever watches TV." },
+        ],
+      },
+      {
+        tema: "Horario escolar",
+        titulos: [
+          "La primera clase a las ocho",
+          "Recreo entre clases",
+          "Clase de inglés los lunes",
+          "Terminar la jornada a las tres",
+          "Tareas para el fin de semana",
+        ],
+        vocabulario: [
+          { ingles: "first period", espanol: "primera clase", ejemplo: "The first period starts at eight." },
+          { ingles: "break time", espanol: "recreo", ejemplo: "We talk during break time." },
+          { ingles: "timetable", espanol: "horario", ejemplo: "My timetable changes every term." },
+          { ingles: "homework", espanol: "tarea", ejemplo: "We do our homework at home." },
+        ],
+      },
+      {
+        tema: "Planes con amigos",
+        titulos: [
+          "Quedar después de clase",
+          "Ir al parque el sábado",
+          "Ver una película juntos",
+          "Cancelar un plan",
+          "Confirmar la hora de encuentro",
+        ],
+        vocabulario: [
+          { ingles: "hang out", espanol: "pasar el rato", ejemplo: "Let's hang out after class." },
+          { ingles: "meet at the gate", espanol: "quedar en la puerta", ejemplo: "We meet at the gate at four." },
+          { ingles: "catch a movie", espanol: "ver una película", ejemplo: "Let's catch a movie on Saturday." },
+          { ingles: "call off", espanol: "cancelar", ejemplo: "Let's call off the plan because of rain." },
+        ],
+      },
+      {
+        tema: "Tercera persona singular",
+        titulos: [
+          "She works every day",
+          "He studies English",
+          "My brother plays football",
+          "Does she like maths?",
+          "Verbos que terminan en -es",
+        ],
+        vocabulario: [
+          { ingles: "She studies", espanol: "Ella estudia", ejemplo: "She studies English every evening." },
+          { ingles: "He plays", espanol: "Él juega", ejemplo: "He plays football on Fridays." },
+          { ingles: "Does she work?", espanol: "¿Ella trabaja?", ejemplo: "Does she work on Saturdays?" },
+          { ingles: "goes", espanol: "va", ejemplo: "My sister goes to dance class." },
+        ],
+      },
+      {
+        tema: "Presente simple",
+        titulos: [
+          "I live near the school",
+          "We study together",
+          "They walk to class",
+          "Negativas con don't",
+          "Preguntas con do y does",
+        ],
+        vocabulario: [
+          { ingles: "I live", espanol: "Yo vivo", ejemplo: "I live near the school." },
+          { ingles: "We study", espanol: "Estudiamos", ejemplo: "We study together in the library." },
+          { ingles: "They don't walk", espanol: "Ellos no caminan", ejemplo: "They don't walk to school." },
+          { ingles: "Do you like", espanol: "¿Te gusta?", ejemplo: "Do you like maths?" },
+        ],
+      },
+      {
+        tema: "Días y horas",
+        titulos: [
+          "Los días de la semana",
+          "La hora en punto",
+          "Y cuarto y media hora",
+          "Por la mañana y por la tarde",
+          "El fin de semana",
+        ],
+        vocabulario: [
+          { ingles: "Monday", espanol: "lunes", ejemplo: "We have English on Monday." },
+          { ingles: "half past eight", espanol: "las ocho y media", ejemplo: "The bus arrives at half past eight." },
+          { ingles: "a quarter past five", espanol: "las cinco y cuarto", ejemplo: "I get home at a quarter past five." },
+          { ingles: "on Sunday", espanol: "el domingo", ejemplo: "We visit my grandparents on Sunday." },
+        ],
+      },
+      {
+        tema: "Actividades de estudio",
+        titulos: [
+          "Tomar apuntes",
+          "Leer un capítulo",
+          "Hacer ejercicios de inglés",
+          "Repasar vocabulario",
+          "Entregar la tarea",
+        ],
+        vocabulario: [
+          { ingles: "take notes", espanol: "tomar apuntes", ejemplo: "I take notes in every class." },
+          { ingles: "read a chapter", espanol: "leer un capítulo", ejemplo: "We read a chapter of the book." },
+          { ingles: "review vocabulary", espanol: "repasar vocabulario", ejemplo: "I review vocabulary before the quiz." },
+          { ingles: "hand in", espanol: "entregar una tarea", ejemplo: "Please hand in your homework on Friday." },
+        ],
+      },
+      {
+        tema: "Hábitos saludables",
+        titulos: [
+          "Hacer ejercicio por la mañana",
+          "Comer fruta a media mañana",
+          "Dormir ocho horas",
+          "Caminar después de comer",
+          "Beber agua durante el día",
+        ],
+        vocabulario: [
+          { ingles: "do exercise", espanol: "hacer ejercicio", ejemplo: "I do exercise before breakfast." },
+          { ingles: "eat fruit", espanol: "comer fruta", ejemplo: "I eat fruit at break time." },
+          { ingles: "sleep eight hours", espanol: "dormir ocho horas", ejemplo: "I sleep eight hours every night." },
+          { ingles: "drink water", espanol: "beber agua", ejemplo: "We drink water during the day." },
+        ],
+      },
+      {
+        tema: "Organizar la semana",
+        titulos: [
+          "Planear el lunes",
+          "Preparar la mochila la noche antes",
+          "Anotar las tareas",
+          "Elegir un club escolar",
+          "Repasar antes del examen",
+        ],
+        vocabulario: [
+          { ingles: "get the bag ready", espanol: "preparar la mochila", ejemplo: "I get the bag ready at night." },
+          { ingles: "write down", espanol: "anotar", ejemplo: "Write down the homework in your notebook." },
+          { ingles: "join a club", espanol: "unirse a un club", ejemplo: "I want to join the art club." },
+          { ingles: "revise before the test", espanol: "repasar antes del examen", ejemplo: "Revise before the test tomorrow." },
+        ],
+      },
+    ],
+    patrones: [
+      {
+        enunciado: "She ___ her English vocabulary every day.",
+        opciones: ["practices", "practice", "practicing", "are practice"],
+        respuestaCorrecta: "practices",
+        explicacion: "En presente simple, la tercera persona singular lleva -s: practices.",
+      },
+      {
+        enunciado: "I ___ study in the afternoon.",
+        opciones: ["usually", "yesterday", "tomorrow", "now"],
+        respuestaCorrecta: "usually",
+        explicacion: "Usually es un adverbio de frecuencia compatible con el presente simple.",
+      },
+      {
+        enunciado: "___ your brother play football on Fridays?",
+        opciones: ["Does", "Do", "Is", "Has"],
+        respuestaCorrecta: "Does",
+        explicacion: "Con tercera persona singular en preguntas se usa Does + verbo base.",
+      },
+      {
+        enunciado: "He is ___ late for the first period.",
+        opciones: ["often", "oftenly", "much often", "more oftenly"],
+        respuestaCorrecta: "often",
+        explicacion: "El adverbio de frecuencia correcto es often; no existe oftenly.",
+      },
+      {
+        enunciado: "They ___ skip their study sessions.",
+        opciones: ["don't", "doesn't", "aren't", "isn't"],
+        respuestaCorrecta: "don't",
+        explicacion: "Con they y un verbo de acción se usa don't + forma base.",
+      },
+      {
+        enunciado: "Let's ___ out after class on Friday.",
+        opciones: ["hang", "hangs", "hanging", "hanged"],
+        respuestaCorrecta: "hang",
+        explicacion: "Tras Let's va el infinitivo sin to: let's hang out.",
+      },
+    ],
+  },
+  {
+    nivelIngles: "B1",
+    familias: [
+      {
+        tema: "Cambios y devoluciones",
+        titulos: [
+          "Cambiar una talla",
+          "Pedir un reembolso",
+          "Devolver un artículo defectuoso",
+          "Elegir entre cambio y crédito",
+          "Explicar el motivo del cambio",
+        ],
+        vocabulario: [
+          { ingles: "exchange", espanol: "cambiar por otro", ejemplo: "Can I exchange this for a larger size?" },
+          { ingles: "refund", espanol: "reembolso", ejemplo: "I'd like a refund, please." },
+          { ingles: "return", espanol: "devolver", ejemplo: "I want to return this jacket." },
+          { ingles: "store credit", espanol: "crédito de la tienda", ejemplo: "Would you accept store credit instead?" },
+        ],
+      },
+      {
+        tema: "Recibos y garantía",
+        titulos: [
+          "Guardar el recibo",
+          "Mostrar el comprobante de compra",
+          "Preguntar por la garantía",
+          "Reclamar con el recibo perdido",
+          "Revisar la fecha de caducidad",
+        ],
+        vocabulario: [
+          { ingles: "receipt", espanol: "recibo", ejemplo: "Here is the receipt for the purchase." },
+          { ingles: "proof of purchase", espanol: "comprobante de compra", ejemplo: "I have proof of purchase in my bag." },
+          { ingles: "warranty", espanol: "garantía", ejemplo: "The warranty covers this fault." },
+          { ingles: "expiry date", espanol: "fecha de caducidad", ejemplo: "Check the expiry date on the box." },
+        ],
+      },
+      {
+        tema: "Quejas educadas",
+        titulos: [
+          "Quejarse por un servicio lento",
+          "Informar de un producto roto",
+          "Quejarse de un error en el pedido",
+          "Mantener la calma al reclamar",
+          "Escalar el problema al encargado",
+        ],
+        vocabulario: [
+          { ingles: "complaint", espanol: "queja", ejemplo: "I'd like to make a complaint." },
+          { ingles: "faulty", espanol: "defectuoso", ejemplo: "The faulty lamp stopped working." },
+          { ingles: "mix-up", espanol: "confusión / error", ejemplo: "There's been a mix-up with my order." },
+          { ingles: "manager", espanol: "encargado", ejemplo: "Could I speak to the manager, please?" },
+        ],
+      },
+      {
+        tema: "Disculpas y explicaciones",
+        titulos: [
+          "Pedir disculpas por un error",
+          "Explicar un malentendido",
+          "Aceptar una disculpa",
+          "Asumir la responsabilidad",
+          "Ofrecer una solución",
+        ],
+        vocabulario: [
+          { ingles: "I'm sorry", espanol: "Lo siento", ejemplo: "I'm sorry for the confusion." },
+          { ingles: "apologise", espanol: "disculparse", ejemplo: "I apologise for the delay." },
+          { ingles: "misunderstanding", espanol: "malentendido", ejemplo: "It was just a misunderstanding." },
+          { ingles: "my fault", espanol: "culpa mía", ejemplo: "I think it's my fault." },
+        ],
+      },
+      {
+        tema: "Resolver problemas",
+        titulos: [
+          "Encontrar una solución justa",
+          "Negociar un descuento",
+          "Proponer un reemplazo",
+          "Acordar una fecha de entrega",
+          "Seguir el estado de un pedido",
+        ],
+        vocabulario: [
+          { ingles: "sort out", espanol: "resolver un problema", ejemplo: "We'll sort out the problem today." },
+          { ingles: "look into", espanol: "investigar / revisar", ejemplo: "Could you look into this order?" },
+          { ingles: "replacement", espanol: "reemplazo", ejemplo: "They sent a replacement yesterday." },
+          { ingles: "deadline", espanol: "fecha límite", ejemplo: "The new deadline is Friday." },
+        ],
+      },
+      {
+        tema: "Compras online",
+        titulos: [
+          "Recibir un artículo equivocado",
+          "Pedir la devolución del dinero",
+          "Contactar con atención al cliente",
+          "Rastrear un paquete",
+          "Cancelar una compra",
+        ],
+        vocabulario: [
+          { ingles: "wrong item", espanol: "artículo equivocado", ejemplo: "They sent the wrong item again." },
+          { ingles: "track the parcel", espanol: "rastrear el paquete", ejemplo: "I can't track the parcel online." },
+          { ingles: "customer service", espanol: "atención al cliente", ejemplo: "Customer service answered quickly." },
+          { ingles: "cancel the order", espanol: "cancelar el pedido", ejemplo: "I need to cancel the order." },
+        ],
+      },
+      {
+        tema: "Tallas y medidas",
+        titulos: [
+          "Probarse una prenda",
+          "Pedir una talla más grande",
+          "Explicar que algo aprieta",
+          "Cambiar de color",
+          "Medir antes de comprar",
+        ],
+        vocabulario: [
+          { ingles: "try on", espanol: "probarse ropa", ejemplo: "Can I try on this shirt?" },
+          { ingles: "a larger size", espanol: "una talla más grande", ejemplo: "Do you have a larger size?" },
+          { ingles: "too tight", espanol: "demasiado ajustado", ejemplo: "These shoes are too tight." },
+          { ingles: "a different colour", espanol: "otro color", ejemplo: "I'd prefer a different colour." },
+        ],
+      },
+      {
+        tema: "Servicio al cliente",
+        titulos: [
+          "Explicar el problema con claridad",
+          "Preguntar quién puede ayudar",
+          "Esperar a un encargado",
+          "Agradecer la ayuda recibida",
+          "Dejar una queja por escrito",
+        ],
+        vocabulario: [
+          { ingles: "Could you help me?", espanol: "¿Podría ayudarme?", ejemplo: "Excuse me, could you help me with this?" },
+          { ingles: "wait for the assistant", espanol: "esperar al dependiente", ejemplo: "I'll wait for the assistant here." },
+          { ingles: "thank you for your help", espanol: "gracias por su ayuda", ejemplo: "Thank you for your help today." },
+          { ingles: "put it in writing", espanol: "ponerlo por escrito", ejemplo: "Could you put it in writing, please?" },
+        ],
+      },
+      {
+        tema: "Lenguaje de reclamación",
+        titulos: [
+          "I'm afraid there's a problem",
+          "There's been a mix-up",
+          "It doesn't work",
+          "Quisiera hablar con el encargado",
+          "¿Podría revisarlo?",
+        ],
+        vocabulario: [
+          { ingles: "I'm afraid there's a problem", espanol: "Me temo que hay un problema", ejemplo: "I'm afraid there's a problem with the bill." },
+          { ingles: "It doesn't work", espanol: "No funciona", ejemplo: "It doesn't work after two days." },
+          { ingles: "I'd like to speak to a manager", espanol: "Quisiera hablar con el encargado", ejemplo: "I'd like to speak to a manager, please." },
+          { ingles: "Could you look into it?", espanol: "¿Podría revisarlo?", ejemplo: "Could you look into it before Monday?" },
+        ],
+      },
+      {
+        tema: "Cortesía y firmeza",
+        titulos: [
+          "Ser claro sin sonar rudo",
+          "Usar could y would",
+          "Insistir con respeto",
+          "Confirmar lo acordado",
+          "Cerrar la conversación",
+        ],
+        vocabulario: [
+          { ingles: "Could you check", espanol: "¿Podría comprobar?", ejemplo: "Could you check the price again?" },
+          { ingles: "Would you mind", espanol: "¿Le importaría...?", ejemplo: "Would you mind waiting a moment?" },
+          { ingles: "to be fair", espanol: "para ser justos", ejemplo: "To be fair, the service was slow." },
+          { ingles: "that's settled", espanol: "quedo claro / arreglado", ejemplo: "That's settled, thank you." },
+        ],
+      },
+    ],
+    patrones: [
+      {
+        enunciado: "This shirt is too small. Can I ___ it for a larger size?",
+        opciones: ["exchange", "cook", "fly", "paint"],
+        respuestaCorrecta: "exchange",
+        explicacion: "Exchange se usa para cambiar un producto por otro.",
+      },
+      {
+        enunciado: "Keep the ___ in case you need a refund.",
+        opciones: ["receipt", "recipe", "corner", "ladder"],
+        respuestaCorrecta: "receipt",
+        explicacion: "Receipt es el recibo de compra; recipe es una receta de cocina.",
+      },
+      {
+        enunciado: "'We can either issue store credit or swap it today.' 'Swap' means:",
+        opciones: ["Intercambiar por otro.", "Borrar el historial.", "Subir el precio.", "Cancelar la cuenta."],
+        respuestaCorrecta: "Intercambiar por otro.",
+        explicacion: "Swap significa intercambiar o cambiar algo por otra cosa.",
+      },
+      {
+        enunciado: "Could you help me ___ a replacement?",
+        opciones: ["find", "to find", "finding", "finds"],
+        respuestaCorrecta: "find",
+        explicacion: "Después de Could you va el verbo en forma base: help me find.",
+      },
+      {
+        enunciado: "I think there's been a mix-up ___ my order.",
+        opciones: ["with", "in", "at", "for"],
+        respuestaCorrecta: "with",
+        explicacion: "La colocación natural es 'a mix-up with my order'.",
+      },
+      {
+        enunciado: "I'm sorry ___ the delay.",
+        opciones: ["for", "of", "with", "by"],
+        respuestaCorrecta: "for",
+        explicacion: "Se pide disculpas 'for' algo: I'm sorry for the delay.",
+      },
+    ],
+  },
+  {
+    nivelIngles: "B1",
+    familias: [
+      {
+        tema: "Opiniones personales",
+        titulos: [
+          "Dar tu punto de vista",
+          "Opinar sobre un libro",
+          "Decir que estás de acuerdo",
+          "Discrepar con respeto",
+          "Matizar una opinión",
+        ],
+        vocabulario: [
+          { ingles: "in my opinion", espanol: "en mi opinión", ejemplo: "In my opinion, the plan works." },
+          { ingles: "I agree", espanol: "estoy de acuerdo", ejemplo: "I agree with your idea." },
+          { ingles: "I disagree", espanol: "no estoy de acuerdo", ejemplo: "I disagree for two reasons." },
+          { ingles: "point of view", espanol: "punto de vista", ejemplo: "From my point of view, it's fair." },
+        ],
+      },
+      {
+        tema: "Preferencias",
+        titulos: [
+          "Preferir caminar a esperar",
+          "Elegir entre dos opciones",
+          "I'd rather stay in",
+          "Preferir antes que salir",
+          "Explicar una preferencia",
+        ],
+        vocabulario: [
+          { ingles: "I'd rather walk", espanol: "prefiero caminar", ejemplo: "I'd rather walk than wait in traffic." },
+          { ingles: "would prefer", espanol: "preferiría", ejemplo: "I would prefer the morning class." },
+          { ingles: "than", espanol: "que (en comparaciones)", ejemplo: "I'd rather stay in than go out." },
+          { ingles: "either", espanol: "cualquiera de los dos", ejemplo: "Either option is fine with me." },
+        ],
+      },
+      {
+        tema: "Contrastes",
+        titulos: [
+          "Aunque llovía, salimos",
+          "However en una respuesta",
+          "Despite the rain",
+          "While en comparaciones",
+          "Contrastar dos ideas",
+        ],
+        vocabulario: [
+          { ingles: "although", espanol: "aunque", ejemplo: "Although it rained, we practiced." },
+          { ingles: "however", espanol: "sin embargo", ejemplo: "The plan is bold; however, it's realistic." },
+          { ingles: "despite", espanol: "a pesar de", ejemplo: "Despite the delay, we finished." },
+          { ingles: "while", espanol: "mientras que / aunque", ejemplo: "While the price is high, the quality is great." },
+        ],
+      },
+      {
+        tema: "Experiencias pasadas",
+        titulos: [
+          "Contar un viaje pasado",
+          "Hablar de un curso anterior",
+          "Recordar una clase especial",
+          "Narrar un error divertido",
+          "Usar used to",
+        ],
+        vocabulario: [
+          { ingles: "I went", espanol: "fui", ejemplo: "I went to London last summer." },
+          { ingles: "I saw", espanol: "vi", ejemplo: "I saw a great exhibition there." },
+          { ingles: "we visited", espanol: "visitamos", ejemplo: "We visited the museum in the morning." },
+          { ingles: "used to", espanol: "solía", ejemplo: "I used to live near the park." },
+        ],
+      },
+      {
+        tema: "Comparaciones",
+        titulos: [
+          "Más práctico que",
+          "Tan interesante como",
+          "El mejor de los tres",
+          "Comparar dos ciudades",
+          "Far more useful",
+        ],
+        vocabulario: [
+          { ingles: "more practical than", espanol: "más práctico que", ejemplo: "This route is more practical than that one." },
+          { ingles: "as interesting as", espanol: "tan interesante como", ejemplo: "The book is as interesting as the film." },
+          { ingles: "the best", espanol: "el mejor", ejemplo: "This is the best answer of the three." },
+          { ingles: "far more useful", espanol: "mucho más útil", ejemplo: "The workshop was far more useful than I expected." },
+        ],
+      },
+      {
+        tema: "Acuerdos y desacuerdos",
+        titulos: [
+          "Mostrarte de acuerdo",
+          "Discrepar con un compañero",
+          "Expresar duda",
+          "Aceptar un punto de vista",
+          "Llegar a un acuerdo",
+        ],
+        vocabulario: [
+          { ingles: "I'm not sure", espanol: "no estoy seguro", ejemplo: "I'm not sure about that idea." },
+          { ingles: "you may be right", espanol: "puede que tengas razón", ejemplo: "You may be right, let's check." },
+          { ingles: "reach an agreement", espanol: "llegar a un acuerdo", ejemplo: "We need to reach an agreement today." },
+          { ingles: "fair enough", espanol: "me parece justo", ejemplo: "Fair enough, let's try your way." },
+        ],
+      },
+      {
+        tema: "Argumentos",
+        titulos: [
+          "Dar una razón clara",
+          "Usar ejemplos concretos",
+          "Conectar ideas con because",
+          "Resumir tu postura",
+          "Defender una opinión",
+        ],
+        vocabulario: [
+          { ingles: "because", espanol: "porque", ejemplo: "I chose it because it's cheaper." },
+          { ingles: "for example", espanol: "por ejemplo", ejemplo: "For example, trains are cheaper." },
+          { ingles: "in short", espanol: "en resumen", ejemplo: "In short, the plan is useful." },
+          { ingles: "the main reason", espanol: "la razón principal", ejemplo: "The main reason is the cost." },
+        ],
+      },
+      {
+        tema: "Experiencias compartidas",
+        titulos: [
+          "Preguntar si alguien ha ido",
+          "Contar lo que hiciste ayer",
+          "Comparar recuerdos",
+          "Hablar de una primera vez",
+          "Escuchar la experiencia de otro",
+        ],
+        vocabulario: [
+          { ingles: "Have you ever", espanol: "¿Alguna vez has...?", ejemplo: "Have you ever tried sushi?" },
+          { ingles: "I've never", espanol: "nunca he", ejemplo: "I've never been to that city." },
+          { ingles: "yesterday", espanol: "ayer", ejemplo: "I watched a film yesterday." },
+          { ingles: "the first time", espanol: "la primera vez", ejemplo: "The first time I tried it was fun." },
+        ],
+      },
+      {
+        tema: "Comparativas cotidianas",
+        titulos: [
+          "Este libro es más corto",
+          "La última clase fue mejor",
+          "Menos tiempo que ayer",
+          "Tan rápido como",
+          "La opción más barata",
+        ],
+        vocabulario: [
+          { ingles: "shorter than", espanol: "más corto que", ejemplo: "This book is shorter than the other one." },
+          { ingles: "better than", espanol: "mejor que", ejemplo: "The last class was better than this one." },
+          { ingles: "less time than", espanol: "menos tiempo que", ejemplo: "We had less time than yesterday." },
+          { ingles: "the cheapest", espanol: "el más barato", ejemplo: "This ticket is the cheapest option." },
+        ],
+      },
+      {
+        tema: "Registro y tono",
+        titulos: [
+          "Opinar con cortesía",
+          "Suavizar una crítica",
+          "Usar I think y I believe",
+          "Enfatizar sin imponer",
+          "Cerrar una discusión",
+        ],
+        vocabulario: [
+          { ingles: "I think", espanol: "creo que", ejemplo: "I think we should start earlier." },
+          { ingles: "soften the criticism", espanol: "suavizar la crítica", ejemplo: "I'd soften the criticism a little." },
+          { ingles: "to be honest", espanol: "para ser honesto", ejemplo: "To be honest, I'm not convinced." },
+          { ingles: "on balance", espanol: "en conjunto", ejemplo: "On balance, I'd choose the first option." },
+        ],
+      },
+    ],
+    patrones: [
+      {
+        enunciado: "I'd rather walk ___ wait in traffic.",
+        opciones: ["than", "then", "that", "who"],
+        respuestaCorrecta: "than",
+        explicacion: "La estructura es would rather ... than ... para comparar preferencias.",
+      },
+      {
+        enunciado: "___ it was raining, we still went to the rehearsal.",
+        opciones: ["Although", "Because", "Unless", "Until"],
+        respuestaCorrecta: "Although",
+        explicacion: "Although introduce una idea de contraste: aunque llovía.",
+      },
+      {
+        enunciado: "From my point of ___, starting earlier helps.",
+        opciones: ["view", "sight", "look", "eye"],
+        respuestaCorrecta: "view",
+        explicacion: "La expresión fija es 'from my point of view'.",
+      },
+      {
+        enunciado: "She ___ to live here when she was young.",
+        opciones: ["used", "use", "uses", "is use"],
+        respuestaCorrecta: "used",
+        explicacion: "Used to + verbo base describe una costumbre pasada.",
+      },
+      {
+        enunciado: "___ the tight deadline, the team delivered on time.",
+        opciones: ["Despite", "Although", "Because", "Unless"],
+        respuestaCorrecta: "Despite",
+        explicacion: "Despite va seguido de un sustantivo: despite the deadline.",
+      },
+      {
+        enunciado: "This route is ___ than the other one.",
+        opciones: ["more practical", "practicaler", "more practically", "most practical"],
+        respuestaCorrecta: "more practical",
+        explicacion: "Los adjetivos largos forman el comparativo con more ... than.",
+      },
+    ],
+  },
+  {
+    nivelIngles: "B2",
+    familias: [
+      {
+        tema: "Condiciones",
+        titulos: [
+          "Provided that everyone agrees",
+          "Unless it rains",
+          "As long as we are ready",
+          "If only we had time",
+          "In case of delay",
+        ],
+        vocabulario: [
+          { ingles: "provided that", espanol: "siempre que / con tal de que", ejemplo: "We can go provided that it's safe." },
+          { ingles: "unless", espanol: "a menos que", ejemplo: "We won't start unless everyone is ready." },
+          { ingles: "as long as", espanol: "siempre que", ejemplo: "You can stay as long as you're quiet." },
+          { ingles: "in case", espanol: "por si acaso", ejemplo: "Take an umbrella in case it rains." },
+        ],
+      },
+      {
+        tema: "Hipótesis",
+        titulos: [
+          "What would you do if...",
+          "If I had known",
+          "Were I in your position",
+          "Had we left earlier",
+          "Suppose we try again",
+        ],
+        vocabulario: [
+          { ingles: "If I had known", espanol: "Si lo hubiera sabido", ejemplo: "If I had known, I would have called." },
+          { ingles: "Had we known", espanol: "Si lo hubiéramos sabido", ejemplo: "Had we known earlier, we would have adjusted." },
+          { ingles: "would have", espanol: "habría", ejemplo: "We would have finished on time." },
+          { ingles: "suppose", espanol: "supongamos", ejemplo: "Suppose we try a different approach." },
+        ],
+      },
+      {
+        tema: "Persuasión",
+        titulos: [
+          "Presentar un argumento",
+          "Destacar los beneficios",
+          "Responder a una objeción",
+          "Usar un ejemplo convincente",
+          "Cerrar con una recomendación",
+        ],
+        vocabulario: [
+          { ingles: "persuade", espanol: "persuadir", ejemplo: "I tried to persuade the team." },
+          { ingles: "benefit", espanol: "beneficio", ejemplo: "The main benefit is the lower cost." },
+          { ingles: "objection", espanol: "objeción", ejemplo: "That's a fair objection." },
+          { ingles: "recommend", espanol: "recomendar", ejemplo: "I recommend starting early." },
+        ],
+      },
+      {
+        tema: "Matices de cortesía",
+        titulos: [
+          "Suavizar una crítica",
+          "Hedging con might y seem",
+          "I'm afraid to say",
+          "It could be argued",
+          "Expresar una duda razonable",
+        ],
+        vocabulario: [
+          { ingles: "It seems likely", espanol: "Parece probable", ejemplo: "It seems likely that the delay was temporary." },
+          { ingles: "might", espanol: "podría", ejemplo: "This might work better." },
+          { ingles: "I'm afraid", espanol: "me temo", ejemplo: "I'm afraid there's a small problem." },
+          { ingles: "arguably", espanol: "discutiblemente", ejemplo: "Arguably, this is the best option." },
+        ],
+      },
+      {
+        tema: "Falsos amigos",
+        titulos: [
+          "Actually no es actualmente",
+          "Embarrassed no es embarazada",
+          "Eventually no es eventualmente",
+          "Sensible no es sensible emocional",
+          "Assist no es asistir a un evento",
+        ],
+        vocabulario: [
+          { ingles: "actually", espanol: "en realidad / de hecho", ejemplo: "Actually, the session starts earlier." },
+          { ingles: "embarrassed", espanol: "avergonzado", ejemplo: "He felt embarrassed after the mistake." },
+          { ingles: "eventually", espanol: "finalmente", ejemplo: "Eventually, we found a solution." },
+          { ingles: "sensible", espanol: "sensato", ejemplo: "That's a sensible decision." },
+        ],
+      },
+      {
+        tema: "Conectores avanzados",
+        titulos: [
+          "Nevertheless en un argumento",
+          "Even so para matizar",
+          "Provided that en condiciones",
+          "Bearing in mind el contexto",
+          "In the long run",
+        ],
+        vocabulario: [
+          { ingles: "nevertheless", espanol: "sin embargo", ejemplo: "It was difficult; nevertheless, we finished." },
+          { ingles: "even so", espanol: "aun así", ejemplo: "Even so, I'd keep the original plan." },
+          { ingles: "bearing in mind", espanol: "teniendo en cuenta", ejemplo: "Bearing in mind the cost, it's fair." },
+          { ingles: "in the long run", espanol: "a la larga", ejemplo: "In the long run, it saves time." },
+        ],
+      },
+      {
+        tema: "Concesiones",
+        titulos: [
+          "Granted that...",
+          "Admittedly...",
+          "While it is true that...",
+          "Even though...",
+          "That said,...",
+        ],
+        vocabulario: [
+          { ingles: "admittedly", espanol: "lo cierto es que", ejemplo: "Admittedly, the idea is risky." },
+          { ingles: "granted that", espanol: "suponiendo que", ejemplo: "Granted that it works, it's still expensive." },
+          { ingles: "that said", espanol: "dicho eso", ejemplo: "That said, I'd still try it." },
+          { ingles: "even though", espanol: "a pesar de que", ejemplo: "Even though it's late, let's continue." },
+        ],
+      },
+      {
+        tema: "Crítica constructiva",
+        titulos: [
+          "Point out gently",
+          "A fair criticism",
+          "Room for improvement",
+          "Worth considering",
+          "Could be tightened up",
+        ],
+        vocabulario: [
+          { ingles: "room for improvement", espanol: "margen de mejora", ejemplo: "There's room for improvement in the draft." },
+          { ingles: "worth considering", espanol: "vale la pena considerar", ejemplo: "Your point is worth considering." },
+          { ingles: "fair criticism", espanol: "crítica justa", ejemplo: "That's a fair criticism of the plan." },
+          { ingles: "tighten up", espanol: "ajustar / pulir", ejemplo: "We should tighten up the last paragraph." },
+        ],
+      },
+      {
+        tema: "Negociación",
+        titulos: [
+          "Meet halfway",
+          "A reasonable compromise",
+          "I'm open to suggestions",
+          "Could we revisit...?",
+          "That's a fair point",
+        ],
+        vocabulario: [
+          { ingles: "meet halfway", espanol: "llegar a un punto medio", ejemplo: "Let's meet halfway on the price." },
+          { ingles: "compromise", espanol: "acuerdo / compromiso", ejemplo: "We need to reach a compromise." },
+          { ingles: "open to suggestions", espanol: "abierto a sugerencias", ejemplo: "I'm open to suggestions." },
+          { ingles: "revisit", espanol: "revisar de nuevo", ejemplo: "Could we revisit the deadline?" },
+        ],
+      },
+      {
+        tema: "Precisión léxica",
+        titulos: [
+          "Reach a compromise",
+          "Take feedback on board",
+          "Nail down the details",
+          "A mixed blessing",
+          "It turns out",
+        ],
+        vocabulario: [
+          { ingles: "take on board", espanol: "aceptar y aplicar una idea", ejemplo: "She took the feedback on board." },
+          { ingles: "nail down", espanol: "fijar / concretar", ejemplo: "Let's nail down the details." },
+          { ingles: "mixed blessing", espanol: "bendición a medias", ejemplo: "The extra time is a mixed blessing." },
+          { ingles: "it turns out", espanol: "resulta que", ejemplo: "It turns out the train was cancelled." },
+        ],
+      },
+    ],
+    patrones: [
+      {
+        enunciado: "We'll finish on time ___ we stay focused.",
+        opciones: ["provided that", "unless to", "despite of", "since when"],
+        respuestaCorrecta: "provided that",
+        explicacion: "Provided that introduce una condición: siempre que nos mantengamos concentrados.",
+      },
+      {
+        enunciado: "We won't cancel the session ___ there's a power outage.",
+        opciones: ["unless", "provided", "although", "because"],
+        respuestaCorrecta: "unless",
+        explicacion: "Unless equivale a 'a menos que' y ya incluye la negación.",
+      },
+      {
+        enunciado: "'Had we known earlier, we would have adjusted the schedule.' Implied meaning:",
+        opciones: ["No lo supimos a tiempo.", "Lo supimos temprano.", "Es una regla diaria.", "Es una orden en presente."],
+        respuestaCorrecta: "No lo supimos a tiempo.",
+        explicacion: "La inversión condicional Had we known expresa una hipótesis no cumplida en el pasado.",
+      },
+      {
+        enunciado: "Which phrasing conveys cautious speculation?",
+        opciones: ["It seems likely that the delay was temporary.", "It seems likely that delay is temporary on.", "Likely it seems that delay temporary.", "Seem likely the delay temporary."],
+        respuestaCorrecta: "It seems likely that the delay was temporary.",
+        explicacion: "It seems likely that es una forma natural y cautelosa de especular.",
+      },
+      {
+        enunciado: "'Actually' in English means:",
+        opciones: ["En realidad / de hecho", "Actualmente", "Ahora mismo", "Siempre"],
+        respuestaCorrecta: "En realidad / de hecho",
+        explicacion: "Actually significa 'en realidad', no 'actualmente' (que sería currently).",
+      },
+      {
+        enunciado: "We need to ___ a compromise before Friday.",
+        opciones: ["reach", "do", "make to", "get for"],
+        respuestaCorrecta: "reach",
+        explicacion: "La colocación natural es 'reach a compromise'.",
+      },
+    ],
+  },
+  {
+    nivelIngles: "C1",
+    familias: [
+      {
+        tema: "Expresiones idiomáticas",
+        titulos: [
+          "Cut a long story short",
+          "It dawned on me",
+          "Bite the bullet",
+          "A blessing in disguise",
+          "Hit the nail on the head",
+        ],
+        vocabulario: [
+          { ingles: "cut a long story short", espanol: "ir al grano / resumir", ejemplo: "To cut a long story short, we won." },
+          { ingles: "it dawned on me", espanol: "caer en la cuenta", ejemplo: "It dawned on me that I was wrong." },
+          { ingles: "bite the bullet", espanol: "afrontar una situación difícil", ejemplo: "We had to bite the bullet and pay." },
+          { ingles: "a blessing in disguise", espanol: "un mal que resulta un bien", ejemplo: "Losing that job was a blessing in disguise." },
+        ],
+      },
+      {
+        tema: "Colocaciones avanzadas",
+        titulos: [
+          "Take the lead",
+          "Reach a consensus",
+          "Make a compelling case",
+          "Strike a balance",
+          "Bear the brunt",
+        ],
+        vocabulario: [
+          { ingles: "take the lead", espanol: "tomar la iniciativa", ejemplo: "She took the lead in the project." },
+          { ingles: "reach a consensus", espanol: "llegar a un consenso", ejemplo: "The group reached a consensus." },
+          { ingles: "make a compelling case", espanol: "presentar un argumento convincente", ejemplo: "He made a compelling case for change." },
+          { ingles: "strike a balance", espanol: "equilibrar", ejemplo: "We need to strike a balance." },
+        ],
+      },
+      {
+        tema: "Ironía y doble sentido",
+        titulos: [
+          "That went well con ironía",
+          "Nice job, genius",
+          "Just what I needed",
+          "Oh, brilliant",
+          "A fine time to tell me",
+        ],
+        vocabulario: [
+          { ingles: "That went well", espanol: "Eso salió bien (irónico)", ejemplo: "That went well, said no one ever." },
+          { ingles: "Just what I needed", espanol: "Justo lo que necesitaba (irónico)", ejemplo: "Another meeting? Just what I needed." },
+          { ingles: "Oh, brilliant", espanol: "Ah, estupendo (irónico)", ejemplo: "Oh, brilliant, it's raining again." },
+          { ingles: "A fine time to tell me", espanol: "Qué momento tan oportuno", ejemplo: "A fine time to tell me the deadline was today." },
+        ],
+      },
+      {
+        tema: "Subestimación",
+        titulos: [
+          "Not bad at all",
+          "It's not ideal",
+          "I wouldn't say no",
+          "A bit of a challenge",
+          "Understatement en la práctica",
+        ],
+        vocabulario: [
+          { ingles: "Not bad at all", espanol: "Nada mal", ejemplo: "The result is not bad at all." },
+          { ingles: "It's not ideal", espanol: "No es lo ideal", ejemplo: "It's not ideal, but it works." },
+          { ingles: "I wouldn't say no", espanol: "No diría que no", ejemplo: "I wouldn't say no to a coffee." },
+          { ingles: "a bit of a challenge", espanol: "todo un reto", ejemplo: "It was a bit of a challenge." },
+        ],
+      },
+      {
+        tema: "Matices pragmáticos",
+        titulos: [
+          "I'm tied up until five",
+          "Let's take it offline",
+          "With the greatest respect",
+          "No offence, but...",
+          "I hear where you're coming from",
+        ],
+        vocabulario: [
+          { ingles: "I'm tied up", espanol: "estoy ocupado", ejemplo: "I'm tied up until five." },
+          { ingles: "take it offline", espanol: "seguirlo fuera de la reunión", ejemplo: "Let's take it offline after the call." },
+          { ingles: "with the greatest respect", espanol: "con el mayor respeto", ejemplo: "With the greatest respect, I disagree." },
+          { ingles: "no offence", espanol: "sin ánimo de ofender", ejemplo: "No offence, but that's risky." },
+        ],
+      },
+      {
+        tema: "Precisión léxica",
+        titulos: [
+          "Avoid ambiguity",
+          "Convey the nuance",
+          "Pinpoint the issue",
+          "A subtle distinction",
+          "Phrase it carefully",
+        ],
+        vocabulario: [
+          { ingles: "avoid ambiguity", espanol: "evitar la ambigüedad", ejemplo: "We should avoid ambiguity in the report." },
+          { ingles: "pinpoint the issue", espanol: "identificar con precisión el problema", ejemplo: "Can you pinpoint the issue?" },
+          { ingles: "a subtle distinction", espanol: "una distinción sutil", ejemplo: "There's a subtle distinction here." },
+          { ingles: "phrase it carefully", espanol: "redactarlo con cuidado", ejemplo: "Phrase it carefully in the email." },
+        ],
+      },
+      {
+        tema: "Registro formal",
+        titulos: [
+          "I should be grateful if...",
+          "Would you be so kind as to...",
+          "Much obliged",
+          "I beg to differ",
+          "For your consideration",
+        ],
+        vocabulario: [
+          { ingles: "I should be grateful", espanol: "le agradecería", ejemplo: "I should be grateful for your feedback." },
+          { ingles: "Would you be so kind as to", espanol: "¿Tendría la bondad de...?", ejemplo: "Would you be so kind as to check this?" },
+          { ingles: "much obliged", espanol: "muy agradecido", ejemplo: "Much obliged for your help." },
+          { ingles: "I beg to differ", espanol: "disiento respetuosamente", ejemplo: "I beg to differ on that point." },
+        ],
+      },
+      {
+        tema: "Matizar la crítica",
+        titulos: [
+          "Discrepar con elegancia",
+          "I'm not entirely convinced",
+          "There may be a flaw",
+          "Take it with a pinch of salt",
+          "Be that as it may",
+        ],
+        vocabulario: [
+          { ingles: "I'm not entirely convinced", espanol: "no estoy del todo convencido", ejemplo: "I'm not entirely convinced by that claim." },
+          { ingles: "there may be a flaw", espanol: "puede haber un fallo", ejemplo: "There may be a flaw in the argument." },
+          { ingles: "take it with a pinch of salt", espanol: "tomarlo con reservas", ejemplo: "I'd take that with a pinch of salt." },
+          { ingles: "be that as it may", espanol: "sea como fuere", ejemplo: "Be that as it may, we must decide." },
+        ],
+      },
+      {
+        tema: "Cambio y resiliencia",
+        titulos: [
+          "Cambiar el rumbo",
+          "Volver al punto de partida",
+          "Estar en un punto de inflexión",
+          "Superar la tormenta",
+          "Salir adelante",
+        ],
+        vocabulario: [
+          { ingles: "turn the tide", espanol: "cambiar el rumbo", ejemplo: "The new strategy turned the tide." },
+          { ingles: "come full circle", espanol: "volver al punto de partida", ejemplo: "The debate has come full circle." },
+          { ingles: "a turning point", espanol: "un punto de inflexión", ejemplo: "That meeting was a turning point." },
+          { ingles: "weather the storm", espanol: "superar la tormenta", ejemplo: "The team will weather the storm." },
+        ],
+      },
+      {
+        tema: "Dominio conversacional",
+        titulos: [
+          "Steer the conversation",
+          "Read between the lines",
+          "Play it by ear",
+          "Keep something in perspective",
+          "Call it a day",
+        ],
+        vocabulario: [
+          { ingles: "steer the conversation", espanol: "dirigir la conversación", ejemplo: "She steered the conversation back to work." },
+          { ingles: "read between the lines", espanol: "leer entre líneas", ejemplo: "You have to read between the lines." },
+          { ingles: "play it by ear", espanol: "improvisar según surja", ejemplo: "Let's play it by ear." },
+          { ingles: "call it a day", espanol: "dar por terminado el día", ejemplo: "Let's call it a day at six." },
+        ],
+      },
+    ],
+    patrones: [
+      {
+        enunciado: "'That's easier said than done.' Implied meaning:",
+        opciones: ["En la práctica cuesta más.", "Decirlo lleva más tiempo.", "Nadie debe hablar del tema.", "Ya está totalmente terminado."],
+        respuestaCorrecta: "En la práctica cuesta más.",
+        explicacion: "Easier said than done señala que ejecutar algo cuesta más que decirlo.",
+      },
+      {
+        enunciado: "Choose the natural verb collocation:",
+        opciones: ["She took the feedback on board.", "She made the feedback on board.", "She did the feedback on board.", "She put feedback at board."],
+        respuestaCorrecta: "She took the feedback on board.",
+        explicacion: "Take something on board significa aceptar y aplicar una crítica o idea.",
+      },
+      {
+        enunciado: "'I'm tied up until five' means:",
+        opciones: ["Estoy ocupado hasta las cinco.", "Estoy atado físicamente.", "Olvidé la contraseña.", "Terminé antes del mediodía."],
+        respuestaCorrecta: "Estoy ocupado hasta las cinco.",
+        explicacion: "Tied up en contexto laboral significa ocupado o sin disponibilidad.",
+      },
+      {
+        enunciado: "Which is an example of understatement?",
+        opciones: ["It's not ideal, but it works.", "It's a complete disaster.", "This is the best day ever.", "I'm absolutely furious."],
+        respuestaCorrecta: "It's not ideal, but it works.",
+        explicacion: "Understatement presenta algo de forma deliberadamente atenuada.",
+      },
+      {
+        enunciado: "'I beg to differ' is used to:",
+        opciones: ["Discrepar con respeto.", "Pedir perdón.", "Aceptar una idea.", "Despedirse."],
+        respuestaCorrecta: "Discrepar con respeto.",
+        explicacion: "I beg to differ es una forma formal y cortés de expresar desacuerdo.",
+      },
+      {
+        enunciado: "Select the precise phrasing:",
+        opciones: ["Could you pinpoint the source of the error?", "Could you point the source of error?", "Could you pinpoint to the source?", "Could you pinpointing the source?"],
+        respuestaCorrecta: "Could you pinpoint the source of the error?",
+        explicacion: "Pinpoint es transitivo y no lleva preposición: pinpoint the source.",
+      },
+    ],
+  },
+];
+
+const XP_BASE: Record<NivelIngles, number> = { A1: 10, A2: 12, B1: 14, B2: 16, C1: 18 };
+
+function crearPrng(semilla: number): () => number {
+  let estado = semilla >>> 0;
+  return () => {
+    estado = (estado + 0x6d2b79f5) >>> 0;
+    let valor = estado;
+    valor = Math.imul(valor ^ (valor >>> 15), valor | 1);
+    valor ^= valor + Math.imul(valor ^ (valor >>> 7), valor | 61);
+    return ((valor ^ (valor >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
+function mezclar<T>(elementos: readonly T[], prng: () => number): T[] {
+  const copia = [...elementos];
+  for (let i = copia.length - 1; i > 0; i -= 1) {
+    const j = Math.floor(prng() * (i + 1));
+    const temporal = copia[i];
+    copia[i] = copia[j];
+    copia[j] = temporal;
+  }
+  return copia;
+}
+
+function claveComparacion(texto: string): string {
+  return texto.toLowerCase().replace(/[^a-z0-9'\s]/g, " ").replace(/\s+/g, " ").trim();
+}
+
+function distractores(
+  correcto: string,
+  reserva: readonly string[],
+  cantidad: number,
+  prng: () => number
+): string[] {
+  const clave = claveComparacion(correcto);
+  const candidatos = reserva.filter((valor) => claveComparacion(valor) !== clave);
+  return mezclar([...new Set(candidatos)], prng).slice(0, cantidad);
+}
+
+function fraseConHueco(item: VocabularioItem): { frase: string; respuesta: string } | null {
+  if (!item.ingles) return null;
+  const inicio = item.ejemplo.toLowerCase().indexOf(item.ingles.toLowerCase());
+  if (inicio < 0) return null;
+  return {
+    frase: `${item.ejemplo.slice(0, inicio)}______${item.ejemplo.slice(inicio + item.ingles.length)}`,
+    respuesta: item.ejemplo.slice(inicio, inicio + item.ingles.length),
+  };
+}
+
+interface ArgumentosEjercicio {
+  id: string;
+  tipo: TipoEjercicioExtendido;
+  enunciado: string;
+  respuestaCorrecta: string;
+  explicacion: string;
+  contexto?: string;
+  audioTexto?: string;
+  opciones?: string[];
+}
+
+function crearEjercicio(args: ArgumentosEjercicio): EjercicioExtendido {
+  const ejercicio: EjercicioExtendido = {
+    id: args.id,
+    tipo: args.tipo,
+    enunciado: args.enunciado,
+    respuestaCorrecta: args.respuestaCorrecta,
+    explicacion: args.explicacion,
+    saltable: args.tipo === "escuchar" || args.tipo === "hablar",
+  };
+  if (args.contexto !== undefined) ejercicio.contexto = args.contexto;
+  if (args.audioTexto !== undefined) ejercicio.audioTexto = args.audioTexto;
+  if (args.opciones !== undefined) ejercicio.opciones = args.opciones;
+  return ejercicio;
+}
+
+function seleccionarVocabulario(
+  propios: readonly VocabularioItem[],
+  vecinos: readonly VocabularioItem[],
+  numero: number,
+  prng: () => number
+): VocabularioItem[] {
+  const cantidad = 4 + Math.floor(prng() * 3);
+  const rotacion = numero % propios.length;
+  const seleccionados: VocabularioItem[] = [];
+  for (let i = 0; i < propios.length; i += 1) {
+    seleccionados.push(propios[(i + rotacion) % propios.length]);
+  }
+  if (cantidad > 4) {
+    seleccionados.push(...mezclar(vecinos, prng).slice(0, cantidad - 4));
+  }
+  return seleccionados;
+}
+
+function construirEjercicios(
+  etapaNumero: number,
+  numero: number,
+  titulo: string,
+  tema: string,
+  banco: BancoEtapa,
+  vocabulario: readonly VocabularioItem[],
+  prng: () => number
+): EjercicioExtendido[] {
+  const ejercicios: EjercicioExtendido[] = [];
+  let contador = 1;
+  const siguienteId = () =>
+    `e${etapaNumero}-s${String(numero).padStart(2, "0")}-ej${String(contador++).padStart(2, "0")}`;
+  const contexto = `${tema} · ${titulo}`;
+  const rotacion = numero % vocabulario.length;
+  const significados = banco.familias.reduce<string[]>((acumulado, familia) => {
+    familia.vocabulario.forEach((item) => acumulado.push(item.espanol));
+    return acumulado;
+  }, []);
+  const ejemplos = banco.familias.reduce<string[]>((acumulado, familia) => {
+    familia.vocabulario.forEach((item) => acumulado.push(item.ejemplo));
+    return acumulado;
+  }, []);
+
+  for (let i = 0; i < 3; i += 1) {
+    const item = vocabulario[(i + rotacion) % vocabulario.length];
+    ejercicios.push(
+      crearEjercicio({
+        id: siguienteId(),
+        tipo: "escribir",
+        enunciado: `Escribe en inglés: "${item.espanol}"`,
+        contexto,
+        respuestaCorrecta: item.ingles,
+        explicacion: `"${item.ingles}" es la forma inglesa de decir "${item.espanol}" en este contexto.`,
+      })
+    );
+  }
+
+  let huecosCreados = 0;
+  const candidatosHueco = [
+    vocabulario[(3 + rotacion) % vocabulario.length],
+    vocabulario[(1 + rotacion) % vocabulario.length],
+    ...vocabulario,
+  ];
+  for (const item of candidatosHueco) {
+    if (huecosCreados >= 2) break;
+    const hueco = fraseConHueco(item);
+    if (!hueco) continue;
+    ejercicios.push(
+      crearEjercicio({
+        id: siguienteId(),
+        tipo: "escribir",
+        enunciado: `Completa la frase en inglés: "${hueco.frase}"`,
+        contexto,
+        respuestaCorrecta: hueco.respuesta,
+        explicacion: `La expresión "${hueco.respuesta}" completa la frase de forma natural.`,
+      })
+    );
+    huecosCreados += 1;
+  }
+  while (huecosCreados < 2) {
+    const item = vocabulario[huecosCreados % vocabulario.length];
+    ejercicios.push(
+      crearEjercicio({
+        id: siguienteId(),
+        tipo: "escribir",
+        enunciado: `Escribe en inglés: "${item.espanol}"`,
+        contexto,
+        respuestaCorrecta: item.ingles,
+        explicacion: `"${item.ingles}" significa "${item.espanol}".`,
+      })
+    );
+    huecosCreados += 1;
+  }
+
+  const inicioPatrones = (numero * 3) % banco.patrones.length;
+  for (let i = 0; i < 3; i += 1) {
+    const patron = banco.patrones[(inicioPatrones + i) % banco.patrones.length];
+    ejercicios.push(
+      crearEjercicio({
+        id: siguienteId(),
+        tipo: "opcion_multiple",
+        enunciado: patron.enunciado,
+        contexto,
+        respuestaCorrecta: patron.respuestaCorrecta,
+        opciones: mezclar(patron.opciones, prng),
+        explicacion: patron.explicacion,
+      })
+    );
+  }
+
+  const itemSignificado = vocabulario[(numero + 1) % vocabulario.length];
+  ejercicios.push(
+    crearEjercicio({
+      id: siguienteId(),
+      tipo: "opcion_multiple",
+      enunciado: `¿Qué significa "${itemSignificado.ingles}" en este contexto?`,
+      contexto,
+      respuestaCorrecta: itemSignificado.espanol,
+      opciones: mezclar(
+        [
+          itemSignificado.espanol,
+          ...distractores(itemSignificado.espanol, significados, 3, prng),
+        ],
+        prng
+      ),
+      explicacion: `"${itemSignificado.ingles}" significa "${itemSignificado.espanol}".`,
+    })
+  );
+
+  const escuchaSignificado = vocabulario[(1 + rotacion) % vocabulario.length];
+  ejercicios.push(
+    crearEjercicio({
+      id: siguienteId(),
+      tipo: "escuchar",
+      enunciado: "Escucha el audio y elige su significado en español.",
+      contexto,
+      audioTexto: escuchaSignificado.ingles,
+      respuestaCorrecta: escuchaSignificado.espanol,
+      opciones: mezclar(
+        [
+          escuchaSignificado.espanol,
+          ...distractores(escuchaSignificado.espanol, significados, 3, prng),
+        ],
+        prng
+      ),
+      explicacion: `El audio dice "${escuchaSignificado.ingles}", que significa "${escuchaSignificado.espanol}".`,
+    })
+  );
+
+  const escuchaEscritura = vocabulario[(2 + rotacion) % vocabulario.length];
+  ejercicios.push(
+    crearEjercicio({
+      id: siguienteId(),
+      tipo: "escuchar",
+      enunciado: "Escucha y escribe exactamente lo que oyes en inglés.",
+      contexto,
+      audioTexto: escuchaEscritura.ingles,
+      respuestaCorrecta: escuchaEscritura.ingles,
+      explicacion: `La frase escuchada es "${escuchaEscritura.ingles}" (${escuchaEscritura.espanol}).`,
+    })
+  );
+
+  const escuchaFrase = vocabulario[(3 + rotacion) % vocabulario.length];
+  ejercicios.push(
+    crearEjercicio({
+      id: siguienteId(),
+      tipo: "escuchar",
+      enunciado: "Escucha y elige la frase que has oído.",
+      contexto,
+      audioTexto: escuchaFrase.ejemplo,
+      respuestaCorrecta: escuchaFrase.ejemplo,
+      opciones: mezclar(
+        [escuchaFrase.ejemplo, ...distractores(escuchaFrase.ejemplo, ejemplos, 3, prng)],
+        prng
+      ),
+      explicacion: `Has oído: "${escuchaFrase.ejemplo}".`,
+    })
+  );
+
+  for (let i = 0; i < 4; i += 1) {
+    const item = vocabulario[(i + rotacion) % vocabulario.length];
+    ejercicios.push(
+      crearEjercicio({
+        id: siguienteId(),
+        tipo: "hablar",
+        enunciado: `Di en voz alta: "${item.ingles}"`,
+        contexto,
+        respuestaCorrecta: item.ingles,
+        explicacion: `Pronuncia "${item.ingles}" con entonación natural. Significa "${item.espanol}".`,
+      })
+    );
+  }
+
+  return ejercicios;
+}
+
+function construirSeccion(etapaNumero: number, numero: number): SeccionExtendida {
+  const banco = BANCOS_ETAPA[etapaNumero - 1];
+  const prng = crearPrng(etapaNumero * 100003 + numero * 7919);
+  const familiaIndice = Math.floor((numero - 1) / 5);
+  const familia = banco.familias[familiaIndice];
+  const vecina = banco.familias[(familiaIndice + 1) % banco.familias.length];
+  const vocabulario = seleccionarVocabulario(familia.vocabulario, vecina.vocabulario, numero, prng);
+  const titulo = familia.titulos[(numero - 1) % 5];
+  return {
+    id: `e${etapaNumero}-s${String(numero).padStart(2, "0")}`,
+    etapaNumero,
+    numero,
+    titulo,
+    tema: familia.tema,
+    habilidad: HABILIDADES_POR_TEMA[familia.tema] ?? familia.tema,
+    nivelIngles: banco.nivelIngles,
+    xp: XP_BASE[banco.nivelIngles] + ((numero - 1) % 5) * 2,
+    vocabulario,
+    ejercicios: construirEjercicios(
+      etapaNumero,
+      numero,
+      titulo,
+      familia.tema,
+      banco,
+      vocabulario,
+      prng
+    ),
+  };
+}
+
+const MEMORIA_ETAPAS = new Map<number, SeccionExtendida[]>();
+const MEMORIA_SECCIONES = new Map<string, SeccionExtendida>();
+
+export function obtenerSecciones(etapaNumero: number): SeccionExtendida[] {
+  if (!Number.isInteger(etapaNumero) || etapaNumero < 1 || etapaNumero > BANCOS_ETAPA.length) {
+    return [];
+  }
+  const memorizadas = MEMORIA_ETAPAS.get(etapaNumero);
+  if (memorizadas) return memorizadas;
+
+  const secciones: SeccionExtendida[] = [];
+  for (let numero = 1; numero <= TOTAL_SECCIONES_POR_ETAPA; numero += 1) {
+    const seccion = construirSeccion(etapaNumero, numero);
+    secciones.push(seccion);
+    MEMORIA_SECCIONES.set(seccion.id, seccion);
+  }
+  MEMORIA_ETAPAS.set(etapaNumero, secciones);
+  return secciones;
+}
+
+export function esIdSeccionValido(id: string): boolean {
+  return /^e[1-8]-s(0[1-9]|[1-4][0-9]|50)$/.test(id);
+}
+
+export function obtenerSeccion(id: string): SeccionExtendida | undefined {
+  if (!esIdSeccionValido(id)) return undefined;
+  const memorizada = MEMORIA_SECCIONES.get(id);
+  if (memorizada) return memorizada;
+
+  const coincidencia = /^e([1-8])-s(\d{2})$/.exec(id);
+  if (!coincidencia) return undefined;
+  const etapaNumero = Number(coincidencia[1]);
+  const numero = Number(coincidencia[2]);
+  return obtenerSecciones(etapaNumero)[numero - 1];
+}
+
+const APOSTROFOS_TIPOGRAFICOS = /[\u2018\u2019\u201A\u201B\u2032\u02BC]/g;
+const COMILLAS_TIPOGRAFICAS = /[\u201C\u201D\u201E\u201F\u2033]/g;
+const PUNTUACION_INICIAL = /^["'()\[\]{}…]+/;
+const PUNTUACION_FINAL = /[.,!?;:"'()\[\]{}…]+$/;
+
+export function normalizarRespuesta(texto: string): string {
+  return texto
+    .replace(APOSTROFOS_TIPOGRAFICOS, "'")
+    .replace(COMILLAS_TIPOGRAFICAS, '"')
+    .replace(/\u00a0/g, " ")
+    .replace(/\s+/g, " ")
+    .toLowerCase()
+    .trim()
+    .replace(PUNTUACION_INICIAL, "")
+    .replace(PUNTUACION_FINAL, "")
+    .trim();
+}
+
+const EXPANSIONES_CONTRACCIONES: Record<string, string> = {
+  "i'm": "i am",
+  "i'd": "i would",
+  "i've": "i have",
+  "i'll": "i will",
+  "you're": "you are",
+  "you'd": "you would",
+  "you've": "you have",
+  "you'll": "you will",
+  "we're": "we are",
+  "we'd": "we would",
+  "we've": "we have",
+  "we'll": "we will",
+  "they're": "they are",
+  "they'd": "they would",
+  "they've": "they have",
+  "they'll": "they will",
+  "he's": "he is",
+  "she's": "she is",
+  "it's": "it is",
+  "that's": "that is",
+  "there's": "there is",
+  "what's": "what is",
+  "who's": "who is",
+  "isn't": "is not",
+  "aren't": "are not",
+  "wasn't": "was not",
+  "weren't": "were not",
+  "don't": "do not",
+  "doesn't": "does not",
+  "didn't": "did not",
+  "can't": "cannot",
+  "couldn't": "could not",
+  "won't": "will not",
+  "wouldn't": "would not",
+  "shouldn't": "should not",
+  "haven't": "have not",
+  "hasn't": "has not",
+  "hadn't": "had not",
+  "let's": "let us",
+};
+
+function textoParaVoz(texto: string): string {
+  const limpio = texto
+    .replace(APOSTROFOS_TIPOGRAFICOS, "'")
+    .toLowerCase()
+    .replace(/[^a-z0-9'\s]/g, " ")
+    .replace(/\s+/g, " ")
+    .trim();
+  if (!limpio) return "";
+  return limpio
+    .split(" ")
+    .map((palabra) => EXPANSIONES_CONTRACCIONES[palabra] ?? palabra)
+    .join(" ");
+}
+
+function distanciaEdicion(a: string, b: string): number {
+  let anterior = Array.from({ length: b.length + 1 }, (_, indice) => indice);
+  let actual = new Array<number>(b.length + 1).fill(0);
+  for (let i = 1; i <= a.length; i += 1) {
+    actual[0] = i;
+    for (let j = 1; j <= b.length; j += 1) {
+      const coste = a[i - 1] === b[j - 1] ? 0 : 1;
+      actual[j] = Math.min(actual[j - 1] + 1, anterior[j] + 1, anterior[j - 1] + coste);
+    }
+    const temporal = anterior;
+    anterior = actual;
+    actual = temporal;
+  }
+  return anterior[b.length];
+}
+
+function esTranscripcionCercana(respuesta: string, esperada: string): boolean {
+  const dicha = textoParaVoz(respuesta);
+  const objetivo = textoParaVoz(esperada);
+  if (!dicha || !objetivo) return false;
+  if (dicha === objetivo) return true;
+  const palabras = objetivo.split(" ").length;
+  const umbral = palabras <= 4 ? 0 : palabras <= 10 ? 1 : 2;
+  return distanciaEdicion(dicha, objetivo) <= umbral;
+}
+
+export function esRespuestaCorrecta(ejercicio: EjercicioExtendido, respuesta: string): boolean {
+  const esperada = normalizarRespuesta(ejercicio.respuestaCorrecta);
+  const dada = normalizarRespuesta(respuesta);
+  if (!esperada || !dada) return false;
+  if (dada === esperada) return true;
+  return ejercicio.tipo === "hablar" && esTranscripcionCercana(dada, esperada);
+}

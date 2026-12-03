@@ -1,0 +1,448 @@
+@import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *, .dark-theme, .dark-theme *));
+
+/* ==========================================================================
+   Identidad EduClaret · rojos institucionales
+   Rubí, carmesí, granate, vino y terracota-cobre. Sin neones ni arcoíris.
+   Los nombres históricos (duo-green, duo-blue, duo-yellow…) se conservan para
+   no tocar la lógica ni cientos de utilidades ya escritas en la app.
+   ========================================================================== */
+@theme {
+  --color-claret-50: #fbf1f3;
+  --color-claret-100: #f6e1e5;
+  --color-claret-200: #edc2ca;
+  --color-claret-300: #de98a4;
+  --color-claret-400: #cc6b7c;
+  --color-claret-500: #b43c52;
+  --color-claret-600: #9c2338;
+  --color-claret-700: #7c1428;
+  --color-claret-800: #5a0b1a;
+  --color-claret-900: #3a0611;
+  --color-claret-950: #23030a;
+
+  /* Primario: rubí/carmesí. */
+  --color-duo-green: #b42b43;
+  --color-duo-green-dark: #7a1022;
+  /* Secundario: terracota-cobre. */
+  --color-duo-blue: #b25c36;
+  --color-duo-blue-dark: #7e3d1c;
+  /* Error / vidas: escarlata. */
+  --color-duo-red: #c81e3c;
+  --color-duo-red-dark: #8c0f26;
+  /* Recompensas: cobre claro sobre texto oscuro. */
+  --color-duo-yellow: #d9a075;
+  --color-duo-yellow-dark: #8c4a26;
+  /* Etapas y rangos: vino. */
+  --color-duo-purple: #7a1830;
+  --color-duo-purple-dark: #4c0c1c;
+  --color-duo-ink: #221016;
+  --color-duo-muted: #6e555f;
+  --color-duo-line: #e9dde1;
+  --color-duo-panel: #f8f5f6;
+  --color-rojo: #c81e3c;
+
+  --font-sans: var(--font-claret), "Inter", "Segoe UI", system-ui, -apple-system, Roboto,
+    "Helvetica Neue", Arial, sans-serif;
+  --font-editorial: var(--font-claret-display), var(--font-sans);
+}
+
+:root {
+  --duo-shadow-strong: 0 6px 0 0 var(--color-duo-green-dark);
+
+  /* Superficies claras: blanco limpio y rosados de papel. */
+  --fondo-app: #f8f5f6;
+  --fondo-elevado: #faf7f8;
+  --superficie-1: #ffffff;
+  --superficie-2: #fff9fa;
+  --superficie-3: #f4e9ec;
+  --borde-sutil: rgba(90, 11, 26, 0.13);
+  --borde-fuerte: rgba(90, 11, 26, 0.22);
+  --texto-suave: #6e555f;
+  --halo-rubi: rgba(156, 35, 56, 0.1);
+  --halo-cobre: rgba(178, 92, 54, 0.08);
+  --sombra-tarjeta: 0 1px 2px rgba(58, 6, 17, 0.05),
+    0 24px 48px -34px rgba(58, 6, 17, 0.26);
+}
+
+html.dark {
+  /* Superficies oscuras: casi negro cálido, sin azul. */
+  --fondo-app: #08090d;
+  --fondo-elevado: #0c0e15;
+  --superficie-1: #0e1119;
+  --superficie-2: #141824;
+  --superficie-3: #1a1f2b;
+  --borde-sutil: rgba(255, 255, 255, 0.09);
+  --borde-fuerte: rgba(255, 255, 255, 0.16);
+  --texto-suave: #a28e96;
+  --halo-rubi: rgba(180, 43, 67, 0.2);
+  --halo-cobre: rgba(217, 160, 117, 0.1);
+  --sombra-tarjeta: 0 1px 2px rgba(0, 0, 0, 0.45),
+    0 28px 56px -36px rgba(0, 0, 0, 0.9);
+}
+
+html {
+  scroll-behavior: smooth;
+  color-scheme: light;
+}
+
+html.dark {
+  color-scheme: dark;
+}
+
+body {
+  /* `clip` evita el scroll horizontal sin romper el header sticky. */
+  overflow-x: clip;
+  background-color: var(--fondo-app);
+  color: var(--color-duo-ink);
+  font-family: var(--font-sans);
+  font-weight: 400;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.55;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+html.dark body {
+  background-color: var(--fondo-app);
+  color: #f4eef0;
+}
+
+/* Superficies: borde fino, elevación contenida y brillo al hover. */
+@layer components {
+  .tarjeta-premium {
+    border: 1px solid var(--borde-sutil);
+    border-radius: 1rem;
+    background-color: var(--superficie-1);
+    box-shadow: var(--sombra-tarjeta);
+    transition: border-color 180ms ease, background-color 180ms ease;
+  }
+
+  html.dark .tarjeta-premium {
+    border-color: var(--borde-sutil);
+    background-color: var(--superficie-1);
+    box-shadow: var(--sombra-tarjeta);
+  }
+
+
+  .superficie-1 {
+    background-color: var(--superficie-1);
+    border-color: var(--borde-sutil);
+  }
+
+  .superficie-2 {
+    background-color: var(--superficie-2);
+    border-color: var(--borde-sutil);
+  }
+
+  .superficie-3 {
+    background-color: var(--superficie-3);
+    border-color: var(--borde-sutil);
+  }
+
+  .linea-sutil {
+    border-color: var(--borde-sutil);
+  }
+
+  .bento-card {
+    border: 1px solid var(--borde-sutil);
+    background-color: var(--superficie-1);
+    box-shadow: var(--sombra-tarjeta);
+  }
+
+  .bento-card:hover {
+    border-color: rgba(156, 35, 56, 0.34);
+    box-shadow: 0 24px 48px -26px rgba(90, 11, 26, 0.3);
+  }
+
+  html.dark .bento-card {
+    border-color: var(--borde-sutil);
+    background-color: var(--superficie-1);
+    box-shadow: var(--sombra-tarjeta);
+  }
+
+  html.dark .bento-card:hover {
+    border-color: rgba(217, 160, 117, 0.26);
+    box-shadow: 0 26px 52px -28px rgba(0, 0, 0, 0.92);
+  }
+
+  .sin-scrollbar {
+    scrollbar-width: none;
+  }
+
+  .sin-scrollbar::-webkit-scrollbar {
+    display: none;
+  }
+
+  .superficie-editorial {
+    border-color: var(--borde-sutil);
+    background-color: var(--superficie-1);
+  }
+
+  html.dark .superficie-editorial {
+    border-color: var(--borde-sutil);
+    background-color: rgba(14, 17, 25, 0.86);
+  }
+}
+
+/* Fuera de @layer: sistema tipográfico y micro-etiquetas. */
+.micro-suave {
+  font-size: 0.8125rem;
+  font-weight: 600;
+}
+
+h1,
+h2,
+h3,
+.titulo-editorial {
+  font-family: var(--font-editorial);
+  font-weight: 700;
+  letter-spacing: -0.012em;
+  line-height: 1.14;
+  text-wrap: balance;
+}
+
+h4,
+h5,
+h6 {
+  font-family: var(--font-editorial);
+  font-weight: 700;
+  letter-spacing: -0.015em;
+}
+
+/* Cifras e indicadores: Inter con dígitos tabulares. */
+.cifra-editorial {
+  font-family: var(--font-sans);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.01em;
+  line-height: 1;
+}
+
+.tabular-nums,
+.cifra-editorial {
+  font-variant-numeric: tabular-nums;
+}
+
+.barra-progreso-relleno {
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.28);
+}
+
+/* Botones: borde fino, hundido mínimo al pulsar. */
+.boton-tactil {
+  border-bottom-width: 1px;
+  transition: transform 160ms cubic-bezier(0.22, 1, 0.36, 1), filter 160ms ease,
+    background-color 160ms ease, border-color 160ms ease;
+}
+
+.boton-tactil:active:not(:disabled) {
+  transform: translateY(1px);
+}
+
+.brillo-insignia {
+  box-shadow: 0 0 0 1px rgba(217, 160, 117, 0.38), 0 0 20px -8px rgba(217, 160, 117, 0.35);
+}
+
+@keyframes radar-pulso {
+  0% {
+    transform: scale(0.6);
+    opacity: 0.6;
+  }
+  100% {
+    transform: scale(1.55);
+    opacity: 0;
+  }
+}
+
+.animar-radar {
+  animation: radar-pulso 2.8s ease-out infinite;
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-claret-600);
+  outline-offset: 3px;
+  border-radius: 0.35rem;
+}
+
+html.dark :focus-visible {
+  outline-color: #e3b08a;
+}
+
+@keyframes duo-pop {
+  0% {
+    transform: scale(0.97);
+  }
+  60% {
+    transform: scale(1.015);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+@keyframes duo-shake {
+  0%,
+  100% {
+    transform: translateX(0);
+  }
+  25% {
+    transform: translateX(-4px);
+  }
+  75% {
+    transform: translateX(4px);
+  }
+}
+
+@keyframes duo-float {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-3px);
+  }
+}
+
+@keyframes entrada-suave {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* El wrapper de ruta solo anima opacidad: un transform persistente crea un
+   containing block y rompe los elementos position: fixed (nav, modales, pies). */
+@keyframes entrada-opacidad {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes halo-respirar {
+  0%,
+  100% {
+    opacity: 0.45;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 0.7;
+    transform: scale(1.06);
+  }
+}
+
+.animar-pop {
+  animation: duo-pop 260ms ease-out;
+}
+
+.animar-shake {
+  animation: duo-shake 300ms ease-in-out;
+}
+
+.animar-flotar {
+  animation: duo-float 3.4s ease-in-out infinite;
+}
+
+.animar-entrada {
+  animation: entrada-suave 280ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.animar-ruta {
+  animation: entrada-opacidad 240ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  transform: none !important;
+}
+
+.halo-lento {
+  animation: halo-respirar 18s ease-in-out infinite;
+}
+
+/* Botones: elevación de 1 px, sin rebotes ni escalas exageradas. */
+.boton-amigable {
+  transition: transform 180ms cubic-bezier(0.22, 1, 0.36, 1), filter 180ms ease,
+    background-color 180ms ease, border-color 180ms ease;
+}
+
+.boton-amigable:hover:not(:disabled) {
+  filter: brightness(1.06);
+}
+
+.boton-amigable:active:not(:disabled) {
+  transform: translateY(1px);
+  transition-duration: 100ms;
+}
+
+/* Tarjetas: cambio de borde sutil, sin sombras que recarguen la vista. */
+.tarjeta-amigable {
+  transition: border-color 200ms ease, background-color 200ms ease;
+}
+
+.tarjeta-amigable:hover {
+  border-color: var(--color-claret-500);
+}
+
+.entrada-amigable {
+  transition: border-color 180ms ease, box-shadow 180ms ease;
+}
+
+.entrada-amigable:focus {
+  box-shadow: 0 0 0 3px rgba(180, 43, 67, 0.14);
+}
+
+.nav-amigable a {
+  transition: color 160ms ease, background-color 160ms ease;
+}
+
+/* Solo color al pasar el cursor; el movimiento se reserva para la pulsación. */
+button:not(:disabled),
+[role="button"]:not([aria-disabled="true"]),
+a {
+  transition: transform 120ms ease, filter 160ms ease, color 160ms ease,
+    background-color 160ms ease, border-color 160ms ease;
+}
+
+button:not(:disabled):active,
+[role="button"]:not([aria-disabled="true"]):active {
+  transform: translateY(1px);
+}
+
+/* Barrido de foco consistente en enlaces y botones sin clase. */
+a:focus-visible,
+button:focus-visible {
+  outline-offset: 3px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  .animar-pop,
+  .animar-shake,
+  .animar-flotar,
+  .animar-radar,
+  .animar-entrada,
+  .animar-ruta,
+  .halo-lento,
+  .tarjeta-premium,
+  .boton-tactil,
+  .boton-amigable,
+  .tarjeta-amigable,
+  .entrada-amigable,
+  .nav-amigable a,
+  button:not(:disabled),
+  [role="button"]:not([aria-disabled="true"]),
+  a,
+  button svg,
+  a svg,
+  [role="button"] svg,
+  .icono-amigable {
+    animation: none !important;
+    transition: none !important;
+    transform: none !important;
+  }
+}

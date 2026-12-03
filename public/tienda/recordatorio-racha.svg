@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 240" role="img" aria-label="Recordatorio de racha">
+  <defs>
+    <linearGradient id="fondo" x1="0" y1="0" x2="1" y2="1">
+      <stop stop-color="#fffbeb"/>
+      <stop offset="1" stop-color="#fcd34d"/>
+    </linearGradient>
+  </defs>
+  <rect width="240" height="240" rx="28" fill="url(#fondo)"/>
+  <circle cx="120" cy="120" r="90" fill="#ffffff" opacity=".42"/>
+  <rect x="74" y="58" width="92" height="34" rx="10" fill="#ffffff" stroke="#d97706" stroke-width="4"/>
+  <text x="120" y="81" text-anchor="middle" font-family="Arial, sans-serif" font-size="17" font-weight="700" fill="#b45309">HOY</text>
+  <path d="M120 86c-26 0-44 19-44 45v30l-16 24h120l-16-24v-30c0-26-18-45-44-45z" fill="#fbbf24" stroke="#b45309" stroke-width="5" stroke-linejoin="round"/>
+  <path d="M104 185a16 12 0 0 0 32 0" fill="#f59e0b" stroke="#b45309" stroke-width="5"/>
+  <path d="M120 122c-9-11-22-3-22 8 0 11 14 20 22 26 8-6 22-15 22-26 0-11-13-19-22-8z" fill="#ef4444" stroke="#ffffff" stroke-width="4"/>
+  <circle cx="188" cy="62" r="20" fill="#16a34a" stroke="#ffffff" stroke-width="4"/>
+  <path d="m179 62 6 6 12-13" fill="none" stroke="#ffffff" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

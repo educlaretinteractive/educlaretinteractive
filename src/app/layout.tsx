@@ -1,0 +1,62 @@
+import type { Metadata } from "next";
+import { Inter, Plus_Jakarta_Sans } from "next/font/google";
+import { Suspense } from "react";
+import { SonidoGlobal } from "@/components/SonidoGlobal";
+import { ConfiguracionMovimiento } from "@/components/motion";
+import { TransicionRutas } from "@/components/TransicionRutas";
+import "./globals.css";
+
+export const metadata: Metadata = {
+  title: "EduClaret Interactive",
+  description: "Práctica de gramática en inglés para grado 11°",
+};
+
+// Sistema tipográfico geométrico de dos voces, auto-hospedado por next/font:
+// Inter para cuerpo, botones, etiquetas y cifras (tabular-nums); Plus Jakarta
+// Sans para encabezados y títulos. Sin serif ni peticiones externas.
+const fuenteClaret = Inter({
+  subsets: ["latin"],
+  weight: "variable",
+  variable: "--font-claret",
+  display: "swap",
+});
+
+const fuenteTitulos = Plus_Jakarta_Sans({
+  subsets: ["latin"],
+  weight: "variable",
+  variable: "--font-claret-display",
+  display: "swap",
+});
+
+// Se ejecuta de forma sincrónica mientras se parsea el HTML, antes del primer
+// pintado, para aplicar el tema guardado sin provocar un flash ni una
+// deshidratación. Va dentro de <body>, antes del contenido de la app.
+const guionTemaInicial = `try {
+  var raw = localStorage.getItem('educlaret_modo_oscuro');
+  var activo = raw === 'true' || (!!raw && JSON.parse(raw) === true);
+  document.documentElement.classList.toggle('dark', activo);
+} catch (_) {}`;
+
+export default function RootLayout({ children }: { children: React.ReactNode }) {
+  return (
+    <html
+      lang="es"
+      className={`${fuenteClaret.variable} ${fuenteTitulos.variable}`}
+      suppressHydrationWarning
+    >
+      <body className="min-h-screen antialiased" suppressHydrationWarning>
+        <script
+          id="tema-oscuro-inicial"
+          suppressHydrationWarning
+          dangerouslySetInnerHTML={{ __html: guionTemaInicial }}
+        />
+        <SonidoGlobal />
+        <ConfiguracionMovimiento>
+          <Suspense fallback={null}>
+            <TransicionRutas>{children}</TransicionRutas>
+          </Suspense>
+        </ConfiguracionMovimiento>
+      </body>
+    </html>
+  );
+}
