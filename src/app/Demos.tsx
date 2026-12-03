@@ -28,7 +28,7 @@ function Nota({ ok, texto }: { ok: boolean | null; texto: string }) {
 }
 
 function clase(estado: "libre" | "ok" | "mal") {
-  return `rounded-lg border px-4 py-3 text-left text-sm font-medium transition-colors ${
+  return `rounded-2xl border px-4 py-4 text-left text-base font-medium transition-colors ${
     estado === "ok"
       ? "border-emerald-700 bg-emerald-50 text-emerald-900"
       : estado === "mal"
@@ -104,11 +104,11 @@ export function Completar({ onResultado }: Props) {
           }}
           placeholder="Tu respuesta"
           aria-label="Tu respuesta"
-          className="min-w-0 flex-1 rounded-lg border border-duo-line bg-white px-4 py-3 text-sm outline-none focus:border-[#7a1830] focus:ring-2 focus:ring-[#7a1830]/20"
+          className="min-w-0 flex-1 rounded-2xl border border-duo-line bg-white px-4 py-3 text-sm outline-none focus:border-[#7a1830] focus:ring-2 focus:ring-[#7a1830]/20"
         />
         <motion.button
           whileTap={{ scale: 0.97 }}
-          className="rounded-lg bg-[#7a1830] px-5 py-3 text-sm font-semibold text-white hover:bg-[#8f1d38]"
+          className="rounded-2xl bg-[#7a1830] px-6 py-3.5 text-base font-semibold text-white hover:bg-[#8f1d38]"
         >
           Revisar
         </motion.button>
@@ -147,7 +147,7 @@ export function OrdenarFrase({ onResultado }: Props) {
             key={p}
             type="button"
             onClick={() => setElegidas((e) => e.filter((x) => x !== p))}
-            className="rounded-lg border border-[#7a1830] bg-white px-3 py-2 text-sm font-medium text-[#7a1830]"
+            className="rounded-2xl border border-[#7a1830] bg-white px-3 py-2 text-sm font-medium text-[#7a1830]"
           >
             {p}
           </motion.button>
@@ -164,7 +164,7 @@ export function OrdenarFrase({ onResultado }: Props) {
               setElegidas(n);
               if (n.length === PALABRAS.length) onResultado(n.join(" ") === CORRECTA);
             }}
-            className="rounded-lg border border-duo-line bg-white px-3 py-2 text-sm font-medium hover:border-[#b42b43]"
+            className="rounded-2xl border border-duo-line bg-white px-3 py-2 text-sm font-medium hover:border-[#b42b43]"
           >
             {p}
           </motion.button>
@@ -215,7 +215,7 @@ export function Audio({ onResultado }: Props) {
         type="button"
         whileTap={{ scale: 0.97 }}
         onClick={oir}
-        className="mt-4 flex items-center gap-3 rounded-lg bg-[#7a1830] px-5 py-3 text-sm font-semibold text-white hover:bg-[#8f1d38]"
+        className="mt-4 flex items-center gap-3 rounded-2xl bg-[#7a1830] px-6 py-3.5 text-base font-semibold text-white hover:bg-[#8f1d38]"
       >
         <span className="flex h-5 items-end gap-0.5" aria-hidden>
           {[0, 1, 2, 3].map((b) => (
