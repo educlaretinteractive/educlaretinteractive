@@ -2,33 +2,63 @@
 
 import { LogoClaret } from "@/components/ui";
 import Link from "next/link";
-import { useEffect, useState } from "react";
+import { useEffect, useState, type ReactNode } from "react";
+import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { supabase } from "@/lib/supabase";
+import { EASE_SALIDA } from "@/components/motion/movimiento";
+import { EntradaEscalonada, ElementoEscalonado } from "@/components/motion/EntradaEscalonada";
+import { Audio, Completar, OpcionMultiple, OrdenarFrase } from "./Demos";
 
-const FRASE = { antes: "If I", despues: "more time, I would travel more." };
-const OPCIONES = [
-  { texto: "have", ok: false, nota: "«have» es presente. Con «would» en la segunda parte, la condición va en pasado." },
-  { texto: "had", ok: true, nota: "Correcto. Segundo condicional: If + pasado simple, would + verbo." },
-  { texto: "would have", ok: false, nota: "«would» solo va en la parte del resultado, no después de «if»." },
-];
+const EJERCICIOS = [
+  { id: "opcion", nombre: "Opción múltiple", texto: "Elige la respuesta correcta y lee por qué las otras no lo son." },
+  { id: "completar", nombre: "Completar", texto: "Escribe la palabra que falta. Sin pistas visibles, como en un examen." },
+  { id: "ordenar", nombre: "Ordenar frase", texto: "Arma la oración tocando las palabras en el orden correcto." },
+  { id: "audio", nombre: "Audio", texto: "Escucha una frase en inglés y elige lo que entendiste." },
+] as const;
 
-const SECCIONES = [
-  ["Ruta por etapas", "Avanza por secciones de gramática y desbloquea la siguiente etapa. Si ya dominas una, presenta el examen de salto."],
-  ["Práctica libre", "Elige el tema que quieres reforzar y practica sin presión ni calificación."],
-  ["Audio", "Escucha, entiende y responde. Ejercicios pensados para el oído, no solo para la lectura."],
-  ["Aventura", "Retos con historia donde aplicas lo aprendido para seguir avanzando."],
-  ["Ranked", "Compite con tus compañeros y sube de rango con cada partida."],
-];
+const GRADOS = Array.from({ length: 11 }, (_, i) => i + 1);
+
+const RANKING = [
+  ["Valentina R.", 92],
+  ["Santiago M.", 81],
+  ["Camila P.", 74],
+  ["Tú", 58],
+] as const;
+
+function Revelar({ children, className = "" }: { children: ReactNode; className?: string }) {
+  const reducir = useReducedMotion();
+  return (
+    <motion.div
+      className={className}
+      initial={reducir ? false : { opacity: 0, y: 16 }}
+      whileInView={{ opacity: 1, y: 0 }}
+      viewport={{ once: true, amount: 0.2 }}
+      transition={{ duration: 0.4, ease: EASE_SALIDA }}
+    >
+      {children}
+    </motion.div>
+  );
+}
+
+function Demo({ id, onResultado }: { id: string; onResultado: (ok: boolean) => void }) {
+  if (id === "completar") return <Completar onResultado={onResultado} />;
+  if (id === "ordenar") return <OrdenarFrase onResultado={onResultado} />;
+  if (id === "audio") return <Audio onResultado={onResultado} />;
+  return <OpcionMultiple onResultado={onResultado} />;
+}
 
 export default function Inicio() {
   const [sesion, setSesion] = useState(false);
-  const [elegida, setElegida] = useState<number | null>(null);
+  const [activo, setActivo] = useState<string>("opcion");
+  const [aciertos, setAciertos] = useState(0);
+  const reducir = useReducedMotion();
 
   useEffect(() => {
     supabase.auth.getSession().then(({ data }) => setSesion(!!data.session));
   }, []);
 
-  const opcion = elegida === null ? null : OPCIONES[elegida];
+  const ejercicio = EJERCICIOS.find((e) => e.id === activo) ?? EJERCICIOS[0];
+  const destino = sesion ? "/dashboard" : "/login";
 
   return (
     <div className="bg-[#faf7f8] text-duo-ink dark:bg-[#08090D] dark:text-white">
@@ -41,88 +71,187 @@ export default function Inicio() {
               <span className="block text-xs font-normal text-[#D9A075]">Colegio Claret</span>
             </p>
           </div>
-          <Link
-            href={sesion ? "/dashboard" : "/login"}
-            className="rounded-lg border border-white/30 px-4 py-2 text-sm font-medium hover:bg-white/10"
-          >
+          <Link href={destino} className="rounded-lg border border-white/30 px-4 py-2 text-sm font-medium transition-colors hover:bg-white/10">
             {sesion ? "Continuar" : "Entrar"}
           </Link>
         </header>
 
-        <div className="mx-auto grid max-w-6xl gap-12 px-6 pb-20 pt-12 lg:grid-cols-[1.1fr_0.9fr] lg:items-center lg:pb-28 lg:pt-20">
-          <div>
-            <h1 className="titulo-editorial text-4xl font-bold leading-[1.1] sm:text-5xl lg:text-6xl">
-              Gramática en inglés para grado 11, a tu ritmo.
-            </h1>
-            <p className="mt-6 max-w-lg text-lg leading-relaxed text-[#EBD3D9]">
-              Practica con ejercicios cortos, recibe la explicación al instante y mide tu avance
-              frente a tu salón.
-            </p>
-            <div className="mt-8 flex flex-wrap gap-3">
-              <Link
-                href={sesion ? "/dashboard" : "/login"}
-                className="rounded-lg bg-[#D9A075] px-6 py-3 text-sm font-semibold text-[#2a0710] hover:bg-[#e3b088]"
-              >
-                {sesion ? "Continuar mi ruta" : "Crear cuenta"}
-              </Link>
-              {!sesion && (
-                <Link href="/login" className="rounded-lg border border-white/30 px-6 py-3 text-sm font-medium hover:bg-white/10">
-                  Ya tengo cuenta
+        <div className="mx-auto grid max-w-6xl gap-12 px-6 pb-20 pt-12 lg:grid-cols-[1.05fr_0.95fr] lg:items-center lg:pb-28 lg:pt-20">
+          <EntradaEscalonada>
+            <ElementoEscalonado>
+              <h1 className="titulo-editorial text-4xl font-bold leading-[1.1] sm:text-5xl lg:text-6xl">
+                Inglés para todo el colegio, de primero a once.
+              </h1>
+            </ElementoEscalonado>
+            <ElementoEscalonado>
+              <p className="mt-6 max-w-lg text-lg leading-relaxed text-[#EBD3D9]">
+                Ejercicios cortos, explicación al instante y una ruta que avanza contigo. Cada grado practica a su nivel
+                y mide su progreso frente a su salón.
+              </p>
+            </ElementoEscalonado>
+            <ElementoEscalonado>
+              <div className="mt-8 flex flex-wrap gap-3">
+                <Link href={destino} className="rounded-lg bg-[#D9A075] px-6 py-3 text-sm font-semibold text-[#2a0710] transition-colors hover:bg-[#e3b088]">
+                  {sesion ? "Continuar mi ruta" : "Crear cuenta"}
                 </Link>
-              )}
-            </div>
-            {!sesion && (
-              <p className="mt-4 text-sm text-[#cfa9b4]">Necesitas el código de acceso que te da tu docente.</p>
-            )}
+                {!sesion && (
+                  <Link href="/login" className="rounded-lg border border-white/30 px-6 py-3 text-sm font-medium transition-colors hover:bg-white/10">
+                    Ya tengo cuenta
+                  </Link>
+                )}
+              </div>
+              {!sesion && <p className="mt-4 text-sm text-[#cfa9b4]">Necesitas el código de acceso que te da tu docente.</p>}
+            </ElementoEscalonado>
+          </EntradaEscalonada>
+
+          <motion.div
+            initial={reducir ? false : { opacity: 0, y: 24 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.55, delay: 0.25, ease: EASE_SALIDA }}
+            className="rounded-lg bg-[#faf7f8] p-6 text-duo-ink shadow-[0_2px_0_0_#D9A075] sm:p-8"
+          >
+            <p className="mb-4 text-sm font-medium text-duo-muted">Pruébalo: completa la oración</p>
+            <OpcionMultiple onResultado={() => {}} />
+          </motion.div>
+        </div>
+      </section>
+
+      <section className="border-b border-duo-line dark:border-white/10">
+        <div className="mx-auto flex max-w-6xl flex-wrap items-center gap-x-8 gap-y-4 px-6 py-8">
+          <p className="text-sm font-medium text-duo-muted">Contenido para cada grado</p>
+          <EntradaEscalonada alHacerScroll className="flex flex-wrap gap-2">
+            {GRADOS.map((g) => (
+              <ElementoEscalonado key={g}>
+                <span className="flex h-9 w-9 items-center justify-center rounded-lg border border-duo-line bg-white text-sm font-semibold text-[#7a1830] dark:border-white/10 dark:bg-white/5 dark:text-[#D9A075]">
+                  {g}°
+                </span>
+              </ElementoEscalonado>
+            ))}
+          </EntradaEscalonada>
+        </div>
+      </section>
+
+      <section className="mx-auto max-w-6xl px-6 py-20">
+        <Revelar className="max-w-2xl">
+          <h2 className="titulo-editorial text-3xl font-bold leading-tight sm:text-4xl">Cuatro tipos de ejercicio. Pruébalos aquí.</h2>
+          <p className="mt-4 text-duo-muted dark:text-[#A28E96]">
+            Son los mismos que verás dentro de la plataforma. Interactúa con ellos antes de crear tu cuenta.
+          </p>
+        </Revelar>
+
+        <Revelar className="mt-10 grid gap-8 lg:grid-cols-[0.85fr_1.15fr]">
+          <div role="tablist" aria-label="Tipos de ejercicio" className="flex flex-col gap-1">
+            {EJERCICIOS.map((e) => (
+              <button
+                key={e.id}
+                role="tab"
+                aria-selected={activo === e.id}
+                onClick={() => setActivo(e.id)}
+                className="relative rounded-lg px-4 py-4 text-left"
+              >
+                {activo === e.id && (
+                  <motion.span
+                    layoutId="pestana-ejercicio"
+                    className="absolute inset-0 rounded-lg bg-[#7a1830]/8 ring-1 ring-[#7a1830]/25"
+                    transition={{ duration: 0.25, ease: EASE_SALIDA }}
+                  />
+                )}
+                <span className="relative block font-semibold">{e.nombre}</span>
+                <span className="relative mt-1 block text-sm text-duo-muted dark:text-[#A28E96]">{e.texto}</span>
+              </button>
+            ))}
+            <p className="mt-4 px-4 text-sm text-duo-muted" aria-live="polite">
+              Aciertos en esta visita: <span className="font-semibold text-[#7a1830]">{aciertos}</span>
+            </p>
           </div>
 
-          <div className="rounded-lg bg-[#faf7f8] p-6 text-duo-ink shadow-[0_2px_0_0_#D9A075] sm:p-8">
-            <p className="text-sm font-medium text-duo-muted">Pruébalo: completa la oración</p>
-            <p className="titulo-editorial mt-4 text-2xl font-semibold leading-snug">
-              {FRASE.antes}{" "}
-              <span className="inline-block min-w-16 border-b-2 border-[#7a1830] px-1 text-center text-[#7a1830]">
-                {opcion ? opcion.texto : " "}
-              </span>{" "}
-              {FRASE.despues}
-            </p>
-            <div className="mt-6 grid gap-2">
-              {OPCIONES.map((o, i) => (
-                <button
-                  key={o.texto}
-                  type="button"
-                  onClick={() => setElegida(i)}
-                  className={`rounded-lg border px-4 py-3 text-left text-sm font-medium transition-colors ${
-                    elegida === i
-                      ? o.ok
-                        ? "border-emerald-700 bg-emerald-50 text-emerald-900"
-                        : "border-[#b42b43] bg-[#fdecef] text-[#7a1022]"
-                      : "border-duo-line bg-white hover:border-[#b42b43]"
-                  }`}
-                >
-                  {o.texto}
-                </button>
-              ))}
-            </div>
-            <p className="mt-4 min-h-12 text-sm leading-relaxed text-duo-muted" aria-live="polite">
-              {opcion ? opcion.nota : "Elige una respuesta para ver la explicación."}
-            </p>
+          <div className="rounded-lg border border-duo-line bg-[#faf7f8] p-6 shadow-[0_2px_0_0_#D9A075] dark:text-duo-ink sm:p-8" role="tabpanel" aria-label={ejercicio.nombre}>
+            <AnimatePresence mode="wait">
+              <motion.div
+                key={activo}
+                initial={reducir ? false : { opacity: 0, y: 10 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0 }}
+                transition={{ duration: 0.22, ease: EASE_SALIDA }}
+              >
+                <Demo id={activo} onResultado={(ok) => ok && setAciertos((a) => a + 1)} />
+              </motion.div>
+            </AnimatePresence>
           </div>
+        </Revelar>
+      </section>
+
+      <section className="bg-white dark:bg-white/[0.03]">
+        <div className="mx-auto grid max-w-6xl gap-px px-6 py-20 lg:grid-cols-2 lg:gap-16">
+          <Revelar>
+            <h2 className="titulo-editorial text-2xl font-bold sm:text-3xl">Aventura: aprende dentro de una historia</h2>
+            <p className="mt-3 max-w-md text-duo-muted dark:text-[#A28E96]">
+              Cada reto te pide aplicar la gramática para que la historia siga. Si fallas, lo intentas de nuevo sin perder
+              el hilo.
+            </p>
+            <div className="mt-6 rounded-lg border border-duo-line bg-[#faf7f8] p-5 text-duo-ink">
+              <p className="text-sm text-duo-muted">Capítulo 2: la puerta cerrada</p>
+              <p className="titulo-editorial mt-2 text-lg font-semibold">
+                «If you ______ the key, the door would open.»
+              </p>
+              <div className="mt-4 flex flex-wrap gap-2">
+                {["find", "found", "will find"].map((o) => (
+                  <span key={o} className="rounded-lg border border-duo-line bg-white px-3 py-2 text-sm font-medium">
+                    {o}
+                  </span>
+                ))}
+              </div>
+            </div>
+          </Revelar>
+
+          <Revelar className="mt-12 lg:mt-0">
+            <h2 className="titulo-editorial text-2xl font-bold sm:text-3xl">Ranked: compite con tu salón</h2>
+            <p className="mt-3 max-w-md text-duo-muted dark:text-[#A28E96]">
+              Gana puntos en cada partida y sube de rango. La tabla se reinicia por periodos para que todos tengan opción.
+            </p>
+            <ol className="mt-6 grid gap-3 rounded-lg border border-duo-line bg-[#faf7f8] p-5 text-duo-ink">
+              {RANKING.map(([nombre, pts], i) => (
+                <li key={nombre} className="grid grid-cols-[1.5rem_6.5rem_1fr_2.5rem] items-center gap-3 text-sm">
+                  <span className="font-semibold text-duo-muted">{i + 1}</span>
+                  <span className={nombre === "Tú" ? "font-semibold text-[#7a1830]" : "font-medium"}>{nombre}</span>
+                  <span className="h-2 overflow-hidden rounded-full bg-[#eadde0]">
+                    <motion.span
+                      className={`block h-full rounded-full ${nombre === "Tú" ? "bg-[#D9A075]" : "bg-[#7a1830]"}`}
+                      initial={reducir ? false : { width: 0 }}
+                      whileInView={{ width: `${pts}%` }}
+                      viewport={{ once: true }}
+                      transition={{ duration: 0.8, delay: i * 0.1, ease: EASE_SALIDA }}
+                    />
+                  </span>
+                  <span className="text-right tabular-nums text-duo-muted">{pts}</span>
+                </li>
+              ))}
+            </ol>
+          </Revelar>
         </div>
       </section>
 
       <section className="mx-auto max-w-6xl px-6 py-20">
         <div className="grid gap-10 lg:grid-cols-[0.8fr_1.2fr]">
-          <h2 className="titulo-editorial max-w-sm text-3xl font-bold leading-tight sm:text-4xl">
-            Todo lo que necesitas para practicar en un solo lugar.
-          </h2>
-          <dl className="divide-y divide-duo-line dark:divide-white/10">
-            {SECCIONES.map(([titulo, texto]) => (
-              <div key={titulo} className="grid gap-1 py-5 first:pt-0 sm:grid-cols-[10rem_1fr] sm:gap-6">
-                <dt className="font-semibold">{titulo}</dt>
-                <dd className="text-duo-muted dark:text-[#A28E96]">{texto}</dd>
-              </div>
-            ))}
-          </dl>
+          <Revelar>
+            <h2 className="titulo-editorial max-w-sm text-3xl font-bold leading-tight sm:text-4xl">Una ruta clara para cada estudiante.</h2>
+          </Revelar>
+          <EntradaEscalonada alHacerScroll>
+            <dl className="divide-y divide-duo-line dark:divide-white/10">
+              {[
+                ["Ruta por etapas", "Avanza por secciones de gramática y desbloquea la siguiente etapa. Si ya dominas una, presenta el examen de salto."],
+                ["Práctica libre", "Elige el tema que quieres reforzar y practica sin presión ni calificación."],
+                ["Panel docente", "Crea salones, genera códigos de acceso y sigue el progreso de cada estudiante."],
+              ].map(([t, d]) => (
+                <ElementoEscalonado key={t}>
+                  <div className="grid gap-1 py-5 sm:grid-cols-[10rem_1fr] sm:gap-6">
+                    <dt className="font-semibold">{t}</dt>
+                    <dd className="text-duo-muted dark:text-[#A28E96]">{d}</dd>
+                  </div>
+                </ElementoEscalonado>
+              ))}
+            </dl>
+          </EntradaEscalonada>
         </div>
       </section>
 
@@ -131,18 +260,16 @@ export default function Inicio() {
           <div>
             <h2 className="titulo-editorial text-2xl font-bold">¿Eres docente?</h2>
             <p className="mt-2 max-w-md text-duo-muted dark:text-[#A28E96]">
-              Crea tus salones, genera códigos de acceso y sigue el progreso de cada estudiante desde el panel docente.
+              Entra al panel para crear tus salones y ver cómo avanza cada estudiante.
             </p>
           </div>
-          <Link href="/login" className="rounded-lg bg-[#7a1830] px-6 py-3 text-sm font-semibold text-white hover:bg-[#8f1d38]">
+          <Link href="/login" className="rounded-lg bg-[#7a1830] px-6 py-3 text-sm font-semibold text-white transition-colors hover:bg-[#8f1d38]">
             Entrar al panel
           </Link>
         </div>
       </section>
 
-      <footer className="bg-[#3A0611] px-6 py-8 text-center text-sm text-[#cfa9b4]">
-        EduClaret Interactive, Colegio Claret
-      </footer>
+      <footer className="bg-[#3A0611] px-6 py-8 text-center text-sm text-[#cfa9b4]">EduClaret Interactive, Colegio Claret</footer>
     </div>
   );
 }
