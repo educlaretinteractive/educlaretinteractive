@@ -1,7 +1,7 @@
 # Rediseño luminoso del /dashboard de educlaret + alternador claro/oscuro conectado (desplegando b6f51ed)
 
 **Date:** 2026-12-03
-**Status:** IN PROGRESS (código terminado y subido; falta confirmar despliegue READY y revisar contraste oscuro en navegador)
+**Status:** IN PROGRESS (código subido y DESPLEGADO: `b6f51ed` READY y servido por educlaret.vercel.app; falta revisar contraste oscuro en navegador)
 **Bead(s):** none
 **Epic:** Rediseño visual Claret de educlaret (landing, dashboard, perfil, docente, practica/*, modulo, seccion)
 **Chain:** `standalone-dcc5d559` seq `1`
@@ -130,7 +130,7 @@ educlaret es una app de inglés (Next.js + Supabase, identidad Claret: granates,
 | Commit | Deployment | Estado visto | Alias educlaret.vercel.app |
 |---|---|---|---|
 | `3361652` | `dpl_GDmDn1Zx23dmRVduqeqWuNph1knM` (educlaret-ps39m1j4k) | READY | sí, apuntaba a este |
-| `b6f51ed` | `dpl_FrKMBrG311RSFxcM7dZF46ghNzdP` (educlaret-kpbm5lhk0) | BUILDING | aún no |
+| `b6f51ed` | `dpl_FrKMBrG311RSFxcM7dZF46ghNzdP` (educlaret-kpbm5lhk0) | READY (confirmado) | sí, alias actualizado |
 
 ### Verificación local (último ciclo)
 
@@ -189,7 +189,7 @@ educlaret es una app de inglés (Next.js + Supabase, identidad Claret: granates,
 
 ## Where We're Going
 
-1. Confirmar que `dpl_FrKMBrG311RSFxcM7dZF46ghNzdP` pasa a READY y que `get_alias educlaret.vercel.app` (teamId `team_OVUudxx477zO6m9upFAOLCL0`) apunta a él; si falla el build, leer `list_deployment_events`/logs.
+1. HECHO: `dpl_FrKMBrG311RSFxcM7dZF46ghNzdP` está READY y `educlaret.vercel.app` apunta a él. Pendiente menor: el commit `b5dc40a` (solo handoff) no se ha subido a origin.
 2. Revisión visual en navegador con sesión iniciada: modo oscuro del dashboard (hero, banda, tarjetas, camino, ficha, panel) y móvil; ajustar contrastes que se eligieron a ojo.
 3. Decidir si unificar el tono de superficies oscuras del dashboard (`#140E11` cálido) con las variables globales `html.dark` (`#08090d` azulado) o dejar la diferencia.
 4. Resolver el enlace `/tienda` (404) — crear la ruta o quitar/redirigir el acceso (es trabajo fuera de /dashboard; proponer al usuario).
@@ -197,7 +197,7 @@ educlaret es una app de inglés (Next.js + Supabase, identidad Claret: granates,
 
 ## Risks & Blockers
 
-- El despliegue `b6f51ed` no estaba READY en la última consulta; el alias aún servía `3361652`.
+- Ninguno de despliegue: `b6f51ed` READY. El commit del handoff está solo en local hasta hacer `git push origin main`.
 - Contraste del modo oscuro no verificado visualmente (tonos elegidos a ojo); posible choque entre `body` oscuro global (`#08090d`) y el fondo del dashboard (`#140E11`).
 - Dashboard e interfaces autenticadas no se pueden capturar sin sesión; no hay credenciales de prueba en el repo.
 - `/tienda` inexistente (404).
@@ -236,7 +236,7 @@ cd C:/Users/Joan/educlaret && git status -s && git log --oneline -5
 npx tsc --noEmit && npm run lint && npm run build
 
 # Next action
-# Consultar get_alias y get_deployment dpl_FrKMBrG311RSFxcM7dZF46ghNzdP hasta READY, y decirle al usuario si educlaret.vercel.app ya sirve b6f51ed.
+# Revisar el modo oscuro del dashboard en navegador con sesión iniciada (educlaret.vercel.app) y ajustar contrastes; luego push del commit del handoff si el usuario lo pide.
 ```
 
 ## Session Closed
