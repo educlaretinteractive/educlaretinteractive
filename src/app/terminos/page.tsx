@@ -20,7 +20,7 @@ export default function PaginaTerminos() {
         Volver a EduClaret
       </Link>
 
-      <div className="mt-8 grid gap-12 lg:grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)] lg:gap-20">
+      <div className="mt-8 grid grid-cols-1 gap-12 lg:grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)] lg:gap-20">
         <header className="lg:sticky lg:top-10 lg:self-start">
           <div className="grano relative -rotate-1 rounded-[2rem] bg-turquesa p-7 shadow-alta">
             <h1 className="ancho-80 relative z-[2] text-[clamp(2.6rem,5.4vw,4rem)] font-extrabold">

@@ -117,7 +117,7 @@ function Entrada({ seccion, etapaTitulo, completada, mejor, enCurso, avatarId, a
         Volver al camino
       </Link>
 
-      <div className="mt-4 grid gap-12 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,0.9fr)] lg:gap-16">
+      <div className="mt-4 grid grid-cols-1 gap-12 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,0.9fr)] lg:gap-16">
         <section>
           <div className="relative">
             <span

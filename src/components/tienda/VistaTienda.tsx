@@ -101,7 +101,7 @@ export function VistaTienda() {
 
   return (
     <div className="mx-auto max-w-[88rem] px-4 pb-24 pt-8 sm:px-8 lg:pt-12">
-      <header className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,24rem)] lg:items-end">
+      <header className="grid grid-cols-1 gap-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,24rem)] lg:items-end">
         <div>
           <h1 className="ancho-80 text-[clamp(2.8rem,6.6vw,5.2rem)] font-extrabold leading-[0.9]">La tienda del águila.</h1>
           <p className="mt-3 max-w-xl text-[1.1rem] text-tinta-suave">
@@ -135,7 +135,7 @@ export function VistaTienda() {
       {congelante && (
         <section
           aria-labelledby="titulo-congelante"
-          className="relative mt-12 grid gap-6 overflow-hidden rounded-[2.4rem] bg-turquesa p-7 shadow-alta sm:p-10 lg:grid-cols-[minmax(0,1fr)_auto] lg:items-center"
+          className="relative mt-12 grid grid-cols-1 gap-6 overflow-hidden rounded-[2.4rem] bg-turquesa p-7 shadow-alta sm:p-10 lg:grid-cols-[minmax(0,1fr)_auto] lg:items-center"
         >
           <Icono
             nombre="nieve"
@@ -161,7 +161,7 @@ export function VistaTienda() {
           Águilas nuevas
         </h2>
         <p className="mt-1 text-tinta-suave">Las de rango se ganan en los duelos. Estas se compran.</p>
-        <ul className="mt-6 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+        <ul className="mt-6 grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4">
           {skins.map((item, i) => (
             <li
               key={item.id}
@@ -187,7 +187,7 @@ export function VistaTienda() {
           Marcos, fondos y títulos
         </h2>
         <p className="mt-1 text-tinta-suave">Se ven en tu perfil y junto a tu nombre. Puedes quitártelos cuando quieras.</p>
-        <ul className="mt-6 grid gap-4 md:grid-cols-2">
+        <ul className="mt-6 grid grid-cols-1 gap-4 md:grid-cols-2">
           {cosmeticos.map((item) => (
             <li key={item.id} className="flex items-center gap-5 rounded-[1.8rem] bg-tarjeta p-5 shadow-plana">
               {item.slot === "titulo" ? (
@@ -219,7 +219,7 @@ export function VistaTienda() {
           <h2 id="titulo-utilidades" className="text-2xl font-extrabold">
             Gratis
           </h2>
-          <ul className="mt-4 grid gap-4 md:grid-cols-2">
+          <ul className="mt-4 grid grid-cols-1 gap-4 md:grid-cols-2">
             {utilidades.map((item) => (
               <li key={item.id} className="flex items-center gap-4 rounded-[1.6rem] bg-tarjeta/70 p-5">
                 <span className="grid size-12 shrink-0 place-items-center rounded-2xl bg-sol">

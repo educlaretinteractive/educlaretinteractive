@@ -85,7 +85,7 @@ export function VistaCamino() {
         transition={{ duration: reducir ? 0 : 0.9, ease: "easeOut" }}
       />
 
-      <div className="mx-auto grid max-w-[92rem] gap-x-10 gap-y-10 px-4 pb-24 pt-6 sm:px-8 lg:grid-cols-[3.25rem_minmax(0,1fr)_minmax(19rem,22rem)] lg:pt-10 xl:gap-x-16">
+      <div className="mx-auto grid grid-cols-1 max-w-[92rem] gap-x-10 gap-y-10 px-4 pb-24 pt-6 sm:px-8 lg:grid-cols-[3.25rem_minmax(0,1fr)_minmax(19rem,22rem)] lg:pt-10 xl:gap-x-16">
         <div className="hidden lg:col-start-1 lg:row-span-2 lg:row-start-1 lg:block">
           <RielEtapas camino={camino} activa={etapaActiva} unidad={vista.unidad} />
         </div>

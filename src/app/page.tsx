@@ -79,7 +79,7 @@ export default function Portada() {
       </header>
 
       <main>
-        <section className="mx-auto grid max-w-7xl gap-12 px-5 pb-24 pt-6 sm:px-10 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,0.85fr)] lg:items-center lg:gap-8 lg:pt-12">
+        <section className="mx-auto grid grid-cols-1 max-w-7xl gap-12 px-5 pb-24 pt-6 sm:px-10 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,0.85fr)] lg:items-center lg:gap-8 lg:pt-12">
           <div>
             <p className="font-display text-lg font-bold text-tinta-suave">
               Inglés para estudiantes del Colegio Claret de Cali
@@ -107,7 +107,7 @@ export default function Portada() {
         </section>
 
         <section aria-labelledby="titulo-camino" className="relative bg-papel-hondo/70 py-24">
-          <div className="mx-auto grid max-w-7xl gap-12 px-5 sm:px-10 lg:grid-cols-[minmax(0,0.75fr)_minmax(0,1.25fr)]">
+          <div className="mx-auto grid grid-cols-1 max-w-7xl gap-12 px-5 sm:px-10 lg:grid-cols-[minmax(0,0.75fr)_minmax(0,1.25fr)]">
             <div className="lg:sticky lg:top-16 lg:self-start">
               <h2 id="titulo-camino" className="ancho-80 text-[clamp(2.5rem,5vw,4.2rem)] font-extrabold">
                 Ocho etapas, del A1 al C1.
@@ -142,7 +142,7 @@ export default function Portada() {
         </section>
 
         <section aria-labelledby="titulo-seccion" className="mx-auto max-w-7xl px-5 py-24 sm:px-10">
-          <div className="grid gap-14 lg:grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)] lg:items-center">
+          <div className="grid grid-cols-1 gap-14 lg:grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)] lg:items-center">
             <div>
               <h2 id="titulo-seccion" className="ancho-80 text-[clamp(2.4rem,4.8vw,4rem)] font-extrabold">
                 Cuatro maneras de practicar en cada sección.
@@ -152,7 +152,7 @@ export default function Portada() {
                 de camino, sigues después en la misma pregunta, desde cualquier dispositivo.
               </p>
             </div>
-            <ul className="grid gap-4 sm:grid-cols-4 sm:gap-0">
+            <ul className="grid grid-cols-1 gap-4 sm:grid-cols-4 sm:gap-0">
               {CARTAS.map((c, i) => (
                 <li
                   key={c.consigna}
@@ -179,7 +179,7 @@ export default function Portada() {
         </section>
 
         <section aria-labelledby="titulo-aguilas" className="overflow-hidden pb-28 pt-8">
-          <div className="mx-auto grid max-w-7xl items-center gap-10 px-5 sm:px-10 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,0.9fr)]">
+          <div className="mx-auto grid grid-cols-1 max-w-7xl items-center gap-10 px-5 sm:px-10 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,0.9fr)]">
             <div className="relative order-last h-[21rem] sm:h-[24rem] lg:order-none">
               {AGUILAS.map((a) => (
                 <span
@@ -204,7 +204,7 @@ export default function Portada() {
         </section>
 
         <section aria-labelledby="titulo-docentes" className="rounded-t-[3rem] bg-tinta text-white">
-          <div className="mx-auto grid max-w-7xl gap-12 px-5 py-20 sm:px-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
+          <div className="mx-auto grid grid-cols-1 max-w-7xl gap-12 px-5 py-20 sm:px-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
             <div>
               <h2 id="titulo-docentes" className="ancho-80 text-[clamp(2.3rem,4.6vw,3.8rem)] font-extrabold">
                 Para docentes: tu salón en una sola pantalla.

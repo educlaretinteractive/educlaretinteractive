@@ -70,7 +70,7 @@ export function PremioSeccion({ seccion, premio, aciertos, total, siguienteId, a
         </div>
       )}
 
-      <div className="mx-auto grid w-full max-w-6xl gap-10 px-5 py-14 sm:px-10 lg:grid-cols-[minmax(0,1.25fr)_minmax(0,0.75fr)] lg:items-end">
+      <div className="mx-auto grid grid-cols-1 w-full max-w-6xl gap-10 px-5 py-14 sm:px-10 lg:grid-cols-[minmax(0,1.25fr)_minmax(0,0.75fr)] lg:items-end">
         <section>
           <p className="numeros font-display text-lg font-bold text-tinta-suave">
             Terminaste la sección {seccion.numero} de la etapa {seccion.etapaNumero}

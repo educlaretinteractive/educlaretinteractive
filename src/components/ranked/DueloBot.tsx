@@ -131,7 +131,7 @@ export function DueloBot({ preguntas, bot, semilla, avatarId, rp, alTerminar, al
   if (desenlace) {
     const cambio = desenlace === "victoria" ? `+${RP_VICTORIA}` : desenlace === "derrota" ? `−${rpDerrota(rp)}` : "±0";
     return (
-      <section className="mx-auto grid max-w-5xl gap-10 py-6 lg:grid-cols-[minmax(0,1.2fr)_minmax(0,0.8fr)] lg:items-center">
+      <section className="mx-auto grid grid-cols-1 max-w-5xl gap-10 py-6 lg:grid-cols-[minmax(0,1.2fr)_minmax(0,0.8fr)] lg:items-center">
         <div>
           <p className="font-display text-lg font-bold text-tinta-suave">Duelo contra {bot.nombre}</p>
           <h1 className="ancho-75 mt-1 text-[clamp(3.4rem,9vw,6.6rem)] font-extrabold leading-[0.86]">
@@ -249,7 +249,7 @@ export function DueloBot({ preguntas, bot, semilla, avatarId, rp, alTerminar, al
           animate={{ opacity: 1, y: 0 }}
           exit={reducir ? { opacity: 0 } : { opacity: 0, y: -24 }}
           transition={{ type: "spring", stiffness: 300, damping: 30 }}
-          className="mt-8 grid gap-8 lg:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)] lg:gap-12"
+          className="mt-8 grid grid-cols-1 gap-8 lg:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)] lg:gap-12"
         >
           <div>
             <p className="font-display font-bold text-tinta-suave">{pregunta.categoria}</p>
@@ -258,7 +258,7 @@ export function DueloBot({ preguntas, bot, semilla, avatarId, rp, alTerminar, al
             </h2>
           </div>
           <div>
-            <div role="radiogroup" aria-label="Opciones" className="grid gap-3 sm:grid-cols-2">
+            <div role="radiogroup" aria-label="Opciones" className="grid grid-cols-1 gap-3 sm:grid-cols-2">
               {pregunta.opciones.map((opcion, i) => {
                 const estado = !ronda
                   ? "normal"

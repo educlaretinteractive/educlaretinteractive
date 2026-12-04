@@ -155,7 +155,7 @@ export function VistaAcceso() {
   const saludo = SALUDO[modo];
 
   return (
-    <div className="grid min-h-dvh lg:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)]">
+    <div className="grid grid-cols-1 min-h-dvh lg:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)]">
       <motion.aside
         initial={false}
         animate={{ backgroundColor: saludo.fondo }}
@@ -175,12 +175,12 @@ export function VistaAcceso() {
             animate={{ opacity: 1, y: 0 }}
             exit={reducir ? { opacity: 0 } : { opacity: 0, y: -24 }}
             transition={{ type: "spring", stiffness: 260, damping: 28 }}
-            className="relative z-[2] mt-8 max-w-[11ch] pr-28 lg:pr-0"
+            className="relative z-[2] mt-8 pr-24 sm:pr-36 lg:pr-0"
           >
-            <p lang="en" className="ancho-70 font-display text-[clamp(3rem,7.5vw,6.6rem)] font-extrabold leading-[0.86]">
+            <p lang="en" className="ancho-70 max-w-[8ch] font-display text-[clamp(3rem,7.5vw,6.6rem)] font-extrabold leading-[0.86]">
               {saludo.ingles}
             </p>
-            <p className="mt-3 text-lg text-white/85">{saludo.espanol}</p>
+            <p className="mt-3 max-w-[24ch] text-lg text-white/85">{saludo.espanol}</p>
           </motion.div>
         </AnimatePresence>
         <Aguila

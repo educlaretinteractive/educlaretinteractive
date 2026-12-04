@@ -333,7 +333,7 @@ function Prueba({ config }: { config: ConfiguracionEtapa }) {
             animate={{ opacity: 1, y: 0, rotate: 0 }}
             exit={reducir ? { opacity: 0 } : { opacity: 0, y: -24 }}
             transition={{ type: "spring", stiffness: 280, damping: 30 }}
-            className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] lg:gap-14"
+            className="grid grid-cols-1 gap-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] lg:gap-14"
           >
             <div className="lg:pt-4">
               <p className="font-display text-lg font-bold text-tinta-suave">{pregunta.temaPrevio}</p>
@@ -563,7 +563,7 @@ function Portada({
           Volver al camino
         </Link>
 
-        <div className="mt-8 grid gap-12 lg:mt-14 lg:grid-cols-[minmax(0,1.05fr)_minmax(0,0.95fr)] lg:items-center">
+        <div className="mt-8 grid grid-cols-1 gap-12 lg:mt-14 lg:grid-cols-[minmax(0,1.05fr)_minmax(0,0.95fr)] lg:items-center">
           <div>
             <p className="font-display text-xl font-bold text-tinta-suave">Prueba de salto, nivel {config.nivelIngles}</p>
             <h1 className="ancho-80 mt-2 text-[clamp(3rem,7.6vw,5.8rem)] font-extrabold leading-[0.9]">
@@ -643,7 +643,7 @@ function Final({
       style={estiloEtapa(numero)}
       className={unir("grid min-h-dvh place-items-center px-4 py-12 sm:px-8", aprobado ? "bg-(--e)" : "bg-papel")}
     >
-      <div className="grid w-full max-w-5xl items-center gap-10 md:grid-cols-[auto_minmax(0,1fr)]">
+      <div className="grid grid-cols-1 w-full max-w-5xl items-center gap-10 md:grid-cols-[auto_minmax(0,1fr)]">
         <motion.div
           initial={reducir ? false : { scale: 0.6, rotate: -12 }}
           animate={{ scale: 1, rotate: 0 }}

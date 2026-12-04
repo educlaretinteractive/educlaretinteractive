@@ -102,7 +102,7 @@ export function VistaPerfil() {
 
   return (
     <div className="mx-auto max-w-[88rem] px-4 pb-24 pt-8 sm:px-8 lg:pt-12">
-      <header className="relative grid gap-8 md:grid-cols-[auto_minmax(0,1fr)] md:items-end md:gap-12">
+      <header className="relative grid grid-cols-1 gap-8 md:grid-cols-[auto_minmax(0,1fr)] md:items-end md:gap-12">
         <motion.div
           initial={reducir ? false : { rotate: -9, y: 28, opacity: 0 }}
           animate={{ rotate: -3, y: 0, opacity: 1 }}
@@ -169,7 +169,7 @@ export function VistaPerfil() {
         </p>
       )}
 
-      <div className="mt-14 grid gap-14 lg:grid-cols-[minmax(0,1.3fr)_minmax(0,0.7fr)] lg:items-start lg:gap-12">
+      <div className="mt-14 grid grid-cols-1 gap-14 lg:grid-cols-[minmax(0,1.3fr)_minmax(0,0.7fr)] lg:items-start lg:gap-12">
         <div className="grid gap-16">
           <SelectorAguila
             avatarId={avatarId}
@@ -324,7 +324,7 @@ function SeccionLogros({ logros }: { logros: Logro[] }) {
         </p>
       </div>
       <p className="mt-1 text-tinta-suave">Se ganan solos con lo que haces. No hay que reclamarlos.</p>
-      <ul className="mt-6 grid gap-3 sm:grid-cols-2">
+      <ul className="mt-6 grid grid-cols-1 gap-3 sm:grid-cols-2">
         {ordenados.map((logro) => (
           <li
             key={logro.id}

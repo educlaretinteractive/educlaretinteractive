@@ -108,7 +108,7 @@ export function PanelParticipacion() {
 
   return (
     <div className="grid gap-8">
-      <div className="grid gap-4 md:grid-cols-[minmax(0,1.1fr)_minmax(0,0.9fr)] md:items-stretch">
+      <div className="grid grid-cols-1 gap-4 md:grid-cols-[minmax(0,1.1fr)_minmax(0,0.9fr)] md:items-stretch">
         <div className="grano relative rounded-[2.2rem] bg-sol p-6 shadow-alta sm:p-8">
           <p className="relative z-[2] font-display text-lg font-bold">Acierto promedio de tus estudiantes</p>
           <p className="numeros relative z-[2] font-display text-[clamp(4rem,9vw,6.5rem)] font-extrabold leading-[0.9]">

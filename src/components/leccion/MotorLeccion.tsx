@@ -335,7 +335,7 @@ export function MotorLeccion({
         </div>
       </header>
 
-      <main className="mx-auto grid w-full max-w-6xl flex-1 gap-8 px-4 pb-48 pt-6 sm:px-8 lg:grid-cols-[minmax(0,0.95fr)_minmax(0,1.05fr)] lg:gap-14 lg:pt-12">
+      <main className="mx-auto grid grid-cols-1 w-full max-w-6xl flex-1 gap-8 px-4 pb-48 pt-6 sm:px-8 lg:grid-cols-[minmax(0,0.95fr)_minmax(0,1.05fr)] lg:gap-14 lg:pt-12">
         <AnimatePresence mode="wait" initial={false}>
           <motion.section
             key={ejercicio.id}
@@ -343,7 +343,7 @@ export function MotorLeccion({
             animate={{ opacity: 1, x: 0 }}
             exit={reducir ? { opacity: 0 } : { opacity: 0, x: -40 }}
             transition={{ type: "spring", stiffness: 300, damping: 32 }}
-            className="grid gap-8 lg:col-span-2 lg:grid-cols-[minmax(0,0.95fr)_minmax(0,1.05fr)] lg:gap-14"
+            className="grid grid-cols-1 gap-8 lg:col-span-2 lg:grid-cols-[minmax(0,0.95fr)_minmax(0,1.05fr)] lg:gap-14"
           >
             <div className="lg:pt-6">
               <p className="numeros font-display text-lg font-bold text-tinta-suave">
@@ -393,7 +393,7 @@ export function MotorLeccion({
               )}
 
               {ejercicio.opciones && ejercicio.tipo !== "hablar" ? (
-                <div role="radiogroup" aria-label="Opciones" className="grid gap-3 sm:grid-cols-2">
+                <div role="radiogroup" aria-label="Opciones" className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                   {ejercicio.opciones.map((opcion, i) => {
                     const elegida = respuesta === opcion;
                     const esLaCorrecta =

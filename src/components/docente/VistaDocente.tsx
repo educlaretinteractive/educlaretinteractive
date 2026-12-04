@@ -49,7 +49,7 @@ export function VistaDocente() {
 
   return (
     <div className="mx-auto max-w-[90rem] px-4 pb-24 pt-8 sm:px-8 lg:pt-12">
-      <header className="relative grid gap-6 md:grid-cols-[minmax(0,1fr)_auto] md:items-end">
+      <header className="relative grid grid-cols-1 gap-6 md:grid-cols-[minmax(0,1fr)_auto] md:items-end">
         <div>
           <p className="font-display text-xl font-bold text-tinta-suave">
             {esAdmin ? "Administración del Colegio Claret" : "Panel docente"}

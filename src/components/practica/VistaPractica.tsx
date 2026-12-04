@@ -31,14 +31,14 @@ export function VistaPractica() {
 
   return (
     <div className="mx-auto max-w-[88rem] px-4 pb-24 pt-8 sm:px-8 lg:pt-12">
-      <header className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_minmax(0,24rem)] lg:items-end">
+      <header className="grid grid-cols-1 gap-4 lg:grid-cols-[minmax(0,1fr)_minmax(0,24rem)] lg:items-end">
         <h1 className="ancho-80 text-[clamp(2.8rem,6.6vw,5.2rem)] font-extrabold leading-[0.9]">Practica a tu ritmo.</h1>
         <p className="text-[1.1rem] text-tinta-suave">
           Entrena el oído, repasa las secciones que más te costaron o resuelve lo que dejó tu docente.
         </p>
       </header>
 
-      <div className="mt-10 grid gap-8 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,0.85fr)] lg:items-start">
+      <div className="mt-10 grid grid-cols-1 gap-8 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,0.85fr)] lg:items-start">
         {ajustes.audio ? (
           <EntrenaOido avatarId={avatarId} />
         ) : (
@@ -125,7 +125,7 @@ function EntrenaOido({ avatarId }: { avatarId: string }) {
               animate={{ opacity: 1, x: 0 }}
               exit={reducir ? { opacity: 0 } : { opacity: 0, x: -30 }}
               transition={{ type: "spring", stiffness: 320, damping: 32 }}
-              className="relative z-[2] mt-6 grid gap-6 sm:grid-cols-[auto_minmax(0,1fr)] sm:items-start"
+              className="relative z-[2] mt-6 grid grid-cols-1 gap-6 sm:grid-cols-[auto_minmax(0,1fr)] sm:items-start"
             >
               <div className="flex items-center gap-3 sm:flex-col">
                 <button
@@ -349,7 +349,7 @@ function Repaso({ secciones }: { secciones: Readonly<Record<string, { mejor: num
 
   return (
     <section aria-labelledby="titulo-repaso" className="mt-16">
-      <div className="grid gap-3 lg:grid-cols-[minmax(0,1fr)_minmax(0,24rem)] lg:items-end">
+      <div className="grid grid-cols-1 gap-3 lg:grid-cols-[minmax(0,1fr)_minmax(0,24rem)] lg:items-end">
         <h2 id="titulo-repaso" className="ancho-85 text-[clamp(1.9rem,3.6vw,2.8rem)] font-extrabold">
           Repasa lo que más te costó
         </h2>
@@ -363,7 +363,7 @@ function Repaso({ secciones }: { secciones: Readonly<Record<string, { mejor: num
           </Link>
         </p>
       ) : (
-        <ul className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        <ul className="mt-6 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
           {lista.map(({ seccion, mejor, total }, i) => {
             const estrellas = estrellasPorAciertos(mejor, total);
             return (

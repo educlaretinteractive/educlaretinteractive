@@ -76,7 +76,7 @@ export function VistaActivar() {
   const nombre = perfil.nombre_completo.trim().split(/\s+/)[0] || "estudiante";
 
   return (
-    <main className="mx-auto grid min-h-dvh max-w-6xl items-center gap-12 px-5 py-12 sm:px-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,0.9fr)] lg:gap-16">
+    <main className="mx-auto grid grid-cols-1 min-h-dvh max-w-6xl items-center gap-12 px-5 py-12 sm:px-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,0.9fr)] lg:gap-16">
       <div>
         <p className="font-display text-lg font-bold text-tinta-suave">Hola, {nombre}.</p>
         <h1 className="ancho-80 mt-1 text-[clamp(2.6rem,6vw,4.4rem)] font-extrabold">

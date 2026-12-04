@@ -37,7 +37,7 @@ export function Bitacora({ perfil, resumen, pendientes, alReintentar }: PropsBit
   }, [perfil.id]);
 
   return (
-    <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-1">
+    <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-1">
       <MetaDelDia resumen={resumen} />
 
       <div className="grid grid-cols-2 gap-4 sm:col-span-1 lg:-mt-2">

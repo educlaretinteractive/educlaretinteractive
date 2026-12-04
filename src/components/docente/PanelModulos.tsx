@@ -122,7 +122,7 @@ export function PanelModulos() {
   }
 
   return (
-    <div className="grid gap-10 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,0.85fr)] lg:items-start">
+    <div className="grid grid-cols-1 gap-10 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,0.85fr)] lg:items-start">
       <section aria-labelledby="titulo-modulos">
         <div className="flex flex-wrap items-end justify-between gap-3">
           <h2 id="titulo-modulos" className="ancho-85 text-[clamp(1.9rem,3.6vw,2.8rem)] font-extrabold">
@@ -275,7 +275,7 @@ export function PanelModulos() {
                 ))}
               </div>
             </fieldset>
-            <div className="grid gap-4 sm:grid-cols-2">
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
               <div>
                 <label htmlFor="mod-dificultad" className={ETIQUETA}>
                   Dificultad

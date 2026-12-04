@@ -221,7 +221,7 @@ export function PanelSalones({ esAdmin }: { esAdmin: boolean }) {
   }
 
   return (
-    <div className="grid gap-10 lg:grid-cols-[minmax(0,0.78fr)_minmax(0,1.22fr)] lg:items-start">
+    <div className="grid grid-cols-1 gap-10 lg:grid-cols-[minmax(0,0.78fr)_minmax(0,1.22fr)] lg:items-start">
       <div className="grid gap-8">
         <section aria-labelledby="titulo-elegir-salon">
           <h2 id="titulo-elegir-salon" className="ancho-85 text-[clamp(1.7rem,3vw,2.3rem)] font-extrabold">
