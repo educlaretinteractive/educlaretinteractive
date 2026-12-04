@@ -16,7 +16,8 @@ import { useAjustesClaret, type AjustesClaret } from "@/lib/configuracion";
 import { calcularLogros, resumenLogros, type Logro } from "@/lib/logros";
 import { AVATAR_INICIAL, PERSONAJES_CLARET, personajePorId, skinDesbloqueada } from "@/lib/personajes";
 import { useAvatarId, useEstadoRankedSincronizado } from "@/lib/progreso";
-import type { EstadoRankedPerfil } from "@/lib/ranked";
+import { rachaVigente } from "@/lib/racha";
+import { ahoraMs, type EstadoRankedPerfil } from "@/lib/ranked";
 import { RP_PRESTIGIO, estiloRango, progresoRango } from "@/lib/rangos";
 import { METAS_DIARIAS, fijarMetaDiaria, useResumenEstudiante } from "@/lib/resumen";
 import { supabase } from "@/lib/supabase";
@@ -71,7 +72,12 @@ export function VistaPerfil() {
   const logros = useMemo(
     () =>
       perfil && !staff
-        ? calcularLogros({ perfil, estadoRanked: estado, completadas: [...completadas], inventario })
+        ? calcularLogros({
+            perfil: { ...perfil, racha_dias: rachaVigente(perfil, ahoraMs()) },
+            estadoRanked: estado,
+            completadas: [...completadas],
+            inventario,
+          })
         : [],
     [perfil, staff, estado, completadas, inventario]
   );
@@ -157,7 +163,7 @@ export function VistaPerfil() {
       {!staff && (
         <dl className="relative mt-10 grid grid-cols-2 overflow-hidden rounded-[2rem] bg-tinta text-white shadow-alta sm:grid-cols-4 md:ml-[14rem]">
           <Dato etiqueta="XP total" valor={perfil.xp_total} icono="rayo" tinta="text-sol" />
-          <Dato etiqueta="Días de racha" valor={perfil.racha_dias} icono="fuego" tinta="text-coral" />
+          <Dato etiqueta="Días de racha" valor={rachaVigente(perfil, ahoraMs())} icono="fuego" tinta="text-coral" />
           <Dato etiqueta="Diamanticos" valor={inventario.diamanticos} icono="diamante" tinta="text-rosa" />
           <Dato etiqueta="Congelantes" valor={inventario.congelantes} icono="nieve" tinta="text-turquesa" />
         </dl>

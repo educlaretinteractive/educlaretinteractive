@@ -16,6 +16,8 @@ import { obtenerSeccion } from "@/lib/contenidoExtendido";
 import { sincronizarSeccionesPendientes } from "@/lib/leccion";
 import { mensajeMotivacional } from "@/lib/motivacion";
 import { useAvatarId, useEtapaDesbloqueada } from "@/lib/progreso";
+import { rachaVigente } from "@/lib/racha";
+import { ahoraMs } from "@/lib/ranked";
 import { refrescarResumen, useResumenEstudiante } from "@/lib/resumen";
 import { estiloEtapa, tintaEtapa } from "@/lib/tema";
 import { useSeccionesCompletadas } from "@/lib/useCompletadas";
@@ -61,6 +63,7 @@ export function VistaCamino() {
     return <PantallaCarga />;
   }
 
+  const racha = rachaVigente(perfil, ahoraMs());
   const foco = etapaEnFoco(camino);
   const etapaActiva = vista.etapa || foco.numero;
   const enCurso = resumen.leccionEnCurso;
@@ -143,7 +146,7 @@ export function VistaCamino() {
             </li>
             <li className="numeros inline-flex items-center gap-1.5 rounded-full bg-coral px-3 py-1.5 font-bold">
               <Icono nombre="fuego" tamano={17} />
-              {perfil.racha_dias} {perfil.racha_dias === 1 ? "día" : "días"}
+              {racha} {racha === 1 ? "día" : "días"}
             </li>
             <li className="numeros inline-flex items-center gap-1.5 rounded-full bg-tarjeta px-3 py-1.5 font-bold shadow-plana">
               <Icono nombre="diamante" tamano={17} />
@@ -156,6 +159,7 @@ export function VistaCamino() {
           <div className="lg:sticky lg:top-8 lg:max-h-[calc(100dvh-4rem)] lg:overflow-y-auto lg:pb-6 lg:[scrollbar-width:none]">
             <Bitacora
               perfil={perfil}
+              racha={racha}
               resumen={resumen}
               pendientes={pendientes.length}
               alReintentar={reintentar}

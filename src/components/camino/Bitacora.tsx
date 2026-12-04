@@ -13,13 +13,15 @@ import type { Modulo, Perfil } from "@/lib/types";
 
 interface PropsBitacora {
   perfil: Perfil;
+  /** Racha vigente hoy (ver rachaVigente), no el valor guardado sin más. */
+  racha: number;
   resumen: ResumenEstudiante;
   pendientes: number;
   alReintentar: () => void;
 }
 
 /** Columna de bitácora: meta del día, racha, semana, ranking y tareas. */
-export function Bitacora({ perfil, resumen, pendientes, alReintentar }: PropsBitacora) {
+export function Bitacora({ perfil, racha, resumen, pendientes, alReintentar }: PropsBitacora) {
   const [ranking, setRanking] = useState<FilaRanking[] | null>(null);
   const [tareas, setTareas] = useState<Modulo[]>([]);
 
@@ -44,10 +46,10 @@ export function Bitacora({ perfil, resumen, pendientes, alReintentar }: PropsBit
         <div className="rotate-[-1.5deg] rounded-[1.5rem] bg-coral p-4 text-tinta shadow-suave">
           <Icono nombre="fuego" tamano={26} grosor={2.3} />
           <p className="mt-2 font-display text-[2.6rem] font-extrabold leading-none">
-            <Cifra valor={perfil.racha_dias} />
+            <Cifra valor={racha} />
           </p>
           <p className="mt-1 text-[0.9rem] font-bold">
-            {perfil.racha_dias === 1 ? "día seguido" : "días seguidos"}
+            {racha === 1 ? "día seguido" : "días seguidos"}
           </p>
           {perfil.congelantes_racha > 0 && (
             <p className="mt-2 inline-flex items-center gap-1 rounded-full bg-white/45 px-2 py-0.5 text-[0.8rem] font-bold">

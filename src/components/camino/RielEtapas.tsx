@@ -1,6 +1,6 @@
 "use client";
 
-import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
+import { motion, useReducedMotion } from "framer-motion";
 import { Icono } from "../Icono";
 import type { EtapaCamino } from "@/lib/camino";
 import { tintaEtapa, unir } from "@/lib/tema";
@@ -18,8 +18,25 @@ function irA(numero: number, suave: boolean) {
 /** Riel vertical de etapas (escritorio): la etapa activa sigue al scroll. */
 export function RielEtapas({ camino, activa, unidad }: PropsRiel) {
   const reducir = useReducedMotion();
+  const tActiva = tintaEtapa(activa);
   return (
     <nav aria-label="Etapas del camino" className="sticky top-10">
+      {/* La unidad vive dentro del riel, con tamaño fijo: no tapa el contenido ni mueve los nodos. */}
+      <p
+        className="mb-5 flex flex-col items-center rounded-2xl px-1 pb-2 pt-1.5 text-center leading-none"
+        style={{ backgroundColor: tActiva.base, color: tActiva.texto, boxShadow: `0 4px 0 ${tActiva.hondo}` }}
+      >
+        <span className="text-[0.68rem] font-bold">Unidad</span>
+        <motion.span
+          key={`${activa}-${unidad}`}
+          initial={reducir ? { opacity: 0 } : { opacity: 0, y: 6 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ type: "spring", stiffness: 420, damping: 30 }}
+          className="numeros mt-1 font-display text-[1.35rem] font-extrabold"
+        >
+          {unidad}
+        </motion.span>
+      </p>
       <ol className="relative flex flex-col items-center gap-3">
         <span aria-hidden className="absolute inset-y-4 left-1/2 w-1 -translate-x-1/2 rounded-full bg-papel-hondo" />
         {camino.map((etapa) => {
@@ -46,18 +63,6 @@ export function RielEtapas({ camino, activa, unidad }: PropsRiel) {
               >
                 {completa && !esActiva ? <Icono nombre="check" tamano={20} grosor={3} /> : etapa.numero}
               </button>
-              <AnimatePresence>
-                {esActiva && (
-                  <motion.span
-                    initial={reducir ? { opacity: 0 } : { opacity: 0, x: -6 }}
-                    animate={{ opacity: 1, x: 0 }}
-                    exit={{ opacity: 0 }}
-                    className="pointer-events-none absolute left-[calc(100%+0.9rem)] top-1/2 z-20 w-max -translate-y-1/2 rounded-xl bg-tinta px-3 py-1.5 text-[0.82rem] font-bold leading-tight text-white shadow-suave"
-                  >
-                    <span className="numeros">Unidad {unidad}</span>
-                  </motion.span>
-                )}
-              </AnimatePresence>
             </li>
           );
         })}
