@@ -1,4 +1,4 @@
-import type { NombreIcono } from "@/components/ui";
+import type { NombreIcono } from "@/components/Icono";
 import type {
   SeccionExtendida,
   TipoEjercicioExtendido,

@@ -2,7 +2,7 @@
 
 import { useEffect } from "react";
 import { escribirAlmacen, useAlmacen } from "./almacen";
-import { STORAGE_KEY_AVATAR } from "./personajesClaret";
+import { STORAGE_KEY_AVATAR } from "./personajes";
 import {
   STORAGE_KEY_RANKED,
   useEstadoRanked,
@@ -59,16 +59,19 @@ function leerProgresoLocal(): ProgresoRemoto {
   }
   return {
     etapa: leerNumero(CLAVE_ETAPA_DESBLOQUEADA, 1),
-    rp: typeof ranked.rp === "number" ? Math.max(0, ranked.rp) : 175,
+    rp: typeof ranked.rp === "number" ? Math.max(0, ranked.rp) : 0,
     prestigio: typeof ranked.prestigio === "number" ? Math.max(1, ranked.prestigio) : 1,
-    victorias: typeof ranked.victorias === "number" ? Math.max(0, ranked.victorias) : 45,
-    derrotas: typeof ranked.derrotas === "number" ? Math.max(0, ranked.derrotas) : 2,
+    victorias: typeof ranked.victorias === "number" ? Math.max(0, ranked.victorias) : 0,
+    derrotas: typeof ranked.derrotas === "number" ? Math.max(0, ranked.derrotas) : 0,
     avatar: leerTexto(STORAGE_KEY_AVATAR, "basica-amarilla"),
   };
 }
 
 /** Envía el progreso al servidor (tabla public.progreso_juegos). */
 export async function guardarProgresoRemoto() {
+  // Hasta leer lo guardado en Supabase no escribimos: así un dispositivo nuevo
+  // nunca pisa el progreso real con valores locales vacíos.
+  if (!sincronizadoPara) return false;
   const progreso = leerProgresoLocal();
   const { error } = await supabase.rpc("guardar_progreso_juego", {
     p_etapa: progreso.etapa,
@@ -117,7 +120,12 @@ export function useSincronizacionProgreso(perfilId?: string) {
     let activo = true;
 
     void supabase.rpc("obtener_progreso_juego").then(({ data, error }) => {
-      if (!activo || error || !data) return;
+      if (!activo || error) return;
+      if (!data) {
+        // Cuenta sin progreso guardado todavía: puede empezar a escribir.
+        sincronizadoPara = perfilId;
+        return;
+      }
       const remoto = data as ProgresoRemoto;
       const numero = (valor: unknown, fallback: number) =>
         typeof valor === "number" && Number.isFinite(valor) ? valor : fallback;

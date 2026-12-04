@@ -1,6 +1,6 @@
-import type { NombreIcono } from "@/components/ui";
+import type { NombreIcono } from "@/components/Icono";
 import type { EstadoRankedPerfil } from "./ranked";
-import type { InventarioTienda } from "./tienda";
+import { skinsPoseidas, type InventarioTienda } from "./tienda";
 import type { Perfil } from "./types";
 
 export interface Logro {
@@ -39,10 +39,10 @@ export function calcularLogros({
     ["prestigio-2", "Otra vuelta", "Sube a Prestigio 2.", "corona", 2, estadoRanked.prestigio],
     ["victorias-10", "Competidor", "Gana 10 duelos de Ranked.", "trofeo", 10, estadoRanked.victorias],
     ["victorias-50", "Campeón", "Gana 50 duelos de Ranked.", "trofeo", 50, estadoRanked.victorias],
-    ["coleccionista", "Coleccionista", "Compra 3 skins de la tienda.", "diamante", 3, inventario.skins.length],
-    ["ahorrador", "Buen administrador", "Gana 100 Diamanticos.", "diamante", 100, inventario.ganados],
+    ["coleccionista", "Coleccionista", "Compra 3 skins de la tienda.", "pluma", 3, skinsPoseidas(inventario).length],
+    ["ahorrador", "Buen administrador", "Gana 100 Diamanticos.", "diamante", 100, inventario.ganadosTotal],
     ["protector", "Previsor", "Guarda un congelante de racha.", "nieve", 1, inventario.congelantes],
-    ["estiloso", "Con estilo", "Equipa un marco, fondo o título.", "marco", 1, Number(Boolean(inventario.equipadoMarco || inventario.equipadoFondo || inventario.equipadoTitulo))],
+    ["estiloso", "Con estilo", "Equipa un marco, fondo o título.", "marco", 1, Number(Boolean(inventario.equipados.marco || inventario.equipados.fondo || inventario.equipados.titulo))],
     ["medallista", "Medallista", "Consigue 5 logros distintos.", "medalla", 5, 0],
   ] as const;
 
