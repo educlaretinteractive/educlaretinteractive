@@ -71,6 +71,21 @@ function palabras(texto: string): string[] {
 
 const normalizarLista = (lista: string[]) => lista.map((p) => compactar(base(p)));
 
+/** Añade plurales y diminutivos: "pipi" → pipis, pipito, pipita, pipitos, pipitas, pipote. */
+function conVariantes(lista: string[]): string[] {
+  const salida = new Set<string>();
+  for (const w of lista) {
+    salida.add(w);
+    salida.add(`${w}s`);
+    salida.add(`${w}es`);
+    if (w.length >= 4) {
+      const raiz = /[aeiou]$/.test(w) ? w.slice(0, -1) : w;
+      for (const fin of ["ito", "ita", "itos", "itas", "ote", "ota"]) salida.add(raiz + fin);
+    }
+  }
+  return [...salida];
+}
+
 // ── Listas ────────────────────────────────────────────────────────────────────
 
 /** Se rechazan donde aparezcan dentro de una palabra de 5+ letras. Solo raíces inequívocas. */
@@ -80,21 +95,28 @@ const GROSERIAS_RAIZ = normalizarLista([
   "jodete", "culicagad", "mamaverga", "mamagueb", "maricon", "fuck", "shit", "bitch",
   "asshole", "bastard", "motherfuck", "nigger", "nigga", "faggot", "whore", "pussy",
   "cunt", "dickhead", "wanker", "penis", "vagina", "porno", "pornhub", "hitler",
-  "violador", "violacion", "sexo", "culiar", "follar",
+  "violador", "violacion", "sexo", "culiar", "follar", "masturb", "orgasm", "eyacul",
+  "lameculo", "tragaleche", "conchetumare", "conchesumadre", "mamahuevo", "mamaguevo",
 ]);
 
 /** Se rechazan solo como palabra completa (podrían ser parte de un nombre o apellido real). */
-const GROSERIAS_PALABRA = new Set(
-  normalizarLista([
+const GROSERIAS_PALABRA = new Set([
+  // Sin diminutivos: "perrito", "zorrito" y "pollito" son palabras normales.
+  ...normalizarLista(["perra", "zorra", "polla", "pollas"]),
+  ...conVariantes(normalizarLista([
+    "pipi", "pito", "pichi", "popo", "pedo", "peo", "nalga", "cojon", "cojones", "huevon",
+    "weon", "wevon", "culiao", "conchetumare", "lameculo", "tragaleche", "chupame",
+    "chupamela", "pajero", "semen", "pezon", "bubis", "chichi", "desnudo", "desnuda", "nudes",
+    "poop", "boob", "booty", "dildo", "blowjob", "handjob", "horny", "nude", "naked", "fap",
     "puta", "puto", "putas", "putos", "putita", "putito", "culo", "culos", "culero", "verga",
     "vergas", "vergon", "cono", "joder", "jodido", "jodida", "mrd", "caca", "pene", "teta",
-    "tetas", "tetona", "pija", "polla", "pollas", "perra", "zorra", "marica", "maricas",
+    "tetas", "tetona", "pija", "marica", "maricas",
     "mamon", "mamona", "boludo", "pelotudo", "pelotuda", "idiota", "imbecil", "estupido",
     "estupida", "tarado", "tarada", "cagar", "cagada", "pinche", "pichula", "chucha",
     "sexy", "sex", "xxx", "dick", "cock", "ass", "arse", "cum", "tits", "slut", "hoe",
     "rape", "bollocks", "twat", "prick", "fag", "retard", "hdp", "ctm", "nazi",
-  ])
-);
+  ])),
+]);
 
 /** Palabras comunes que contienen una raíz y no son groserías (se quitan antes de buscar raíces). */
 const INOCUAS = normalizarLista([
