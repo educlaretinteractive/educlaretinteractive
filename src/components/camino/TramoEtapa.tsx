@@ -13,6 +13,7 @@ import {
 } from "framer-motion";
 import { Aguila } from "../Aguila";
 import { EnlaceBoton } from "../Boton";
+import { ESCENAS, EscenaAguila, escenaPorTema, type TipoEscena } from "./EscenasAguila";
 import { Icono } from "../Icono";
 import { desgloseEjercicios, obtenerActividadCamino } from "@/lib/actividadCamino";
 import {
@@ -79,7 +80,7 @@ export function TramoEtapa({ etapa, mejores, leccionEnCurso, avatarId, alVerse }
   const [abierta, setAbierta] = useState<string | null>(null);
 
   // ── Geometría del sendero ────────────────────────────────────────────
-  const { filas, altura, puntos, puntosHechos } = useMemo(() => {
+  const { filas, altura, puntos, puntosHechos, escenas } = useMemo(() => {
     const lista: (FilaNodo | FilaUnidad)[] = [];
     let y = 8;
     let indice = 0;
@@ -97,7 +98,43 @@ export function TramoEtapa({ etapa, mejores, leccionEnCurso, avatarId, alVerse }
       (ultimo, f, i) => (f.nodo.estado === "completada" || f.nodo.estado === "actual" ? i : ultimo),
       -1
     );
+
+    // Escenas del águila en el hueco que deja el vaivén: del lado contrario al
+    // nodo, solo donde el sendero se mantiene en su lado, lejos de las cabeceras
+    // de unidad y de la etiqueta "Sigue aquí".
+    const escenas: { y: number; lado: "izq" | "der"; tipo: TipoEscena; clave: string }[] = [];
+    let ultima = -9;
+    let enUnidad = 0;
+    let unidadPrevia = 0;
+    let previa: TipoEscena | null = null;
+    nodos.forEach((f, k) => {
+      const ant = nodos[k - 1];
+      const sig = nodos[k + 1];
+      if (!ant || !sig) return;
+      const numero = f.nodo.seccion.numero;
+      const unidad = etapa.unidades.find((u) => numero >= u.inicio && numero <= u.fin);
+      if (!unidad || numero === unidad.inicio || numero === unidad.fin) return;
+      const signo = Math.sign(f.x);
+      if (Math.abs(f.x) < 0.4 || ant.x * signo < 0.2 || sig.x * signo < 0.2) return;
+      if ([ant, f, sig].some((n) => n.nodo.estado === "actual")) return;
+      if (k - ultima < 3) return;
+      ultima = k;
+      if (unidad.numero !== unidadPrevia) {
+        unidadPrevia = unidad.numero;
+        enUnidad = 0;
+      }
+      const base = escenaPorTema(unidad.tema);
+      const inicio = base ? ESCENAS.indexOf(base) : (etapa.numero * 2 + unidad.numero) % ESCENAS.length;
+      let tipo = ESCENAS[(inicio + enUnidad) % ESCENAS.length];
+      // Nunca la misma escena dos veces seguidas.
+      if (tipo === previa) tipo = ESCENAS[(ESCENAS.indexOf(tipo) + 1) % ESCENAS.length];
+      previa = tipo;
+      escenas.push({ y: f.y, lado: signo > 0 ? "izq" : "der", tipo, clave: f.nodo.seccion.id });
+      enUnidad += 1;
+    });
+
     return {
+      escenas,
       filas: lista,
       altura: y + 24,
       puntos: nodos.map((f) => ({ x: f.x, y: f.y })),
@@ -315,6 +352,10 @@ export function TramoEtapa({ etapa, mejores, leccionEnCurso, avatarId, alVerse }
               <Icono nombre="estrella" tamano={17} relleno grosor={1.5} />
             </motion.span>
           )}
+
+          {escenas.map((e, i) => (
+            <EscenaAguila key={`e-${e.clave}`} tipo={e.tipo} personaje={avatarId} lado={e.lado} y={e.y} indice={i} />
+          ))}
 
           {filas.map((fila) =>
             fila.tipo === "unidad" ? (
