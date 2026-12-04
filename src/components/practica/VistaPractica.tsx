@@ -98,16 +98,21 @@ function TarjetaHabilidad({
       <Link
         href={`/practica/${habilidad}`}
         className={unir(
-          "tactil grano group relative flex h-full flex-col overflow-hidden rounded-[2.2rem] bg-(--h) p-6 text-(--h-texto) [--alto:6px] [--hondo:var(--h-hondo)] sm:p-7",
+          "@container tactil grano group relative flex h-full flex-col overflow-hidden rounded-[2.2rem] bg-(--h) p-6 text-(--h-texto) [--alto:6px] [--hondo:var(--h-hondo)] sm:p-7",
           grande ? "min-h-[19rem]" : "min-h-[17rem]"
         )}
       >
-        <ArteHabilidad habilidad={habilidad} />
-        <span className="relative z-[2] mt-auto block">
-          <span className={unir("ancho-80 block font-display font-extrabold leading-[0.95]", grande ? "text-[clamp(2.4rem,4.4vw,3.4rem)]" : "text-[clamp(1.9rem,3vw,2.4rem)]")}>
-            {info.nombre}
+        {/* Texto y dibujo en columnas propias: nunca se montan. En tarjetas estrechas el dibujo va arriba. */}
+        <span className="relative z-[2] grid grid-cols-1 gap-4 @min-[30rem]:grid-cols-[minmax(0,1fr)_auto] @min-[30rem]:items-start @min-[30rem]:gap-6">
+          <ArteHabilidad habilidad={habilidad} />
+          <span className="min-w-0 @min-[30rem]:col-start-1 @min-[30rem]:row-start-1">
+            <span className={unir("ancho-80 block font-display font-extrabold leading-[0.95]", grande ? "text-[clamp(2.4rem,4.4vw,3.4rem)]" : "text-[clamp(1.9rem,3vw,2.4rem)]")}>
+              {info.nombre}
+            </span>
+            <span className="mt-2 block max-w-sm text-[1rem] opacity-90">{info.descripcion}</span>
           </span>
-          <span className="mt-2 block max-w-sm text-[1rem] opacity-90">{info.descripcion}</span>
+        </span>
+        <span className="relative z-[2] mt-auto block pt-2">
           <span className="numeros mt-4 block text-[0.95rem] font-bold">
             {cargando
               ? "Cargando tu avance…"
@@ -133,9 +138,9 @@ function TarjetaHabilidad({
   );
 }
 
-/** Un dibujo propio por habilidad, en la esquina de cada tarjeta. */
+/** Un dibujo propio por habilidad, en su propia columna (arriba a la derecha) de cada tarjeta. */
 function ArteHabilidad({ habilidad }: { habilidad: Habilidad }) {
-  const comun = "pointer-events-none absolute right-5 top-5 z-[2]";
+  const comun = "pointer-events-none block shrink-0 justify-self-end @min-[30rem]:col-start-2 @min-[30rem]:row-start-1";
   let arte: ReactNode;
   switch (habilidad) {
     case "listening":
