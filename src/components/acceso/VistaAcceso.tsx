@@ -37,13 +37,18 @@ export function VistaAcceso() {
   const [clave, setClave] = useState("");
   const [verClave, setVerClave] = useState(false);
   const [codigo, setCodigo] = useState("");
+  // El código de salón es opcional: sin él la cuenta entra igual y se une a un salón después.
+  const [conCodigo, setConCodigo] = useState(false);
   const [enviando, setEnviando] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [aviso, setAviso] = useState<string | null>(null);
   const [correoPendiente, setCorreoPendiente] = useState<string | null>(null);
   const [reenviando, setReenviando] = useState(false);
   const [comprobando, setComprobando] = useState(false);
-  const { normalizado, info, validando, formatoValido } = useValidacionCodigo(codigo, modo === "registro");
+  const { normalizado, info, validando, formatoValido } = useValidacionCodigo(
+    codigo,
+    modo === "registro" && conCodigo
+  );
 
   const irAlDestino = useCallback(async () => {
     await refrescarPerfil();
@@ -78,15 +83,20 @@ export function VistaAcceso() {
     try {
       if (modo === "registro") {
         if (nombre.trim().length < 3) throw new Error("Escribe tu nombre completo.");
-        if (!formatoValido) throw new Error(`Escribe un código válido, por ejemplo ${FORMATO_CODIGO}.`);
-        const comprobacion = info ?? (await validarCodigo(normalizado));
-        if (!comprobacion.valido) throw new Error(comprobacion.mensaje);
+        if (conCodigo) {
+          if (!normalizado) throw new Error("Escribe tu código o elige «Continuar sin código».");
+          if (!formatoValido) throw new Error(`Escribe un código válido, por ejemplo ${FORMATO_CODIGO}.`);
+          const comprobacion = info ?? (await validarCodigo(normalizado));
+          if (!comprobacion.valido) throw new Error(comprobacion.mensaje);
+        }
 
         const { data, error: err } = await supabase.auth.signUp({
           email,
           password: clave,
           options: {
-            data: { nombre_completo: nombre.trim(), codigo_acceso: normalizado },
+            data: conCodigo
+              ? { nombre_completo: nombre.trim(), codigo_acceso: normalizado }
+              : { nombre_completo: nombre.trim() },
             emailRedirectTo: urlDeConfirmacion(),
           },
         });
@@ -110,7 +120,11 @@ export function VistaAcceso() {
       const texto = err instanceof Error ? err.message : "";
       setError(
         modo === "registro"
-          ? (mensajeErrorRegistro(err) ?? mensajeErrorVerificacion(err))
+          ? conCodigo
+            ? (mensajeErrorRegistro(err) ?? mensajeErrorVerificacion(err))
+            : /database error/i.test(texto)
+              ? "No pudimos crear la cuenta. Inténtalo de nuevo en un momento."
+              : mensajeErrorVerificacion(err)
           : texto === "Invalid login credentials"
             ? "Correo o contraseña incorrectos."
             : mensajeErrorVerificacion(err)
@@ -221,7 +235,7 @@ export function VistaAcceso() {
           <p className="mt-2 text-tinta-suave">
             {modo === "login"
               ? "Entra con el correo y la contraseña de tu cuenta."
-              : "Necesitas el código de salón que te entregó tu docente."}
+              : "Con tu correo basta. Si tu docente te dio un código de salón, puedes usarlo ahora o más adelante."}
           </p>
 
           {correoPendiente && (
@@ -255,7 +269,7 @@ export function VistaAcceso() {
                   autoComplete="name"
                   required
                   minLength={3}
-                  placeholder="Como aparece en la lista del salón"
+                  placeholder="Tu nombre y apellidos"
                   className={CAMPO}
                 />
               </div>
@@ -306,14 +320,69 @@ export function VistaAcceso() {
               </div>
             </div>
             {modo === "registro" && (
-              <CampoCodigo
-                valor={codigo}
-                alCambiar={setCodigo}
-                info={info}
-                validando={validando}
-                formatoValido={formatoValido}
-                alFallarPegado={setError}
-              />
+              <fieldset>
+                <legend className="mb-2 block font-display font-bold">Código de salón</legend>
+                <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+                  {(
+                    [
+                      { valor: false, titulo: "Continuar sin código", nota: "Te unes a tu salón después" },
+                      { valor: true, titulo: "Tengo un código", nota: "Entras ya a tu salón" },
+                    ] as const
+                  ).map((opcion) => {
+                    const elegida = conCodigo === opcion.valor;
+                    return (
+                      <label
+                        key={String(opcion.valor)}
+                        className={unir(
+                          "flex cursor-pointer items-start gap-3 rounded-2xl px-4 py-3 ring-[3px] transition-colors",
+                          "has-[:focus-visible]:outline has-[:focus-visible]:outline-[3px] has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-cobalto",
+                          elegida ? "bg-tarjeta shadow-plana ring-tinta" : "bg-papel-hondo/60 ring-transparent hover:bg-papel-hondo"
+                        )}
+                      >
+                        <input
+                          type="radio"
+                          name="con-codigo"
+                          checked={elegida}
+                          onChange={() => {
+                            setConCodigo(opcion.valor);
+                            setError(null);
+                          }}
+                          className="sr-only"
+                        />
+                        <span
+                          aria-hidden
+                          className={unir(
+                            "mt-1 grid size-5 shrink-0 place-items-center rounded-full border-[3px]",
+                            elegida ? "border-tinta bg-tinta text-white" : "border-tinta-tenue"
+                          )}
+                        >
+                          {elegida && <Icono nombre="check" tamano={12} grosor={3.5} />}
+                        </span>
+                        <span className="min-w-0">
+                          <span className="block font-display font-bold leading-tight">{opcion.titulo}</span>
+                          <span className="block text-[0.92rem] text-tinta-suave">{opcion.nota}</span>
+                        </span>
+                      </label>
+                    );
+                  })}
+                </div>
+                {conCodigo ? (
+                  <div className="mt-4">
+                    <CampoCodigo
+                      valor={codigo}
+                      alCambiar={setCodigo}
+                      info={info}
+                      validando={validando}
+                      formatoValido={formatoValido}
+                      alFallarPegado={setError}
+                    />
+                  </div>
+                ) : (
+                  <p className="mt-3 text-[0.95rem] text-tinta-suave">
+                    Entras directo a tu camino. Cuando tengas el código, lo vinculas en Perfil, en «Tu salón».
+                  </p>
+                )}
+              </fieldset>
             )}
 
             {error && (

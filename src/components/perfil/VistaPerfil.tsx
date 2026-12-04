@@ -1,6 +1,6 @@
 "use client";
 
-import { use, useEffect, useMemo, useState } from "react";
+import { use, useEffect, useMemo, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
 import { browser } from "react-dom";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -23,7 +23,18 @@ import { ahoraMs, type EstadoRankedPerfil } from "@/lib/ranked";
 import { RP_PRESTIGIO, estiloRango, progresoRango } from "@/lib/rangos";
 import { METAS_DIARIAS, fijarMetaDiaria, useResumenEstudiante } from "@/lib/resumen";
 import { supabase } from "@/lib/supabase";
-import { itemEquipado, skinsPoseidas, useInventario } from "@/lib/tienda";
+import {
+  ETIQUETAS_RAREZA,
+  cosmeticosPoseidos,
+  equiparCosmetico,
+  itemEquipado,
+  rarezaItem,
+  skinsPoseidas,
+  useInventario,
+  type InventarioTienda,
+  type ItemTienda,
+  type SlotCosmetico,
+} from "@/lib/tienda";
 import { unir } from "@/lib/tema";
 import type { Rol } from "@/lib/types";
 import { useSeccionesCompletadas } from "@/lib/useCompletadas";
@@ -117,7 +128,7 @@ export function VistaPerfil() {
           className="grano relative w-fit rounded-[2.6rem] bg-turquesa p-7 shadow-alta sm:p-9"
         >
           <motion.div
-            key={avatarId}
+            key={`${avatarId}|${inventario.equipados.marco ?? ""}|${inventario.equipados.fondo ?? ""}`}
             initial={reducir ? false : { scale: 0.82, rotate: 6 }}
             animate={{ scale: 1, rotate: 0 }}
             transition={{ type: "spring", stiffness: 260, damping: 15 }}
@@ -182,6 +193,7 @@ export function VistaPerfil() {
               setAviso(null);
             }}
           />
+          {!staff && <SeccionVestuario avatarId={avatarId} inventario={inventario} />}
           {!staff && <SeccionLogros logros={logros} />}
         </div>
 
@@ -306,6 +318,232 @@ function SelectorAguila({
         </div>
       </fieldset>
     </section>
+  );
+}
+
+// ─────────────────────────────────────────────────────────────
+
+const SLOTS: { id: SlotCosmetico; nombre: string; ninguno: string; notaNinguno: string }[] = [
+  { id: "marco", nombre: "Marcos", ninguno: "Sin marco", notaNinguno: "El borde de siempre" },
+  { id: "fondo", nombre: "Fondos", ninguno: "Sin fondo", notaNinguno: "El cielo de siempre" },
+  { id: "titulo", nombre: "Títulos", ninguno: "Sin título", notaNinguno: "Solo tu nombre" },
+];
+
+/** Marcos, fondos y títulos que ya tiene el estudiante, listos para ponerse o quitarse. */
+function SeccionVestuario({ avatarId, inventario }: { avatarId: string; inventario: InventarioTienda }) {
+  const [slot, setSlot] = useState<SlotCosmetico>("marco");
+  const [guardando, setGuardando] = useState<string | null>(null);
+  const [error, setError] = useState<string | null>(null);
+  const botones = useRef<(HTMLButtonElement | null)[]>([]);
+
+  const actual = SLOTS.find((s) => s.id === slot) ?? SLOTS[0];
+  const poseidos = cosmeticosPoseidos(inventario, slot);
+  const puesto = inventario.equipados[slot] ?? null;
+
+  function moverConTeclado(e: KeyboardEvent<HTMLDivElement>) {
+    if (e.key !== "ArrowRight" && e.key !== "ArrowLeft") return;
+    e.preventDefault();
+    const i = SLOTS.findIndex((s) => s.id === slot);
+    const siguiente = (i + (e.key === "ArrowRight" ? 1 : SLOTS.length - 1)) % SLOTS.length;
+    setSlot(SLOTS[siguiente].id);
+    setError(null);
+    botones.current[siguiente]?.focus();
+  }
+
+  async function equipar(itemId: string | null) {
+    if (guardando || itemId === puesto) return;
+    setGuardando(itemId ?? "ninguno");
+    setError(null);
+    try {
+      await equiparCosmetico(slot, itemId);
+    } catch (e) {
+      setError(e instanceof Error ? e.message : "No se pudo guardar. Inténtalo de nuevo.");
+    } finally {
+      setGuardando(null);
+    }
+  }
+
+  return (
+    <section aria-labelledby="titulo-vestuario">
+      <h2 id="titulo-vestuario" className="ancho-85 text-[clamp(1.9rem,3.6vw,2.8rem)] font-extrabold">
+        Marco, fondo y título
+      </h2>
+      <p className="mt-1 max-w-xl text-tinta-suave">
+        Lo que eliges aparece en tu tarjeta de arriba y en la barra del lado. Se guarda en tu cuenta.
+      </p>
+
+      <div
+        role="tablist"
+        aria-label="Qué quieres cambiar"
+        onKeyDown={moverConTeclado}
+        className="mt-6 inline-flex max-w-full rounded-full bg-papel-hondo p-1"
+      >
+        {SLOTS.map((s, i) => {
+          const n = cosmeticosPoseidos(inventario, s.id).length;
+          const elegido = s.id === slot;
+          return (
+            <button
+              key={s.id}
+              ref={(el) => {
+                botones.current[i] = el;
+              }}
+              type="button"
+              role="tab"
+              id={`tab-vestuario-${s.id}`}
+              aria-selected={elegido}
+              aria-controls="panel-vestuario"
+              tabIndex={elegido ? 0 : -1}
+              onClick={() => {
+                setSlot(s.id);
+                setError(null);
+              }}
+              className={unir(
+                "rounded-full px-4 py-2 font-display font-bold sm:px-5",
+                elegido ? "bg-tarjeta shadow-plana" : "text-tinta-suave hover:text-tinta"
+              )}
+            >
+              {s.nombre} <span className="numeros text-tinta-tenue">{n}</span>
+            </button>
+          );
+        })}
+      </div>
+
+      <div id="panel-vestuario" role="tabpanel" aria-labelledby={`tab-vestuario-${slot}`} className="mt-5">
+        {error && (
+          <p role="alert" className="mb-4 max-w-xl rounded-2xl bg-error-claro px-4 py-3 font-bold text-error-hondo">
+            {error}
+          </p>
+        )}
+        <fieldset disabled={guardando !== null}>
+          <legend className="sr-only">Elige {actual.nombre.toLowerCase()}</legend>
+          <div
+            className={unir(
+              "grid gap-3",
+              slot === "titulo" ? "grid-cols-1 sm:grid-cols-2" : "grid-cols-2 sm:grid-cols-3 xl:grid-cols-4"
+            )}
+          >
+            <OpcionVestuario
+              nombre={actual.ninguno}
+              nota={actual.notaNinguno}
+              puesta={puesto === null}
+              guardando={guardando === "ninguno"}
+              alElegir={() => void equipar(null)}
+              muestra={
+                slot === "titulo" ? (
+                  <span className="rounded-full border-2 border-dashed border-tinta-tenue px-3 py-1 text-[0.88rem] font-bold text-tinta-suave">
+                    Ninguno
+                  </span>
+                ) : (
+                  <AvatarVestido
+                    personaje={avatarId}
+                    marco={slot === "marco" ? null : inventario.equipados.marco}
+                    fondo={slot === "fondo" ? null : inventario.equipados.fondo}
+                    tamano={62}
+                    animo="tranquila"
+                  />
+                )
+              }
+            />
+            {poseidos.map((item) => (
+              <OpcionVestuario
+                key={item.id}
+                nombre={item.nombre}
+                nota={ETIQUETAS_RAREZA[rarezaItem(item)]}
+                puesta={puesto === item.id}
+                guardando={guardando === item.id}
+                alElegir={() => void equipar(item.id)}
+                muestra={<MuestraCosmetico item={item} avatarId={avatarId} inventario={inventario} />}
+              />
+            ))}
+          </div>
+        </fieldset>
+
+        {poseidos.length === 0 ? (
+          <div className="mt-5 flex max-w-xl flex-wrap items-center gap-x-4 gap-y-3 rounded-[1.6rem] bg-papel-hondo/60 px-5 py-4">
+            <p className="min-w-0 flex-1">
+              {slot === "titulo"
+                ? "Aún no tienes títulos. Se compran en la tienda o se ganan con la racha y en Ranked."
+                : `Aún no tienes ${actual.nombre.toLowerCase()}. Los consigues en la tienda con Diamanticos.`}
+            </p>
+            <EnlaceBoton href="/tienda" tono="rosa" tamano="sm" icono="tienda">
+              Ir a la tienda
+            </EnlaceBoton>
+          </div>
+        ) : (
+          <p className="mt-4 text-[0.95rem] text-tinta-suave">
+            ¿Buscas más?{" "}
+            <Link href="/tienda" className="font-bold text-tinta underline underline-offset-4">
+              Mira la tienda
+            </Link>
+            .
+          </p>
+        )}
+      </div>
+    </section>
+  );
+}
+
+function MuestraCosmetico({
+  item,
+  avatarId,
+  inventario,
+}: {
+  item: ItemTienda;
+  avatarId: string;
+  inventario: InventarioTienda;
+}) {
+  if (item.slot === "titulo") {
+    return item.texto ? <InsigniaTitulo id={item.id} texto={item.texto} tamano="md" /> : null;
+  }
+  // Se ve junto a lo que ya llevas puesto en el otro espacio.
+  return (
+    <AvatarVestido
+      personaje={avatarId}
+      marco={item.slot === "marco" ? item.id : inventario.equipados.marco}
+      fondo={item.slot === "fondo" ? item.id : inventario.equipados.fondo}
+      tamano={62}
+      animo="tranquila"
+    />
+  );
+}
+
+function OpcionVestuario({
+  nombre,
+  nota,
+  puesta,
+  guardando,
+  alElegir,
+  muestra,
+}: {
+  nombre: string;
+  nota: string;
+  puesta: boolean;
+  guardando: boolean;
+  alElegir: () => void;
+  muestra: ReactNode;
+}) {
+  return (
+    <label
+      className={unir(
+        "relative flex flex-col items-center gap-2 rounded-[1.6rem] px-3 pb-4 pt-4 text-center transition-[transform,background-color] duration-200",
+        ENFOQUE_OPCION,
+        puesta
+          ? "-rotate-1 bg-cobalto text-white shadow-suave"
+          : "cursor-pointer bg-tarjeta shadow-plana hover:-translate-y-0.5 has-[:disabled]:cursor-wait"
+      )}
+    >
+      <input type="radio" name="vestuario" checked={puesta} onChange={alElegir} className="sr-only" />
+      <span className="grid min-h-[5.2rem] place-items-center">{muestra}</span>
+      <span className="font-display font-bold leading-tight">{nombre}</span>
+      <span className={unir("text-[0.84rem] font-bold", puesta ? "text-white/80" : "text-tinta-suave")}>
+        {guardando ? "Guardando…" : puesta ? "Puesto" : nota}
+      </span>
+      {puesta && (
+        <span className="absolute right-3 top-3 grid size-6 place-items-center rounded-full bg-sol text-tinta">
+          <Icono nombre="check" tamano={14} grosor={3} />
+        </span>
+      )}
+    </label>
   );
 }
 

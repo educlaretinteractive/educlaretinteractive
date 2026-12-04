@@ -5,6 +5,7 @@ import { usePathname } from "next/navigation";
 import { useEffect, useState, type ReactNode } from "react";
 import { AnimatePresence, LayoutGroup, MotionConfig, motion, useReducedMotion } from "framer-motion";
 import { Aguila } from "./Aguila";
+import { AvatarVestido } from "./AvatarVestido";
 import { Icono, type NombreIcono } from "./Icono";
 import { esStaff } from "@/lib/acceso";
 import { sincronizarPreferencias, useAjustesClaret } from "@/lib/configuracion";
@@ -13,6 +14,7 @@ import { useAvatarId, useSincronizacionProgreso } from "@/lib/progreso";
 import { diaColombia } from "@/lib/racha";
 import { ahoraMs } from "@/lib/ranked";
 import { refrescarResumen, useResumenEstudiante } from "@/lib/resumen";
+import { useInventario } from "@/lib/tienda";
 import { unir } from "@/lib/tema";
 import { refrescarPerfil, usePerfil } from "@/lib/usePerfil";
 
@@ -64,6 +66,8 @@ export function Estructura({ children }: { children: ReactNode }) {
   const itemsMovil = [...items, ITEM_CONFIGURACION];
   const estudianteId = perfil && !staff ? perfil.id : undefined;
   const [ajustes] = useAjustesClaret();
+  const { inventario } = useInventario(estudianteId);
+  const { marco, fondo } = estudianteId ? inventario.equipados : { marco: undefined, fondo: undefined };
   const perfilId = perfil?.id;
 
   useSincronizacionProgreso(estudianteId);
@@ -110,7 +114,11 @@ export function Estructura({ children }: { children: ReactNode }) {
           className="grid size-16 place-items-center rounded-[1.4rem] bg-sol shadow-[0_5px_0_var(--color-sol-hondo)]"
           aria-label="EduClaret, ir al inicio"
         >
-          <Aguila personaje={avatarId} tamano={50} decorativa />
+          {marco || fondo ? (
+            <AvatarVestido personaje={avatarId} marco={marco} fondo={fondo} tamano={42} animo="tranquila" />
+          ) : (
+            <Aguila personaje={avatarId} tamano={50} decorativa />
+          )}
         </Link>
 
         <ul className="mt-8 flex flex-1 flex-col gap-2.5">

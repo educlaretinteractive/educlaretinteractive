@@ -509,6 +509,15 @@ export function skinsPoseidas(inventario: InventarioTienda): string[] {
   ).map((item) => item.skinId as string);
 }
 
+const ORDEN_RAREZA: Record<RarezaItem, number> = { comun: 0, raro: 1, epico: 2, legendario: 3 };
+
+/** Marcos, fondos o títulos que el estudiante ya tiene: comprados, de temporada o de racha. */
+export function cosmeticosPoseidos(inventario: InventarioTienda, slot: SlotCosmetico): ItemTienda[] {
+  return Object.values(ITEM_POR_ID)
+    .filter((item) => item.slot === slot && inventario.items.includes(item.id))
+    .sort((a, b) => ORDEN_RAREZA[rarezaItem(a)] - ORDEN_RAREZA[rarezaItem(b)] || a.nombre.localeCompare(b.nombre, "es"));
+}
+
 export function itemEquipado(
   inventario: InventarioTienda,
   slot: SlotCosmetico
