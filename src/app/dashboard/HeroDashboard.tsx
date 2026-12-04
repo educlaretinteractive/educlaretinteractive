@@ -7,12 +7,11 @@ import {
   AnilloAnimado,
   BarraAnimada,
   ContadorAnimado,
-  PanelDesplegable,
 } from "@/components/motion";
 import { obtenerActividadCamino } from "@/lib/actividadCamino";
 import type { SeccionExtendida } from "@/lib/contenidoExtendido";
 import type { Logro } from "@/lib/logros";
-import type { ConfiguracionEtapa, EstacionRuta } from "@/lib/rutaDuolingoClaret";
+import type { ConfiguracionEtapa } from "@/lib/rutaDuolingoClaret";
 
 interface Props {
   primerNombre: string;
@@ -31,9 +30,7 @@ interface Props {
   racha: number;
   diamanticos: number;
   siguienteLogro?: Logro;
-  estacion?: EstacionRuta;
-  mostrarGuia: boolean;
-  alternarGuia: () => void;
+  frase: string;
   alVerEtapas: () => void;
   mascotaAnimada: boolean;
   alSaludar: () => void;
@@ -57,9 +54,9 @@ export function HeroDashboard(p: Props) {
   return (
     <section
       aria-label="Tu próxima lección"
-      className="relative overflow-hidden rounded-[2rem] border-2 border-b-[6px] border-[#2E0510] bg-[#5C0A1B] text-white"
+      className="border-b-[6px] border-[#2E0510] bg-[#5C0A1B] text-white"
     >
-      <div className="grid lg:grid-cols-[minmax(0,1fr)_360px]">
+      <div className="mx-auto grid max-w-[1440px] lg:grid-cols-[minmax(0,1fr)_380px]">
         {/* Columna editorial */}
         <div className="flex min-w-0 flex-col p-6 sm:p-9 lg:p-11">
           <div className="flex items-center gap-4">
@@ -74,10 +71,24 @@ export function HeroDashboard(p: Props) {
             >
               <MascotaClaret className={`h-14 w-14 ${p.mascotaAnimada ? "animar-pop" : ""}`} />
             </motion.button>
-            <p className="text-base font-bold text-white/85">
-              Hola, <span className="text-[#F5B82E]">{p.primerNombre}</span>. Etapa {p.cfg.etapaNumero},{" "}
-              {p.cfg.etiquetaNivel}.
-            </p>
+            <div className="min-w-0">
+              <p className="text-base font-bold text-white/85">
+                Hola, <span className="text-[#F5B82E]">{p.primerNombre}</span>. Etapa {p.cfg.etapaNumero},{" "}
+                {p.cfg.etiquetaNivel}.
+              </p>
+              <AnimatePresence mode="wait" initial={false}>
+                <motion.p
+                  key={p.frase}
+                  initial={{ opacity: 0, x: reducir ? 0 : -8 }}
+                  animate={{ opacity: 1, x: 0 }}
+                  exit={{ opacity: 0 }}
+                  transition={{ duration: reducir ? 0 : 0.2 }}
+                  className="text-sm font-semibold text-white/65"
+                >
+                  {p.frase}
+                </motion.p>
+              </AnimatePresence>
+            </div>
           </div>
 
           <AnimatePresence mode="wait" initial={false}>
@@ -128,17 +139,17 @@ export function HeroDashboard(p: Props) {
                 <Icono nombre="flecha" className="h-5 w-5" />
               </motion.button>
             )}
-            <motion.button
-              type="button"
-              onClick={p.alternarGuia}
-              whileTap={reducir ? undefined : { y: 2 }}
-              aria-expanded={p.mostrarGuia}
-              aria-controls="guia-etapa"
-              suppressHydrationWarning
-              className="min-h-[56px] rounded-2xl border-2 border-b-4 border-white/25 px-6 text-base font-extrabold text-white transition hover:bg-white/10 active:translate-y-0.5 active:border-b-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
-            >
-              {p.mostrarGuia ? "Cerrar guía" : "Ver guía"}
-            </motion.button>
+            {hayLeccion && (
+              <motion.button
+                type="button"
+                onClick={p.alVerEtapas}
+                whileTap={reducir ? undefined : { y: 2 }}
+                suppressHydrationWarning
+                className="min-h-[56px] rounded-2xl border-2 border-b-4 border-white/25 px-6 text-base font-extrabold text-white transition hover:bg-white/10 active:translate-y-0.5 active:border-b-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
+              >
+                Ver las 8 etapas
+              </motion.button>
+            )}
           </div>
         </div>
 
@@ -193,7 +204,8 @@ export function HeroDashboard(p: Props) {
       </div>
 
       {/* Pista de la etapa: 5 tramos de 10 estrellas con marcador "aquí" compartido */}
-      <div className="border-t-2 border-white/15 px-6 py-5 sm:px-9 lg:px-11">
+      <div className="border-t-2 border-white/15">
+        <div className="mx-auto max-w-[1440px] px-6 py-5 sm:px-9 lg:px-11">
         <div className="flex flex-wrap items-baseline justify-between gap-x-4 text-sm font-bold">
           <span className="text-white/85">{p.cfg.etapaTitulo}</span>
           <span className="tabular-nums text-white/70">
@@ -233,20 +245,7 @@ export function HeroDashboard(p: Props) {
             </li>
           ))}
         </ol>
-
-        <PanelDesplegable visible={p.mostrarGuia && Boolean(p.estacion)} className="mt-5" id="guia-etapa">
-          <ul className="grid gap-x-8 gap-y-3 border-t-2 border-white/15 pt-4 sm:grid-cols-2">
-            {p.estacion?.vocabulario.map((item) => (
-              <li key={item.ingles}>
-                <p className="flex flex-wrap items-baseline justify-between gap-2">
-                  <span className="text-base font-extrabold">{item.ingles}</span>
-                  <span className="text-sm font-semibold text-white/70">{item.espanol}</span>
-                </p>
-                <p className="text-sm italic text-white/65">“{item.ejemplo}”</p>
-              </li>
-            ))}
-          </ul>
-        </PanelDesplegable>
+        </div>
       </div>
     </section>
   );

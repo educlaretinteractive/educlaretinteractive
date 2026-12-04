@@ -470,3 +470,7 @@ button:focus-visible {
 @media (prefers-reduced-motion: reduce) {
   .landing-marquesina, .landing-pulso { animation: none; }
 }
+
+/* Dashboard: misma tipografía redondeada de la landing, sin tocar el resto de la app. */
+.dash-fuentes { font-family: var(--font-landing-cuerpo), system-ui, sans-serif; }
+.dash-fuentes .titulo-editorial { font-family: var(--font-landing-titulo), var(--font-landing-cuerpo), sans-serif; letter-spacing: 0; }
