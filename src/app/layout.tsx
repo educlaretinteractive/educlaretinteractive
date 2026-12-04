@@ -7,8 +7,8 @@ import { TransicionRutas } from "@/components/TransicionRutas";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "EduClaret Interactive",
-  description: "Práctica de gramática en inglés para grado 11°",
+  title: "EduClaret Interactive · Inglés para el Colegio Claret",
+  description: "Práctica de inglés jugando para los grados 1° a 11° del Colegio Claret: ejercicios, aventuras, rutas de aprendizaje y Ranked con tu salón.",
 };
 
 // Sistema tipográfico geométrico de dos voces, auto-hospedado por next/font:

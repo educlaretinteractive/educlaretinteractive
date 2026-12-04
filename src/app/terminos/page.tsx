@@ -57,25 +57,28 @@ const SECCIONES: { t: string; p: string[] }[] = [
 
 export default function Terminos() {
   return (
-    <div className="landing min-h-screen bg-white text-[#3c3c3c]">
+    <div className="landing min-h-screen bg-[#FAF7F2] text-[#181214]">
       <header className="mx-auto flex max-w-3xl items-center justify-between px-5 py-5 sm:px-6">
         <Link href="/" className="flex items-center gap-3" aria-label="Volver al inicio">
           <LogoClaret className="h-10 w-10" />
-          <span className="titulo-editorial text-xl font-semibold text-[#B3122F]">EduClaret</span>
+          <span className="titulo-editorial text-xl font-bold text-[#5C0A1B]">EduClaret</span>
         </Link>
-        <Link href="/" className="rounded-xl border-2 border-[#E5E5E5] px-4 py-2 text-sm font-bold text-[#B3122F]">
+        <Link
+          href="/"
+          className="inline-flex min-h-[44px] items-center rounded-xl border-x-2 border-t-2 border-b-4 border-[#E3D8CC] bg-white px-5 text-sm font-extrabold text-[#7A1026] transition-transform active:translate-y-[2px] active:border-b-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#181214]"
+        >
           Volver
         </Link>
       </header>
-      <main className="mx-auto max-w-3xl px-5 pb-16 pt-6 sm:px-6">
-        <h1 className="titulo-editorial text-4xl font-semibold leading-tight">Términos y condiciones</h1>
-        <p className="mt-3 text-[#777]">Última actualización: diciembre de 2026. Léelos con calma: son cortos.</p>
-        <div className="mt-8 space-y-8">
+      <main className="mx-auto max-w-3xl px-5 pb-20 pt-6 sm:px-6">
+        <h1 className="titulo-editorial text-4xl font-bold leading-tight text-[#5C0A1B] sm:text-5xl">Términos y condiciones</h1>
+        <p className="mt-3 text-lg font-semibold text-[#6B5A55]">Última actualización: diciembre de 2026. Léelos con calma: son cortos.</p>
+        <div className="mt-10 space-y-4">
           {SECCIONES.map((s) => (
-            <section key={s.t}>
-              <h2 className="titulo-editorial text-xl font-semibold">{s.t}</h2>
+            <section key={s.t} className="rounded-3xl border-2 border-[#181214] bg-white p-5 sm:p-7">
+              <h2 className="titulo-editorial text-xl font-bold text-[#5C0A1B] sm:text-2xl">{s.t}</h2>
               {s.p.map((x) => (
-                <p key={x} className="mt-2 leading-relaxed">{x}</p>
+                <p key={x} className="mt-3 max-w-[65ch] text-base font-semibold leading-relaxed text-[#3A2E2C]">{x}</p>
               ))}
             </section>
           ))}

@@ -926,7 +926,7 @@ export default function Dashboard() {
                                   className={
                                     siguienteActual
                                       ? "text-claret-600 dark:text-claret-500"
-                                      : "text-duo-yellow-dark dark:text-duo-yellow"
+                                      : "text-oro-texto dark:text-duo-yellow"
                                   }
                                   initial={{ opacity: 0 }}
                                   animate={{ opacity: 1 }}
@@ -1563,7 +1563,7 @@ export default function Dashboard() {
 
                           <div className="relative overflow-hidden rounded-2xl border border-duo-line bg-[#faf7f8] p-4 sm:p-6 dark:border-white/10 dark:bg-[#0c0e15]">
                             <div aria-hidden="true" className="pointer-events-none absolute inset-0">
-                              <span className="absolute left-5 top-6 flex h-12 w-12 items-center justify-center rounded-full bg-duo-yellow/30 text-duo-yellow-dark dark:text-duo-yellow">
+                              <span className="absolute left-5 top-6 flex h-12 w-12 items-center justify-center rounded-full bg-duo-yellow/30 text-oro-texto dark:text-duo-yellow">
                                 <Icono nombre="ruta" className="h-7 w-7" />
                               </span>
                               <span className="absolute right-6 top-8 flex h-11 w-11 items-center justify-center rounded-full bg-duo-red/10 text-duo-red dark:text-duo-red">
@@ -1777,7 +1777,7 @@ export default function Dashboard() {
 
               <div className="space-y-4">
                 <div className="flex items-center gap-3">
-                  <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-duo-yellow/20 text-duo-yellow-dark dark:text-duo-yellow">
+                  <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-duo-yellow/20 text-oro-texto dark:text-duo-yellow">
                     <Icono nombre="rayo" />
                   </span>
                   <div className="min-w-0 flex-1">

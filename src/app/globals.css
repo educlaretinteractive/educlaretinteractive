@@ -21,25 +21,29 @@
   --color-claret-950: #23030a;
 
   /* Primario: rubí/carmesí. */
-  --color-duo-green: #b42b43;
-  --color-duo-green-dark: #7a1022;
-  /* Secundario: terracota-cobre. */
-  --color-duo-blue: #b25c36;
-  --color-duo-blue-dark: #7e3d1c;
+  --color-duo-green: #b81d38;
+  --color-duo-green-dark: #7a1026;
+  /* Secundario: vino profundo. */
+  --color-duo-blue: #7a1026;
+  --color-duo-blue-dark: #5c0a1b;
   /* Error / vidas: escarlata. */
   --color-duo-red: #c81e3c;
   --color-duo-red-dark: #8c0f26;
-  /* Recompensas: cobre claro sobre texto oscuro. */
-  --color-duo-yellow: #d9a075;
-  --color-duo-yellow-dark: #8c4a26;
-  /* Etapas y rangos: vino. */
-  --color-duo-purple: #7a1830;
-  --color-duo-purple-dark: #4c0c1c;
-  --color-duo-ink: #221016;
-  --color-duo-muted: #6e555f;
-  --color-duo-line: #e9dde1;
-  --color-duo-panel: #f8f5f6;
+  /* Recompensas: oro Claret. */
+  --color-duo-yellow: #f5b82e;
+  --color-duo-yellow-dark: #c98e12;
+  --color-oro-texto: #8a5f00;
+  /* Etapas y rangos: granate. */
+  --color-duo-purple: #7a1026;
+  --color-duo-purple-dark: #5c0a1b;
+  --color-duo-ink: #181214;
+  --color-duo-muted: #6b5a55;
+  --color-duo-line: #e3d8cc;
+  --color-duo-panel: #faf7f2;
   --color-rojo: #c81e3c;
+  /* Acierto: verde reservado a respuestas correctas. */
+  --color-correcto: #16a34a;
+  --color-correcto-dark: #0b5a27;
 
   --font-sans: var(--font-claret), "Inter", "Segoe UI", system-ui, -apple-system, Roboto,
     "Helvetica Neue", Arial, sans-serif;
@@ -50,14 +54,14 @@
   --duo-shadow-strong: 0 6px 0 0 var(--color-duo-green-dark);
 
   /* Superficies claras: blanco limpio y rosados de papel. */
-  --fondo-app: #f8f5f6;
-  --fondo-elevado: #faf7f8;
+  --fondo-app: #faf7f2;
+  --fondo-elevado: #fffdf9;
   --superficie-1: #ffffff;
-  --superficie-2: #fff9fa;
-  --superficie-3: #f4e9ec;
-  --borde-sutil: rgba(90, 11, 26, 0.13);
-  --borde-fuerte: rgba(90, 11, 26, 0.22);
-  --texto-suave: #6e555f;
+  --superficie-2: #fffdf9;
+  --superficie-3: #f3ebdf;
+  --borde-sutil: rgba(24, 18, 20, 0.16);
+  --borde-fuerte: rgba(24, 18, 20, 0.28);
+  --texto-suave: #6b5a55;
   --halo-rubi: rgba(156, 35, 56, 0.1);
   --halo-cobre: rgba(178, 92, 54, 0.08);
   --sombra-tarjeta: 0 1px 2px rgba(58, 6, 17, 0.05),
@@ -110,10 +114,11 @@ html.dark body {
 /* Superficies: borde fino, elevación contenida y brillo al hover. */
 @layer components {
   .tarjeta-premium {
-    border: 1px solid var(--borde-sutil);
-    border-radius: 1rem;
+    border: 2px solid var(--borde-sutil);
+    border-bottom-width: 4px;
+    border-radius: 1.25rem;
     background-color: var(--superficie-1);
-    box-shadow: var(--sombra-tarjeta);
+    box-shadow: none;
     transition: border-color 180ms ease, background-color 180ms ease;
   }
 
@@ -377,6 +382,11 @@ html.dark :focus-visible {
   transition-duration: 100ms;
 }
 
+/* Botón 3D: el hundimiento lo hace la utilidad translate + borde inferior, no el transform global. */
+.boton-3d:active:not(:disabled) {
+  transform: none;
+}
+
 /* Tarjetas: cambio de borde sutil, sin sombras que recarguen la vista. */
 .tarjeta-amigable {
   transition: border-color 200ms ease, background-color 200ms ease;
@@ -451,3 +461,12 @@ button:focus-visible {
 /* Landing: tipografía redondeada y siempre en claro. */
 .landing { font-family: var(--font-landing-cuerpo), system-ui, sans-serif; color-scheme: light; }
 .landing .titulo-editorial { font-family: var(--font-landing-titulo), var(--font-landing-cuerpo), sans-serif; letter-spacing: 0; }
+
+/* Landing: marquesina y pulso del nodo activo. */
+@keyframes landing-marquesina { to { transform: translateX(-50%); } }
+@keyframes landing-pulso { 0% { transform: scale(1); opacity: .55; } 100% { transform: scale(1.5); opacity: 0; } }
+.landing-marquesina { animation: landing-marquesina 40s linear infinite; }
+.landing-pulso { animation: landing-pulso 1.8s ease-out infinite; }
+@media (prefers-reduced-motion: reduce) {
+  .landing-marquesina, .landing-pulso { animation: none; }
+}

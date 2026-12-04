@@ -504,7 +504,7 @@ function Leccion({ seccion }: { seccion: SeccionExtendida }) {
               Acertaste {aciertos} de {ejercicios.length}
             </h2>
             {xpGanado > 0 && (
-              <p className="text-sm font-bold text-duo-yellow-dark dark:text-duo-yellow">
+              <p className="text-sm font-bold text-oro-texto dark:text-duo-yellow">
                 +{xpGanado} XP ganados
               </p>
             )}
@@ -654,10 +654,10 @@ function Leccion({ seccion }: { seccion: SeccionExtendida }) {
             {resultado !== null && (
               <div
                 role="status"
-                className={`animar-pop mt-4 flex items-start gap-3 rounded-2xl border p-4 ${
+                className={`animar-pop mt-4 flex items-start gap-3 rounded-2xl border-x-2 border-t-2 border-b-4 p-4 ${
                   resultado
-                    ? "border-duo-green bg-duo-green/10 text-duo-green-dark dark:text-duo-green"
-                    : "border-duo-red bg-duo-red/10 text-duo-red-dark dark:text-[#E38A98]"
+                    ? "border-[#16A34A] bg-[#ECFDF3] text-[#0B5A27] dark:bg-[#16A34A]/15 dark:text-[#86EFAC]"
+                    : "border-[#B81D38] bg-[#FDF2F4] text-[#7A1026] dark:bg-duo-red/10 dark:text-[#E38A98]"
                 }`}
               >
                 <Icono
@@ -686,7 +686,7 @@ function Leccion({ seccion }: { seccion: SeccionExtendida }) {
       </main>
 
       {ejercicio && !terminado && !sinVidas && (
-        <div className="fixed inset-x-0 bottom-0 z-40 border-t border-duo-line/80 bg-white/95 px-4 py-3 dark:border-white/10 dark:bg-[#08090D]/95">
+        <div className="fixed inset-x-0 bottom-0 z-40 border-t-2 border-duo-line bg-[#FAF7F2]/95 px-4 py-3 dark:border-white/10 dark:bg-[#08090D]/95">
           <div className="mx-auto flex max-w-3xl items-center justify-between gap-3">
             <button
               type="button"

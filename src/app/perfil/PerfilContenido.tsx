@@ -825,7 +825,7 @@ export default function PerfilContenido({
 
               <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
                 {[
-                  { icono: "rayo" as const, etiqueta: "XP total", valor: perfil.xp_total.toLocaleString("es-ES"), color: "text-duo-yellow-dark dark:text-duo-yellow", detalle: "" },
+                  { icono: "rayo" as const, etiqueta: "XP total", valor: perfil.xp_total.toLocaleString("es-ES"), color: "text-oro-texto dark:text-duo-yellow", detalle: "" },
                   { icono: "trofeo" as const, etiqueta: "Nivel", valor: `Nv ${perfil.nivel}`, color: "text-duo-purple-dark dark:text-duo-purple", detalle: "" },
                   { icono: "fuego" as const, etiqueta: "Racha actual", valor: `${perfil.racha_dias} días`, color: "text-[#B25C36]", detalle: "" },
                   { icono: "medalla" as const, etiqueta: "Mejor racha", valor: `${Math.max(mejorRacha, perfil.racha_dias)} días`, color: "text-[#B25C36]", detalle: "" },
@@ -1360,7 +1360,7 @@ export default function PerfilContenido({
                       <p className="truncate text-xs font-semibold text-duo-ink dark:text-white">
                         {perfil?.nombre_completo || "Estudiante Claret"}
                       </p>
-                      <p className="mt-0.5 truncate text-xs font-semibold text-duo-yellow-dark dark:text-duo-yellow">
+                      <p className="mt-0.5 truncate text-xs font-semibold text-oro-texto dark:text-duo-yellow">
                         {tituloVista}
                       </p>
                     </div>

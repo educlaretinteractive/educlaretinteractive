@@ -741,7 +741,7 @@ export default function RankedPage() {
                 <Etiqueta color="bg-black/25 text-white">Prestigio {estado.prestigio}</Etiqueta>
               </div>
               <h1 className="titulo-editorial text-[1.9rem] leading-tight sm:text-4xl lg:text-[2.75rem]">
-                Arena de <span className="text-[#D9A075]">duelos</span>
+                Arena de <span className="text-[#F5B82E]">duelos</span>
               </h1>
               <p className="max-w-2xl text-sm font-normal leading-relaxed text-[#E9C3A4]/90">
                 {TOTAL_PREGUNTAS_RANKED} preguntas de grammar hasta nivel C1, salas con código

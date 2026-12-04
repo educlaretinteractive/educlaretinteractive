@@ -4,15 +4,14 @@ import Image from "next/image";
 type VarianteBoton = "verde" | "azul" | "rojo" | "amarillo" | "morado" | "fantasma";
 
 const ESTILOS_VARIANTE: Record<VarianteBoton, string> = {
-  verde:
-    "border-claret-700 bg-claret-700 text-white hover:border-claret-600 hover:bg-claret-600 dark:border-claret-500/70 dark:bg-claret-700 dark:hover:bg-claret-600",
-  azul: "border-[#7E3D1C] bg-[#B25C36] text-white hover:border-[#8C4A26] hover:bg-[#9E4E2C]",
+  // Todas las variantes llevan base gruesa (border-b-4) que se aplana al pulsar.
+  verde: "border-[#7A1026] bg-[#B81D38] text-white hover:bg-[#C8243F]",
+  azul: "border-[#7E3D1C] bg-[#B25C36] text-white hover:bg-[#9E4E2C]",
   rojo: "border-[#8C0F26] bg-[#C81E3C] text-white hover:bg-[#B01833]",
-  amarillo:
-    "border-[#8C4A26] bg-[#D9A075] text-[#2A130A] hover:border-[#7E3D1C] hover:bg-[#E0AE87]",
-  morado: "border-[#4C0C1C] bg-[#7A1830] text-white hover:bg-[#8C1D39]",
+  amarillo: "border-[#C98E12] bg-[#F5B82E] text-[#181214] hover:bg-[#FFC63F]",
+  morado: "border-[#2E0510] bg-[#5C0A1B] text-white hover:bg-[#7A1026]",
   fantasma:
-    "border-duo-line bg-white text-duo-ink hover:border-claret-300 hover:bg-claret-50 dark:border-white/15 dark:bg-[#141824] dark:text-[#EFE7EA] dark:hover:border-[#D9A075]/40 dark:hover:bg-[#1A1F2B]",
+    "border-x-2 border-t-2 border-[#E3D8CC] bg-white text-[#7A1026] hover:bg-[#FAF7F2] dark:border-white/15 dark:bg-[#141824] dark:text-[#EFE7EA] dark:hover:bg-[#1A1F2B]",
 };
 
 export function Boton({
@@ -25,7 +24,7 @@ export function Boton({
     <button
       {...props}
       suppressHydrationWarning
-      className={`boton-amigable inline-flex min-h-[44px] items-center justify-center gap-2 rounded-xl border px-5 py-2.5 text-sm font-semibold disabled:cursor-not-allowed disabled:opacity-50 ${ESTILOS_VARIANTE[variante]} ${className}`}
+      className={`boton-amigable boton-3d inline-flex min-h-[44px] items-center justify-center gap-2 rounded-xl border-b-4 px-5 py-2.5 text-sm font-extrabold active:translate-y-[2px] active:border-b-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#181214] disabled:cursor-not-allowed disabled:opacity-50 ${ESTILOS_VARIANTE[variante]} ${className}`}
     >
       {children}
     </button>
@@ -42,7 +41,7 @@ export function Tarjeta({
   return (
     <section
       suppressHydrationWarning
-      className={`tarjeta-amigable tarjeta-premium rounded-2xl p-5 sm:p-6 ${className}`}
+      className={`tarjeta-amigable tarjeta-premium rounded-[1.25rem] p-5 sm:p-6 ${className}`}
     >
       {children}
     </section>
@@ -78,7 +77,7 @@ export function BarraProgreso({
         aria-valuemin={0}
         aria-valuemax={100}
         suppressHydrationWarning
-        className="h-2.5 w-full overflow-hidden rounded-full bg-duo-line/90 dark:bg-white/10"
+        className="h-3.5 w-full overflow-hidden rounded-full border-2 border-duo-line bg-white dark:border-white/10 dark:bg-white/10"
       >
         <div
           suppressHydrationWarning

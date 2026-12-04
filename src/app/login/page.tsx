@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
+import { motion, useReducedMotion } from "framer-motion";
 import { supabase } from "@/lib/supabase";
 import { accesoActivo, destinoSegunRol } from "@/lib/acceso";
 import { perfilActual, refrescarPerfil } from "@/lib/usePerfil";
@@ -22,6 +23,7 @@ import {
 
 export default function Login() {
   const router = useRouter();
+  const reducir = useReducedMotion();
   const [modo, setModo] = useState<"login" | "registro">("login");
   const [nombre, setNombre] = useState("");
   const [codigo, setCodigo] = useState("");
@@ -191,12 +193,12 @@ export default function Login() {
   }
 
   const campo =
-    "entrada-amigable w-full rounded-xl border border-duo-line bg-white px-4 py-3 text-sm font-medium text-duo-ink outline-none placeholder:text-duo-muted focus:border-claret-500 dark:border-white/10 dark:bg-[#0E1119] dark:text-white";
+    "entrada-amigable w-full rounded-xl border-2 border-[#E3D8CC] bg-white px-4 py-3 text-base font-semibold text-[#181214] outline-none placeholder:font-medium placeholder:text-[#8A7A74] focus:border-[#B81D38] dark:border-white/10 dark:bg-[#0E1119] dark:text-white";
 
   return (
     <main className="grid min-h-screen grid-rows-[auto_1fr] lg:grid-cols-2 lg:grid-rows-1" suppressHydrationWarning>
       <section
-        className="flex flex-col justify-center bg-[#3A0611] px-6 py-8 text-white sm:px-12 lg:px-20 lg:py-12"
+        className="flex flex-col justify-center bg-[#5C0A1B] px-6 py-8 text-white sm:px-12 lg:px-20 lg:py-12"
         suppressHydrationWarning
       >
         <div className="mx-auto w-full max-w-md">
@@ -226,37 +228,44 @@ export default function Login() {
       </section>
 
       <section
-        className="flex items-start justify-center bg-[#faf7f8] px-5 py-8 dark:bg-[#08090D] lg:items-center lg:py-12"
+        className="flex items-start justify-center bg-[#FAF7F2] px-5 py-8 dark:bg-[#08090D] lg:items-center lg:py-12"
         suppressHydrationWarning
       >
         <div className="animar-entrada w-full max-w-md" suppressHydrationWarning>
-          <div className="mb-6 grid grid-cols-2 gap-1 rounded-xl border border-duo-line/80 bg-[#f4e9ec] p-1 dark:border-white/10 dark:bg-[#141824]">
+          <div className="relative mb-6 grid grid-cols-2 gap-1 rounded-2xl border-2 border-[#E3D8CC] bg-[#F1E9DF] p-1 dark:border-white/10 dark:bg-[#141824]">
             {(["login", "registro"] as const).map((opcion) => (
               <button
                 key={opcion}
                 type="button"
                 data-sfx="tab"
+                aria-pressed={modo === opcion}
                 onClick={() => {
                   setModo(opcion);
                   setError(null);
                   setAviso(null);
                   setValidandoCodigo(false);
                 }}
-                className={`min-h-[44px] rounded-lg px-3 py-2 text-sm font-semibold transition ${
-                  modo === opcion
-                    ? "border border-claret-700/20 bg-white text-claret-700 dark:border-[#D9A075]/30 dark:bg-white/8 dark:text-[#E3B08A]"
-                    : "text-duo-muted hover:text-duo-ink dark:hover:text-white"
+                className={`relative min-h-[44px] rounded-xl px-3 py-2 text-sm font-extrabold transition-colors ${
+                  modo === opcion ? "text-[#5C0A1B] dark:text-[#F5B82E]" : "text-[#6B5A55] hover:text-[#181214] dark:hover:text-white"
                 }`}
               >
-                {opcion === "login" ? "Entrar" : "Crear cuenta"}
+                {modo === opcion && (
+                  <motion.span
+                    layoutId="login-pestana"
+                    aria-hidden
+                    className="absolute inset-0 rounded-xl border-b-4 border-[#E3D8CC] bg-white dark:border-white/15 dark:bg-white/10"
+                    transition={reducir ? { duration: 0 } : { type: "spring", stiffness: 420, damping: 34 }}
+                  />
+                )}
+                <span className="relative">{opcion === "login" ? "Entrar" : "Crear cuenta"}</span>
               </button>
             ))}
           </div>
 
-          <h2 className="titulo-editorial text-2xl text-duo-ink dark:text-white">
+          <h2 className="titulo-editorial text-3xl font-bold text-[#5C0A1B] dark:text-white">
             {modo === "login" ? "¡Hola de nuevo!" : "Únete a la ruta"}
           </h2>
-          <p className="mb-6 mt-1 text-sm text-duo-muted dark:text-[#A28E96]">
+          <p className="mb-6 mt-1 text-base font-semibold text-[#6B5A55] dark:text-[#A28E96]">
             {modo === "login"
               ? "Entra para continuar tu aprendizaje."
               : "Necesitas el código único que te entregó tu docente."}
@@ -395,18 +404,18 @@ export default function Login() {
             </div>
 
             {error && (
-              <p role="alert" className="animar-shake rounded-xl border border-duo-red bg-[#FDF2F4] px-4 py-3 text-sm font-medium text-duo-red-dark dark:bg-[#C81E3C]/12 dark:text-[#E38A98]">
+              <p role="alert" className="animar-shake rounded-xl border-2 border-[#B81D38] bg-[#FDF2F4] px-4 py-3 text-sm font-bold text-[#7A1026] dark:bg-[#C81E3C]/12 dark:text-[#E38A98]">
                 {error}
               </p>
             )}
             {aviso && (
-              <p role="status" className="rounded-xl border border-duo-green bg-[#F6E1E5] px-4 py-3 text-sm font-medium text-duo-green-dark dark:bg-[#7C1428]/40 dark:text-[#E38A98]">
+              <p role="status" className="rounded-xl border-2 border-[#16A34A] bg-[#ECFDF3] px-4 py-3 text-sm font-bold text-[#0B5A27] dark:bg-[#16A34A]/15 dark:text-[#86EFAC]">
                 {aviso}
               </p>
             )}
 
             {correoPendiente && (
-              <div className="rounded-xl border border-duo-blue/40 bg-[#F6E4D6] px-4 py-3 dark:border-duo-blue/40 dark:bg-[#B25C36]/12">
+              <div className="rounded-xl border-2 border-[#F5B82E] bg-[#FFF1D0] px-4 py-3 dark:border-[#F5B82E]/40 dark:bg-[#F5B82E]/10">
                 <p className="text-sm font-medium text-duo-ink dark:text-[#EFE7EA]">
                   Confirma <strong>{correoPendiente}</strong> para poder entrar.
                 </p>
@@ -440,7 +449,7 @@ export default function Login() {
               </p>
             )}
 
-            <Boton type="submit" disabled={enviando} className="w-full py-3.5 text-sm">
+            <Boton type="submit" disabled={enviando} className="w-full py-3.5 text-base">
               {enviando ? "Un momento…" : modo === "login" ? "Entrar" : "Crear cuenta"}
             </Boton>
           </form>
