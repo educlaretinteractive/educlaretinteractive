@@ -151,7 +151,7 @@ export function Estructura({ children }: { children: ReactNode }) {
                 <Link
                   href={item.href}
                   aria-current={esActivo ? "page" : undefined}
-                  className="relative flex w-full flex-col items-center gap-0.5 rounded-2xl px-0.5 py-1.5 text-[0.66rem] font-bold"
+                  className="relative flex w-full flex-col items-center gap-0.5 rounded-2xl px-0 py-1.5 text-[0.66rem] font-bold"
                 >
                   {esActivo && (
                     <motion.span
