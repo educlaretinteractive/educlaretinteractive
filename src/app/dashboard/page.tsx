@@ -36,18 +36,18 @@ import {
 } from "@/lib/progreso";
 import { Boton, Etiqueta, Icono, MascotaClaret, Tarjeta } from "@/components/ui";
 import {
-  AnilloAnimado,
   BarraAnimada,
-  ContadorAnimado,
   ElementoEscalonado,
   EntradaEscalonada,
   IndicadorCompartido,
   PanelDesplegable,
-  PestanasAnimadas,
   TarjetaBento,
   TransicionPresencia,
 } from "@/components/motion";
 import { DURACION, EASE_SALIDA } from "@/components/motion";
+import { HeroDashboard } from "./HeroDashboard";
+import { TarjetaEtapa } from "./TarjetaEtapa";
+import { Conmutador } from "./Conmutador";
 
 const FRASES_ETAPA: Record<number, string> = {
   1: "I can greet people and order basic food.",
@@ -84,7 +84,7 @@ const POSICIONES_CAMINO = [50, 28, 72, 50, 30, 70, 50, 28, 72, 50];
 const PASOS_POR_GRUPO_CAMINO = 5;
 const GRUPOS_CAMINO = POSICIONES_CAMINO.length / PASOS_POR_GRUPO_CAMINO;
 const ALTURA_GRUPO_CAMINO = 44;
-const ALTURA_PASO_CAMINO = 112;
+const ALTURA_PASO_CAMINO = 128;
 const PASOS_CAMINO = POSICIONES_CAMINO.length;
 const ALTURA_VISTA_CAMINO =
   GRUPOS_CAMINO * ALTURA_GRUPO_CAMINO + PASOS_CAMINO * ALTURA_PASO_CAMINO;
@@ -269,7 +269,13 @@ export default function Dashboard() {
       (seccion) =>
         seccion.numero >= inicio && seccion.numero <= inicio + 9 && completadas.includes(seccion.id)
     ).length;
-    return { id: `bloque-${bloque}`, etiqueta: `${inicio}–${inicio + 9} · ${hechas}/10` };
+    return {
+      id: `bloque-${bloque}`,
+      etiqueta: `${inicio}–${inicio + 9}`,
+      detalle: `${hechas}/10`,
+      completa: hechas === 10,
+      hechas,
+    };
   });
   const porcentajeBloque =
     (seccionesEtapa.filter(
@@ -334,187 +340,29 @@ export default function Dashboard() {
       )}
 
       <div className="mx-auto max-w-[1440px] space-y-6 px-4 py-6 sm:px-6 lg:space-y-8 lg:px-8 lg:py-8">
-        {/* Hero editorial: saludo, próxima lección y etapa en una sola pieza. */}
-        <EntradaEscalonada className="gap-5">
-          <ElementoEscalonado className="min-w-0">
-            <motion.section
-              suppressHydrationWarning
-              className="relative overflow-hidden rounded-3xl border-2 border-[#3A0611] p-5 shadow-[0_6px_0_#2A040D] sm:p-7 lg:p-8"
-              style={{
-                backgroundImage:
-                  "radial-gradient(circle at 92% 0%, rgba(245,184,46,0.16), transparent 40%), linear-gradient(125deg, #5C0A1B 0%, #7A1026 100%)",
-              }}
-            >
-              <div aria-hidden="true" className="pointer-events-none absolute inset-0 opacity-[0.07] [background-image:radial-gradient(rgba(255,255,255,.9)_1.5px,transparent_1.5px)] [background-size:22px_22px]" />
-              <div className="relative grid gap-6 lg:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)] lg:gap-8">
-                <div className="flex min-w-0 flex-col">
-                  <div className="flex items-center gap-3">
-                    <motion.button
-                      type="button"
-                      onClick={saludarMascota}
-                      aria-label="Saludar a la mascota"
-                      whileHover={reducirMovimiento ? undefined : { y: -2, rotate: -3 }}
-                      whileTap={reducirMovimiento ? undefined : { scale: 0.94 }}
-                      transition={transicion}
-                      suppressHydrationWarning
-                      className="grid h-16 w-16 shrink-0 place-items-center rounded-2xl border-2 border-white/20 bg-white/10 shadow-[0_3px_0_rgba(0,0,0,0.25)]"
-                    >
-                      <MascotaClaret className={`h-12 w-12 ${mascotaAnimada ? "animar-pop" : ""}`} />
-                    </motion.button>
-                    <div className="min-w-0">
-                      <p className="text-sm font-bold text-[#F5B82E]">¡Hola, {primerNombre}!</p>
-                      <p className="text-xs font-semibold text-white/75">
-                        Etapa {cfgEtapaSeleccionada.etapaNumero} de 8 · {cfgEtapaSeleccionada.etiquetaNivel}
-                      </p>
-                    </div>
-                  </div>
-                  <h1 className="titulo-editorial mt-5 max-w-2xl text-[1.9rem] leading-tight text-white sm:text-4xl">
-                    {cfgEtapaSeleccionada.situacionPrincipal}
-                  </h1>
-                  <p className="mt-3 max-w-xl text-sm font-medium leading-relaxed text-white/85">
-                    {mensajeDelDia}
-                  </p>
-                  <div className="mt-5 flex flex-wrap items-center gap-3">
-                    {seccionActual && estaEtapaDesbloqueada ? (
-                      <motion.div
-                        whileHover={reducirMovimiento ? undefined : { y: -2 }}
-                        whileTap={reducirMovimiento ? undefined : { y: 2 }}
-                        transition={transicion}
-                        suppressHydrationWarning
-                        className="w-full sm:w-auto"
-                      >
-                        <Link
-                          href={`/seccion/${seccionActual.id}`}
-                          className="flex min-h-[52px] items-center justify-center gap-2 rounded-2xl border-2 border-b-4 border-[#C98E12] bg-[#F5B82E] px-6 text-sm font-extrabold text-[#3A0611] transition-[border-width] active:border-b-2 active:translate-y-0.5"
-                        >
-                          Continuar lección
-                          <Icono nombre="flecha" className="h-4 w-4" />
-                        </Link>
-                      </motion.div>
-                    ) : (
-                      <motion.button
-                        type="button"
-                        onClick={() => setVistaEtapas(true)}
-                        whileHover={reducirMovimiento ? undefined : { y: -2 }}
-                        whileTap={reducirMovimiento ? undefined : { y: 2 }}
-                        transition={transicion}
-                        suppressHydrationWarning
-                        className="flex min-h-[52px] w-full items-center justify-center gap-2 rounded-2xl border-2 border-b-4 border-[#C98E12] bg-[#F5B82E] px-6 text-sm font-extrabold text-[#3A0611] active:border-b-2 sm:w-auto"
-                      >
-                        Ver las 8 etapas
-                        <Icono nombre="flecha" className="h-4 w-4" />
-                      </motion.button>
-                    )}
-                    <motion.button
-                      type="button"
-                      onClick={() => setMostrarGuiaEtapa((prev) => !prev)}
-                      whileTap={reducirMovimiento ? undefined : { y: 2 }}
-                      transition={transicion}
-                      suppressHydrationWarning
-                      aria-expanded={mostrarGuiaEtapa}
-                      className="min-h-[52px] rounded-2xl border-2 border-b-4 border-white/20 bg-white/10 px-5 text-sm font-bold text-white transition-colors hover:bg-white/15 active:border-b-2"
-                    >
-                      {mostrarGuiaEtapa ? "Cerrar guía" : "Ver guía"}
-                    </motion.button>
-                  </div>
-                  <div className="mt-auto pt-6">
-                    <div className="flex items-baseline justify-between gap-3 text-xs font-bold text-white/80">
-                      <span>Progreso de la etapa</span>
-                      <span className="tabular-nums">
-                        {completadasEtapa}/{TOTAL_SECCIONES_POR_ETAPA} estrellas · {porcentajeEtapa}%
-                      </span>
-                    </div>
-                    <BarraAnimada valor={porcentajeEtapa} color="bg-[#F5B82E]" className="mt-2" />
-                  </div>
-                </div>
-                <div className="min-w-0 rounded-2xl border-2 border-white/15 bg-black/20 p-5 shadow-[0_4px_0_rgba(0,0,0,0.22)]">
-                  <div className="flex items-center gap-4">
-                    <AnilloAnimado
-                      valor={xpEnNivel}
-                      etiqueta={`Nv ${perfil.nivel}`}
-                      color="#F5B82E"
-                    />
-                    <div className="min-w-0 flex-1">
-                      <p className="text-xs font-bold text-white/70">Tu nivel</p>
-                      <p className="text-lg font-extrabold text-white">Nivel {perfil.nivel}</p>
-                      <p className="text-xs font-semibold text-white/80">
-                        {100 - xpEnNivel} XP para el nivel {perfil.nivel + 1}
-                      </p>
-                      <button
-                        type="button"
-                        onClick={() => setVistaEtapas(true)}
-                        className="mt-1 text-xs font-bold text-[#F5B82E] underline-offset-2 hover:underline"
-                      >
-                        Ver etapas
-                      </button>
-                    </div>
-                  </div>
-                  <div className="mt-4 rounded-xl border-2 border-white/12 bg-white/[0.06] p-3.5">
-                    <p className="text-xs font-bold text-[#F5B82E]">Meta inmediata</p>
-                    <div className="mt-1.5 flex items-center gap-2">
-                      <Icono
-                        nombre={siguienteLogro?.icono ?? "medalla"}
-                        className="h-4 w-4 shrink-0 text-[#F5B82E]"
-                      />
-                      <p className="min-w-0 flex-1 truncate text-sm font-bold text-white">
-                        {siguienteLogro?.nombre ?? "Todos los desafíos completados"}
-                      </p>
-                      <span className="shrink-0 text-xs font-bold tabular-nums text-white/80">
-                        {siguienteLogro ? `${siguienteLogro.progreso}/${siguienteLogro.meta}` : "✓"}
-                      </span>
-                    </div>
-                    <BarraAnimada
-                      valor={siguienteLogro ? (siguienteLogro.progreso / siguienteLogro.meta) * 100 : 100}
-                      color="bg-[#F5B82E]"
-                      className="mt-2"
-                    />
-                  </div>
-                  <div className="mt-4 grid grid-cols-3 gap-2.5">
-                    {[
-                      { icono: "fuego" as const, valor: perfil.racha_dias, texto: "racha" },
-                      { icono: "rayo" as const, valor: perfil.xp_total, texto: "XP total" },
-                      { icono: "corona" as const, valor: perfil.nivel, texto: "nivel" },
-                    ].map((dato) => (
-                      <div
-                        key={dato.texto}
-                        className="rounded-xl border-2 border-white/12 bg-white/[0.06] px-2 py-2.5 text-center"
-                      >
-                        <Icono nombre={dato.icono} className="mx-auto h-4 w-4 text-[#F5B82E]" />
-                        <ContadorAnimado
-                          valor={dato.valor}
-                          className="cifra-editorial mt-1 block text-lg text-white"
-                        />
-                        <span className="block text-[11px] font-semibold text-white/70">{dato.texto}</span>
-                      </div>
-                    ))}
-                  </div>
-                </div>
-              </div>
-              <PanelDesplegable
-                visible={mostrarGuiaEtapa && Boolean(estacionesEtapa[0])}
-                className="relative mt-5"
-                id="guia-etapa"
-              >
-                <div className="rounded-2xl border-2 border-white/15 bg-black/25 p-4">
-                  <p className="mb-3 text-xs font-bold text-white">
-                    Vocabulario clave · {estacionesEtapa[0]?.vocabulario.length ?? 0} expresiones
-                  </p>
-                  <ul className="grid gap-2 sm:grid-cols-2">
-                    {estacionesEtapa[0]?.vocabulario.map((item) => (
-                      <li key={item.ingles} className="rounded-xl bg-white/10 p-3">
-                        <div className="flex flex-wrap items-baseline justify-between gap-2">
-                          <span className="text-sm font-semibold text-white">{item.ingles}</span>
-                          <span className="text-xs font-normal text-white/75">{item.espanol}</span>
-                        </div>
-                        <p className="mt-1 text-xs font-normal italic text-white/75">“{item.ejemplo}”</p>
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-              </PanelDesplegable>
-            </motion.section>
-          </ElementoEscalonado>
-        </EntradaEscalonada>
+        <HeroDashboard
+          primerNombre={primerNombre}
+          cfg={cfgEtapaSeleccionada}
+          mensajeDelDia={mensajeDelDia}
+          seccionActual={seccionActual}
+          etapaDesbloqueada={estaEtapaDesbloqueada}
+          completadasEtapa={completadasEtapa}
+          totalEstrellas={TOTAL_SECCIONES_POR_ETAPA}
+          porcentajeEtapa={porcentajeEtapa}
+          bloques={opcionesBloque}
+          nivel={perfil.nivel}
+          xpEnNivel={xpEnNivel}
+          xpTotal={perfil.xp_total}
+          racha={perfil.racha_dias}
+          diamanticos={inventario.diamanticos}
+          siguienteLogro={siguienteLogro}
+          estacion={estacionesEtapa[0]}
+          mostrarGuia={mostrarGuiaEtapa}
+          alternarGuia={() => setMostrarGuiaEtapa((prev) => !prev)}
+          alVerEtapas={() => setVistaEtapas(true)}
+          mascotaAnimada={mascotaAnimada}
+          alSaludar={saludarMascota}
+        />
 
 
         {error && (
@@ -539,7 +387,7 @@ export default function Dashboard() {
                     : `Etapa ${etapaSeleccionada} · ${cfgEtapaSeleccionada.etapaTitulo}`}
                 </h2>
               </div>
-              <PestanasAnimadas
+              <Conmutador
                 id="vista-aprender"
                 etiqueta="Elegir vista de aprendizaje"
                 opciones={[
@@ -548,160 +396,51 @@ export default function Dashboard() {
                 ]}
                 activa={vistaEtapas ? "etapas" : "camino"}
                 onCambio={(vista) => setVistaEtapas(vista === "etapas")}
-                className="w-full sm:w-auto"
+                className="w-full sm:w-64"
               />
             </div>
             <TransicionPresencia clave={vistaEtapas ? "etapas" : "camino"} modo="wait">
               {vistaEtapas ? (
                 <section aria-label="Selector de etapas" className="space-y-3">
-                  <div className="flex flex-wrap items-center justify-between gap-3 border-b border-duo-line px-1 pb-3 dark:border-white/10">
-                    <button
-                      type="button"
-                      onClick={() => setVistaEtapas(false)}
-                      className="rounded-lg text-xs font-bold text-duo-muted hover:text-duo-ink dark:text-[#D9CDD2] dark:hover:text-white"
-                    >
-                      ← Volver al camino
-                    </button>
-                    <Etiqueta color="bg-duo-purple/15 text-duo-purple-dark dark:text-duo-purple">
-                      A1 → C1
-                    </Etiqueta>
-                  </div>
-
-                  <EntradaEscalonada className="grid gap-4 sm:grid-cols-2">
+                  <EntradaEscalonada className="grid gap-5 sm:grid-cols-2">
                     {CONFIGURACION_ETAPAS.map((etapaCfg) => {
                       const desbloqueada = etapaCfg.etapaNumero <= etapaDesbloqueada;
-                      const esActual = etapaSeleccionada === etapaCfg.etapaNumero;
                       const seccionesCfg = obtenerSecciones(etapaCfg.etapaNumero);
-                      const completadasCfg = seccionesCfg.filter((seccion) =>
+                      const hechasCfg = seccionesCfg.filter((seccion) =>
                         completadas.includes(seccion.id)
                       ).length;
-                      const porcentajeCfg = Math.round(
-                        (completadasCfg / TOTAL_SECCIONES_POR_ETAPA) * 100
-                      );
-                      const indiceSiguiente = Math.min(completadasCfg, seccionesCfg.length - 1);
-                      const habilidadesClave = Array.from(
+                      const terminada = hechasCfg >= TOTAL_SECCIONES_POR_ETAPA;
+                      const indiceSiguiente = Math.min(hechasCfg, seccionesCfg.length - 1);
+                      const temas = Array.from(
                         new Set(
                           seccionesCfg
                             .slice(indiceSiguiente, indiceSiguiente + 3)
                             .map((seccion) => seccion.tema)
                         )
                       ).slice(0, 3);
-                      const terminada = completadasCfg >= TOTAL_SECCIONES_POR_ETAPA;
-
+                      const estado = !desbloqueada
+                        ? "bloqueada"
+                        : terminada
+                        ? "completada"
+                        : etapaSeleccionada === etapaCfg.etapaNumero
+                        ? "actual"
+                        : "disponible";
                       return (
                         <ElementoEscalonado key={etapaCfg.etapaNumero} className="h-full">
-                          <motion.div
-                            whileHover={reducirMovimiento ? undefined : { y: -3 }}
-                            transition={transicion}
-                            suppressHydrationWarning
-                            className={`relative flex h-full flex-col rounded-3xl border-2 p-5 ${
-                              esActual
-                                ? "border-[#B81D38] bg-[#FDF2F4] shadow-[0_5px_0_#B81D38] dark:bg-[#2A0B12]"
-                                : desbloqueada
-                                ? "border-duo-line bg-white shadow-[0_5px_0_var(--color-duo-line)] dark:border-white/10 dark:bg-[#0E1119] dark:shadow-[0_5px_0_rgba(0,0,0,0.35)]"
-                                : "border-dashed border-duo-line bg-[#F4EFEA] dark:border-white/10 dark:bg-[#0B0D14]"
-                            }`}
-                          >
-                            <div className="flex items-start gap-3">
-                              <span
-                                className={`flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl border-2 border-b-4 text-2xl font-extrabold ${
-                                  esActual
-                                    ? "border-[#5C0A1B] bg-[#B81D38] text-white"
-                                    : desbloqueada
-                                    ? "border-[#C98E12] bg-[#F5B82E] text-[#3A0611]"
-                                    : "border-duo-line bg-[#E9DDE1] text-duo-muted dark:border-white/10 dark:bg-[#141824] dark:text-[#A28E96]"
-                                }`}
-                              >
-                                {desbloqueada ? etapaCfg.etapaNumero : <Icono nombre="x" className="h-6 w-6" />}
-                              </span>
-                              <div className="min-w-0 flex-1">
-                                <div className="flex flex-wrap items-center gap-1.5">
-                                  <span className="rounded-lg border-2 border-duo-line bg-white px-2 py-0.5 text-xs font-extrabold text-[#7A1026] dark:border-white/10 dark:bg-white/5 dark:text-[#F0A3B0]">
-                                    {etapaCfg.nivelIngles}
-                                  </span>
-                                  {esActual && (
-                                    <span className="rounded-lg bg-[#B81D38] px-2 py-0.5 text-xs font-extrabold text-white">
-                                      En curso
-                                    </span>
-                                  )}
-                                  {terminada && (
-                                    <span className="rounded-lg bg-[#16A34A] px-2 py-0.5 text-xs font-extrabold text-white">
-                                      Completada
-                                    </span>
-                                  )}
-                                  {!desbloqueada && (
-                                    <span className="rounded-lg bg-[#E9DDE1] px-2 py-0.5 text-xs font-extrabold text-duo-muted dark:bg-[#1A1F2B] dark:text-[#D9CDD2]">
-                                      Bloqueada
-                                    </span>
-                                  )}
-                                </div>
-                                <h2 className="titulo-editorial mt-2 text-lg leading-tight text-duo-ink dark:text-white sm:text-xl">
-                                  {etapaCfg.etapaTitulo}
-                                </h2>
-                                <p className="mt-0.5 text-xs font-bold text-duo-muted dark:text-[#A28E96]">
-                                  Etapa {etapaCfg.etapaNumero} de 8 · {etapaCfg.etiquetaNivel}
-                                </p>
-                              </div>
-                            </div>
-
-                            <p className="mt-4 line-clamp-2 text-sm font-semibold text-duo-ink/85 dark:text-[#D9CDD2]">
-                              {etapaCfg.situacionPrincipal}
-                            </p>
-
-                            <div className="mt-3 flex flex-wrap items-center gap-1.5">
-                              {habilidadesClave.map((tema) => (
-                                <span
-                                  key={tema}
-                                  className="rounded-full border-2 border-duo-line bg-duo-panel px-2.5 py-0.5 text-xs font-bold text-duo-muted dark:border-white/10 dark:bg-[#141824] dark:text-[#D9CDD2]"
-                                >
-                                  {tema}
-                                </span>
-                              ))}
-                            </div>
-
-                            <div className="mt-auto pt-5">
-                              <div className="flex items-center gap-2">
-                                <BarraAnimada
-                                  valor={porcentajeCfg}
-                                  color={esActual ? "bg-[#B81D38]" : "bg-[#F5B82E]"}
-                                  className="min-w-0 flex-1"
-                                />
-                                <span className="inline-flex shrink-0 items-center gap-1 text-xs font-extrabold tabular-nums text-oro-texto dark:text-duo-yellow">
-                                  <Icono nombre="diamante" className="h-3.5 w-3.5" />
-                                  {completadasCfg}/{TOTAL_SECCIONES_POR_ETAPA}
-                                </span>
-                              </div>
-                              <p className="mt-2 text-xs font-semibold italic text-duo-muted dark:text-[#A28E96]">
-                                “{FRASES_ETAPA[etapaCfg.etapaNumero]}”
-                              </p>
-                              {desbloqueada ? (
-                                <button
-                                  type="button"
-                                  onClick={() => {
-                                    setBloqueElegido(null);
-                                    setEtapaSeleccionada(etapaCfg.etapaNumero);
-                                    setVistaEtapas(false);
-                                  }}
-                                  className={`mt-4 inline-flex min-h-[48px] w-full items-center justify-center gap-2 rounded-2xl border-2 border-b-4 px-6 text-sm font-extrabold transition active:translate-y-0.5 active:border-b-2 ${
-                                    esActual
-                                      ? "border-[#5C0A1B] bg-[#B81D38] text-white hover:bg-[#C9223F]"
-                                      : "border-[#C98E12] bg-[#F5B82E] text-[#3A0611] hover:bg-[#F7C24A]"
-                                  }`}
-                                >
-                                  {esActual ? "Continuar" : "Abrir etapa"}
-                                  <Icono nombre="flecha" className="h-4 w-4" />
-                                </button>
-                              ) : (
-                                <button
-                                  type="button"
-                                  onClick={() => abrirExamenSalto(etapaCfg)}
-                                  className="mt-4 inline-flex min-h-[48px] w-full items-center justify-center rounded-2xl border-2 border-b-4 border-duo-line bg-white px-6 text-sm font-extrabold text-duo-ink transition hover:border-[#B81D38]/50 active:translate-y-0.5 active:border-b-2 dark:border-white/10 dark:bg-[#141824] dark:text-white"
-                                >
-                                  Hacer examen de salto
-                                </button>
-                              )}
-                            </div>
-                          </motion.div>
+                          <TarjetaEtapa
+                            cfg={etapaCfg}
+                            estado={estado}
+                            hechas={hechasCfg}
+                            total={TOTAL_SECCIONES_POR_ETAPA}
+                            frase={FRASES_ETAPA[etapaCfg.etapaNumero]}
+                            temas={temas}
+                            onAbrir={() => {
+                              setBloqueElegido(null);
+                              setEtapaSeleccionada(etapaCfg.etapaNumero);
+                              setVistaEtapas(false);
+                            }}
+                            onExamen={() => abrirExamenSalto(etapaCfg)}
+                          />
                         </ElementoEscalonado>
                       );
                     })}
@@ -712,7 +451,7 @@ export default function Dashboard() {
                   {estaEtapaDesbloqueada && seccionesEtapa.length > 0 && (
                     <section
                       aria-label="Camino de la etapa"
-                      className="superficie-editorial relative overflow-hidden rounded-3xl border-2 border-duo-line p-5 shadow-[0_5px_0_var(--color-duo-line)] sm:p-6 dark:border-white/10 dark:shadow-[0_5px_0_rgba(0,0,0,0.35)]"
+                      className="superficie-editorial relative overflow-hidden rounded-3xl border-2 border-duo-line p-5 shadow-[0_5px_0_var(--color-duo-line)] sm:p-8 dark:border-white/10 dark:shadow-[0_5px_0_rgba(0,0,0,0.35)]"
                     >
                       <div
                         aria-hidden="true"
@@ -720,12 +459,6 @@ export default function Dashboard() {
                       />
                       <div className="relative flex flex-wrap items-end justify-between gap-3">
                         <div className="min-w-0">
-                          <p className="micro-suave text-duo-green-dark dark:text-duo-yellow">
-                            Camino de la etapa {etapaSeleccionada}
-                          </p>
-                          <h2 className="mt-1 line-clamp-1 text-sm font-bold text-duo-ink dark:text-white">
-                            {cfgEtapaSeleccionada.etapaTitulo}
-                          </h2>
                           <p className="mt-1 text-xs font-bold text-duo-muted dark:text-[#A28E96]">
                             {completadasEtapa} de {TOTAL_SECCIONES_POR_ETAPA} estrellas ·{" "}
                             {porcentajeEtapa}%
@@ -803,7 +536,7 @@ export default function Dashboard() {
                         </div>
                       </PanelDesplegable>
 
-                      <PestanasAnimadas
+                      <Conmutador
                         id="bloques-camino"
                         etiqueta="Elegir bloque de estrellas"
                         opciones={opcionesBloque}
@@ -815,7 +548,7 @@ export default function Dashboard() {
                             bloque: Number(id.replace("bloque-", "")),
                           });
                         }}
-                        className="relative mt-4"
+                        className="relative mt-5"
                       />
 
                       <div
@@ -829,7 +562,7 @@ export default function Dashboard() {
 
                       <TransicionPresencia
                         clave={`${etapaSeleccionada}-${bloqueVisible}`}
-                        className="relative mx-auto mt-5 w-full max-w-[560px]"
+                        className="relative mx-auto mt-5 w-full max-w-[640px]"
                       >
                         <div className="relative">
                           {/* El trazado vive en z-0: separadores, nodos y etiquetas van en z-10. */}
@@ -837,7 +570,7 @@ export default function Dashboard() {
                             aria-hidden="true"
                             viewBox={`0 0 100 ${ALTURA_VISTA_CAMINO}`}
                             preserveAspectRatio="none"
-                            className="pointer-events-none absolute inset-y-0 left-0 z-0 h-full w-24 overflow-visible"
+                            className="pointer-events-none absolute inset-y-0 left-0 z-0 h-full w-28 overflow-visible"
                           >
                             <path
                               d={rutaCompletaCamino()}
@@ -847,7 +580,7 @@ export default function Dashboard() {
                               strokeLinecap="round"
                               vectorEffect="non-scaling-stroke"
                               strokeDasharray="3 8"
-                              className="text-duo-line dark:text-[#5C4950]"
+                              className="text-[#CDB9C0] dark:text-[#5C4950]"
                             />
                             {Array.from({ length: PASOS_CAMINO - 1 }, (_, indice) => {
                               const seccionAnterior = seccionesEtapa[bloqueVisible * 10 + indice];
@@ -903,7 +636,7 @@ export default function Dashboard() {
                                     suppressHydrationWarning
                                     className="relative flex h-11 items-center gap-2"
                                   >
-                                    <span aria-hidden="true" className="h-6 w-24 shrink-0" />
+                                    <span aria-hidden="true" className="h-6 w-28 shrink-0" />
                                     <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-lg bg-duo-yellow/25 text-[#7E3D1C] dark:text-duo-yellow">
                                       <Icono
                                         nombre={actividadGrupo?.icono ?? "libro"}
@@ -921,7 +654,7 @@ export default function Dashboard() {
                                     </span>
                                     <span
                                       aria-hidden="true"
-                                      className="absolute bottom-0 left-24 right-0 h-0.5 rounded-full bg-duo-line dark:bg-[#1A1F2B]"
+                                      className="absolute bottom-0 left-28 right-0 h-0.5 rounded-full bg-duo-line dark:bg-[#1A1F2B]"
                                     />
                                   </motion.div>
 
@@ -965,7 +698,7 @@ export default function Dashboard() {
                                         <motion.span
                                           animate={pulso}
                                           transition={transicionPulso}
-                                          className={`relative flex h-16 w-16 items-center justify-center rounded-full border-2 border-b-[6px] text-base font-extrabold transition active:translate-y-0.5 active:border-b-4 ${
+                                          className={`relative flex h-[72px] w-[72px] items-center justify-center rounded-full border-2 border-b-[7px] text-base font-extrabold transition active:translate-y-0.5 active:border-b-4 ${
                                             completada
                                               ? "border-[#C98E12] bg-[#F5B82E] text-[#3A0611]"
                                               : actual
@@ -1012,11 +745,11 @@ export default function Dashboard() {
                                           }
                                           whileTap={!reducirMovimiento ? { scale: 0.99 } : undefined}
                                           suppressHydrationWarning
-                                          className="relative h-28"
+                                          className="relative h-32"
                                         >
                                           {seleccionada &&
                                             (reducirMovimiento ? (
-                                              <span className="pointer-events-none absolute inset-y-1 left-24 right-0 rounded-2xl border-2 border-[#B81D38]/40 bg-[#FDF2F4] shadow-[0_4px_0_rgba(184,29,56,0.25)] dark:bg-claret-900/25" />
+                                              <span className="pointer-events-none absolute inset-y-1 left-28 right-0 rounded-2xl border-2 border-[#B81D38]/40 bg-[#FDF2F4] shadow-[0_4px_0_rgba(184,29,56,0.25)] dark:bg-claret-900/25" />
                                             ) : (
                                               <motion.span
                                                 layoutId="foco-fila-camino"
@@ -1024,11 +757,11 @@ export default function Dashboard() {
                                                   duration: DURACION,
                                                   ease: EASE_SALIDA,
                                                 }}
-                                                className="pointer-events-none absolute inset-y-1 left-24 right-0 rounded-2xl border-2 border-[#B81D38]/40 bg-[#FDF2F4] shadow-[0_4px_0_rgba(184,29,56,0.25)] dark:bg-claret-900/25"
+                                                className="pointer-events-none absolute inset-y-1 left-28 right-0 rounded-2xl border-2 border-[#B81D38]/40 bg-[#FDF2F4] shadow-[0_4px_0_rgba(184,29,56,0.25)] dark:bg-claret-900/25"
                                               />
                                             ))}
                                           <div className="relative flex h-full w-full items-center gap-3 py-1.5 sm:gap-4">
-                                            <span className="relative h-full w-24 shrink-0">
+                                            <span className="relative h-full w-28 shrink-0">
                                               <span
                                                 className="absolute top-1/2 -translate-x-1/2 -translate-y-1/2"
                                                 style={{ left: `${x}%` }}
@@ -1505,7 +1238,7 @@ export default function Dashboard() {
                             />
                           </div>
 
-                          <div className="relative overflow-hidden rounded-2xl border border-duo-line bg-[#faf7f8] p-4 sm:p-6 dark:border-white/10 dark:bg-[#0c0e15]">
+                          <div className="relative overflow-hidden rounded-2xl border border-duo-line bg-[#faf7f8] p-4 sm:p-8 dark:border-white/10 dark:bg-[#0c0e15]">
                             <div aria-hidden="true" className="pointer-events-none absolute inset-0">
                               <span className="absolute left-5 top-6 flex h-12 w-12 items-center justify-center rounded-full bg-duo-yellow/30 text-oro-texto dark:text-duo-yellow">
                                 <Icono nombre="ruta" className="h-7 w-7" />
@@ -1534,7 +1267,7 @@ export default function Dashboard() {
                               return (
                                 <div
                                   key={bloque}
-                                  className="relative mb-10 overflow-hidden rounded-2xl border border-duo-line/80 bg-white/85 p-4 last:mb-0 sm:p-6 dark:border-white/10 dark:bg-[#0E1119]/85"
+                                  className="relative mb-10 overflow-hidden rounded-2xl border border-duo-line/80 bg-white/85 p-4 last:mb-0 sm:p-8 dark:border-white/10 dark:bg-[#0E1119]/85"
                                 >
                                   <div
                                     aria-hidden="true"
@@ -1579,7 +1312,7 @@ export default function Dashboard() {
                                         strokeWidth="6"
                                         strokeLinecap="round"
                                         strokeDasharray="2 14"
-                                        className="text-duo-line dark:text-[#5C4950]"
+                                        className="text-[#CDB9C0] dark:text-[#5C4950]"
                                       />
                                     </svg>
 
@@ -1809,7 +1542,7 @@ export default function Dashboard() {
                 </p>
                 <BarraAnimada
                   valor={(diasActivos / 7) * 100}
-                  color="bg-duo-green"
+                  color="bg-[#16A34A]"
                   className="mt-1"
                 />
               </div>
