@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useParams, useRouter, useSearchParams } from "next/navigation";
 import { Suspense, useEffect, useState } from "react";
+import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { supabase } from "@/lib/supabase";
 import { usePerfil } from "@/lib/usePerfil";
 import { perfilConXpPendiente } from "@/lib/xpPendiente";
@@ -57,6 +58,7 @@ function Leccion({
   const [sugerirSubida, setSugerirSubida] = useState(false);
   const [aciertosModulo, setAciertosModulo] = useState(0);
   const [inventario, setInventario] = useInventario(perfil?.id);
+  const reducirMovimiento = useReducedMotion();
 
   const esPracticaLibre = !modoRanked && (sinXp || modulo?.tipo === "practica_libre");
   const idValido =
@@ -170,6 +172,22 @@ function Leccion({
     else setError(`Todavía no hay módulos de nivel ${ETIQUETA_DIFICULTAD[sig].toLowerCase()}.`);
   }
 
+  useEffect(() => {
+    const actual = ejercicios[idx];
+    if (!actual || resultado !== null) return;
+    function alTeclear(e: KeyboardEvent) {
+      if (e.metaKey || e.ctrlKey || e.altKey) return;
+      const n = Number(e.key);
+      if (n >= 1 && n <= 4 && actual.opciones[n - 1] !== undefined) {
+        setSeleccion(actual.opciones[n - 1]);
+      } else if (e.key === "Enter" && seleccion !== null && !enviando) {
+        void comprobar();
+      }
+    }
+    window.addEventListener("keydown", alTeclear);
+    return () => window.removeEventListener("keydown", alTeclear);
+  });
+
   if (cargando || !perfil || (idValido && cargandoDatos)) {
     return (
       <div className="flex min-h-screen flex-col items-center justify-center gap-4 bg-duo-panel dark:bg-[#08090D]">
@@ -213,7 +231,7 @@ function Leccion({
     <div className="flex min-h-screen flex-col">
       <Header perfil={perfil} ocultarNavInferior />
 
-      <div className="border-b border-duo-line/80 bg-white/70 px-4 py-3 backdrop-blur-sm dark:border-white/10 dark:bg-[#0c0e15]/70">
+      <div className="border-b-2 border-duo-line bg-white/80 px-4 py-3 dark:border-white/10 dark:bg-[#0c0e15]/80">
         <div className="mx-auto flex max-w-3xl items-center gap-4">
           <Link
             href={volver}
@@ -222,7 +240,7 @@ function Leccion({
           >
             <Icono nombre="x" />
           </Link>
-          <BarraProgreso valor={porcentajePregunta} color="bg-duo-green" className="flex-1" />
+          <BarraProgreso valor={porcentajePregunta} color="bg-[#16A34A]" className="flex-1" />
           <span className="flex items-center gap-1 text-sm font-bold text-[#B25C36]" title="Racha de sesión">
             <Icono nombre="fuego" className="h-5 w-5" />
             {consecutivos}
@@ -306,13 +324,13 @@ function Leccion({
                 const activa = seleccion === op;
 
                 let estilo =
-                  "border-duo-line bg-white text-duo-ink hover:border-duo-blue hover:bg-duo-blue/5 dark:border-white/10 dark:bg-[#0E1119] dark:text-white";
+                  "border-duo-line bg-white text-duo-ink hover:border-[#B81D38]/60 hover:bg-[#FDF2F4] dark:border-white/10 dark:bg-[#0E1119] dark:text-white";
                 if (activa && !resultado)
-                  estilo = "border-duo-blue bg-duo-blue/10 text-duo-blue-dark dark:text-duo-blue";
+                  estilo = "border-[#B81D38] bg-[#FDF2F4] text-[#7A1026] dark:bg-[#2A0B12] dark:text-[#F0A3B0]";
                 if (activa && resultado?.es_correcto)
-                  estilo = "border-duo-green bg-duo-green/15 text-duo-green-dark dark:text-duo-green";
+                  estilo = "border-[#16A34A] bg-[#DCFCE7] text-[#14532D]";
                 if (activa && resultado && !resultado.es_correcto)
-                  estilo = "border-duo-red bg-duo-red/15 text-duo-red-dark dark:text-[#E38A98]";
+                  estilo = "border-[#B81D38] bg-[#FDE8EC] text-[#7A1026]";
 
                 return (
                   <button
@@ -322,10 +340,10 @@ function Leccion({
                     aria-checked={activa}
                     disabled={resultado !== null}
                     onClick={() => setSeleccion(op)}
-                    className={`flex items-center gap-3 rounded-2xl border px-4 py-3.5 text-left text-sm font-bold transition disabled:cursor-default ${estilo}`}
+                    className={`flex min-h-[56px] items-center gap-3 rounded-2xl border-2 border-b-4 px-4 py-3 text-left text-base font-extrabold transition active:translate-y-0.5 active:border-b-2 disabled:cursor-default ${estilo}`}
                   >
-                    <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-md border border-current text-xs font-semibold opacity-70">
-                      {String.fromCharCode(65 + i)}
+                    <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border-2 border-current text-sm font-extrabold opacity-80">
+                      {i + 1}
                     </span>
                     {op}
                   </button>
@@ -333,60 +351,12 @@ function Leccion({
               })}
             </div>
 
-            {resultado && (
-              <div
-                role="status"
-                className={`animar-pop mt-4 flex items-start gap-3 rounded-2xl border p-4 ${
-                  resultado.es_correcto
-                    ? "border-duo-green bg-duo-green/10 text-duo-green-dark dark:text-duo-green"
-                    : "border-duo-red bg-duo-red/10 text-duo-red-dark dark:text-[#E38A98]"
-                }`}
-              >
-                <Icono nombre={resultado.es_correcto ? "check" : "x"} className="mt-0.5 h-5 w-5 shrink-0" />
-                <div className="min-w-0">
-                  <p className="text-sm font-bold">
-                    {resultado.es_correcto ? "¡Correcto!" : "Todavía no"}
-                  </p>
-                  <p className="mt-0.5 text-xs font-semibold">
-                    {resultado.es_correcto
-                      ? resultado.xp_ganado > 0 && !esPracticaLibre
-                        ? `+${resultado.xp_ganado} XP · Nivel ${resultado.nivel}`
-                        : "Respuesta correcta."
-                      : resultado.explicacion_error ?? "Revisa la pista e inténtalo de nuevo."}
-                  </p>
-                  {resultado.es_correcto && (resultado.diamanticos_ganados ?? 0) > 0 && (
-                    <p className="mt-1 flex items-center gap-1 text-xs font-bold text-duo-blue-dark dark:text-duo-blue">
-                      <Icono nombre="diamante" className="h-4 w-4" />
-                      +{resultado.diamanticos_ganados} Diamanticos por tu primer acierto.
-                    </p>
-                  )}
-                  {resultado.es_correcto && resultado.congelante_usado && (
-                    <p className="mt-1 flex items-center gap-1 text-xs font-bold text-[#7E3D1C] dark:text-[#E3B08A]">
-                      <Icono nombre="nieve" className="h-4 w-4" />
-                      Un congelante salvó tu racha.
-                    </p>
-                  )}
-                  {!resultado.es_correcto && (
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setResultado(null);
-                        setSeleccion(null);
-                      }}
-                      className="mt-2 text-xs font-bold underline underline-offset-2"
-                    >
-                      Intentar de nuevo
-                    </button>
-                  )}
-                </div>
-              </div>
-            )}
           </section>
         )}
 
         {sugerirSubida && (
-          <Tarjeta className="space-y-3 border-duo-purple bg-duo-purple/5">
-            <p className="text-sm font-bold text-duo-purple-dark dark:text-duo-purple">
+          <Tarjeta className="space-y-3 !border-[#F5B82E] !bg-[#FFF8E1] dark:!bg-[#2A200A]">
+            <p className="text-sm font-extrabold text-[#8A5F00] dark:text-[#F5B82E]">
               ¡3 aciertos seguidos! Estás en racha.
             </p>
             {siguienteNivel ? (
@@ -395,7 +365,7 @@ function Leccion({
                   ¿Quieres probar el nivel {ETIQUETA_DIFICULTAD[siguienteNivel].toLowerCase()}?
                 </p>
                 <div className="flex flex-wrap gap-2">
-                  <Boton variante="morado" onClick={subirDificultad}>
+                  <Boton variante="amarillo" onClick={subirDificultad}>
                     Subir de nivel
                   </Boton>
                   <Boton
@@ -417,26 +387,108 @@ function Leccion({
       </main>
 
       {ej && !terminado && (
-        <div className="fixed inset-x-0 bottom-0 z-40 border-t border-duo-line/80 bg-white/95 px-4 py-3 backdrop-blur-xl dark:border-white/10 dark:bg-[#08090D]/95">
-          <div className="mx-auto flex max-w-3xl items-center justify-between gap-3">
-            <button
-              type="button"
-              onClick={() => router.push(volver)}
-              className="text-xs font-bold text-duo-muted hover:text-duo-ink dark:hover:text-white"
-            >
-              Salir
-            </button>
+        <motion.div
+          layout={!reducirMovimiento}
+          animate={{
+            backgroundColor: resultado
+              ? resultado.es_correcto
+                ? "#16A34A"
+                : "#B81D38"
+              : "#FFFFFF",
+          }}
+          transition={{ duration: reducirMovimiento ? 0 : 0.25 }}
+          suppressHydrationWarning
+          className={`fixed inset-x-0 bottom-0 z-40 border-t-4 px-4 py-4 ${
+            resultado
+              ? resultado.es_correcto
+                ? "border-[#0F7A35] text-white"
+                : "border-[#5C0A1B] text-white"
+              : "border-duo-line text-duo-ink dark:!bg-[#08090D] dark:border-white/10 dark:text-white"
+          }`}
+        >
+          <div className="mx-auto flex max-w-3xl flex-wrap items-center justify-between gap-3">
+            <AnimatePresence mode="wait" initial={false}>
+              {resultado ? (
+                <motion.div
+                  key={resultado.es_correcto ? "ok" : "mal"}
+                  role="status"
+                  initial={{ opacity: 0, y: reducirMovimiento ? 0 : 14 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={{ opacity: 0 }}
+                  transition={{ duration: reducirMovimiento ? 0 : 0.2 }}
+                  className="flex min-w-0 flex-1 items-start gap-3"
+                >
+                  <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-white text-[#16A34A]">
+                    <Icono
+                      nombre={resultado.es_correcto ? "check" : "x"}
+                      className={`h-6 w-6 ${resultado.es_correcto ? "" : "text-[#B81D38]"}`}
+                    />
+                  </span>
+                  <div className="min-w-0">
+                    <p className="text-lg font-extrabold">
+                      {resultado.es_correcto ? "¡Correcto!" : "Todavía no"}
+                    </p>
+                    <p className="text-sm font-semibold text-white/90">
+                      {resultado.es_correcto
+                        ? resultado.xp_ganado > 0 && !esPracticaLibre
+                          ? `+${resultado.xp_ganado} XP · Nivel ${resultado.nivel}`
+                          : "Respuesta correcta."
+                        : resultado.explicacion_error ?? "Revisa la pista e inténtalo de nuevo."}
+                    </p>
+                    {resultado.es_correcto && (resultado.diamanticos_ganados ?? 0) > 0 && (
+                      <p className="mt-1 flex items-center gap-1 text-xs font-bold">
+                        <Icono nombre="diamante" className="h-4 w-4" />+
+                        {resultado.diamanticos_ganados} Diamanticos por tu primer acierto.
+                      </p>
+                    )}
+                    {resultado.es_correcto && resultado.congelante_usado && (
+                      <p className="mt-1 flex items-center gap-1 text-xs font-bold">
+                        <Icono nombre="nieve" className="h-4 w-4" />
+                        Un congelante salvó tu racha.
+                      </p>
+                    )}
+                  </div>
+                </motion.div>
+              ) : (
+                <motion.button
+                  key="salir"
+                  type="button"
+                  initial={{ opacity: 0 }}
+                  animate={{ opacity: 1 }}
+                  exit={{ opacity: 0 }}
+                  onClick={() => router.push(volver)}
+                  className="min-h-[44px] rounded-xl px-2 text-sm font-extrabold text-duo-muted hover:text-duo-ink dark:text-[#A28E96] dark:hover:text-white"
+                >
+                  Salir
+                </motion.button>
+              )}
+            </AnimatePresence>
             {resultado?.es_correcto ? (
-              <Boton onClick={siguiente}>
+              <button
+                type="button"
+                onClick={siguiente}
+                className="min-h-[48px] rounded-2xl border-2 border-b-4 border-[#D6D3D1] bg-white px-8 text-sm font-extrabold text-[#14532D] transition active:translate-y-0.5 active:border-b-2"
+              >
                 {idx + 1 < ejercicios.length ? "Continuar" : "Terminar"}
-              </Boton>
+              </button>
+            ) : resultado ? (
+              <button
+                type="button"
+                onClick={() => {
+                  setResultado(null);
+                  setSeleccion(null);
+                }}
+                className="min-h-[48px] rounded-2xl border-2 border-b-4 border-[#D6D3D1] bg-white px-8 text-sm font-extrabold text-[#7A1026] transition active:translate-y-0.5 active:border-b-2"
+              >
+                Intentar de nuevo
+              </button>
             ) : (
-              <Boton onClick={comprobar} disabled={seleccion === null || enviando || Boolean(resultado)}>
+              <Boton onClick={comprobar} disabled={seleccion === null || enviando}>
                 {enviando ? "Comprobando…" : "Comprobar"}
               </Boton>
             )}
           </div>
-        </div>
+        </motion.div>
       )}
     </div>
   );

@@ -647,7 +647,7 @@ export default function PerfilContenido({
 
       <main className="mx-auto max-w-[1440px] space-y-5 px-4 py-6 sm:px-6 lg:px-8 lg:space-y-6 lg:py-8">
         <section
-          className={`relative overflow-hidden rounded-2xl border border-[#4C0C1C] p-5 text-white sm:p-7 ${
+          className={`relative overflow-hidden rounded-3xl border-2 border-b-[6px] border-[#2E0510] p-5 text-white sm:p-7 ${
             conFondo ? `bg-gradient-to-r ${fondo?.valor}` : "bg-[#3A0611]"
           }`}
           style={
@@ -665,7 +665,7 @@ export default function PerfilContenido({
             <div className="grid min-w-0 grid-cols-[auto_minmax(0,1fr)] items-center gap-4">
               <div className="grid h-24 w-24 shrink-0 place-items-center rounded-2xl p-1">
                 <div
-                  className={`flex h-20 w-20 items-center justify-center rounded-2xl border border-white/20 bg-gradient-to-br from-[#23030A] via-claret-900 to-claret-700 p-1.5 ${
+                  className={`flex h-20 w-20 items-center justify-center rounded-2xl border-2 border-b-4 border-[#F5B82E] bg-gradient-to-br from-[#23030A] via-claret-900 to-claret-700 p-1.5 ${
                     marco?.valor ?? ""
                   }`}
                 >
@@ -716,12 +716,30 @@ export default function PerfilContenido({
               </Boton>
               <Link
                 href="/ranked"
-                className="boton-amigable inline-flex min-h-[44px] items-center justify-center rounded-xl border border-white/20 bg-white/10 px-5 py-2.5 text-xs font-semibold text-white hover:bg-white/20"
+                className="boton-amigable inline-flex min-h-[44px] items-center justify-center rounded-xl border-2 border-b-4 border-white/25 bg-white/10 px-5 py-2.5 text-sm font-extrabold text-white hover:bg-white/20 active:translate-y-[2px] active:border-b-2"
               >
                 Ir a Ranked
               </Link>
             </div>
           </div>
+
+          <dl className="relative mt-5 grid grid-cols-2 gap-2.5 sm:grid-cols-4">
+            {[
+              { t: "Nivel", v: `Nv ${perfil.nivel}`, d: `${perfil.xp_total} XP` },
+              { t: "Racha", v: `${perfil.racha_dias} días`, d: "seguidos" },
+              { t: "Etapa", v: `${etapaDesbloqueada}/8`, d: "desbloqueadas" },
+              { t: "Diamanticos", v: `${inventario.diamanticos}`, d: `${estadoRanked.victorias}V / ${estadoRanked.derrotas}D` },
+            ].map((dato) => (
+              <div
+                key={dato.t}
+                className="rounded-2xl border-2 border-b-4 border-white/15 bg-black/20 px-3.5 py-2.5"
+              >
+                <dt className="text-xs font-bold text-white/70">{dato.t}</dt>
+                <dd className="text-xl font-extrabold tabular-nums text-[#F5B82E]">{dato.v}</dd>
+                <dd className="text-xs font-semibold text-white/70">{dato.d}</dd>
+              </div>
+            ))}
+          </dl>
 
           {mensaje && (
             <p
@@ -736,7 +754,7 @@ export default function PerfilContenido({
         <div
           role="tablist"
           aria-label="Secciones del perfil"
-          className="sin-scrollbar flex gap-1 overflow-x-auto rounded-xl border border-duo-line bg-white p-1.5 dark:border-white/10 dark:bg-[#0E1119]"
+          className="sin-scrollbar flex gap-1.5 overflow-x-auto rounded-2xl border-2 border-b-4 border-duo-line bg-white p-1.5 dark:border-white/10 dark:bg-[#0E1119]"
         >
           {PESTAÑAS.map((p, indice) => {
             const activa = pestaña === p.id;
@@ -759,10 +777,10 @@ export default function PerfilContenido({
                     : setPestaña(p.id)
                 }
                 onKeyDown={(e) => moverPestaña(e, indice)}
-                className={`relative flex shrink-0 items-center gap-1.5 rounded-xl px-3.5 py-2 text-xs font-bold transition ${
+                className={`relative flex min-h-[44px] shrink-0 items-center gap-1.5 rounded-xl px-4 py-2 text-sm font-extrabold transition ${
                   activa
-                    ? "border border-claret-700/25 bg-claret-50 text-claret-700 dark:border-[#D9A075]/30 dark:bg-[#B42B43]/20 dark:text-[#E38A98]"
-                    : "border border-transparent text-duo-muted hover:bg-duo-panel dark:text-[#A28E96] dark:hover:bg-white/5"
+                    ? "border-2 border-b-4 border-[#5C0A1B] bg-[#B81D38] text-white"
+                    : "border-2 border-transparent text-duo-muted hover:bg-duo-panel dark:text-[#A28E96] dark:hover:bg-white/5"
                 }`}
               >
                 <Icono nombre={p.icono} className="relative z-10 h-4 w-4" />

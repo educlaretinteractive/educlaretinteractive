@@ -1,6 +1,7 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import Link from "next/link";
 import Header from "@/components/Header";
 import {
@@ -77,6 +78,7 @@ export default function PracticaAudio() {
   const [seleccion, setSeleccion] = useState<number | null>(null);
   const [aciertos, setAciertos] = useState(0);
   const [errorAudio, setErrorAudio] = useState<string | null>(null);
+  const reducir = useReducedMotion();
 
   const terminado = indice >= EJERCICIOS.length;
   const ejercicio = EJERCICIOS[indice];
@@ -110,6 +112,18 @@ export default function PracticaAudio() {
     setSeleccion(null);
   }
 
+  useEffect(() => {
+    if (!ajustes.audio || terminado) return;
+    function alTeclear(e: KeyboardEvent) {
+      if (e.metaKey || e.ctrlKey || e.altKey) return;
+      const n = Number(e.key);
+      if (n >= 1 && n <= 3 && seleccion === null) elegir(n - 1);
+      if (e.key === "Enter" && seleccion !== null) siguiente();
+    }
+    window.addEventListener("keydown", alTeclear);
+    return () => window.removeEventListener("keydown", alTeclear);
+  });
+
   function repetir() {
     setIndice(0);
     setSeleccion(null);
@@ -118,7 +132,7 @@ export default function PracticaAudio() {
   }
 
   return (
-    <div className="min-h-screen bg-duo-panel pb-24 text-duo-ink lg:pb-0 dark:bg-[#08090D] dark:text-[#F4EEF0]">
+    <div className="min-h-screen bg-duo-panel pb-40 text-duo-ink dark:bg-[#08090D] dark:text-[#F4EEF0]">
       <Header />
 
       <main className="mx-auto max-w-[1440px] space-y-5 px-4 py-6 sm:px-6 lg:px-8 lg:space-y-6 lg:py-8">
@@ -186,16 +200,16 @@ export default function PracticaAudio() {
               etiqueta={`Frase ${indice + 1} de ${EJERCICIOS.length}`}
             />
 
-            <div className="rounded-xl border border-duo-line bg-duo-panel p-6 text-center dark:border-white/10 dark:bg-[#141824]/60">
+            <div className="rounded-3xl border-2 border-duo-line bg-white p-6 text-center shadow-[0_5px_0_var(--color-duo-line)] dark:border-white/10 dark:bg-[#0E1119] dark:shadow-[0_5px_0_rgba(0,0,0,0.35)]">
               <button
                 type="button"
                 onClick={hablar}
-                className="boton-amigable mx-auto flex h-16 w-16 items-center justify-center rounded-full border border-claret-700 bg-claret-700 text-white"
+                className="mx-auto flex h-20 w-20 items-center justify-center rounded-full border-2 border-b-[6px] border-[#5C0A1B] bg-[#B81D38] text-white transition hover:bg-[#C9223F] active:translate-y-0.5 active:border-b-4"
                 aria-label="Reproducir frase en inglés"
               >
                 <Icono nombre="volumen" className="h-8 w-8" />
               </button>
-              <p className="mt-3 text-sm font-bold text-duo-ink dark:text-white">
+              <p className="mt-4 text-sm font-extrabold text-duo-ink dark:text-white">
                 Toca para escuchar la frase
               </p>
               {errorAudio && (
@@ -205,7 +219,7 @@ export default function PracticaAudio() {
               )}
             </div>
 
-            <div className="grid gap-2 sm:grid-cols-3">
+            <div className="grid gap-3 sm:grid-cols-3" role="group" aria-label="Opciones de respuesta">
               {ejercicio.opciones.map((opcion, indiceOpcion) => {
                 const esCorrecta = indiceOpcion === ejercicio.correcta;
                 const elegida = seleccion === indiceOpcion;
@@ -215,43 +229,87 @@ export default function PracticaAudio() {
                     type="button"
                     onClick={() => elegir(indiceOpcion)}
                     disabled={seleccion !== null}
-                    className={`rounded-2xl border px-4 py-3 text-sm font-bold transition disabled:cursor-default disabled:opacity-100 ${
+                    className={`flex items-center gap-3 rounded-2xl border-2 border-b-4 px-4 py-4 text-left text-sm font-extrabold transition disabled:cursor-default disabled:opacity-100 ${
                       seleccion === null
-                        ? "border-duo-line bg-white text-duo-ink hover:border-duo-blue dark:border-white/10 dark:bg-[#0E1119] dark:text-white"
+                        ? "border-duo-line bg-white text-duo-ink hover:border-[#B81D38]/50 hover:bg-[#FDF2F4] active:translate-y-0.5 active:border-b-2 dark:border-white/10 dark:bg-[#0E1119] dark:text-white dark:hover:bg-white/5"
                         : esCorrecta
-                        ? "border-duo-green bg-duo-green/15 text-duo-green-dark dark:text-duo-green"
+                        ? "border-[#16A34A] bg-[#ECFDF3] text-[#0B5A27] dark:bg-[#16A34A]/15 dark:text-[#86EFAC]"
                         : elegida
-                        ? "border-duo-red bg-duo-red/10 text-duo-red-dark dark:text-duo-red"
+                        ? "border-[#B81D38] bg-[#FDF2F4] text-[#7A1026] dark:bg-[#B81D38]/15 dark:text-[#E38A98]"
                         : "border-duo-line bg-white text-duo-muted dark:border-white/10 dark:bg-[#0E1119]"
                     }`}
                   >
+                    <span
+                      aria-hidden="true"
+                      className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg border-2 border-current text-xs font-extrabold opacity-70"
+                    >
+                      {indiceOpcion + 1}
+                    </span>
                     {opcion}
                   </button>
                 );
               })}
             </div>
 
-            {seleccion !== null && (
-              <div className="space-y-3 border-t border-duo-line pt-4 dark:border-white/10">
-                <p role="status" className="text-sm font-bold text-duo-ink dark:text-white">
-                  {seleccion === ejercicio.correcta
-                    ? "¡Correcto! Muy buena escucha."
-                    : `La respuesta era: ${ejercicio.opciones[ejercicio.correcta]}`}
-                </p>
-                <div className="flex items-center justify-between gap-3">
-                  <p className="text-xs font-bold text-duo-muted dark:text-[#A28E96]">
-                    Frase: {ejercicio.frase}
-                  </p>
-                  <Boton onClick={siguiente}>
-                    {indice === EJERCICIOS.length - 1 ? "Ver resultado" : "Siguiente"}
-                  </Boton>
-                </div>
-              </div>
-            )}
           </Tarjeta>
         )}
         </div>
       </main>
+
+      {!terminado && ajustes.audio && seleccion !== null && (
+        <AnimatePresence>
+          <motion.div
+            key={seleccion === ejercicio.correcta ? "ok" : "mal"}
+            role="status"
+            initial={reducir ? false : { y: 96, opacity: 0 }}
+            animate={{ y: 0, opacity: 1 }}
+            transition={reducir ? { duration: 0 } : { type: "spring", stiffness: 320, damping: 28 }}
+            className={`fixed inset-x-0 bottom-0 z-40 border-t-4 px-4 py-4 ${
+              seleccion === ejercicio.correcta
+                ? "border-[#0F7A35] bg-[#ECFDF3] text-[#0B5A27]"
+                : "border-[#B81D38] bg-[#FDF2F4] text-[#7A1026]"
+            }`}
+          >
+            <div className="mx-auto flex max-w-4xl flex-wrap items-center justify-between gap-3">
+              <div className="flex min-w-0 flex-1 items-start gap-3">
+                <span
+                  className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl border-2 border-b-4 text-white ${
+                    seleccion === ejercicio.correcta
+                      ? "border-[#0F7A35] bg-[#16A34A]"
+                      : "border-[#5C0A1B] bg-[#B81D38]"
+                  }`}
+                >
+                  <Icono nombre={seleccion === ejercicio.correcta ? "check" : "x"} className="h-6 w-6" />
+                </span>
+                <div className="min-w-0">
+                  <p className="text-base font-extrabold">
+                    {seleccion === ejercicio.correcta ? "¡Correcto! Muy buena escucha." : "Casi."}
+                  </p>
+                  {seleccion !== ejercicio.correcta && (
+                    <p className="mt-0.5 text-sm font-semibold">
+                      Respuesta correcta:{" "}
+                      <span className="font-extrabold">{ejercicio.opciones[ejercicio.correcta]}</span>
+                    </p>
+                  )}
+                  <p className="mt-1 text-xs font-semibold">Frase: {ejercicio.frase}</p>
+                </div>
+              </div>
+              <button
+                type="button"
+                onClick={siguiente}
+                autoFocus
+                className={`min-h-[48px] rounded-2xl border-2 border-b-4 px-8 text-sm font-extrabold text-white transition active:translate-y-0.5 active:border-b-2 ${
+                  seleccion === ejercicio.correcta
+                    ? "border-[#0F7A35] bg-[#16A34A]"
+                    : "border-[#5C0A1B] bg-[#B81D38]"
+                }`}
+              >
+                {indice === EJERCICIOS.length - 1 ? "Ver resultado" : "Continuar"}
+              </button>
+            </div>
+          </motion.div>
+        </AnimatePresence>
+      )}
     </div>
   );
 }

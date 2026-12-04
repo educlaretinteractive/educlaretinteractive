@@ -1,7 +1,8 @@
 "use client";
 
 import Link from "next/link";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
+import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { usePerfil } from "@/lib/usePerfil";
 import { useAjustesClaret } from "@/lib/configuracion";
 import { useAlmacen } from "@/lib/almacen";
@@ -320,6 +321,29 @@ export default function PracticaAventuraPage() {
     }
   }
 
+  const reducir = useReducedMotion();
+
+  useEffect(() => {
+    const ops = ejercicio?.opciones ?? [];
+    if (!ejercicio || terminado) return;
+    function alTeclear(e: KeyboardEvent) {
+      if (e.metaKey || e.ctrlKey || e.altKey) return;
+      const t = e.target as HTMLElement | null;
+      const enCampo = t?.tagName === "INPUT" || t?.tagName === "TEXTAREA";
+      const abierta = resultado === null && !revelado;
+      if (!enCampo && abierta && ops.length > 0) {
+        const n = Number(e.key);
+        if (n >= 1 && n <= 4 && ops[n - 1] !== undefined) setRespuesta(ops[n - 1]);
+      }
+      if (e.key === "Enter" && !enCampo) {
+        if (abierta && respuesta.trim().length > 0) comprobar();
+        else if (!abierta) siguiente();
+      }
+    }
+    window.addEventListener("keydown", alTeclear);
+    return () => window.removeEventListener("keydown", alTeclear);
+  });
+
   if (cargando || !perfil) {
     return (
       <div className="flex min-h-screen flex-col items-center justify-center gap-4 bg-duo-panel dark:bg-[#08090D]">
@@ -428,12 +452,12 @@ export default function PracticaAventuraPage() {
                   onChange={(e) => setBusqueda(e.target.value)}
                   placeholder="Buscar habilidad o tema…"
                   aria-label="Buscar habilidad o tema"
-                  className="entrada-amigable w-full min-w-0 rounded-xl border border-duo-line bg-white px-3 py-2 text-sm font-bold text-duo-ink outline-none focus:border-duo-blue dark:border-white/10 dark:bg-[#0E1119] dark:text-white"
+                  className="entrada-amigable w-full min-w-0 rounded-xl border-2 border-b-4 border-duo-line bg-white px-3 py-2 text-sm font-bold text-duo-ink outline-none focus:border-duo-blue dark:border-white/10 dark:bg-[#0E1119] dark:text-white"
                 />
                 <div
                   role="group"
                   aria-label="Filtrar estrellas por estado"
-                  className="grid grid-cols-3 gap-1 rounded-xl border border-duo-line bg-duo-panel p-1 dark:border-white/10 dark:bg-[#141824]"
+                  className="grid grid-cols-3 gap-1 rounded-xl border-2 border-duo-line bg-duo-panel p-1 dark:border-white/10 dark:bg-[#141824]"
                 >
                   {(
                     [
@@ -449,7 +473,7 @@ export default function PracticaAventuraPage() {
                       aria-pressed={filtroEstado === valor}
                       className={`relative truncate rounded-lg px-2 py-1.5 text-xs font-semibold uppercase tracking-normal transition sm:text-[10px] sm:tracking-wide ${
                         filtroEstado === valor
-                          ? "bg-claret-700 text-white"
+                          ? "bg-[#B81D38] text-white"
                           : "text-duo-muted hover:bg-white hover:text-duo-ink dark:text-[#A28E96] dark:hover:bg-[#1A1F2B] dark:hover:text-white"
                       }`}
                     >
@@ -476,9 +500,9 @@ export default function PracticaAventuraPage() {
                     key={numero}
                     type="button"
                     onClick={() => setEtapa(numero)}
-                    className={`flex min-w-[176px] shrink-0 snap-start flex-col gap-1.5 rounded-xl border px-3 py-2 text-left transition ${
+                    className={`flex min-w-[176px] shrink-0 snap-start flex-col gap-1.5 rounded-xl border-2 border-b-4 px-3 py-2 text-left transition ${
                       etapa === numero
-                        ? "border-claret-700 bg-claret-700 text-white"
+                        ? "border-[#5C0A1B] bg-[#B81D38] text-white"
                         : "border-duo-line bg-white text-duo-muted hover:border-claret-500 hover:text-duo-ink dark:border-white/10 dark:bg-[#141824] dark:text-[#D9CDD2]"
                     }`}
                   >
@@ -521,21 +545,21 @@ export default function PracticaAventuraPage() {
                   <button
                     type="button"
                     onClick={() => iniciar(item)}
-                    className={`bento-card group relative flex min-w-0 items-center gap-3 overflow-hidden rounded-2xl border p-3 text-left ${
+                    className={`bento-card group relative flex min-w-0 items-center gap-3 overflow-hidden rounded-2xl border-2 border-b-4 p-3 text-left transition active:translate-y-0.5 active:border-b-2 ${
                       completada
-                        ? "border-[#D9A075] bg-[#F6E4D6] dark:border-[#B25C36]/50 dark:bg-[#B25C36]/12"
+                        ? "border-[#C98E12] bg-[#FFF4D6] dark:border-[#C98E12]/60 dark:bg-[#2A2108]"
                         : recomendada
-                        ? "border-claret-500 bg-claret-50 ring-2 ring-claret-500/20 dark:border-claret-500 dark:bg-claret-900/30"
+                        ? "border-[#B81D38] bg-[#FDF2F4] dark:border-[#B81D38] dark:bg-[#B81D38]/15"
                         : "border-duo-line bg-duo-panel/60 dark:border-white/10 dark:bg-[#141824]/40"
                     }`}
                   >
                     <span aria-hidden="true" className="bento-brillo pointer-events-none absolute inset-0" />
                     <span
-                      className={`relative z-10 flex h-14 w-14 shrink-0 flex-col items-center justify-center rounded-2xl border ${
+                      className={`relative z-10 flex h-14 w-14 shrink-0 flex-col items-center justify-center rounded-2xl border-2 border-b-4 ${
                         completada
-                          ? "border-[#8C4A26] bg-gradient-to-br from-[#D9A075] to-[#B25C36] text-[#2A130A]"
+                          ? "border-[#C98E12] bg-[#F5B82E] text-[#3A0611]"
                           : recomendada
-                          ? "border-claret-800 bg-gradient-to-br from-claret-600 to-claret-800 text-white"
+                          ? "border-[#5C0A1B] bg-[#B81D38] text-white"
                           : "border-duo-line bg-white text-duo-muted dark:border-white/10 dark:bg-[#141824] dark:text-[#D9CDD2]"
                       }`}
                     >
@@ -544,7 +568,7 @@ export default function PracticaAventuraPage() {
                       </span>
                       <span className="text-xl font-bold leading-tight">{item.numero}</span>
                       {completada && (
-                        <span className="absolute -right-1 -top-1 flex h-5 w-5 items-center justify-center rounded-full bg-[#8C4A26] text-white">
+                        <span className="absolute -right-1 -top-1 flex h-5 w-5 items-center justify-center rounded-full bg-[#16A34A] text-white">
                           <Icono nombre="check" className="h-3 w-3" />
                         </span>
                       )}
@@ -555,11 +579,11 @@ export default function PracticaAventuraPage() {
                           Estrella {item.numero}
                         </span>
                         {completada ? (
-                          <span className="rounded-md bg-[#E9C3A4] px-1.5 py-0.5 text-xs font-semibold uppercase text-[#5A2A14] dark:bg-[#D9A075]/20 dark:text-[#E9C3A4]">
+                          <span className="rounded-md bg-[#F5B82E] px-1.5 py-0.5 text-xs font-extrabold uppercase text-[#3A0611]">
                             Completada
                           </span>
                         ) : recomendada ? (
-                          <span className="rounded-md bg-claret-700 px-1.5 py-0.5 text-xs font-semibold uppercase text-white">
+                          <span className="rounded-md bg-[#B81D38] px-1.5 py-0.5 text-xs font-semibold uppercase text-white">
                             En curso
                           </span>
                         ) : (
@@ -680,10 +704,10 @@ export default function PracticaAventuraPage() {
             ) : (
               ejercicio && (
                 <section>
-                  <p className="mb-2 text-xs font-semibold text-duo-muted dark:text-[#A28E96]">
+                  <p className="mb-3 text-xs font-extrabold text-duo-muted dark:text-[#A28E96]">
                     Ejercicio {indice + 1} de {ejercicios.length} · {ETIQUETA_TIPO[ejercicio.tipo]}
                   </p>
-                  <h2 className="titulo-editorial text-xl leading-snug text-duo-ink dark:text-white sm:text-2xl">
+                  <h2 className="titulo-editorial rounded-3xl border-2 border-duo-line bg-white p-6 text-xl leading-snug text-duo-ink shadow-[0_5px_0_var(--color-duo-line)] sm:p-8 sm:text-2xl dark:border-white/10 dark:bg-[#0E1119] dark:text-white dark:shadow-[0_5px_0_rgba(0,0,0,0.35)]">
                     {ejercicio.enunciado}
                   </h2>
                   {ejercicio.contexto && (
@@ -709,22 +733,22 @@ export default function PracticaAventuraPage() {
                   )}
 
                   {mostrarOpciones && (
-                    <div className="mt-5 grid gap-2.5" role="radiogroup" aria-label="Opciones de respuesta">
+                    <div className="mt-6 grid gap-3" role="radiogroup" aria-label="Opciones de respuesta">
                       {opciones.map((op, i) => {
                         const activa = respuesta === op;
                         let estilo =
-                          "border-duo-line bg-white text-duo-ink hover:border-duo-blue hover:bg-duo-blue/5 dark:border-white/10 dark:bg-[#0E1119] dark:text-white";
+                          "border-duo-line bg-white text-duo-ink hover:border-[#B81D38]/50 hover:bg-[#FDF2F4] active:translate-y-0.5 active:border-b-2 dark:border-white/10 dark:bg-[#0E1119] dark:text-white dark:hover:bg-white/5";
                         if (activa && resultado === null && !revelado) {
-                          estilo = "border-duo-blue bg-duo-blue/10 text-duo-blue-dark dark:text-duo-blue";
+                          estilo = "border-[#B81D38] bg-[#FDF2F4] text-[#7A1026] dark:bg-[#B81D38]/15 dark:text-[#F0A3B0]";
                         }
                         if (revelado && op === ejercicio.respuestaCorrecta) {
-                          estilo = "border-duo-green bg-duo-green/15 text-duo-green-dark dark:text-duo-green";
+                          estilo = "border-[#16A34A] bg-[#ECFDF3] text-[#0B5A27] dark:bg-[#16A34A]/15 dark:text-[#86EFAC]";
                         }
                         if (activa && resultado === true) {
-                          estilo = "border-duo-green bg-duo-green/15 text-duo-green-dark dark:text-duo-green";
+                          estilo = "border-[#16A34A] bg-[#ECFDF3] text-[#0B5A27] dark:bg-[#16A34A]/15 dark:text-[#86EFAC]";
                         }
                         if (activa && resultado === false) {
-                          estilo = "border-duo-red bg-duo-red/15 text-duo-red-dark dark:text-[#E38A98]";
+                          estilo = "border-[#B81D38] bg-[#FDF2F4] text-[#7A1026] dark:bg-[#B81D38]/15 dark:text-[#E38A98]";
                         }
                         return (
                           <button
@@ -734,10 +758,10 @@ export default function PracticaAventuraPage() {
                             aria-checked={activa}
                             disabled={resultado !== null || revelado}
                             onClick={() => setRespuesta(op)}
-                            className={`flex items-center gap-3 rounded-2xl border px-4 py-3.5 text-left text-sm font-bold transition disabled:cursor-default ${estilo}`}
+                            className={`flex items-center gap-3 rounded-2xl border-2 border-b-4 px-4 py-4 text-left text-sm font-extrabold transition disabled:cursor-default ${estilo}`}
                           >
-                            <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-md border border-current text-xs font-semibold opacity-70">
-                              {String.fromCharCode(65 + i)}
+                            <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg border-2 border-current text-xs font-extrabold opacity-70">
+                              {i + 1}
                             </span>
                             {op}
                           </button>
@@ -757,7 +781,7 @@ export default function PracticaAventuraPage() {
                       disabled={resultado !== null || revelado}
                       placeholder="Escribe tu respuesta en inglés"
                       aria-label="Tu respuesta"
-                      className="mt-5 w-full rounded-2xl border border-duo-line bg-white px-4 py-3.5 text-sm font-bold text-duo-ink outline-none transition focus:border-duo-blue disabled:cursor-default dark:border-white/10 dark:bg-[#0E1119] dark:text-white"
+                      className="mt-5 w-full rounded-2xl border-2 border-b-4 border-duo-line bg-white px-4 py-3.5 text-sm font-bold text-duo-ink outline-none transition focus:border-duo-blue disabled:cursor-default dark:border-white/10 dark:bg-[#0E1119] dark:text-white"
                     />
                   )}
 
@@ -771,79 +795,124 @@ export default function PracticaAventuraPage() {
                     </button>
                   )}
 
-                  {(resultado !== null || revelado) && (
-                    <div
-                      role="status"
-                      className={`animar-pop mt-4 flex items-start gap-3 rounded-2xl border p-4 ${
-                        resultado === true
-                          ? "border-duo-green bg-duo-green/10 text-duo-green-dark dark:text-duo-green"
-                          : resultado === false
-                          ? "border-duo-red bg-duo-red/10 text-duo-red-dark dark:text-[#E38A98]"
-                          : "border-duo-blue bg-duo-blue/10 text-duo-blue-dark dark:text-duo-blue"
-                      }`}
-                    >
-                      <Icono
-                        nombre={resultado === true ? "check" : resultado === false ? "x" : "libro"}
-                        className="mt-0.5 h-5 w-5 shrink-0"
-                      />
-                      <div className="min-w-0">
-                        <p className="text-sm font-bold">
-                          {resultado === true
-                            ? "¡Correcto!"
-                            : resultado === false
-                            ? "Respuesta incorrecta · sin penalización"
-                            : "Respuesta revisada"}
-                        </p>
-                        <p className="mt-0.5 text-xs font-semibold">
-                          Respuesta correcta:{" "}
-                          <span className="font-bold">{ejercicio.respuestaCorrecta}</span>
-                        </p>
-                        <p className="mt-1 text-xs font-semibold">{ejercicio.explicacion}</p>
-                      </div>
-                    </div>
-                  )}
                 </section>
               )
             )}
           </main>
 
           {!terminado && ejercicio && (
-            <div className="fixed inset-x-0 bottom-0 z-40 border-t border-duo-line/80 bg-white/95 px-4 py-3 backdrop-blur-xl dark:border-white/10 dark:bg-[#08090D]/95">
-              <div className="mx-auto flex max-w-3xl flex-wrap items-center justify-between gap-2">
-                <button
-                  type="button"
-                  onClick={anterior}
-                  disabled={indice === 0}
-                  className="text-xs font-bold text-duo-muted transition hover:text-duo-ink disabled:opacity-40 dark:hover:text-white"
-                >
-                  ← Anterior
-                </button>
-                <div className="flex flex-wrap items-center justify-end gap-2">
-                  {resultado === false && (
-                    <Boton variante="fantasma" onClick={reintentar}>
-                      Intentar de nuevo
-                    </Boton>
-                  )}
-                  {(resultado !== null || revelado) ? (
-                    <Boton onClick={siguiente}>
-                      {indice + 1 < ejercicios.length ? "Continuar" : "Terminar"}
-                    </Boton>
-                  ) : (
-                    <>
+            <div className="fixed inset-x-0 bottom-0 z-40">
+              <AnimatePresence mode="wait" initial={false}>
+                {resultado === null && !revelado ? (
+                  <motion.div
+                    key="comprobar"
+                    exit={reducir ? undefined : { opacity: 0 }}
+                    className="border-t-2 border-duo-line bg-[#FAF7F2]/95 px-4 py-3 dark:border-white/10 dark:bg-[#08090D]/95"
+                  >
+                    <div className="mx-auto flex max-w-3xl flex-wrap items-center justify-between gap-2">
                       <button
                         type="button"
-                        onClick={revelarRespuesta}
-                        className="text-xs font-bold text-duo-muted underline underline-offset-2 hover:text-duo-ink dark:hover:text-white"
+                        onClick={anterior}
+                        disabled={indice === 0}
+                        className="text-xs font-bold text-duo-muted transition hover:text-duo-ink disabled:opacity-40 dark:hover:text-white"
                       >
-                        Ver respuesta
+                        ← Anterior
                       </button>
-                      <Boton onClick={comprobar} disabled={respuesta.trim().length === 0}>
-                        Comprobar
-                      </Boton>
-                    </>
-                  )}
-                </div>
-              </div>
+                      <div className="flex items-center gap-3">
+                        <button
+                          type="button"
+                          onClick={revelarRespuesta}
+                          className="text-xs font-bold text-duo-muted underline underline-offset-2 hover:text-duo-ink dark:hover:text-white"
+                        >
+                          Ver respuesta
+                        </button>
+                        <button
+                          type="button"
+                          onClick={comprobar}
+                          disabled={respuesta.trim().length === 0}
+                          className="min-h-[48px] rounded-2xl border-2 border-b-4 border-[#C98E12] bg-[#F5B82E] px-8 text-sm font-extrabold text-[#3A0611] transition active:translate-y-0.5 active:border-b-2 disabled:cursor-not-allowed disabled:border-duo-line disabled:bg-duo-panel disabled:text-duo-muted dark:disabled:border-white/10 dark:disabled:bg-white/5"
+                        >
+                          Comprobar
+                        </button>
+                      </div>
+                    </div>
+                  </motion.div>
+                ) : (
+                  <motion.div
+                    key={revelado ? "revelada" : resultado ? "ok" : "mal"}
+                    role="status"
+                    initial={reducir ? false : { y: 96, opacity: 0 }}
+                    animate={{ y: 0, opacity: 1 }}
+                    exit={reducir ? undefined : { y: 96, opacity: 0 }}
+                    transition={reducir ? { duration: 0 } : { type: "spring", stiffness: 320, damping: 28 }}
+                    className={`border-t-4 px-4 py-4 ${
+                      resultado && !revelado
+                        ? "border-[#0F7A35] bg-[#ECFDF3] text-[#0B5A27] dark:bg-[#0B2A17] dark:text-[#86EFAC]"
+                        : "border-[#B81D38] bg-[#FDF2F4] text-[#7A1026] dark:bg-[#2A0B12] dark:text-[#F0A3B0]"
+                    }`}
+                  >
+                    <div className="mx-auto flex max-w-3xl flex-wrap items-center justify-between gap-3">
+                      <div className="flex min-w-0 flex-1 items-start gap-3">
+                        <motion.span
+                          initial={reducir ? false : { scale: 0.4 }}
+                          animate={{ scale: 1 }}
+                          transition={reducir ? { duration: 0 } : { type: "spring", stiffness: 380, damping: 14 }}
+                          className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl border-2 border-b-4 text-white ${
+                            resultado && !revelado ? "border-[#0F7A35] bg-[#16A34A]" : "border-[#5C0A1B] bg-[#B81D38]"
+                          }`}
+                        >
+                          <Icono nombre={resultado && !revelado ? "check" : "x"} className="h-6 w-6" />
+                        </motion.span>
+                        <div className="min-w-0">
+                          <p className="text-base font-extrabold">
+                            {revelado
+                              ? "Respuesta revisada"
+                              : resultado
+                              ? "¡Correcto!"
+                              : "Casi · sin penalización"}
+                          </p>
+                          {resultado && !revelado ? (
+                            <p className="mt-0.5 text-sm font-semibold">Buen trabajo, sigue así.</p>
+                          ) : (
+                            <>
+                              <p className="mt-0.5 text-sm font-semibold">
+                                Respuesta correcta:{" "}
+                                <span className="font-extrabold">{ejercicio.respuestaCorrecta}</span>
+                              </p>
+                              {ejercicio.explicacion && (
+                                <p className="mt-1 text-xs font-semibold">{ejercicio.explicacion}</p>
+                              )}
+                            </>
+                          )}
+                        </div>
+                      </div>
+                      <div className="flex items-center gap-3">
+                        {resultado === false && !revelado && (
+                          <button
+                            type="button"
+                            onClick={reintentar}
+                            className="min-h-[48px] rounded-2xl border-2 border-b-4 border-duo-line bg-white px-5 text-sm font-extrabold text-duo-ink transition active:translate-y-0.5 active:border-b-2 dark:border-white/10 dark:bg-[#141824] dark:text-white"
+                          >
+                            Intentar de nuevo
+                          </button>
+                        )}
+                        <button
+                          type="button"
+                          onClick={siguiente}
+                          autoFocus
+                          className={`min-h-[48px] rounded-2xl border-2 border-b-4 px-8 text-sm font-extrabold text-white transition active:translate-y-0.5 active:border-b-2 ${
+                            resultado && !revelado
+                              ? "border-[#0F7A35] bg-[#16A34A]"
+                              : "border-[#5C0A1B] bg-[#B81D38]"
+                          }`}
+                        >
+                          {indice + 1 < ejercicios.length ? "Continuar" : "Terminar"}
+                        </button>
+                      </div>
+                    </div>
+                  </motion.div>
+                )}
+              </AnimatePresence>
             </div>
           )}
         </>

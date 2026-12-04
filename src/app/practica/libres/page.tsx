@@ -14,7 +14,7 @@ import {
 import { BarraProgreso, Etiqueta, Icono, MascotaClaret, Tarjeta } from "@/components/ui";
 
 const botonEnlace =
-  "inline-flex items-center gap-2 rounded-2xl border border-duo-line border bg-white px-4 py-2 text-xs font-bold text-duo-ink transition hover:bg-duo-panel dark:border-white/10 dark:bg-[#141824] dark:text-[#F4EEF0] dark:hover:bg-[#1A1F2B]";
+  "inline-flex items-center gap-2 rounded-2xl border-2 border-b-4 border-duo-line bg-white px-4 py-2 text-xs font-extrabold text-duo-ink transition hover:bg-duo-panel active:translate-y-0.5 active:border-b-2 dark:border-white/10 dark:bg-[#141824] dark:text-[#F4EEF0] dark:hover:bg-[#1A1F2B]";
 
 const COLOR_DIFICULTAD: Record<Dificultad, string> = {
   basico: "bg-duo-green/15 text-duo-green-dark dark:text-duo-green",
@@ -92,7 +92,7 @@ export default function PracticaLibresPage() {
       <Header perfil={perfil} ocultarCorazones />
 
       <main className="mx-auto max-w-[1440px] space-y-6 px-4 py-6 sm:px-6 lg:px-8 lg:py-8">
-        <section className="superficie-editorial rounded-2xl border p-6 sm:p-7">
+        <section className="rounded-3xl border-2 border-duo-line bg-white p-6 shadow-[0_5px_0_var(--color-duo-line)] sm:p-7 dark:border-white/10 dark:bg-[#0E1119] dark:shadow-[0_5px_0_rgba(0,0,0,0.35)]">
           <div className="flex flex-col gap-5 sm:flex-row sm:items-center sm:justify-between">
             <div className="space-y-3">
               <Link href="/dashboard" className={botonEnlace}>
@@ -108,7 +108,7 @@ export default function PracticaLibresPage() {
                 </Etiqueta>
                 <Link
                   href="/practica"
-                  className="inline-flex items-center gap-2 rounded-lg border border-claret-700 bg-claret-700 px-3 py-1.5 text-[11px] font-semibold text-white transition hover:bg-claret-600"
+                  className="inline-flex items-center gap-2 rounded-xl border-2 border-b-4 border-[#5C0A1B] bg-[#B81D38] px-3 py-1.5 text-[11px] font-extrabold text-white transition hover:bg-[#C9223F] active:translate-y-0.5 active:border-b-2"
                 >
                   Ir a los 6.400 ejercicios →
                 </Link>
@@ -144,12 +144,12 @@ export default function PracticaLibresPage() {
               {
                 icono: "rayo" as const,
                 texto: "La XP se gana en Aprender",
-                color: "text-[#7E3D1C] dark:text-duo-yellow",
+                color: "text-oro-texto dark:text-duo-yellow",
               },
             ].map((dato) => (
               <div
                 key={dato.texto}
-                className="flex items-center gap-2 rounded-xl bg-duo-panel px-3 py-2 text-xs font-semibold text-duo-ink dark:bg-[#141824] dark:text-[#EFE7EA]"
+                className="flex items-center gap-2 rounded-xl border-2 border-duo-line bg-duo-panel px-3 py-2 text-xs font-bold text-duo-ink dark:border-white/10 dark:bg-[#141824] dark:text-[#EFE7EA]"
               >
                 <Icono nombre={dato.icono} className={`h-4 w-4 shrink-0 ${dato.color}`} />
                 {dato.texto}
@@ -195,7 +195,7 @@ export default function PracticaLibresPage() {
                 <div className="mb-5 flex flex-col gap-3 border-b border-duo-line pb-4 dark:border-white/10 sm:flex-row sm:items-center sm:justify-between">
                   <div className="flex items-center gap-3">
                     <span
-                      className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl border ${COLOR_DIFICULTAD[grupo.nivel]}`}
+                      className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl border-2 ${COLOR_DIFICULTAD[grupo.nivel]}`}
                     >
                       <Icono nombre={ICONO_DIFICULTAD[grupo.nivel]} />
                     </span>
@@ -221,7 +221,7 @@ export default function PracticaLibresPage() {
                     <li key={mod.id}>
                       <Link
                         href={`/modulo/${mod.id}?sinXp=1`}
-                        className="group flex h-full flex-col rounded-2xl border border-duo-line bg-duo-panel/60 p-4 transition hover:-translate-y-0.5 hover:border-claret-500/60 hover:bg-white dark:border-white/10 dark:bg-[#141824]/40 dark:hover:border-claret-500/60 dark:hover:bg-white/5"
+                        className="group flex h-full flex-col rounded-2xl border-2 border-b-4 border-duo-line bg-white p-4 transition hover:border-[#B81D38]/60 hover:bg-[#FDF2F4] active:translate-y-0.5 active:border-b-2 dark:border-white/10 dark:bg-[#141824]/60 dark:hover:bg-white/5"
                       >
                         <div className="flex items-start justify-between gap-2">
                           <Etiqueta color={COLOR_DIFICULTAD[grupo.nivel]}>
@@ -229,7 +229,7 @@ export default function PracticaLibresPage() {
                           </Etiqueta>
                           <Icono
                             nombre="flecha"
-                            className="h-4 w-4 text-duo-muted transition group-hover:translate-x-1 group-hover:text-duo-blue dark:text-[#A28E96]"
+                            className="h-4 w-4 text-duo-muted transition group-hover:translate-x-1 group-hover:text-[#B81D38] dark:text-[#A28E96]"
                           />
                         </div>
                         <h3 className="mt-3 text-sm font-bold leading-snug text-duo-ink dark:text-white">
@@ -238,7 +238,7 @@ export default function PracticaLibresPage() {
                         <p className="mt-1 text-xs font-semibold text-duo-muted dark:text-[#A28E96]">
                           {mod.tema_gramatical}
                         </p>
-                        <p className="mt-auto pt-4 text-xs font-semibold text-duo-blue-dark dark:text-duo-blue">
+                        <p className="mt-auto pt-4 text-xs font-extrabold text-[#B81D38] dark:text-[#F0A3B0]">
                           Practicar sin XP
                         </p>
                       </Link>

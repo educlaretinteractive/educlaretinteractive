@@ -119,6 +119,8 @@ export default function PanelDocente() {
   const { perfil, cargando } = usePerfil(["docente", "admin"]);
   const [modulos, setModulos] = useState<Modulo[]>([]);
   const [resumen, setResumen] = useState<FilaResumen[]>([]);
+  const [busqueda, setBusqueda] = useState("");
+  const [filtro, setFiltro] = useState<"todos" | "riesgo" | "destacados">("todos");
   const [cargandoDatos, setCargandoDatos] = useState(true);
   const [mensaje, setMensaje] = useState<Mensaje | null>(null);
   const [erroresModulo, setErroresModulo] = useState<ErroresModulo>({});
@@ -275,32 +277,40 @@ export default function PanelDocente() {
       : resumen.reduce((suma, fila) => suma + Number(fila.pct_acierto ?? 0), 0) /
         resumen.length;
 
+  const termino = busqueda.trim().toLowerCase();
+  const resumenFiltrado = resumen.filter((f) => {
+    const pct = Number(f.pct_acierto);
+    if (filtro === "riesgo" && pct >= 60) return false;
+    if (filtro === "destacados" && pct < 85) return false;
+    return !termino || f.codigo.toLowerCase().includes(termino);
+  });
+
   return (
     <div className="min-h-screen bg-duo-panel pb-24 text-duo-ink dark:bg-[#08090D] dark:text-[#F4EEF0] lg:pb-0">
       <Header perfil={perfil} />
 
       <main className="mx-auto max-w-[1440px] space-y-6 px-4 py-6 sm:px-6 lg:px-8 lg:py-8">
-        <section className="superficie-editorial rounded-2xl border p-6 sm:p-7">
+        <section className="relative overflow-hidden rounded-3xl border-2 border-b-[6px] border-[#2E0510] bg-[#5C0A1B] p-6 text-white sm:p-7 [background-image:radial-gradient(circle_at_90%_0%,rgba(245,184,46,0.22),transparent_45%),linear-gradient(125deg,#3A0611,#5C0A1B_55%,#7A1026)]">
           <div className="flex flex-col gap-5 sm:flex-row sm:items-center sm:justify-between">
             <div className="space-y-3">
               <div className="flex flex-wrap gap-2">
-                <Etiqueta color="bg-duo-purple/12 text-duo-purple-dark dark:bg-duo-purple/25 dark:text-[#E38A98]">
+                <Etiqueta color="bg-[#F5B82E] text-[#3A0611]">
                   Panel docente
                 </Etiqueta>
-                <Etiqueta color="bg-[#F6E4D6] text-[#7E3D1C] dark:bg-[#B25C36]/20 dark:text-[#E9C3A4]">
+                <Etiqueta color="bg-white/15 text-white">
                   Solo códigos anónimos
                 </Etiqueta>
               </div>
-              <h1 className="titulo-editorial text-2xl text-duo-ink sm:text-3xl lg:text-4xl dark:text-white">
+              <h1 className="titulo-editorial text-2xl text-white sm:text-3xl lg:text-4xl">
                 Panel del docente
               </h1>
-              <p className="max-w-xl text-sm font-normal leading-relaxed text-duo-muted dark:text-[#A28E96]">
+              <p className="max-w-xl text-sm font-semibold leading-relaxed text-white/80">
                 Organiza los módulos, agrega ejercicios y revisa el avance del grupo sin exponer
                 nombres ni correos.
               </p>
               <div className="flex flex-wrap gap-2 pt-1">
                 <Boton
-                  variante="azul"
+                  variante="amarillo"
                   type="button"
                   onClick={() =>
                     document.getElementById("salones")?.scrollIntoView({ behavior: "smooth" })
@@ -363,22 +373,27 @@ export default function PanelDocente() {
               color: "border-duo-purple-dark bg-duo-purple/15 text-duo-purple-dark dark:text-duo-purple",
             },
           ].map((dato) => (
-            <TarjetaBento key={dato.titulo} className="p-4">
-              <div className="relative z-10 flex items-start justify-between gap-3">
-                <div>
-                  <p className="text-xs font-semibold text-duo-muted dark:text-[#A28E96]">
+            <TarjetaBento
+              key={dato.titulo}
+              className="border-2 border-b-4 border-duo-line p-4 shadow-[0_4px_0_var(--color-duo-line)] dark:border-white/10 dark:shadow-[0_4px_0_rgba(0,0,0,0.35)]"
+            >
+              <div className="relative z-10 flex items-center gap-3">
+                <span
+                  className={`flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl border-2 border-b-4 ${dato.color}`}
+                >
+                  <Icono nombre={dato.icono} className="h-5 w-5" />
+                </span>
+                <div className="min-w-0">
+                  <p className="text-3xl font-extrabold leading-none tabular-nums text-duo-ink dark:text-white">
+                    {dato.valor}
+                  </p>
+                  <p className="mt-1 text-sm font-extrabold text-duo-ink dark:text-[#EFE7EA]">
                     {dato.titulo}
                   </p>
-                  <p className="mt-1 text-2xl font-bold text-duo-ink dark:text-white">{dato.valor}</p>
-                  <p className="mt-0.5 text-[11px] font-semibold text-duo-muted dark:text-[#A28E96]">
+                  <p className="text-xs font-semibold text-duo-muted dark:text-[#A28E96]">
                     {dato.detalle}
                   </p>
                 </div>
-                <span
-                  className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border ${dato.color}`}
-                >
-                  <Icono nombre={dato.icono} className="h-4 w-4" />
-                </span>
               </div>
             </TarjetaBento>
           ))}
@@ -621,7 +636,7 @@ export default function PanelDocente() {
               {modulos.map((m) => (
                 <li
                   key={m.id}
-                  className="rounded-2xl border border-duo-line bg-duo-panel/60 p-4 dark:border-white/10 dark:bg-[#141824]/40"
+                  className="rounded-2xl border-2 border-b-4 border-duo-line bg-white p-4 dark:border-white/10 dark:bg-[#141824]/60"
                 >
                   <div className="flex flex-wrap gap-1.5">
                     <Etiqueta color={COLOR_DIFICULTAD[m.nivel_dificultad]}>
@@ -690,9 +705,41 @@ export default function PanelDocente() {
                 </p>
               </div>
             ) : (
-              <div className="overflow-x-auto rounded-2xl border border-duo-line dark:border-white/10">
+              <>
+              <div className="mb-4 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+                <div role="group" aria-label="Filtrar estudiantes" className="flex flex-wrap gap-2">
+                  {([
+                    ["todos", `Todos (${resumen.length})`],
+                    ["riesgo", `Necesitan apoyo (${resumen.filter((f) => Number(f.pct_acierto) < 60).length})`],
+                    ["destacados", `Destacados (${resumen.filter((f) => Number(f.pct_acierto) >= 85).length})`],
+                  ] as const).map(([id, texto]) => (
+                    <button
+                      key={id}
+                      type="button"
+                      aria-pressed={filtro === id}
+                      onClick={() => setFiltro(id)}
+                      className={`min-h-[40px] rounded-xl border-2 border-b-4 px-3.5 text-xs font-extrabold transition active:translate-y-0.5 active:border-b-2 ${
+                        filtro === id
+                          ? "border-[#5C0A1B] bg-[#B81D38] text-white"
+                          : "border-duo-line bg-white text-duo-ink hover:border-[#B81D38]/50 dark:border-white/10 dark:bg-[#141824] dark:text-[#EFE7EA]"
+                      }`}
+                    >
+                      {texto}
+                    </button>
+                  ))}
+                </div>
+                <input
+                  type="search"
+                  value={busqueda}
+                  onChange={(e) => setBusqueda(e.target.value)}
+                  aria-label="Buscar por código"
+                  placeholder="Buscar código…"
+                  className="min-h-[44px] w-full rounded-xl border-2 border-duo-line bg-white px-3.5 text-sm font-semibold text-duo-ink outline-none focus:border-[#B81D38] sm:w-56 dark:border-white/10 dark:bg-[#141824] dark:text-[#F4EEF0]"
+                />
+              </div>
+              <div className="overflow-x-auto rounded-2xl border-2 border-duo-line dark:border-white/10">
                 <table className="w-full min-w-[720px] text-left text-sm">
-                  <thead className="bg-duo-panel text-xs font-semibold text-duo-muted dark:bg-[#141824] dark:text-[#D9CDD2]">
+                  <thead className="bg-[#FAF7F2] text-xs font-extrabold text-[#7A1026] dark:bg-[#141824] dark:text-[#D9CDD2]">
                     <tr>
                       <th className="px-3 py-2.5">Código</th>
                       <th className="px-3 py-2.5">Intentos</th>
@@ -706,8 +753,8 @@ export default function PanelDocente() {
                     </tr>
                   </thead>
                   <tbody className="divide-y-2 divide-duo-line dark:divide-white/10">
-                    {resumen.map((f) => (
-                      <tr key={f.codigo} className="font-semibold text-duo-ink dark:text-[#EFE7EA]">
+                    {resumenFiltrado.map((f) => (
+                      <tr key={f.codigo} className="font-semibold text-duo-ink transition-colors hover:bg-[#FDF2F4] dark:text-[#EFE7EA] dark:hover:bg-white/5">
                         <td className="px-3 py-2.5">
                           <span className="rounded-lg bg-duo-purple/15 px-2.5 py-1 font-bold text-duo-purple-dark dark:text-duo-purple">
                             {f.codigo}
@@ -719,7 +766,7 @@ export default function PanelDocente() {
                           <div className="flex items-center gap-2">
                             <BarraAnimada
                               valor={Number(f.pct_acierto)}
-                              color="bg-duo-green"
+                              color="bg-[#16A34A]"
                               className="w-24"
                             />
                             <span className="text-xs font-bold">{f.pct_acierto}%</span>
@@ -732,9 +779,17 @@ export default function PanelDocente() {
                         <td className="px-3 py-2.5">{f.ultima ?? "—"}</td>
                       </tr>
                     ))}
+                    {resumenFiltrado.length === 0 && (
+                      <tr>
+                        <td colSpan={9} className="px-3 py-6 text-center text-sm font-bold text-duo-muted dark:text-[#A28E96]">
+                          Ningún código coincide con el filtro.
+                        </td>
+                      </tr>
+                    )}
                   </tbody>
                 </table>
               </div>
+              </>
             )}
           </Tarjeta>
         </div>

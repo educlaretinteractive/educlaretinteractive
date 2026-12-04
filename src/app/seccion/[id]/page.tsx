@@ -48,9 +48,9 @@ function parsearSeccionesCompletadas(raw: string): string[] {
 
 const ETIQUETA_TIPO: Record<TipoEjercicioExtendido, string> = {
   opcion_multiple: "Elige la respuesta",
-  escribir: "Escribe en inglÃ©s",
+  escribir: "Escribe en inglés",
   escuchar: "Escucha y responde",
-  hablar: "Habla en inglÃ©s",
+  hablar: "Habla en inglés",
 };
 
 interface EventoVoz {
@@ -125,7 +125,7 @@ function ContenidoSeccion() {
   const { id } = useParams<{ id: string }>();
   const router = useRouter();
   const idValido = typeof id === "string" && id.length > 0 && esIdSeccionValido(id);
-  // Generador local: no hacemos llamadas a Supabase para ids no vÃ¡lidos.
+  // Generador local: no hacemos llamadas a Supabase para ids no válidos.
   const seccion = idValido ? obtenerSeccion(id) : undefined;
 
   if (!seccion) {
@@ -134,7 +134,7 @@ function ContenidoSeccion() {
         <Tarjeta className="w-full max-w-md space-y-4 text-center">
           <Icono nombre="x" className="mx-auto h-10 w-10 text-duo-red" />
           <p className="text-sm font-bold text-duo-ink dark:text-white">
-            {idValido ? "No encontramos esa secciÃ³n." : "Enlace de secciÃ³n no vÃ¡lido."}
+            {idValido ? "No encontramos esa sección." : "Enlace de sección no válido."}
           </p>
           <Boton onClick={() => router.push("/dashboard")}>Volver al camino</Boton>
         </Tarjeta>
@@ -271,7 +271,7 @@ function Leccion({ seccion }: { seccion: SeccionExtendida }) {
     const yaPremiado = remoto?.es_nueva === false || xpRemoto === 0;
 
     // Si el servidor responde, su XP es la fuente de verdad. Quitamos primero el
-    // apunte local para no contar dos veces una secciÃ³n premiada remotamente.
+    // apunte local para no contar dos veces una sección premiada remotamente.
     if (remoto && (yaPremiado || xpTotal !== null)) {
       if (Array.isArray(remoto.secciones_completadas)) {
         guardarCompletadas(
@@ -302,8 +302,8 @@ function Leccion({ seccion }: { seccion: SeccionExtendida }) {
       return;
     }
 
-    // La SQL puede no estar aplicada todavÃ­a (o el RPC puede fallar). En ese caso
-    // otorgamos el XP una sola vez en este dispositivo para que Aprender sÃ­ premiÃ³.
+    // La SQL puede no estar aplicada todavía (o el RPC puede fallar). En ese caso
+    // otorgamos el XP una sola vez en este dispositivo para que Aprender sí premió.
     if (marcarXpPendiente(perfil.id, seccion.id, seccion.xp)) {
       setXpGanado(seccion.xp);
       const premioLocal = registrarDiamanticoLocal(
@@ -317,7 +317,7 @@ function Leccion({ seccion }: { seccion: SeccionExtendida }) {
         setDiamanticosGanados(DIAMANTICOS_POR_SECCION);
       }
       setMensajeXP(
-        "XP y Diamanticos guardados en este dispositivo. Se sincronizarÃ¡n cuando el servidor estÃ© disponible."
+        "XP y Diamanticos guardados en este dispositivo. Se sincronizarán cuando el servidor esté disponible."
       );
       setPerfil((p) => {
         if (!p) return p;
@@ -328,7 +328,7 @@ function Leccion({ seccion }: { seccion: SeccionExtendida }) {
       setXpGanado(0);
       setDiamanticosGanados(0);
       setMensajeXP(
-        "Esta secciÃ³n ya fue premiada antes; no se aÃ±adieron XP ni Diamanticos de nuevo."
+        "Esta sección ya fue premiada antes; no se añadieron XP ni Diamanticos de nuevo."
       );
     }
   }
@@ -377,7 +377,7 @@ function Leccion({ seccion }: { seccion: SeccionExtendida }) {
       };
       reconocimiento.onerror = () => {
         setHablando(false);
-        setError("No pudimos escucharte. IntÃ©ntalo de nuevo o salta la actividad.");
+        setError("No pudimos escucharte. Inténtalo de nuevo o salta la actividad.");
       };
       reconocimiento.onend = () => setHablando(false);
       setError(null);
@@ -385,19 +385,8 @@ function Leccion({ seccion }: { seccion: SeccionExtendida }) {
       reconocimiento.start();
     } catch {
       setHablando(false);
-      setError("No se pudo iniciar el micrÃ³fono. Puedes saltar esta actividad.");
+      setError("No se pudo iniciar el micrófono. Puedes saltar esta actividad.");
     }
-  }
-
-  if (cargando || !perfil) {
-    return (
-      <div className="flex min-h-screen flex-col items-center justify-center gap-4 bg-duo-panel dark:bg-[#08090D]">
-        <MascotaClaret className="h-32 w-32" />
-        <p className="text-sm font-bold text-duo-muted">
-          Preparando la lecciÃ³nâ€¦
-        </p>
-      </div>
-    );
   }
 
   const opciones = ejercicio?.opciones ?? [];
@@ -416,6 +405,17 @@ function Leccion({ seccion }: { seccion: SeccionExtendida }) {
     window.addEventListener("keydown", alTeclear);
     return () => window.removeEventListener("keydown", alTeclear);
   });
+  if (cargando || !perfil) {
+    return (
+      <div className="flex min-h-screen flex-col items-center justify-center gap-4 bg-duo-panel dark:bg-[#08090D]">
+        <MascotaClaret className="h-32 w-32" />
+        <p className="text-sm font-bold text-duo-muted">
+          Preparando la lección…
+        </p>
+      </div>
+    );
+  }
+
   const mostrarInput =
     Boolean(ejercicio) &&
     (ejercicio.tipo === "escribir" ||
@@ -429,7 +429,7 @@ function Leccion({ seccion }: { seccion: SeccionExtendida }) {
         <div className="mx-auto flex max-w-3xl items-center gap-4">
           <Link
             href="/dashboard"
-            aria-label="Salir de la lecciÃ³n"
+            aria-label="Salir de la lección"
             className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl text-duo-muted transition hover:bg-duo-panel dark:hover:bg-white/5"
           >
             <Icono nombre="x" />
@@ -457,7 +457,7 @@ function Leccion({ seccion }: { seccion: SeccionExtendida }) {
               {seccion.titulo}
             </h1>
             <p className="text-xs font-bold text-duo-muted dark:text-[#A28E96]">
-              {seccion.habilidad} Â· {seccion.tema} Â· {seccion.nivelIngles}
+              {seccion.habilidad} · {seccion.tema} · {seccion.nivelIngles}
             </p>
           </div>
           <Etiqueta color="bg-duo-yellow/20 text-[#5A2A14] dark:text-duo-yellow">
@@ -478,7 +478,7 @@ function Leccion({ seccion }: { seccion: SeccionExtendida }) {
           <Tarjeta className="space-y-4 text-center">
             <MascotaClaret className="mx-auto h-28 w-28" />
             <p className="text-sm font-bold text-duo-muted dark:text-[#D9CDD2]">
-              Esta secciÃ³n todavÃ­a no tiene ejercicios.
+              Esta sección todavía no tiene ejercicios.
             </p>
             <Boton variante="fantasma" onClick={() => router.push("/dashboard")}>
               Volver al camino
@@ -496,7 +496,7 @@ function Leccion({ seccion }: { seccion: SeccionExtendida }) {
               Perdiste tus 5 vidas
             </h2>
             <p className="text-sm font-bold text-duo-muted dark:text-[#D9CDD2]">
-              Repite la estrella desde el principio. Los ejercicios y las opciones se mezclarÃ¡n de nuevo.
+              Repite la estrella desde el principio. Los ejercicios y las opciones se mezclarán de nuevo.
             </p>
             <div className="flex flex-wrap justify-center gap-2">
               <Boton onClick={reiniciar}>Reiniciar estrella</Boton>
@@ -511,7 +511,7 @@ function Leccion({ seccion }: { seccion: SeccionExtendida }) {
           <Tarjeta className="space-y-5 text-center">
             <MascotaClaret className="mx-auto h-40 w-40" feliz />
             <Etiqueta color="bg-duo-green/15 text-duo-green-dark dark:text-duo-green">
-              Â¡SecciÃ³n completada!
+              ¡Sección completada!
             </Etiqueta>
             <h2 className="titulo-editorial text-2xl text-duo-ink dark:text-white">
               Acertaste {aciertos} de {ejercicios.length}
@@ -535,7 +535,7 @@ function Leccion({ seccion }: { seccion: SeccionExtendida }) {
             )}
             {enviando && (
               <p className="text-xs font-bold text-duo-muted dark:text-[#A28E96]">
-                Guardando tu progresoâ€¦
+                Guardando tu progreso…
               </p>
             )}
             {mensajeXP && (
@@ -546,7 +546,7 @@ function Leccion({ seccion }: { seccion: SeccionExtendida }) {
             <div className="flex flex-wrap justify-center gap-2">
               {siguienteSeccion && siguienteDesbloqueada && (
                 <Boton onClick={() => router.push(`/seccion/${siguienteSeccion.id}`)}>
-                  Siguiente secciÃ³n
+                  Siguiente sección
                 </Boton>
               )}
               <Boton variante="fantasma" onClick={() => router.push("/dashboard")}>
@@ -559,7 +559,7 @@ function Leccion({ seccion }: { seccion: SeccionExtendida }) {
         {ejercicio && !terminado && !sinVidas && (
           <section>
             <p className="mb-3 text-xs font-extrabold text-duo-muted dark:text-[#A28E96]">
-              Ejercicio {indice + 1} de {ejercicios.length} Â· {ETIQUETA_TIPO[ejercicio.tipo]}
+              Ejercicio {indice + 1} de {ejercicios.length} · {ETIQUETA_TIPO[ejercicio.tipo]}
             </p>
             <h2 className="titulo-editorial rounded-3xl border-2 border-duo-line bg-white p-6 text-xl leading-snug text-duo-ink shadow-[0_5px_0_var(--color-duo-line)] sm:p-8 sm:text-2xl dark:border-white/10 dark:bg-[#0E1119] dark:text-white dark:shadow-[0_5px_0_rgba(0,0,0,0.35)]">
               {ejercicio.enunciado}
@@ -582,7 +582,7 @@ function Leccion({ seccion }: { seccion: SeccionExtendida }) {
                     onClick={siguiente}
                     className="text-xs font-bold text-duo-muted underline underline-offset-2 hover:text-duo-ink dark:hover:text-white"
                   >
-                    Saltar audio (sin penalizaciÃ³n)
+                    Saltar audio (sin penalización)
                   </button>
                 </div>
               </div>
@@ -638,7 +638,7 @@ function Leccion({ seccion }: { seccion: SeccionExtendida }) {
                   if (e.key === "Enter" && resultado === null) comprobar();
                 }}
                 disabled={resultado !== null}
-                placeholder="Escribe tu respuesta en inglÃ©s"
+                placeholder="Escribe tu respuesta en inglés"
                 aria-label="Tu respuesta"
                 className="mt-5 w-full rounded-2xl border border-duo-line bg-white px-4 py-3.5 text-sm font-bold text-duo-ink outline-none transition focus:border-duo-blue disabled:cursor-default dark:border-white/10 dark:bg-[#0E1119] dark:text-white"
               />
@@ -652,14 +652,14 @@ function Leccion({ seccion }: { seccion: SeccionExtendida }) {
                   disabled={hablando || resultado !== null}
                 >
                   <Icono nombre="usuario" className="h-4 w-4" />
-                  {hablando ? "Escuchandoâ€¦" : "Hablar"}
+                  {hablando ? "Escuchando…" : "Hablar"}
                 </Boton>
                 <button
                   type="button"
                   onClick={siguiente}
                   className="text-xs font-bold text-duo-muted underline underline-offset-2 hover:text-duo-ink dark:hover:text-white"
                 >
-                  Saltar speaking (sin penalizaciÃ³n)
+                  Saltar speaking (sin penalización)
                 </button>
               </div>
             )}
@@ -766,7 +766,7 @@ export default function SeccionPage() {
     <Suspense
       fallback={
         <div className="flex min-h-screen items-center justify-center bg-duo-panel dark:bg-[#08090D]">
-          <p className="text-sm font-bold text-duo-muted">Cargandoâ€¦</p>
+          <p className="text-sm font-bold text-duo-muted">Cargando…</p>
         </div>
       }
     >
