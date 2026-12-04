@@ -12,7 +12,7 @@ import { CampoCodigo, useValidacionCodigo } from "./CampoCodigo";
 import { Turnstile, TURNSTILE_SITEKEY } from "../Turnstile";
 import { accesoActivo, destinoSegunRol } from "@/lib/acceso";
 import { FORMATO_CODIGO, mensajeErrorRegistro, validarCodigo } from "@/lib/codigosAcceso";
-import { limpiarNombre, validarContrasenia, validarNombre } from "@/lib/moderacion";
+import { filtrarCaracteresNombre, limpiarNombre, validarContrasenia, validarNombre } from "@/lib/moderacion";
 import { supabase } from "@/lib/supabase";
 import { unir } from "@/lib/tema";
 import { perfilActual, refrescarPerfil } from "@/lib/usePerfil";
@@ -310,7 +310,7 @@ export function VistaAcceso() {
                   id="nombre"
                   name="nombre"
                   value={nombre}
-                  onChange={(e) => setNombre(e.target.value)}
+                  onChange={(e) => setNombre(filtrarCaracteresNombre(e.target.value))}
                   autoComplete="name"
                   required
                   minLength={5}

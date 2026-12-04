@@ -8,6 +8,8 @@
  * raíces inequívocas se buscan dentro de una palabra o contraseña.
  */
 
+import { MODERATION_BLOCKLIST } from "./listaNegra";
+
 // ── Normalización ─────────────────────────────────────────────────────────────
 
 const LEET: Record<string, string> = {
@@ -171,6 +173,60 @@ const NOMBRES_BROMA = new Set(
   ])
 );
 
+// ── Lista negra completa (listaNegra.ts) ──────────────────────────────────────
+
+/** Letras separadas por un solo espacio, sin repetidas: "Rosa  Meelano" → "rosa melano". */
+function espaciado(texto: string): string {
+  return texto
+    .split(/[^a-z]+/)
+    .filter(Boolean)
+    .map((w) => w.replace(/([a-z])\1+/g, "$1"))
+    .join(" ");
+}
+
+/** Entradas de la lista que se omiten siempre (ninguna: se bloquea todo lo de listaNegra.ts). */
+const EXENTAS_LISTA = new Set<string>();
+
+/** Palabras comunes en un reporte técnico («hp» es una marca de PC, «coger» un verbo). Solo en reportes. */
+const EXENTAS_REPORTE = new Set(["hp", "coger"]);
+
+interface ListaCompilada {
+  palabras: Set<string>;
+  frases: string[];
+}
+
+function compilarLista(entradas: readonly string[], exentas: Set<string> = new Set()): ListaCompilada {
+  const palabras = new Set<string>();
+  const frases: string[] = [];
+  for (const e of entradas) {
+    if (/\d/.test(e)) continue;
+    const esp = espaciado(base(e));
+    const junto = esp.replace(/ /g, "");
+    if (!junto || EXENTAS_LISTA.has(junto) || exentas.has(junto)) continue;
+    palabras.add(junto);
+    if (esp.includes(" ")) frases.push(esp);
+  }
+  return { palabras, frases };
+}
+
+const L = MODERATION_BLOCKLIST;
+/** Contenido explícito u ofensivo: groserías, y criminales o extremistas. */
+const LISTA_EXPLICITA = compilarLista([...L.profanityEs, ...L.profanityEn, ...L.criminalsAndExtremists]);
+const LISTA_EXPLICITA_REPORTE = compilarLista(
+  [...L.profanityEs, ...L.profanityEn, ...L.criminalsAndExtremists],
+  EXENTAS_REPORTE
+);
+/** Nombres de broma, personajes, famosos, marcas y cargos. Solo para nombres de cuenta. */
+const LISTA_SUPLANTACION = compilarLista([...L.prankNames, ...L.nonOfficialReferences]);
+
+function coincideLista(texto: string, lista: ListaCompilada): boolean {
+  return variantesLeet(texto).some((v) => {
+    if (palabras(v).some((p) => lista.palabras.has(p))) return true;
+    const esp = ` ${espaciado(v)} `;
+    return lista.frases.some((f) => esp.includes(` ${f} `));
+  });
+}
+
 // ── Detección ─────────────────────────────────────────────────────────────────
 
 /** ¿Una palabra suelta (ya compactada) es una grosería? */
@@ -205,7 +261,14 @@ function referenciaExterna(partes: string[]): boolean {
 export const NOMBRE_MIN = 5;
 export const NOMBRE_MAX = 60;
 
-const FORMATO_NOMBRE = /^\p{L}[\p{L}\p{M}]*(?:[ '’-]\p{L}[\p{L}\p{M}]*)*$/u;
+/** Solo alfabeto latino (A-Z, ñ, tildes, ü, ç…), con espacios, guiones o apóstrofes entre palabras. */
+const LETRA_NOMBRE = "A-Za-zÀ-ÖØ-öø-ÿĀ-ſ";
+const FORMATO_NOMBRE = new RegExp(`^[${LETRA_NOMBRE}]+(?:[ '’-][${LETRA_NOMBRE}]+)*$`);
+
+/** Quita de golpe lo que no puede ir en un nombre (para el campo del formulario). */
+export function filtrarCaracteresNombre(texto: string): string {
+  return texto.replace(new RegExp(`[^${LETRA_NOMBRE} '’-]`, "g"), "");
+}
 
 export interface ResultadoValidacion {
   valido: boolean;
@@ -226,7 +289,7 @@ export function validarNombre(nombre: string): ResultadoValidacion {
   if (limpio.length > NOMBRE_MAX) return fallo(`El nombre puede tener como máximo ${NOMBRE_MAX} caracteres.`);
   if (/\d/.test(limpio)) return fallo("El nombre no puede llevar números. Escribe tu nombre real, solo con letras.");
   if (!FORMATO_NOMBRE.test(limpio)) {
-    return fallo("Usa solo letras, espacios, guiones o apóstrofes. Sin símbolos ni emojis.");
+    return fallo("Usa solo letras (con ñ y tildes), espacios, guiones o apóstrofes. Sin símbolos, emojis ni otros alfabetos.");
   }
   const palabrasNombre = limpio.split(" ");
   if (palabrasNombre.length < 2) return fallo("Escribe al menos un nombre y un apellido.");
@@ -242,6 +305,12 @@ export function validarNombre(nombre: string): ResultadoValidacion {
     const partes = palabras(v);
     if (partes.some(palabraGrosera)) {
       return fallo("El nombre contiene lenguaje inapropiado. Usa tu nombre real.");
+    }
+    if (coincideLista(limpio, LISTA_EXPLICITA)) {
+      return fallo("Tu nombre contiene palabras explícitas u ofensivas. Escribe tu nombre real.");
+    }
+    if (coincideLista(limpio, LISTA_SUPLANTACION)) {
+      return fallo("Ese nombre es una broma, un personaje, una figura pública o un cargo. Escribe tu nombre real.");
     }
     if (NOMBRES_BROMA.has(compactar(v))) {
       return fallo("Ese nombre parece una broma o un personaje. Escribe tu nombre real.");
@@ -311,8 +380,8 @@ export function validarContrasenia(clave: string, contexto: ContextoClave = {}):
 // ── Texto libre (soporte) ─────────────────────────────────────────────────────
 
 export function validarTextoLibre(texto: string, etiqueta: string): ResultadoValidacion {
-  if (contieneGroseria(texto)) {
-    return fallo(`${etiqueta} contiene lenguaje ofensivo. Corrígelo para poder enviarlo.`);
+  if (contieneGroseria(texto) || coincideLista(texto, LISTA_EXPLICITA_REPORTE)) {
+    return fallo(`${etiqueta} contiene contenido explícito u ofensivo. Quítalo para poder enviarlo.`);
   }
   return OK;
 }
