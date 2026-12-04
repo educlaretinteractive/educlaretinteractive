@@ -9,6 +9,7 @@ import { Aguila } from "../Aguila";
 import { Boton } from "../Boton";
 import { Icono } from "../Icono";
 import { CampoCodigo, useValidacionCodigo } from "./CampoCodigo";
+import { Turnstile, TURNSTILE_SITEKEY } from "../Turnstile";
 import { accesoActivo, destinoSegunRol } from "@/lib/acceso";
 import { FORMATO_CODIGO, mensajeErrorRegistro, validarCodigo } from "@/lib/codigosAcceso";
 import { supabase } from "@/lib/supabase";
@@ -45,6 +46,8 @@ export function VistaAcceso() {
   const [correoPendiente, setCorreoPendiente] = useState<string | null>(null);
   const [reenviando, setReenviando] = useState(false);
   const [comprobando, setComprobando] = useState(false);
+  const [tokenCaptcha, setTokenCaptcha] = useState<string | null>(null);
+  const [reinicioCaptcha, setReinicioCaptcha] = useState(0);
   const { normalizado, info, validando, formatoValido } = useValidacionCodigo(
     codigo,
     modo === "registro" && conCodigo
@@ -77,7 +80,12 @@ export function VistaAcceso() {
     e.preventDefault();
     setError(null);
     setAviso(null);
+    if (TURNSTILE_SITEKEY && !tokenCaptcha) {
+      setError("Espera a que termine la verificación de seguridad e inténtalo de nuevo.");
+      return;
+    }
     setEnviando(true);
+    const captchaToken = tokenCaptcha ?? undefined;
     const email = correo.trim();
 
     try {
@@ -94,6 +102,7 @@ export function VistaAcceso() {
           email,
           password: clave,
           options: {
+            captchaToken,
             data: conCodigo
               ? { nombre_completo: nombre.trim(), codigo_acceso: normalizado }
               : { nombre_completo: nombre.trim() },
@@ -109,7 +118,11 @@ export function VistaAcceso() {
         }
         await irAlDestino();
       } else {
-        const { error: err } = await supabase.auth.signInWithPassword({ email, password: clave });
+        const { error: err } = await supabase.auth.signInWithPassword({
+          email,
+          password: clave,
+          options: { captchaToken },
+        });
         if (err) {
           if (err.message.toLowerCase().includes("email not confirmed")) setCorreoPendiente(email);
           throw err;
@@ -131,6 +144,7 @@ export function VistaAcceso() {
       );
     } finally {
       setEnviando(false);
+      setReinicioCaptcha((n) => n + 1);
     }
   }
 
@@ -138,14 +152,19 @@ export function VistaAcceso() {
     if (!correoPendiente) return;
     setError(null);
     setAviso(null);
+    if (TURNSTILE_SITEKEY && !tokenCaptcha) {
+      setError("Espera a que termine la verificación de seguridad e inténtalo de nuevo.");
+      return;
+    }
     setReenviando(true);
     try {
-      await reenviarConfirmacion(correoPendiente);
+      await reenviarConfirmacion(correoPendiente, tokenCaptcha ?? undefined);
       setAviso("Te enviamos un correo nuevo. Revisa también la carpeta de spam.");
     } catch (err) {
       setError(mensajeErrorVerificacion(err));
     } finally {
       setReenviando(false);
+      setReinicioCaptcha((n) => n + 1);
     }
   }
 
@@ -395,6 +414,8 @@ export function VistaAcceso() {
                 {aviso}
               </p>
             )}
+
+            <Turnstile action="auth" reinicio={reinicioCaptcha} onToken={setTokenCaptcha} />
 
             <Boton type="submit" tono="tinta" tamano="lg" className="w-full justify-center" disabled={enviando}>
               {enviando ? "Un momento…" : modo === "login" ? "Entrar" : "Crear mi cuenta"}
