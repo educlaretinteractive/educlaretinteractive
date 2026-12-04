@@ -7,6 +7,7 @@ import { supabase } from "@/lib/supabase";
 import { accesoActivo, destinoSegunRol } from "@/lib/acceso";
 import { perfilActual, refrescarPerfil } from "@/lib/usePerfil";
 import { Boton, LogoClaret, MascotaClaret } from "@/components/ui";
+import { Turnstile, TURNSTILE_SITEKEY } from "@/components/Turnstile";
 import {
   mensajeErrorVerificacion,
   reenviarConfirmacion,
@@ -38,6 +39,8 @@ export default function Login() {
   const [correoPendiente, setCorreoPendiente] = useState<string | null>(null);
   const [reenviando, setReenviando] = useState(false);
   const [comprobando, setComprobando] = useState(false);
+  const [tokenCaptcha, setTokenCaptcha] = useState<string | null>(null);
+  const [reinicioCaptcha, setReinicioCaptcha] = useState(0);
 
   const codigoNormalizado = normalizarCodigo(codigo);
   // Se deriva del código actual para no tener que limpiar el estado en un efecto.
@@ -92,14 +95,19 @@ export default function Login() {
     if (!correoPendiente) return;
     setError(null);
     setAviso(null);
+    if (TURNSTILE_SITEKEY && !tokenCaptcha) {
+      setError("Espera a que termine la verificación de seguridad e inténtalo de nuevo.");
+      return;
+    }
     setReenviando(true);
     try {
-      await reenviarConfirmacion(correoPendiente);
+      await reenviarConfirmacion(correoPendiente, tokenCaptcha ?? undefined);
       setAviso("Te enviamos un correo nuevo. Revisa también la carpeta de spam.");
     } catch (err) {
       setError(mensajeErrorVerificacion(err));
     } finally {
       setReenviando(false);
+      setReinicioCaptcha((n) => n + 1);
     }
   }
 
@@ -140,7 +148,12 @@ export default function Login() {
     e.preventDefault();
     setError(null);
     setAviso(null);
+    if (TURNSTILE_SITEKEY && !tokenCaptcha) {
+      setError("Espera a que termine la verificación de seguridad e inténtalo de nuevo.");
+      return;
+    }
     setEnviando(true);
+    const captchaToken = tokenCaptcha ?? undefined;
 
     try {
       if (modo === "registro") {
@@ -158,6 +171,7 @@ export default function Login() {
           email,
           password,
           options: {
+            captchaToken,
             data: {
               nombre_completo: nombre.trim(),
               codigo_acceso: codigoNormalizado,
@@ -174,7 +188,11 @@ export default function Login() {
         }
         await irAlDestino();
       } else {
-        const { error: err } = await supabase.auth.signInWithPassword({ email, password });
+        const { error: err } = await supabase.auth.signInWithPassword({
+          email,
+          password,
+          options: { captchaToken },
+        });
         if (err) throw err;
         await irAlDestino();
       }
@@ -189,6 +207,7 @@ export default function Login() {
       );
     } finally {
       setEnviando(false);
+      setReinicioCaptcha((n) => n + 1);
     }
   }
 
@@ -448,6 +467,8 @@ export default function Login() {
                 <a href="/terminos" target="_blank" rel="noreferrer" className="font-bold underline">términos y condiciones</a>.
               </p>
             )}
+
+            <Turnstile action="auth" reinicio={reinicioCaptcha} onToken={setTokenCaptcha} />
 
             <Boton type="submit" disabled={enviando} className="w-full py-3.5 text-base">
               {enviando ? "Un momento…" : modo === "login" ? "Entrar" : "Crear cuenta"}

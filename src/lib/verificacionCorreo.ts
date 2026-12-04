@@ -9,11 +9,11 @@ export function urlDeConfirmacion() {
 }
 
 /** Pide a Supabase que vuelva a enviar el correo de confirmación de signup. */
-export async function reenviarConfirmacion(email: string) {
+export async function reenviarConfirmacion(email: string, captchaToken?: string) {
   const { error } = await supabase.auth.resend({
     type: "signup",
     email,
-    options: { emailRedirectTo: urlDeConfirmacion() },
+    options: { emailRedirectTo: urlDeConfirmacion(), captchaToken },
   });
   if (error) throw error;
 }
