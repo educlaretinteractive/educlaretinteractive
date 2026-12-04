@@ -9,6 +9,7 @@ import { NextResponse, type NextRequest } from "next/server";
 const RUTAS_PROTEGIDAS = [
   "/dashboard",
   "/practica",
+  "/tareas",
   "/ranked",
   "/tienda",
   "/perfil",

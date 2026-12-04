@@ -37,6 +37,7 @@ const ITEM_CONFIGURACION: ItemNav = {
 const NAV_ESTUDIANTE: ItemNav[] = [
   { href: "/dashboard", etiqueta: "Camino", icono: "ruta", tinta: "var(--color-sol)" },
   { href: "/practica", etiqueta: "Practicar", icono: "libro", tinta: "var(--color-menta)" },
+  { href: "/tareas", etiqueta: "Tareas", icono: "calendario", tinta: "var(--color-coral)" },
   { href: "/ranked", etiqueta: "Ranking", icono: "ranking", tinta: "var(--color-uva)" },
   { href: "/tienda", etiqueta: "Tienda", icono: "tienda", tinta: "var(--color-rosa)" },
   { href: "/perfil", etiqueta: "Perfil", icono: "usuario", tinta: "var(--color-turquesa)" },
@@ -44,6 +45,7 @@ const NAV_ESTUDIANTE: ItemNav[] = [
 
 const NAV_DOCENTE: ItemNav[] = [
   { href: "/docente", etiqueta: "Panel", icono: "pizarra", tinta: "var(--color-sol)" },
+  { href: "/tareas", etiqueta: "Tareas", icono: "calendario", tinta: "var(--color-coral)" },
   { href: "/perfil", etiqueta: "Perfil", icono: "usuario", tinta: "var(--color-turquesa)" },
 ];
 
