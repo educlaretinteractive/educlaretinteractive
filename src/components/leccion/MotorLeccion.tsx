@@ -278,7 +278,7 @@ export function MotorLeccion({
       <main className="mx-auto flex min-h-dvh max-w-3xl flex-col justify-center gap-8 px-6 py-16 sm:flex-row sm:items-center">
         <Aguila tamano={170} animo="triste" decorativa />
         <div>
-          <h1 className="ancho-85 text-[clamp(2.4rem,6vw,3.8rem)] font-extrabold">Te quedaste sin vidas.</h1>
+          <h1 className="ancho-85 text-[clamp(1.92rem,3.6vw,2.36rem)] font-semibold">Te quedaste sin vidas.</h1>
           <p className="mt-3 max-w-md text-lg text-tinta-suave">
             Acertaste {aciertos} antes de caer. Vuelve a empezar: los ejercicios y las opciones salen en otro orden.
           </p>
@@ -336,7 +336,7 @@ export function MotorLeccion({
             })}
           </ol>
           <p
-            className="numeros flex shrink-0 items-center gap-1 font-display text-lg font-extrabold text-error"
+            className="numeros flex shrink-0 items-center gap-1 font-display text-lg font-semibold text-error"
             aria-label={`${vidas} vidas`}
           >
             <Icono nombre="corazon" tamano={24} relleno grosor={1.8} />
@@ -362,7 +362,7 @@ export function MotorLeccion({
                   ({indice + 1} de {total})
                 </span>
               </p>
-              <h1 className="ancho-90 mt-3 text-[clamp(1.9rem,4.3vw,3.2rem)] font-extrabold leading-[1.02]">
+              <h1 className="ancho-90 mt-3 text-[clamp(1.52rem,2.58vw,1.98rem)] font-semibold leading-[1.02]">
                 {ejercicio.enunciado}
               </h1>
               {ejercicio.contexto && (
@@ -381,7 +381,7 @@ export function MotorLeccion({
                   <button
                     type="button"
                     onClick={() => escuchar(false)}
-                    className="tactil grid size-20 place-items-center rounded-[1.6rem] bg-(--e) text-(--e-texto) [--alto:6px] [--hondo:var(--e-hondo)]"
+                    className="tactil grid size-20 place-items-center rounded-[1.25rem] bg-(--e) text-(--e-texto) [--alto:6px] [--hondo:var(--e-hondo)]"
                     aria-label="Escuchar"
                   >
                     <Icono nombre="volumen" tamano={38} />
@@ -476,7 +476,7 @@ export function MotorLeccion({
                     disabled={resultado !== null}
                     aria-pressed={escuchando}
                     className={unir(
-                      "tactil flex w-full items-center gap-4 rounded-[1.6rem] px-5 py-5 text-left [--alto:6px]",
+                      "tactil flex w-full items-center gap-4 rounded-[1.25rem] px-5 py-5 text-left [--alto:6px]",
                       escuchando
                         ? "bg-coral text-tinta [--hondo:var(--color-coral-hondo)]"
                         : "bg-tinta text-white [--hondo:#070826]"
@@ -575,7 +575,7 @@ export function MotorLeccion({
               animate={{ y: 0, opacity: 1 }}
               exit={reducir ? { opacity: 0 } : { y: "100%" }}
               transition={{ type: "spring", stiffness: 380, damping: 34 }}
-              className={unir("rounded-t-[2rem] shadow-alta", resultado ? "bg-menta-claro" : "bg-error-claro")}
+              className={unir("rounded-t-3xl shadow-alta", resultado ? "bg-menta-claro" : "bg-error-claro")}
             >
               <div className="mx-auto flex max-w-6xl flex-col gap-4 px-4 py-6 pb-[max(1.5rem,env(safe-area-inset-bottom))] sm:flex-row sm:items-end sm:justify-between sm:px-8">
                 <div className="flex items-start gap-4">
@@ -588,7 +588,7 @@ export function MotorLeccion({
                     <Icono nombre={resultado ? "check" : "x"} tamano={30} grosor={3} />
                   </span>
                   <div className="max-w-2xl">
-                    <p className="font-display text-2xl font-extrabold">
+                    <p className="font-display text-2xl font-semibold">
                       {resultado ? ELOGIOS[indice % ELOGIOS.length] : "Casi. Así era:"}
                     </p>
                     {!resultado && (
@@ -638,9 +638,9 @@ export function MotorLeccion({
               aria-labelledby="titulo-salida"
               initial={reducir ? undefined : { y: 30, scale: 0.98 }}
               animate={{ y: 0, scale: 1 }}
-              className="w-full max-w-md rounded-[1.8rem] bg-tarjeta p-6 shadow-alta"
+              className="w-full max-w-md rounded-[1.25rem] bg-tarjeta p-6 shadow-alta"
             >
-              <h2 id="titulo-salida" className="text-2xl font-extrabold">
+              <h2 id="titulo-salida" className="text-2xl font-semibold">
                 ¿Salir de la lección?
               </h2>
               <p className="mt-2 text-tinta-suave">

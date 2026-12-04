@@ -54,8 +54,8 @@ export function VistaConfiguracion() {
     <div className="mx-auto max-w-[78rem] px-4 pb-24 pt-8 sm:px-8 lg:pt-12">
       <header className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <h1 className="ancho-80 text-[clamp(2.8rem,6.6vw,5rem)] font-extrabold leading-[0.9]">Configuración</h1>
-          <p className="mt-3 max-w-xl text-[1.1rem] text-tinta-suave">
+          <h1 className="ancho-80 text-[clamp(2.24rem,3.96vw,3.1rem)] font-semibold leading-[1.02]">Configuración</h1>
+          <p className="mt-3 max-w-xl text-[1.02rem] text-tinta-suave">
             Se guarda en tu cuenta: si entras desde otro computador, EduClaret suena y se ve igual.
           </p>
         </div>
@@ -69,9 +69,9 @@ export function VistaConfiguracion() {
               <li key={s.id} className="shrink-0">
                 <a
                   href={`#${s.id}`}
-                  className="flex items-center gap-2.5 rounded-xl px-3 py-2 font-display font-bold text-tinta-suave hover:bg-tarjeta hover:text-tinta"
+                  className="flex items-center gap-2.5 rounded-lg px-3 py-2 font-display text-[0.92rem] font-medium text-tinta-suave transition-colors hover:bg-tinta/[0.04] hover:text-tinta"
                 >
-                  <span className={unir("size-2.5 rounded-full", s.tinta)} aria-hidden />
+                  <span className={unir("size-2 rounded-full", s.tinta)} aria-hidden />
                   {s.titulo}
                 </a>
               </li>
@@ -79,7 +79,7 @@ export function VistaConfiguracion() {
           </ul>
         </nav>
 
-        <div className="grid min-w-0 gap-8">
+        <div className="grid min-w-0 gap-10">
           <SeccionSonido ajustes={ajustes} actualizar={actualizar} staff={staff} />
           <SeccionVoz ajustes={ajustes} actualizar={actualizar} />
           {!staff && <SeccionMeta ajustes={ajustes} actualizar={actualizar} usuarioId={perfil.id} />}
@@ -88,9 +88,8 @@ export function VistaConfiguracion() {
             id="soporte"
             titulo="Soporte"
             detalle="¿Algo no funciona como debería? Envíanos un reporte con lo que viste."
-            className="bg-tarjeta shadow-suave"
           >
-            <EnlaceBoton tono="tinta" icono="pluma" href="/soporte">
+            <EnlaceBoton tono="papel" icono="pluma" href="/soporte">
               Reportar un problema
             </EnlaceBoton>
           </Seccion>
@@ -119,11 +118,11 @@ function EstadoDeGuardado({ estado }: { estado: EstadoGuardado }) {
     <p
       role="status"
       className={unir(
-        "inline-flex items-center gap-2 rounded-full px-4 py-2 font-display text-[0.95rem] font-bold",
-        estado === "error" ? "bg-error-claro text-error-hondo" : "bg-menta-claro text-tinta"
+        "inline-flex items-center gap-2 rounded-full px-3 py-1.5 font-display text-[0.85rem] font-medium",
+        estado === "error" ? "bg-error-claro text-error-hondo" : "bg-tarjeta text-tinta-suave shadow-plana"
       )}
     >
-      <Icono nombre={estado === "error" ? "x" : estado === "guardando" ? "recargar" : "check"} tamano={17} grosor={2.6} />
+      <Icono nombre={estado === "error" ? "x" : estado === "guardando" ? "recargar" : "check"} tamano={15} grosor={2.4} className={estado === "error" ? undefined : "text-menta-hondo"} />
       {textos[estado]}
     </p>
   );
@@ -143,12 +142,12 @@ function Seccion({
   children: ReactNode;
 }) {
   return (
-    <section id={id} aria-labelledby={`titulo-${id}`} className={unir("scroll-mt-8 rounded-[2rem] p-6 sm:p-8", className)}>
-      <h2 id={`titulo-${id}`} className="ancho-85 relative z-[2] text-[clamp(1.8rem,3.2vw,2.4rem)] font-extrabold">
+    <section id={id} aria-labelledby={`titulo-${id}`} className={unir("scroll-mt-8 border-t border-tinta/10 pt-8 first:border-t-0 first:pt-0", className)}>
+      <h2 id={`titulo-${id}`} className="ancho-85 text-[1.25rem] font-semibold">
         {titulo}
       </h2>
-      <p className="relative z-[2] mt-1 max-w-xl opacity-80">{detalle}</p>
-      <div className="relative z-[2] mt-6">{children}</div>
+      <p className="mt-1 max-w-xl text-[0.95rem] text-tinta-suave">{detalle}</p>
+      <div className="mt-5">{children}</div>
     </section>
   );
 }
@@ -171,23 +170,23 @@ function Interruptor({
       role="switch"
       aria-checked={activo}
       onClick={() => alCambiar(!activo)}
-      className="flex w-full items-center gap-4 rounded-2xl bg-tarjeta px-4 py-3.5 text-left text-tinta shadow-plana transition-transform duration-150 active:scale-[0.99]"
+      className="flex w-full items-center gap-4 bg-tarjeta px-4 py-3.5 text-left text-tinta transition-colors duration-150 hover:bg-papel/60"
     >
       <span className="min-w-0 flex-1">
-        <span className="block font-display text-[1.08rem] font-bold">{titulo}</span>
-        <span className="block text-[0.93rem] text-tinta-suave">{detalle}</span>
+        <span className="block font-display font-semibold">{titulo}</span>
+        <span className="block text-[0.88rem] text-tinta-suave">{detalle}</span>
       </span>
       <span
         aria-hidden
         className={unir(
-          "flex h-8 w-14 shrink-0 items-center rounded-full p-1 transition-colors duration-200",
-          activo ? "justify-end bg-menta" : "justify-start bg-papel-hondo"
+          "flex h-6 w-10 shrink-0 items-center rounded-full p-0.5 transition-colors duration-200",
+          activo ? "justify-end bg-menta-hondo" : "justify-start bg-papel-hondo"
         )}
       >
         <motion.span
           layout={!reducir}
           transition={{ type: "spring", stiffness: 500, damping: 30 }}
-          className="size-6 rounded-full bg-white shadow-plana"
+          className="size-5 rounded-full bg-white shadow-plana"
         />
       </span>
     </button>
@@ -211,7 +210,7 @@ function Segmentado<T extends string>({
     <div
       role="radiogroup"
       aria-label={nombre}
-      className={unir("inline-flex flex-wrap gap-1 rounded-2xl p-1", oscuro ? "bg-black/20" : "bg-papel-hondo")}
+      className={unir("inline-flex flex-wrap gap-0.5 rounded-lg p-0.5", oscuro ? "bg-black/20" : "bg-tinta/[0.05]")}
     >
       {opciones.map((o) => {
         const elegido = o.valor === valor;
@@ -223,7 +222,7 @@ function Segmentado<T extends string>({
             aria-checked={elegido}
             onClick={() => alCambiar(o.valor)}
             className={unir(
-              "rounded-xl px-4 py-2 font-display font-bold transition-colors",
+              "rounded-md px-3.5 py-1.5 font-display text-[0.9rem] font-medium transition-colors",
               elegido
                 ? "bg-tarjeta text-tinta shadow-plana"
                 : oscuro
@@ -247,9 +246,8 @@ function SeccionSonido({ ajustes, actualizar, staff }: { ajustes: AjustesClaret;
       id="sonido"
       titulo="Sonido"
       detalle="Los tonos de respuesta y los ejercicios que usan audio o micrófono."
-      className="bg-menta-claro"
     >
-      <div className="grid gap-2.5">
+      <div className="divide-y divide-linea overflow-hidden rounded-2xl bg-tarjeta shadow-plana">
         <Interruptor
           titulo="Sonidos de respuesta"
           detalle="Un tono al acertar y otro al fallar, en lecciones, práctica y duelos."
@@ -297,17 +295,16 @@ function SeccionVoz({ ajustes, actualizar }: { ajustes: AjustesClaret; actualiza
       id="voz"
       titulo="Voz en inglés"
       detalle="La voz que lee los ejercicios de escuchar en el camino, en Practicar y en el ranking."
-      className="grano bg-cobalto text-white"
     >
-      <div className="grid grid-cols-1 gap-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] lg:items-center">
+      <div className="grid grid-cols-1 gap-8 rounded-2xl bg-tarjeta p-5 shadow-plana sm:p-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] lg:items-center">
         <div>
           <p className="flex items-baseline gap-3">
-            <span className="numeros font-display text-[4.6rem] font-extrabold leading-none">
+            <span className="numeros font-display text-[2.6rem] font-semibold leading-none tracking-[-0.04em]">
               {velocidad.toFixed(2).replace(".", ",")}×
             </span>
-            <span className="font-display text-xl font-bold opacity-85">{etiqueta}</span>
+            <span className="font-display font-medium text-tinta-suave">{etiqueta}</span>
           </p>
-          <label htmlFor="velocidad-voz" className="mt-5 block font-bold">
+          <label htmlFor="velocidad-voz" className="mt-5 block text-[0.92rem] font-medium">
             Velocidad
           </label>
           <input
@@ -319,18 +316,17 @@ function SeccionVoz({ ajustes, actualizar }: { ajustes: AjustesClaret; actualiza
             value={velocidad}
             onChange={(e) => actualizar("velocidadVoz", Number(e.target.value))}
             aria-valuetext={`${velocidad.toFixed(2)} veces, ${etiqueta.toLowerCase()}`}
-            className="mt-2 h-3 w-full cursor-pointer accent-sol"
+            className="mt-2 h-2 w-full cursor-pointer accent-cobalto"
           />
-          <div className="mt-1 flex justify-between text-[0.88rem] font-bold opacity-80">
+          <div className="mt-1 flex justify-between text-[0.8rem] text-tinta-tenue">
             <span>Lenta</span>
             <span>Normal</span>
             <span>Rápida</span>
           </div>
-          <p className="mt-6 font-bold">Acento</p>
+          <p className="mt-6 text-[0.92rem] font-medium">Acento</p>
           <div className="mt-2">
             <Segmentado
               nombre="Acento"
-              oscuro
               opciones={[
                 { valor: "en-US", etiqueta: "Estados Unidos" },
                 { valor: "en-GB", etiqueta: "Reino Unido" },
@@ -341,7 +337,7 @@ function SeccionVoz({ ajustes, actualizar }: { ajustes: AjustesClaret; actualiza
           </div>
         </div>
 
-        <div className="rounded-[1.6rem] bg-white/10 p-5">
+        <div className="rounded-xl bg-papel p-5">
           {/* La frase se comprime o se estira con la velocidad elegida. */}
           <div className="flex h-20 items-center overflow-hidden" aria-hidden>
             <motion.div
@@ -350,23 +346,23 @@ function SeccionVoz({ ajustes, actualizar }: { ajustes: AjustesClaret; actualiza
               transition={reducir ? { duration: 0 } : { type: "spring", stiffness: 260, damping: 26 }}
             >
               {BARRAS.map((alto, i) => (
-                <span key={i} className="w-[6px] rounded-full bg-sol" style={{ height: alto * 1.6 }} />
+                <span key={i} className="w-[5px] rounded-full bg-cobalto/70" style={{ height: alto * 1.6 }} />
               ))}
             </motion.div>
           </div>
-          <p lang="en" className="mt-3 font-display text-[1.2rem] font-bold leading-snug">
+          <p lang="en" className="mt-3 font-display text-[1.1rem] font-medium leading-snug">
             “{FRASES_VOZ[ajustes.acento]}”
           </p>
           <div className="mt-4 flex flex-wrap gap-3">
-            <Boton tono="sol" icono="volumen" onClick={() => probar(false)}>
+            <Boton tono="tinta" tamano="sm" icono="volumen" onClick={() => probar(false)}>
               Escuchar ejemplo
             </Boton>
-            <Boton tono="papel" icono="reloj" onClick={() => probar(true)}>
+            <Boton tono="papel" tamano="sm" icono="reloj" onClick={() => probar(true)}>
               Más despacio
             </Boton>
           </div>
           {sinVoz && (
-            <p role="alert" className="mt-3 rounded-xl bg-white px-3 py-2 text-[0.95rem] font-bold text-tinta">
+            <p role="alert" className="mt-3 rounded-xl bg-error-claro px-3 py-2 text-[0.9rem] font-medium text-error-hondo">
               Este navegador no puede leer en voz alta. Prueba con Chrome o Edge.
             </p>
           )}
@@ -397,12 +393,11 @@ function SeccionMeta({ ajustes, actualizar, usuarioId }: { ajustes: AjustesClare
       id="meta"
       titulo="Meta y recordatorio"
       detalle="Cuánta XP quieres sumar cada día y cuándo quieres que EduClaret te lo recuerde."
-      className="bg-sol-claro"
     >
-      <p className="numeros font-display text-lg font-bold">
+      <p className="numeros font-display font-medium">
         Hoy llevas {resumen.xpHoy} de {meta} XP
       </p>
-      <div className="mt-2 h-3 overflow-hidden rounded-full bg-white" aria-hidden>
+      <div className="mt-2 h-2 overflow-hidden rounded-full bg-papel-hondo/70" aria-hidden>
         <div className="h-full rounded-full bg-sol" style={{ width: `${avance * 100}%` }} />
       </div>
 
@@ -418,13 +413,13 @@ function SeccionMeta({ ajustes, actualizar, usuarioId }: { ajustes: AjustesClare
               onClick={() => void elegir(m.xp)}
               disabled={guardando !== null}
               className={unir(
-                "tactil flex flex-col items-start rounded-2xl px-4 py-3.5 text-left [--alto:4px]",
-                elegida ? "bg-tinta text-white [--hondo:#070826]" : "bg-tarjeta [--hondo:var(--color-sol-hondo)]"
+                "flex flex-col items-start rounded-xl px-4 py-3.5 text-left transition-shadow disabled:cursor-wait",
+                elegida ? "bg-sol-claro ring-2 ring-inset ring-sol" : "bg-tarjeta shadow-plana hover:shadow-suave"
               )}
             >
-              <span className="numeros font-display text-[1.6rem] font-extrabold leading-none">{m.xp} XP</span>
-              <span className="mt-1 font-display font-bold">{m.nombre}</span>
-              <span className={unir("text-[0.9rem]", elegida ? "text-white/75" : "text-tinta-suave")}>
+              <span className="numeros font-display text-[1.35rem] font-semibold leading-none tracking-[-0.03em]">{m.xp} XP</span>
+              <span className="mt-1 font-display font-semibold">{m.nombre}</span>
+              <span className="text-[0.85rem] text-tinta-suave">
                 {guardando === m.xp ? "Guardando…" : m.detalle}
               </span>
             </button>
@@ -432,12 +427,12 @@ function SeccionMeta({ ajustes, actualizar, usuarioId }: { ajustes: AjustesClare
         })}
       </div>
       {error && (
-        <p role="alert" className="mt-3 font-bold text-error-hondo">
+        <p role="alert" className="mt-3 font-medium text-error-hondo">
           No se pudo cambiar la meta. Revisa la conexión e inténtalo de nuevo.
         </p>
       )}
 
-      <div className="mt-6 grid gap-3">
+      <div className={"mt-6 " + "divide-y divide-linea overflow-hidden rounded-2xl bg-tarjeta shadow-plana"}>
         <Interruptor
           titulo="Recordarme la meta"
           detalle="Si a esa hora aún no la cumples, verás un aviso al abrir EduClaret."
@@ -445,17 +440,17 @@ function SeccionMeta({ ajustes, actualizar, usuarioId }: { ajustes: AjustesClare
           alCambiar={(v) => actualizar("recordatorio", v)}
         />
         {ajustes.recordatorio && (
-          <label className="flex flex-wrap items-center gap-3 rounded-2xl bg-tarjeta px-4 py-3 shadow-plana">
-            <span className="font-display font-bold">Hora del aviso</span>
+          <label className="flex flex-wrap items-center gap-3 px-4 py-3">
+            <span className="font-display font-semibold">Hora del aviso</span>
             <input
               type="time"
               value={ajustes.horaRecordatorio}
               onChange={(e) => {
                 if (e.target.value) actualizar("horaRecordatorio", e.target.value);
               }}
-              className="numeros rounded-xl bg-papel px-3 py-2 font-display text-lg font-bold"
+              className="numeros rounded-lg bg-tarjeta px-3 py-1.5 font-display font-medium ring-1 ring-inset ring-tinta/15 focus:outline-none focus:ring-2 focus:ring-cobalto"
             />
-            <span className="text-[0.9rem] text-tinta-suave">Hora de Colombia</span>
+            <span className="text-[0.85rem] text-tinta-tenue">Hora de Colombia</span>
           </label>
         )}
       </div>
@@ -469,9 +464,8 @@ function SeccionAccesibilidad({ ajustes, actualizar }: { ajustes: AjustesClaret;
       id="accesibilidad"
       titulo="Accesibilidad"
       detalle="Cambia cómo se ve y se mueve EduClaret. Se aplica al instante."
-      className="bg-uva-claro"
     >
-      <div className="grid gap-2.5">
+      <div className="divide-y divide-linea overflow-hidden rounded-2xl bg-tarjeta shadow-plana">
         <Interruptor
           titulo="Texto más grande"
           detalle="Aumenta todo el texto y los botones un 12 %."
@@ -484,9 +478,9 @@ function SeccionAccesibilidad({ ajustes, actualizar }: { ajustes: AjustesClaret;
           activo={ajustes.altoContraste}
           alCambiar={(v) => actualizar("altoContraste", v)}
         />
-        <div className="rounded-2xl bg-tarjeta px-4 py-3.5 shadow-plana">
-          <p className="font-display text-[1.08rem] font-bold">Animaciones</p>
-          <p className="text-[0.93rem] text-tinta-suave">Reducirlas quita los rebotes y los desplazamientos.</p>
+        <div className="px-4 py-3.5">
+          <p className="font-display font-semibold">Animaciones</p>
+          <p className="text-[0.88rem] text-tinta-suave">Reducirlas quita los rebotes y los desplazamientos.</p>
           <div className="mt-3">
             <Segmentado
               nombre="Animaciones"
@@ -575,29 +569,29 @@ function SeccionCuenta({
   const salon = grado ? `${grado}°${seccion ? ` ${seccion}` : ""}` : "Sin salón asignado";
 
   return (
-    <Seccion id="cuenta" titulo="Cuenta" detalle="Tus datos y tu contraseña." className="bg-tarjeta shadow-suave">
-      <dl className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+    <Seccion id="cuenta" titulo="Cuenta" detalle="Tus datos y tu contraseña.">
+      <dl className="grid grid-cols-1 overflow-hidden rounded-2xl bg-tarjeta shadow-plana sm:grid-cols-2">
         {[
           ["Nombre", nombre],
           ["Correo", correo ?? "Cargando…"],
           ["Rol", rolTexto],
           ["Salón", salon],
         ].map(([dt, dd]) => (
-          <div key={dt} className="min-w-0 rounded-2xl bg-papel px-4 py-3">
-            <dt className="text-[0.9rem] font-bold text-tinta-suave">{dt}</dt>
-            <dd className="truncate font-display text-[1.1rem] font-bold">{dd}</dd>
+          <div key={dt} className="min-w-0 border-b border-linea px-4 py-3 sm:odd:border-r sm:[&:nth-last-child(-n+2)]:border-b-0 max-sm:last:border-b-0">
+            <dt className="text-[0.82rem] font-medium text-tinta-tenue">{dt}</dt>
+            <dd className="truncate font-display font-semibold">{dd}</dd>
           </div>
         ))}
       </dl>
-      <p className="mt-3 text-[0.93rem] text-tinta-suave">
+      <p className="mt-3 text-[0.88rem] text-tinta-tenue">
         Si tu nombre o tu salón están mal, pídele a tu docente que los corrija desde su panel.
       </p>
 
       <form onSubmit={(e) => void cambiarContrasena(e)} className="mt-8 max-w-xl" noValidate>
-        <h3 className="font-display text-[1.4rem] font-extrabold">Cambiar contraseña</h3>
+        <h3 className="font-display text-[1.05rem] font-semibold">Cambiar contraseña</h3>
         <div className="mt-3 grid gap-3">
           <label className="grid gap-1">
-            <span className="font-bold">Contraseña nueva</span>
+            <span className="text-[0.92rem] font-medium">Contraseña nueva</span>
             <input
               type={ver ? "text" : "password"}
               autoComplete="new-password"
@@ -605,11 +599,11 @@ function SeccionCuenta({
               onChange={(e) => setNueva(e.target.value)}
               minLength={8}
               required
-              className="rounded-xl bg-papel px-4 py-3 font-bold outline-none ring-2 ring-transparent focus:ring-cobalto"
+              className="rounded-xl bg-tarjeta px-3.5 py-2.5 outline-none ring-1 ring-inset ring-tinta/15 transition-shadow hover:ring-tinta/25 focus:ring-2 focus:ring-cobalto"
             />
           </label>
           <label className="grid gap-1">
-            <span className="font-bold">Repítela</span>
+            <span className="text-[0.92rem] font-medium">Repítela</span>
             <input
               type={ver ? "text" : "password"}
               autoComplete="new-password"
@@ -617,10 +611,10 @@ function SeccionCuenta({
               onChange={(e) => setRepetida(e.target.value)}
               minLength={8}
               required
-              className="rounded-xl bg-papel px-4 py-3 font-bold outline-none ring-2 ring-transparent focus:ring-cobalto"
+              className="rounded-xl bg-tarjeta px-3.5 py-2.5 outline-none ring-1 ring-inset ring-tinta/15 transition-shadow hover:ring-tinta/25 focus:ring-2 focus:ring-cobalto"
             />
           </label>
-          <label className="inline-flex items-center gap-2 text-[0.95rem] font-bold">
+          <label className="inline-flex items-center gap-2 text-[0.9rem] font-medium">
             <input type="checkbox" checked={ver} onChange={(e) => setVer(e.target.checked)} className="size-4 accent-cobalto" />
             Mostrar contraseñas
           </label>
@@ -629,7 +623,7 @@ function SeccionCuenta({
           <p
             role={mensaje.tipo === "ok" ? "status" : "alert"}
             className={unir(
-              "mt-4 rounded-xl px-4 py-3 font-bold",
+              "mt-4 rounded-xl px-4 py-3 font-medium",
               mensaje.tipo === "ok" ? "bg-menta-claro" : "bg-error-claro text-error-hondo"
             )}
           >

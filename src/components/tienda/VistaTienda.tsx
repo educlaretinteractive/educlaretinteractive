@@ -190,18 +190,18 @@ export function VistaTienda() {
     <div className="mx-auto max-w-[88rem] px-4 pb-24 pt-8 sm:px-8 lg:pt-12">
       <header className="grid grid-cols-1 gap-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,24rem)] lg:items-end">
         <div>
-          <h1 className="ancho-80 text-[clamp(2.8rem,6.6vw,5.2rem)] font-extrabold leading-[0.9]">La tienda del águila.</h1>
-          <p className="mt-3 max-w-xl text-[1.1rem] text-tinta-suave">
+          <h1 className="ancho-80 text-[clamp(2.24rem,3.96vw,3.22rem)] font-semibold leading-[1.02]">La tienda del águila.</h1>
+          <p className="mt-3 max-w-xl text-[1.02rem] text-tinta-suave">
             Aquí se paga solo con {NOMBRE_MONEDA_PLURAL}, nunca con dinero. Los ganas al completar secciones nuevas.
           </p>
         </div>
-        <div className="grano relative rotate-[-1.5deg] rounded-[2rem] bg-rosa p-6 shadow-alta">
-          <p className="relative z-[2] font-display font-bold">Tienes</p>
-          <p className="relative z-[2] flex items-center gap-2 font-display text-[3.2rem] font-extrabold leading-none">
-            <Icono nombre="diamante" tamano={40} />
+        <div className="rounded-2xl bg-tarjeta p-5 shadow-plana">
+          <p className="text-[0.85rem] font-medium text-tinta-suave">Tu saldo</p>
+          <p className="mt-1 flex items-center gap-2 font-display text-[2.4rem] font-semibold leading-none tracking-[-0.04em]">
+            <Icono nombre="diamante" tamano={28} className="text-rosa" />
             <Cifra valor={inventario.diamanticos} />
           </p>
-          <p className="numeros relative z-[2] mt-2 font-bold">
+          <p className="numeros mt-2 text-[0.88rem] text-tinta-tenue">
             {inventario.congelantes} {inventario.congelantes === 1 ? "congelante guardado" : "congelantes guardados"}
           </p>
         </div>
@@ -211,7 +211,7 @@ export function VistaTienda() {
         <p
           role={mensaje?.tipo === "ok" ? "status" : "alert"}
           className={unir(
-            "mt-6 max-w-xl rounded-2xl px-5 py-3 font-bold",
+            "mt-6 max-w-xl rounded-xl px-4 py-3 font-medium",
             mensaje?.tipo === "ok" ? "bg-menta-claro" : "bg-error-claro text-error-hondo"
           )}
         >
@@ -222,48 +222,46 @@ export function VistaTienda() {
       {congelante && (
         <section
           aria-labelledby="titulo-congelante"
-          className="relative mt-12 grid grid-cols-1 gap-6 overflow-hidden rounded-[2.4rem] bg-turquesa p-7 shadow-alta sm:p-10 lg:grid-cols-[minmax(0,1fr)_auto] lg:items-center"
+          className="relative mt-12 grid grid-cols-1 gap-6 overflow-hidden rounded-3xl bg-turquesa-claro p-7 sm:p-9 lg:grid-cols-[minmax(0,1fr)_auto] lg:items-center"
         >
           <Icono
             nombre="nieve"
             tamano={300}
             grosor={1.2}
-            className="pointer-events-none absolute -right-10 -top-14 text-turquesa-hondo opacity-40"
+            className="pointer-events-none absolute -right-10 -top-14 text-turquesa opacity-20"
           />
           <div className="relative">
-            <h2 id="titulo-congelante" className="ancho-85 text-[clamp(2rem,4.4vw,3.2rem)] font-extrabold">
+            <h2 id="titulo-congelante" className="ancho-85 text-[clamp(1.6rem,2.64vw,2.4rem)] font-semibold">
               {congelante.nombre}
             </h2>
-            <p className="mt-2 max-w-lg text-[1.1rem]">{congelante.descripcion}</p>
+            <p className="mt-2 max-w-lg text-tinta-suave">{congelante.descripcion}</p>
           </div>
           <div className="relative flex flex-wrap items-center gap-4">
-            <p className="numeros font-display text-lg font-bold">Tienes {inventario.congelantes}</p>
+            <p className="numeros font-display font-medium text-tinta-suave">Tienes {inventario.congelantes}</p>
             {botonDe(congelante)}
           </div>
         </section>
       )}
 
       <section aria-labelledby="titulo-skins" className="mt-16">
-        <h2 id="titulo-skins" className="ancho-85 text-[clamp(1.9rem,3.6vw,2.8rem)] font-extrabold">
+        <h2 id="titulo-skins" className="ancho-85 text-[clamp(1.52rem,2.16vw,2.24rem)] font-semibold">
           Águilas nuevas
         </h2>
-        <p className="mt-1 text-tinta-suave">Las de rango se ganan en los duelos. Estas se compran.</p>
-        <ul className="mt-6 grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4">
-          {skins.map((item, i) => (
+        <p className="mt-1 text-[0.95rem] text-tinta-suave">Las de rango se ganan en los duelos. Estas se compran.</p>
+        <ul className="mt-6 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+          {skins.map((item) => (
             <li
               key={item.id}
               className={unir(
-                "flex flex-col rounded-[2rem] p-5 shadow-suave",
-                TONO_SKIN[item.id] ?? "bg-tarjeta",
-                i % 2 === 0 ? "lg:-rotate-1" : "lg:translate-y-4 lg:rotate-1"
+                "flex flex-col rounded-2xl bg-tarjeta p-3 shadow-plana"
               )}
             >
-              <div className="grid place-items-center py-2">
-                <Aguila personaje={item.skinId} tamano={130} animo="feliz" decorativa />
+              <div className={unir("grid place-items-center rounded-xl py-4", TONO_SKIN[item.id] ?? "bg-papel")}>
+                <Aguila personaje={item.skinId} tamano={116} animo="feliz" decorativa />
               </div>
-              <p className="mt-2 font-display text-xl font-extrabold">{item.nombre}</p>
-              <p className="text-[0.92rem] font-bold text-tinta-suave">{ETIQUETAS_RAREZA[rarezaItem(item)]}</p>
-              <div className="mt-auto pt-4">{botonDe(item)}</div>
+              <p className="mt-3 px-1 font-display text-[1.05rem] font-semibold">{item.nombre}</p>
+              <p className="px-1 text-[0.85rem] text-tinta-tenue">{ETIQUETAS_RAREZA[rarezaItem(item)]}</p>
+              <div className="mt-auto px-1 pb-1 pt-4">{botonDe(item)}</div>
             </li>
           ))}
         </ul>
@@ -281,14 +279,14 @@ export function VistaTienda() {
           />
 
           <div className="min-w-0">
-            <h2 id="titulo-vitrina" className="ancho-85 text-[clamp(1.9rem,3.6vw,2.8rem)] font-extrabold">
+            <h2 id="titulo-vitrina" className="ancho-85 text-[clamp(1.52rem,2.16vw,2.24rem)] font-semibold">
               Marcos, fondos y títulos
             </h2>
-            <p className="mt-1 max-w-xl text-tinta-suave">
+            <p className="mt-1 max-w-xl text-[0.95rem] text-tinta-suave">
               Toca cualquiera para probártelo en el probador. Solo pagas si decides comprarlo.
             </p>
 
-            <div role="tablist" aria-label="Tipo de artículo" className="mt-6 inline-flex rounded-full bg-papel-hondo p-1.5">
+            <div role="tablist" aria-label="Tipo de artículo" className="mt-6 inline-flex max-w-full overflow-x-auto rounded-lg bg-tinta/[0.05] p-0.5">
               {PESTANAS.map((p, i) => {
                 const activa = vitrina === p.id;
                 const todos = articulosDe(p.id);
@@ -308,15 +306,15 @@ export function VistaTienda() {
                     onClick={() => setVitrina(p.id)}
                     onKeyDown={(e) => moverPestana(e, i)}
                     className={unir(
-                      "flex items-center gap-2 rounded-full px-4 py-2 font-display font-bold transition-colors sm:px-5",
-                      activa ? "bg-tinta text-white shadow-plana" : "text-tinta-suave hover:text-tinta"
+                      "flex items-center gap-2 rounded-md px-3.5 py-1.5 font-display text-[0.9rem] font-medium transition-colors",
+                      activa ? "bg-tarjeta text-tinta shadow-plana" : "text-tinta-suave hover:text-tinta"
                     )}
                   >
                     {p.etiqueta}
                     <span
                       className={unir(
-                        "numeros rounded-full px-1.5 text-[0.78rem]",
-                        activa ? "bg-white/15" : "bg-tarjeta"
+                        "numeros text-[0.75rem]",
+                        activa ? "text-tinta-tenue" : "text-tinta-tenue/80"
                       )}
                     >
                       {tuyos}/{todos.length}
@@ -351,18 +349,18 @@ export function VistaTienda() {
 
       {utilidades.length > 0 && (
         <section aria-labelledby="titulo-utilidades" className="mt-16">
-          <h2 id="titulo-utilidades" className="text-2xl font-extrabold">
+          <h2 id="titulo-utilidades" className="text-[1.25rem] font-semibold">
             Gratis
           </h2>
-          <ul className="mt-4 grid grid-cols-1 gap-4 md:grid-cols-2">
+          <ul className="mt-4 grid grid-cols-1 gap-3 md:grid-cols-2">
             {utilidades.map((item) => (
-              <li key={item.id} className="flex items-center gap-4 rounded-[1.6rem] bg-tarjeta/70 p-5">
-                <span className="grid size-12 shrink-0 place-items-center rounded-2xl bg-sol">
-                  <Icono nombre={item.icono} tamano={24} />
+              <li key={item.id} className="flex items-center gap-4 rounded-2xl bg-tarjeta p-4 shadow-plana">
+                <span className="grid size-10 shrink-0 place-items-center rounded-lg bg-sol-claro text-sol-hondo">
+                  <Icono nombre={item.icono} tamano={20} />
                 </span>
                 <div className="min-w-0 flex-1">
-                  <p className="font-display text-lg font-bold">{item.nombre}</p>
-                  <p className="text-[0.95rem] text-tinta-suave">{item.descripcion}</p>
+                  <p className="font-display font-semibold">{item.nombre}</p>
+                  <p className="text-[0.88rem] text-tinta-suave">{item.descripcion}</p>
                 </div>
                 {botonDe(item)}
               </li>
@@ -411,14 +409,14 @@ function Probador({ nombre, avatarId, puestos, titulo, itemProbado, alQuitarPrue
   return (
     <aside
       aria-label="Probador"
-      className="grano relative overflow-hidden rounded-[2.4rem] bg-noche p-6 text-white shadow-alta sm:p-8 lg:sticky lg:top-8"
+      className="relative overflow-hidden rounded-3xl bg-noche p-6 text-white sm:p-8 lg:sticky lg:top-8"
     >
       <div
         aria-hidden
         className="absolute inset-x-0 top-0 h-[70%]"
         style={{ background: "radial-gradient(ellipse 60% 55% at 50% 45%, rgb(255 255 255 / 0.18), transparent 70%)" }}
       />
-      <p className="relative z-[2] font-display text-lg font-bold text-sol">Probador</p>
+      <p className="rotulo relative z-[2] text-white/60">Probador</p>
 
       <div className="relative z-[2] grid place-items-center pb-4 pt-8">
         <motion.div
@@ -433,7 +431,7 @@ function Probador({ nombre, avatarId, puestos, titulo, itemProbado, alQuitarPrue
       </div>
 
       <div className="relative z-[2] text-center">
-        <p className="ancho-85 break-words font-display text-[1.6rem] font-extrabold leading-tight">{nombre}</p>
+        <p className="ancho-85 break-words font-display text-[1.35rem] font-semibold leading-tight">{nombre}</p>
         <div className="mt-3 flex min-h-9 justify-center">
           {titulo?.texto ? (
             <InsigniaTitulo id={titulo.id} texto={titulo.texto} tamano="md" />
@@ -443,22 +441,22 @@ function Probador({ nombre, avatarId, puestos, titulo, itemProbado, alQuitarPrue
         </div>
       </div>
 
-      <div className="relative z-[2] mt-6 rounded-[1.4rem] bg-noche-hondo/70 p-4" aria-live="polite">
+      <div className="relative z-[2] mt-6 border-t border-white/10 pt-4" aria-live="polite">
         {itemProbado ? (
           <>
-            <p className="text-[0.95rem] text-white/75">Te estás probando</p>
-            <p className="font-display text-lg font-bold">{itemProbado.texto ?? itemProbado.nombre}</p>
+            <p className="text-[0.88rem] text-white/60">Te estás probando</p>
+            <p className="font-display font-semibold">{itemProbado.texto ?? itemProbado.nombre}</p>
             <button
               type="button"
               onClick={alQuitarPrueba}
-              className="mt-2 inline-flex items-center gap-1.5 font-bold text-sol underline-offset-4 hover:underline"
+              className="mt-2 inline-flex items-center gap-1.5 text-[0.9rem] font-medium text-sol underline-offset-4 hover:underline"
             >
               <Icono nombre="x" tamano={16} />
               Quitar prueba
             </button>
           </>
         ) : (
-          <p className="text-[0.95rem] text-white/75">Así te ven hoy en tu perfil. Toca un artículo para probártelo.</p>
+          <p className="text-[0.9rem] text-white/65">Así te ven hoy en tu perfil. Toca un artículo para probártelo.</p>
         )}
       </div>
     </aside>
@@ -485,9 +483,9 @@ function TarjetaVitrina({ item, avatarId, puesto, probando, bloqueo, alProbar, a
   return (
     <li
       className={unir(
-        "relative flex flex-col overflow-hidden rounded-[1.8rem] p-4 shadow-suave transition-shadow",
+        "relative flex flex-col overflow-hidden rounded-2xl p-4 shadow-plana transition-shadow",
         v.tarjeta,
-        probando && "ring-4 ring-sol ring-offset-2 ring-offset-papel"
+        probando && "ring-2 ring-sol ring-offset-2 ring-offset-papel"
       )}
     >
       {rareza === "legendario" && (
@@ -505,7 +503,7 @@ function TarjetaVitrina({ item, avatarId, puesto, probando, bloqueo, alProbar, a
         onClick={alProbar}
         aria-pressed={probando}
         aria-label={`${probando ? "Dejar de probar" : "Probar"} ${item.texto ?? item.nombre}`}
-        className="relative grid h-44 place-items-center rounded-[1.3rem] outline-offset-4"
+        className="relative grid h-40 place-items-center rounded-xl outline-offset-4"
       >
         <span aria-hidden className={unir("absolute bottom-5 h-5 w-32 rounded-[50%]", v.peana)} />
         <span className="relative">
@@ -522,8 +520,8 @@ function TarjetaVitrina({ item, avatarId, puesto, probando, bloqueo, alProbar, a
         </span>
         <span
           className={unir(
-            "absolute right-1 top-1 inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-[0.78rem] font-bold",
-            probando ? "bg-sol text-tinta" : "bg-tinta/80 text-white"
+            "absolute right-1 top-1 inline-flex items-center gap-1 rounded-md px-2 py-1 text-[0.75rem] font-medium",
+            probando ? "bg-sol text-tinta" : "bg-tarjeta/90 text-tinta shadow-plana"
           )}
         >
           <Icono nombre={probando ? "check" : "ojo"} tamano={13} />
@@ -532,30 +530,30 @@ function TarjetaVitrina({ item, avatarId, puesto, probando, bloqueo, alProbar, a
       </button>
 
       <div className="relative mt-3 flex flex-wrap items-center gap-2">
-        <span className={unir("rounded-full px-2.5 py-0.5 text-[0.78rem] font-bold", v.chip)}>
+        <span className={unir("rounded-md px-2 py-0.5 text-[0.75rem] font-medium", v.chip)}>
           {ETIQUETAS_RAREZA[rareza]}
         </span>
         {puesto && (
-          <span className="inline-flex items-center gap-1 rounded-full bg-menta px-2.5 py-0.5 text-[0.78rem] font-bold text-tinta">
+          <span className="inline-flex items-center gap-1 rounded-md bg-menta-claro px-2 py-0.5 text-[0.75rem] font-medium text-menta-hondo">
             <Icono nombre="check" tamano={12} />
             Puesto
           </span>
         )}
       </div>
-      <p className="relative mt-2 font-display text-lg font-extrabold leading-tight">{item.texto ?? item.nombre}</p>
-      <p className={unir("relative mt-1 text-[0.92rem]", v.texto ?? "text-tinta-suave")}>{item.descripcion}</p>
+      <p className="relative mt-2 font-display text-[1.05rem] font-semibold leading-tight">{item.texto ?? item.nombre}</p>
+      <p className={unir("relative mt-1 text-[0.88rem]", v.texto ?? "text-tinta-suave")}>{item.descripcion}</p>
       <div className="relative mt-auto pt-4">
         {bloqueo ? (
           bloqueo.href ? (
             <Link
               href={bloqueo.href}
-              className="inline-flex items-center gap-1.5 rounded-full bg-tinta/10 px-3 py-1.5 font-bold underline-offset-4 hover:underline"
+              className="inline-flex items-center gap-1.5 rounded-lg bg-tinta/[0.06] px-3 py-1.5 text-[0.88rem] font-medium underline-offset-4 hover:underline"
             >
               <Icono nombre="candado" tamano={15} />
               {bloqueo.texto}
             </Link>
           ) : (
-            <span className="inline-flex items-center gap-1.5 rounded-full bg-tinta/10 px-3 py-1.5 font-bold">
+            <span className="inline-flex items-center gap-1.5 rounded-lg bg-tinta/[0.06] px-3 py-1.5 text-[0.88rem] font-medium">
               <Icono nombre="candado" tamano={15} />
               {bloqueo.texto}
             </span>
@@ -605,8 +603,8 @@ function BotonArticulo({ item, inventario, avatarId, pendiente, alComprar, alEqu
 
   if (tiene) {
     return (
-      <span className="inline-flex items-center gap-1.5 rounded-full bg-menta-claro px-3 py-1.5 font-bold text-tinta">
-        <Icono nombre="check" tamano={16} />
+      <span className="inline-flex items-center gap-1.5 rounded-lg bg-menta-claro px-3 py-1.5 text-[0.88rem] font-medium text-menta-hondo">
+        <Icono nombre="check" tamano={15} />
         Activado
       </span>
     );
@@ -701,7 +699,7 @@ function ModalCompra({ compra, inventario, avatarId, nombre, alConfirmar, alPone
     vista = (
       <div className="flex flex-col items-center gap-3 text-center">
         <AvatarVestido personaje={avatarId} marco={marcoActual} fondo={fondoActual} tamano={84} />
-        <p className="ancho-85 font-display text-xl font-extrabold leading-tight">{nombre}</p>
+        <p className="ancho-85 font-display text-xl font-semibold leading-tight">{nombre}</p>
         <InsigniaTitulo id={item.id} texto={item.texto} tamano="lg" />
       </div>
     );
@@ -743,18 +741,18 @@ function ModalCompra({ compra, inventario, avatarId, nombre, alConfirmar, alPone
         animate={{ y: 0, scale: 1, opacity: 1 }}
         exit={reducir ? { opacity: 0 } : { y: 32, scale: 0.97, opacity: 0 }}
         transition={{ type: "spring", stiffness: 320, damping: 28 }}
-        className="relative max-h-[92dvh] w-full max-w-md overflow-y-auto rounded-[2.2rem] bg-papel p-5 shadow-alta sm:p-7"
+        className="relative max-h-[92dvh] w-full max-w-md overflow-y-auto rounded-3xl bg-tarjeta p-5 shadow-alta sm:p-6"
       >
         <div
           className={unir(
-            "relative grid min-h-52 place-items-center overflow-hidden rounded-[1.6rem] p-6",
-            item.skinId ? (TONO_SKIN[item.id] ?? "bg-tarjeta") : VITRINA[rareza].tarjeta
+            "relative grid min-h-52 place-items-center overflow-hidden rounded-2xl p-6",
+            item.skinId ? (TONO_SKIN[item.id] ?? "bg-papel") : VITRINA[rareza].tarjeta
           )}
         >
           {vista}
           <span
             className={unir(
-              "absolute left-3 top-3 rounded-full px-2.5 py-0.5 text-[0.78rem] font-bold",
+              "absolute left-3 top-3 rounded-md px-2 py-0.5 text-[0.75rem] font-medium",
               VITRINA[rareza].chip
             )}
           >
@@ -762,10 +760,10 @@ function ModalCompra({ compra, inventario, avatarId, nombre, alConfirmar, alPone
           </span>
         </div>
 
-        <h2 id="titulo-compra" className="ancho-85 mt-5 text-[1.9rem] font-extrabold leading-none">
+        <h2 id="titulo-compra" className="ancho-85 mt-5 text-[1.5rem] font-semibold leading-tight">
           {listo ? "¡Ya es tuyo!" : item.texto ?? item.nombre}
         </h2>
-        <p id="detalle-compra" className="mt-2 text-tinta-suave">
+        <p id="detalle-compra" className="mt-1.5 text-[0.95rem] text-tinta-suave">
           {listo
             ? item.slot
               ? `${item.texto ?? item.nombre} quedó en tu colección. ¿Te lo pones de una vez?`
@@ -776,19 +774,19 @@ function ModalCompra({ compra, inventario, avatarId, nombre, alConfirmar, alPone
         </p>
 
         {!listo && (
-          <dl className="mt-5 grid grid-cols-2 gap-3">
-            <div className="rounded-2xl bg-tarjeta p-3 shadow-plana">
-              <dt className="text-[0.9rem] font-bold text-tinta-suave">Cuesta</dt>
-              <dd className="numeros mt-1 flex items-center gap-1.5 font-display text-2xl font-extrabold">
+          <dl className="mt-5 grid grid-cols-2 divide-x divide-linea rounded-xl bg-papel">
+            <div className="p-3.5">
+              <dt className="text-[0.82rem] font-medium text-tinta-suave">Cuesta</dt>
+              <dd className="numeros mt-1 flex items-center gap-1.5 font-display text-xl font-semibold">
                 <Icono nombre="diamante" tamano={20} />
                 {item.precio}
               </dd>
             </div>
-            <div className="rounded-2xl bg-tarjeta p-3 shadow-plana">
-              <dt className="text-[0.9rem] font-bold text-tinta-suave">Te quedan</dt>
+            <div className="p-3.5">
+              <dt className="text-[0.82rem] font-medium text-tinta-suave">Te quedan</dt>
               <dd
                 className={unir(
-                  "numeros mt-1 flex items-center gap-1.5 font-display text-2xl font-extrabold",
+                  "numeros mt-1 flex items-center gap-1.5 font-display text-xl font-semibold",
                   quedan < 0 && "text-error"
                 )}
               >
@@ -800,7 +798,7 @@ function ModalCompra({ compra, inventario, avatarId, nombre, alConfirmar, alPone
         )}
 
         {error && (
-          <p role="alert" className="mt-4 rounded-2xl bg-error-claro px-4 py-3 font-bold text-error-hondo">
+          <p role="alert" className="mt-4 rounded-xl bg-error-claro px-4 py-3 font-medium text-error-hondo">
             {error}
           </p>
         )}

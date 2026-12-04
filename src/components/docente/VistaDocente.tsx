@@ -54,7 +54,7 @@ export function VistaDocente() {
           <p className="font-display text-xl font-bold text-tinta-suave">
             {esAdmin ? "Administración del Colegio Claret" : "Panel docente"}
           </p>
-          <h1 className="ancho-80 mt-1 max-w-[16ch] text-[clamp(2.7rem,6.6vw,5.3rem)] font-extrabold leading-[0.9]">
+          <h1 className="ancho-80 mt-1 max-w-[16ch] text-[clamp(2.16rem,3.96vw,3.29rem)] font-semibold leading-[1.02]">
             Hola, {nombre}. Así van tus salones.
           </h1>
         </div>
@@ -62,7 +62,7 @@ export function VistaDocente() {
           initial={reducir ? false : { rotate: 10, y: 20, opacity: 0 }}
           animate={{ rotate: 4, y: 0, opacity: 1 }}
           transition={{ type: "spring", stiffness: 150, damping: 16 }}
-          className="hidden w-fit rounded-[2.2rem] bg-sol p-5 shadow-alta md:block"
+          className="hidden w-fit rounded-3xl bg-sol-claro p-5 ring-1 ring-inset ring-sol/40 md:block"
         >
           <Aguila personaje={avatarId} tamano={120} animo="feliz" decorativa />
         </motion.div>
@@ -72,7 +72,7 @@ export function VistaDocente() {
         role="tablist"
         aria-label="Secciones del panel"
         onKeyDown={moverConTeclado}
-        className="mt-10 flex flex-wrap gap-2 rounded-[1.6rem] bg-tarjeta p-2 shadow-plana sm:w-fit"
+        className="mt-10 flex flex-wrap gap-0.5 rounded-lg bg-tinta/[0.05] p-0.5 sm:w-fit"
       >
         {PESTANAS.map((p, i) => {
           const activa = p.id === pestana;
@@ -90,19 +90,19 @@ export function VistaDocente() {
               tabIndex={activa ? 0 : -1}
               onClick={() => setPestana(p.id)}
               className={unir(
-                "relative flex items-center gap-2 rounded-[1.1rem] px-4 py-3 font-display text-[1.05rem] font-bold",
-                activa ? "" : "text-tinta-suave hover:text-tinta"
+                "relative flex items-center gap-2 rounded-md px-3.5 py-2 font-display text-[0.92rem] font-medium transition-colors",
+                activa ? "text-tinta" : "text-tinta-suave hover:text-tinta"
               )}
             >
               {activa && (
                 <motion.span
                   layoutId="pestana-docente"
                   transition={reducir ? { duration: 0 } : { type: "spring", stiffness: 420, damping: 34 }}
-                  className={unir("absolute inset-0 rounded-[1.1rem] shadow-plana", p.tinta)}
+                  className="absolute inset-0 rounded-md bg-tarjeta shadow-plana"
                 />
               )}
-              <span className={unir("relative flex items-center gap-2", activa && p.tinta.split(" ").slice(1).join(" "))}>
-                <Icono nombre={p.icono} tamano={20} />
+              <span className="relative flex items-center gap-2">
+                <Icono nombre={p.icono} tamano={17} />
                 {p.nombre}
               </span>
             </button>

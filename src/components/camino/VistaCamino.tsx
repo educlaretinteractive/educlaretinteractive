@@ -94,27 +94,27 @@ export function VistaCamino() {
         </div>
 
         <header className="relative lg:col-start-2 lg:row-start-1" style={estiloEtapa(etapaSiguiente)}>
-          <p className="font-display text-xl font-bold text-tinta-suave">
+          <p className="font-display text-[1.05rem] font-medium text-tinta-suave">
             {saludoPorHora(ahora.getHours())}, {nombre}.
           </p>
-          <h1 className="ancho-80 mt-1 max-w-[13ch] text-[clamp(2.9rem,7.4vw,5.6rem)] font-extrabold leading-[0.9]">
+          <h1 className="ancho-80 mt-1 max-w-[13ch] text-[clamp(2.32rem,4.44vw,3.4rem)] font-semibold leading-[1.02]">
             {titular}
           </h1>
           {ajustes.mensajes && (
-            <p className="mt-4 max-w-[34rem] text-[1.1rem] text-tinta-suave">
+            <p className="mt-3 max-w-[34rem] text-[1.02rem] text-tinta-suave">
               {mensajeMotivacional(perfil.xp_total + ahora.getDate())}
             </p>
           )}
 
           {siguiente && (
             <div className="relative mt-8 flex flex-col sm:flex-row sm:items-end">
-              <div className="grano relative z-[1] flex-1 rounded-[1.9rem] bg-(--e) p-6 text-(--e-texto) shadow-alta sm:p-8">
-                <p className="numeros relative z-[2] text-[0.92rem] font-bold opacity-80">
+              <div className="relative z-[1] flex-1 rounded-3xl bg-(--e) p-6 text-(--e-texto) shadow-suave sm:p-8">
+                <p className="numeros rotulo relative z-[2] opacity-75">
                   {enCurso
                     ? `Pregunta ${enCurso.indice + 1} de 16, con ${enCurso.vidas} vidas`
                     : `Sección ${siguiente.numero} de la etapa ${siguiente.etapaNumero}`}
                 </p>
-                <h2 className="ancho-85 relative z-[2] mt-1 text-[clamp(1.75rem,3.6vw,2.5rem)] font-extrabold">
+                <h2 className="ancho-85 relative z-[2] mt-1 text-[clamp(1.4rem,2.16vw,2rem)] font-semibold">
                   {siguiente.titulo}
                 </h2>
                 <p className="relative z-[2] mt-1 opacity-85">{siguiente.tema}</p>
@@ -140,16 +140,16 @@ export function VistaCamino() {
           )}
 
           <ul className="mt-6 flex flex-wrap gap-2 lg:hidden" aria-label="Hoy">
-            <li className="numeros inline-flex items-center gap-1.5 rounded-full bg-sol px-3 py-1.5 font-bold">
-              <Icono nombre="diana" tamano={17} />
+            <li className="numeros inline-flex items-center gap-1.5 rounded-full bg-tarjeta px-3 py-1.5 text-[0.9rem] font-semibold shadow-plana">
+              <Icono nombre="diana" tamano={16} className="text-sol-hondo" />
               {resumen.xpHoy}/{resumen.metaDiariaXp} XP hoy
             </li>
-            <li className="numeros inline-flex items-center gap-1.5 rounded-full bg-coral px-3 py-1.5 font-bold">
-              <Icono nombre="fuego" tamano={17} />
+            <li className="numeros inline-flex items-center gap-1.5 rounded-full bg-tarjeta px-3 py-1.5 text-[0.9rem] font-semibold shadow-plana">
+              <Icono nombre="fuego" tamano={16} className="text-coral-hondo" />
               {racha} {racha === 1 ? "día" : "días"}
             </li>
-            <li className="numeros inline-flex items-center gap-1.5 rounded-full bg-tarjeta px-3 py-1.5 font-bold shadow-plana">
-              <Icono nombre="diamante" tamano={17} />
+            <li className="numeros inline-flex items-center gap-1.5 rounded-full bg-tarjeta px-3 py-1.5 text-[0.9rem] font-semibold shadow-plana">
+              <Icono nombre="diamante" tamano={16} className="text-turquesa-hondo" />
               {perfil.diamanticos}
             </li>
           </ul>
@@ -179,9 +179,9 @@ export function VistaCamino() {
               alVerse={alVerse}
             />
           ))}
-          <div className="mt-16 flex items-end gap-4 rounded-[2rem] bg-tarjeta p-6 shadow-suave">
+          <div className="mt-16 flex items-end gap-4 border-t border-tinta/10 pt-8">
             <Aguila personaje={avatarId} tamano={92} animo="celebra" decorativa />
-            <p className="pb-2 font-display text-xl font-bold">
+            <p className="pb-2 font-display text-lg font-medium text-tinta-suave">
               Aquí termina el camino: ocho etapas, 400 secciones, del primer saludo a los matices del inglés.
             </p>
           </div>

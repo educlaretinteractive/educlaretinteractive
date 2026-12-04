@@ -63,7 +63,7 @@ export function VistaConfirmar() {
         decorativa
       />
       <div>
-        <h1 className="ancho-85 text-[clamp(2.4rem,5.8vw,3.8rem)] font-extrabold">
+        <h1 className="ancho-85 text-[clamp(1.92rem,3.48vw,2.36rem)] font-semibold">
           {estado === "listo" ? "¡Listo!" : estado === "error" ? "No pudimos confirmar el correo." : "Confirmando…"}
         </h1>
         <p role={estado === "error" ? "alert" : "status"} className="mt-3 max-w-md text-lg text-tinta-suave">
@@ -71,7 +71,7 @@ export function VistaConfirmar() {
         </p>
         <div className="mt-6 flex flex-wrap gap-3">
           {estado === "listo" && (
-            <Boton tono="tinta" tamano="lg" iconoFinal="flecha-der" onClick={() => router.replace(destino)}>
+            <Boton tono="tinta" tamano="lg" onClick={() => router.replace(destino)}>
               Continuar
             </Boton>
           )}

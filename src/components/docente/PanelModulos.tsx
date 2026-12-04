@@ -125,7 +125,7 @@ export function PanelModulos() {
     <div className="grid grid-cols-1 gap-10 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,0.85fr)] lg:items-start">
       <section aria-labelledby="titulo-modulos">
         <div className="flex flex-wrap items-end justify-between gap-3">
-          <h2 id="titulo-modulos" className="ancho-85 text-[clamp(1.9rem,3.6vw,2.8rem)] font-extrabold">
+          <h2 id="titulo-modulos" className="ancho-85 text-[clamp(1.52rem,2.16vw,2.24rem)] font-semibold">
             Tus módulos
           </h2>
           <p className="numeros font-display text-xl font-bold text-tinta-suave">
@@ -147,7 +147,7 @@ export function PanelModulos() {
             No se pudieron cargar los módulos. Revisa tu conexión y recarga la página.
           </p>
         ) : modulos.length === 0 ? (
-          <p className="mt-6 rounded-[1.6rem] bg-tarjeta px-6 py-8 text-[1.05rem] shadow-plana">
+          <p className="mt-6 rounded-2xl border border-dashed border-tinta/15 px-6 py-8 text-tinta-suave">
             Aún no hay módulos. Crea el primero con el formulario morado.
           </p>
         ) : (
@@ -156,18 +156,18 @@ export function PanelModulos() {
               const tarea = m.tipo === "tarea_semanal";
               const confirmando = borrando === m.id;
               return (
-                <li key={m.id} className="flex flex-col gap-4 rounded-[1.6rem] bg-tarjeta p-5 shadow-plana sm:flex-row sm:items-center">
+                <li key={m.id} className="flex flex-col gap-4 rounded-2xl bg-tarjeta p-5 shadow-plana sm:flex-row sm:items-center">
                   <span
                     className={unir(
                       "grid size-14 shrink-0 place-items-center rounded-2xl",
-                      tarea ? "rotate-[-4deg] bg-uva text-white" : "bg-menta"
+                      tarea ? "bg-uva text-white" : "bg-menta"
                     )}
                     aria-hidden
                   >
                     <Icono nombre={tarea ? "calendario" : "hoja"} tamano={26} />
                   </span>
                   <div className="min-w-0 flex-1">
-                    <p className="font-display text-[1.25rem] font-extrabold leading-tight">{m.titulo}</p>
+                    <p className="font-display text-[1.25rem] font-semibold leading-tight">{m.titulo}</p>
                     <p className="text-tinta-suave">{m.tema_gramatical}</p>
                     <p className="mt-2 flex flex-wrap gap-2 text-[0.85rem] font-bold">
                       <span className={unir("rounded-full px-3 py-1", tarea ? "bg-uva-claro" : "bg-menta-claro")}>
@@ -218,8 +218,8 @@ export function PanelModulos() {
       </section>
 
       <div className="grid gap-8">
-        <section aria-labelledby="titulo-nuevo-modulo" className="grano relative rounded-[2.2rem] bg-uva p-6 text-white shadow-alta sm:p-8">
-          <h2 id="titulo-nuevo-modulo" className="ancho-85 relative z-[2] text-[1.9rem] font-extrabold leading-none">
+        <section aria-labelledby="titulo-nuevo-modulo" className="relative rounded-3xl bg-uva p-6 text-white sm:p-8">
+          <h2 id="titulo-nuevo-modulo" className="ancho-85 relative z-[2] text-[1.9rem] font-semibold leading-none">
             Nuevo módulo
           </h2>
           <form onSubmit={guardarModulo} className="relative z-[2] mt-5 grid gap-4" noValidate>
@@ -315,8 +315,8 @@ export function PanelModulos() {
           </form>
         </section>
 
-        <section aria-labelledby="titulo-nuevo-ejercicio" className="rounded-[2.2rem] bg-menta p-6 shadow-alta sm:p-8">
-          <h2 id="titulo-nuevo-ejercicio" className="ancho-85 text-[1.9rem] font-extrabold leading-none">
+        <section aria-labelledby="titulo-nuevo-ejercicio" className="rounded-3xl bg-menta-claro p-6 ring-1 ring-inset ring-menta/40 sm:p-8">
+          <h2 id="titulo-nuevo-ejercicio" className="ancho-85 text-[1.9rem] font-semibold leading-none">
             Nuevo ejercicio
           </h2>
           {modulos.length === 0 ? (

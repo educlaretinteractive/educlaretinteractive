@@ -33,9 +33,9 @@ export function EjercicioVivo() {
     <div className="relative mx-auto w-full max-w-[33rem] pb-16 pl-6 pt-10 lg:mr-0">
       <div
         aria-hidden
-        className="grano absolute -right-3 bottom-24 left-0 top-0 -rotate-[5deg] rounded-[2.6rem] bg-sol shadow-alta"
+        className="grano absolute -right-3 bottom-24 left-0 top-0 -rotate-[5deg] rounded-3xl bg-sol shadow-alta"
       >
-        <span className="numeros ancho-60 absolute -top-4 right-7 font-display text-[10rem] font-extrabold leading-none text-sol-hondo mix-blend-multiply">
+        <span className="numeros ancho-60 absolute -top-4 right-7 font-display text-[10rem] font-semibold leading-none text-sol-hondo mix-blend-multiply">
           1
         </span>
       </div>
@@ -44,7 +44,7 @@ export function EjercicioVivo() {
         initial={reducir ? false : { y: 24, rotate: 4, opacity: 0 }}
         animate={{ y: 0, rotate: 1.5, opacity: 1 }}
         transition={{ type: "spring", stiffness: 160, damping: 20, delay: 0.25 }}
-        className="relative rounded-[2rem] bg-tarjeta p-6 shadow-alta sm:p-8"
+        className="relative rounded-3xl bg-tarjeta p-6 shadow-alta sm:p-8"
       >
         <div className="flex items-center gap-3">
           <ol className="flex flex-1 gap-1" aria-label="Pregunta 1 de 16">
@@ -64,13 +64,13 @@ export function EjercicioVivo() {
               />
             ))}
           </ol>
-          <span className="numeros flex items-center gap-1 font-display font-extrabold text-error" aria-label="5 vidas">
+          <span className="numeros flex items-center gap-1 font-display font-semibold text-error" aria-label="5 vidas">
             <Icono nombre="corazon" tamano={20} relleno grosor={1.8} />5
           </span>
         </div>
 
         <p className="mt-6 font-display font-bold text-tinta-suave">Elige la respuesta</p>
-        <h2 className="ancho-90 mt-1 text-[1.75rem] font-extrabold leading-[1.05]">{ENUNCIADO}</h2>
+        <h2 className="ancho-90 mt-1 text-[1.75rem] font-semibold leading-[1.05]">{ENUNCIADO}</h2>
 
         <div role="radiogroup" aria-label="Opciones" className="mt-5 grid gap-2.5">
           {OPCIONES.map((opcion, i) => {
@@ -145,7 +145,7 @@ export function EjercicioVivo() {
                 animate={{ opacity: 1, y: 0 }}
                 className={unir("rounded-2xl px-4 py-3", resultado ? "bg-menta-claro" : "bg-error-claro")}
               >
-                <p className="font-display text-lg font-extrabold">
+                <p className="font-display text-lg font-semibold">
                   {resultado ? "¡Así se dice!" : "Casi. Por la mañana se dice good morning."}
                 </p>
                 <p className="mt-0.5 text-[0.98rem] text-tinta-suave">
@@ -153,7 +153,7 @@ export function EjercicioVivo() {
                 </p>
                 <div className="mt-3 flex flex-wrap items-center gap-3">
                   {resultado ? (
-                    <EnlaceBoton href="/login?modo=registro" tono="tinta" tamano="sm" iconoFinal="flecha-der">
+                    <EnlaceBoton href="/login?modo=registro" tono="tinta" tamano="sm">
                       Sigue con la sección
                     </EnlaceBoton>
                   ) : (

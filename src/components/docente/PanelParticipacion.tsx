@@ -109,9 +109,9 @@ export function PanelParticipacion() {
   return (
     <div className="grid gap-8">
       <div className="grid grid-cols-1 gap-4 md:grid-cols-[minmax(0,1.1fr)_minmax(0,0.9fr)] md:items-stretch">
-        <div className="grano relative rounded-[2.2rem] bg-sol p-6 shadow-alta sm:p-8">
+        <div className="relative rounded-3xl bg-sol p-6 sm:p-8">
           <p className="relative z-[2] font-display text-lg font-bold">Acierto promedio de tus estudiantes</p>
-          <p className="numeros relative z-[2] font-display text-[clamp(4rem,9vw,6.5rem)] font-extrabold leading-[0.9]">
+          <p className="numeros relative z-[2] font-display text-[clamp(4rem,9vw,6.5rem)] font-semibold leading-[0.9]">
             {totales.acierto}
             <span className="text-[0.5em]">%</span>
           </p>
@@ -120,20 +120,20 @@ export function PanelParticipacion() {
           </p>
         </div>
         <dl className="grid grid-cols-2 gap-4">
-          <div className="rounded-[1.8rem] bg-tarjeta p-5 shadow-suave md:-rotate-1">
+          <div className="rounded-2xl bg-tarjeta p-5 shadow-plana">
             <dt className="font-bold text-tinta-suave">Estudiantes</dt>
-            <dd className="numeros font-display text-[2.8rem] font-extrabold leading-none">{totales.estudiantes}</dd>
+            <dd className="numeros font-display text-[2.8rem] font-semibold leading-none">{totales.estudiantes}</dd>
           </div>
-          <div className="rounded-[1.8rem] bg-error-claro p-5 md:translate-y-3 md:rotate-1">
+          <div className="rounded-2xl bg-error-claro p-5">
             <dt className="font-bold text-error-hondo">Bajo 60 %</dt>
-            <dd className="numeros font-display text-[2.8rem] font-extrabold leading-none">{totales.apoyo}</dd>
+            <dd className="numeros font-display text-[2.8rem] font-semibold leading-none">{totales.apoyo}</dd>
           </div>
         </dl>
       </div>
 
-      <section aria-labelledby="titulo-participacion" className="rounded-[2.4rem] bg-tarjeta p-5 shadow-suave sm:p-8">
+      <section aria-labelledby="titulo-participacion" className="rounded-3xl bg-tarjeta p-5 shadow-plana sm:p-7">
         <div className="flex flex-wrap items-center justify-between gap-4">
-          <h2 id="titulo-participacion" className="ancho-85 text-[clamp(1.8rem,3.4vw,2.5rem)] font-extrabold">
+          <h2 id="titulo-participacion" className="ancho-85 text-[clamp(1.44rem,2.04vw,2rem)] font-semibold">
             Participación por estudiante
           </h2>
           <Boton
@@ -225,7 +225,7 @@ export function PanelParticipacion() {
                   return (
                     <tr key={f.codigo} className="bg-papel">
                       <td className="rounded-l-2xl px-3 py-3">
-                        <span className="numeros font-display font-extrabold">{f.codigo}</span>
+                        <span className="numeros font-display font-semibold">{f.codigo}</span>
                       </td>
                       <td className="numeros px-3 py-3 text-right font-bold">{Number(f.xp).toLocaleString("es-CO")}</td>
                       <td className="numeros px-3 py-3 text-right font-bold">{f.nivel_actual}</td>

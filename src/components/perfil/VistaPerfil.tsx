@@ -131,10 +131,10 @@ export function VistaPerfil() {
     <div className="mx-auto max-w-[88rem] px-4 pb-24 pt-8 sm:px-8 lg:pt-12">
       <header className="relative grid grid-cols-1 gap-8 md:grid-cols-[auto_minmax(0,1fr)] md:items-end md:gap-12">
         <motion.div
-          initial={reducir ? false : { rotate: -9, y: 28, opacity: 0 }}
-          animate={{ rotate: -3, y: 0, opacity: 1 }}
+          initial={reducir ? false : { y: 16, opacity: 0 }}
+          animate={{ y: 0, opacity: 1 }}
           transition={{ type: "spring", stiffness: 150, damping: 17 }}
-          className="grano relative w-fit rounded-[2.6rem] bg-turquesa p-7 shadow-alta sm:p-9"
+          className="relative w-fit rounded-3xl bg-turquesa-claro p-6 ring-1 ring-inset ring-turquesa/25 sm:p-7"
         >
           <motion.div
             key={`${avatarId}|${inventario.equipados.marco ?? ""}|${inventario.equipados.fondo ?? ""}`}
@@ -152,21 +152,18 @@ export function VistaPerfil() {
             />
           </motion.div>
           {!staff && (
-            <p className="numeros absolute -bottom-5 -right-6 z-[3] grid size-[5.4rem] rotate-[8deg] place-items-center rounded-full bg-sol text-center font-display font-extrabold leading-none shadow-suave">
-              <span>
-                <span className="block text-[0.8rem] font-bold">Nivel</span>
-                <span className="block text-[2.1rem]">{perfil.nivel}</span>
-              </span>
+            <p className="numeros absolute -bottom-3 left-1/2 z-[3] -translate-x-1/2 whitespace-nowrap rounded-full bg-tarjeta px-3 py-1 font-display text-[0.88rem] font-semibold shadow-suave">
+              Nivel {perfil.nivel}
             </p>
           )}
         </motion.div>
 
         <div className="min-w-0">
           {titulo?.texto && <InsigniaTitulo id={titulo.id} texto={titulo.texto} tamano="lg" className="mb-4" />}
-          <h1 className="ancho-80 break-words text-[clamp(2.5rem,6.2vw,4.9rem)] font-extrabold leading-[0.92]">
+          <h1 className="ancho-80 break-words text-[clamp(2rem,3.72vw,3.04rem)] font-semibold leading-[1.02]">
             {perfil.nombre_completo}
           </h1>
-          <p className="mt-3 text-[1.1rem] text-tinta-suave">
+          <p className="mt-2 text-[1.02rem] text-tinta-suave">
             {staff
               ? `${ETIQUETA_ROL[perfil.rol]} del Colegio Claret`
               : salon
@@ -177,16 +174,16 @@ export function VistaPerfil() {
       </header>
 
       {!staff && (
-        <dl className="relative mt-10 grid grid-cols-2 overflow-hidden rounded-[2rem] bg-tinta text-white shadow-alta sm:grid-cols-4 md:ml-[14rem]">
-          <Dato etiqueta="XP total" valor={perfil.xp_total} icono="rayo" tinta="text-sol" />
-          <Dato etiqueta="Días de racha" valor={rachaVigente(perfil, ahoraMs())} icono="fuego" tinta="text-coral" />
+        <dl className="relative mt-10 grid grid-cols-2 overflow-hidden rounded-2xl bg-tarjeta shadow-plana sm:grid-cols-4">
+          <Dato etiqueta="XP total" valor={perfil.xp_total} icono="rayo" tinta="text-sol-hondo" />
+          <Dato etiqueta="Días de racha" valor={rachaVigente(perfil, ahoraMs())} icono="fuego" tinta="text-coral-hondo" />
           <Dato etiqueta="Diamanticos" valor={inventario.diamanticos} icono="diamante" tinta="text-rosa" />
-          <Dato etiqueta="Congelantes" valor={inventario.congelantes} icono="nieve" tinta="text-turquesa" />
+          <Dato etiqueta="Congelantes" valor={inventario.congelantes} icono="nieve" tinta="text-turquesa-hondo" />
         </dl>
       )}
 
       {aviso && (
-        <p role="status" className="mt-6 max-w-2xl rounded-2xl bg-menta-claro px-5 py-3 font-bold">
+        <p role="status" className="mt-6 max-w-2xl rounded-xl bg-menta-claro px-4 py-3 font-medium">
           {aviso}
         </p>
       )}
@@ -234,12 +231,12 @@ function Dato({
   tinta: string;
 }) {
   return (
-    <div className="border-white/10 px-6 py-5 odd:border-r sm:border-r sm:last:border-r-0">
-      <dt className="flex items-center gap-1.5 text-[0.92rem] font-bold text-white/70">
-        <Icono nombre={icono} tamano={17} className={tinta} />
+    <div className="border-linea px-5 py-4 odd:border-r max-sm:[&:nth-child(-n+2)]:border-b sm:border-r sm:last:border-r-0">
+      <dt className="flex items-center gap-1.5 text-[0.85rem] font-medium text-tinta-suave">
+        <Icono nombre={icono} tamano={16} className={tinta} />
         {etiqueta}
       </dt>
-      <dd className="mt-1 font-display text-[clamp(2rem,3.4vw,2.7rem)] font-extrabold leading-none">
+      <dd className="mt-1.5 font-display text-[clamp(1.6rem,2.6vw,2.1rem)] font-semibold leading-none tracking-[-0.035em]">
         <Cifra valor={valor} />
       </dd>
     </div>
@@ -261,7 +258,7 @@ function SelectorAguila({
 }) {
   return (
     <section aria-labelledby="titulo-aguila">
-      <h2 id="titulo-aguila" className="ancho-85 text-[clamp(1.9rem,3.6vw,2.8rem)] font-extrabold">
+      <h2 id="titulo-aguila" className="ancho-85 text-[clamp(1.52rem,2.16vw,2.24rem)] font-semibold">
         Tu águila
       </h2>
       <p className="mt-1 max-w-xl text-tinta-suave">
@@ -284,13 +281,13 @@ function SelectorAguila({
               <label
                 key={p.id}
                 className={unir(
-                  "relative flex flex-col items-center rounded-[1.6rem] px-3 pb-4 pt-3 text-center transition-[transform,background-color] duration-200",
+                  "relative flex flex-col items-center rounded-2xl px-3 pb-4 pt-3 text-center transition-[box-shadow,background-color] duration-200",
                   ENFOQUE_OPCION,
                   puesta
-                    ? "-rotate-1 bg-cobalto text-white shadow-suave"
+                    ? "bg-cobalto-claro ring-2 ring-inset ring-cobalto"
                     : libre
-                      ? "cursor-pointer bg-tarjeta shadow-plana hover:-translate-y-0.5"
-                      : "cursor-not-allowed bg-papel-hondo/70"
+                      ? "cursor-pointer bg-tarjeta shadow-plana hover:shadow-suave"
+                      : "cursor-not-allowed bg-papel-hondo/50"
                 )}
               >
                 <input
@@ -309,17 +306,17 @@ function SelectorAguila({
                   decorativa
                   className={libre ? undefined : "opacity-35 grayscale"}
                 />
-                <span className="mt-1 font-display font-bold leading-tight">{p.nombre.replace(/^Águila /, "")}</span>
+                <span className="mt-1 font-display font-semibold leading-tight">{p.nombre.replace(/^Águila /, "")}</span>
                 <span
                   className={unir(
-                    "numeros mt-0.5 text-[0.84rem] font-bold",
-                    puesta ? "text-white/80" : "text-tinta-suave"
+                    "numeros mt-0.5 text-[0.8rem] font-medium",
+                    puesta ? "text-cobalto-hondo" : "text-tinta-tenue"
                   )}
                 >
                   {estadoTexto}
                 </span>
                 {!libre && (
-                  <Icono nombre="candado" tamano={18} className="absolute right-3 top-3 text-tinta-tenue" />
+                  <Icono nombre="candado" tamano={15} className="absolute right-3 top-3 text-tinta-tenue" />
                 )}
               </label>
             );
@@ -374,10 +371,10 @@ function SeccionVestuario({ avatarId, inventario }: { avatarId: string; inventar
 
   return (
     <section aria-labelledby="titulo-vestuario">
-      <h2 id="titulo-vestuario" className="ancho-85 text-[clamp(1.9rem,3.6vw,2.8rem)] font-extrabold">
+      <h2 id="titulo-vestuario" className="ancho-85 text-[clamp(1.52rem,2.16vw,2.24rem)] font-semibold">
         Marco, fondo y título
       </h2>
-      <p className="mt-1 max-w-xl text-tinta-suave">
+      <p className="mt-1 max-w-xl text-[0.95rem] text-tinta-suave">
         Lo que eliges aparece en tu tarjeta de arriba y en la barra del lado. Se guarda en tu cuenta.
       </p>
 
@@ -385,7 +382,7 @@ function SeccionVestuario({ avatarId, inventario }: { avatarId: string; inventar
         role="tablist"
         aria-label="Qué quieres cambiar"
         onKeyDown={moverConTeclado}
-        className="mt-6 inline-flex max-w-full rounded-full bg-papel-hondo p-1"
+        className="mt-6 inline-flex max-w-full overflow-x-auto rounded-lg bg-tinta/[0.05] p-0.5"
       >
         {SLOTS.map((s, i) => {
           const n = cosmeticosPoseidos(inventario, s.id).length;
@@ -407,11 +404,11 @@ function SeccionVestuario({ avatarId, inventario }: { avatarId: string; inventar
                 setError(null);
               }}
               className={unir(
-                "rounded-full px-4 py-2 font-display font-bold sm:px-5",
-                elegido ? "bg-tarjeta shadow-plana" : "text-tinta-suave hover:text-tinta"
+                "rounded-md px-3.5 py-1.5 font-display text-[0.9rem] font-medium transition-colors",
+                elegido ? "bg-tarjeta text-tinta shadow-plana" : "text-tinta-suave hover:text-tinta"
               )}
             >
-              {s.nombre} <span className="numeros text-tinta-tenue">{n}</span>
+              {s.nombre} <span className="numeros text-[0.78rem] text-tinta-tenue">{n}</span>
             </button>
           );
         })}
@@ -419,7 +416,7 @@ function SeccionVestuario({ avatarId, inventario }: { avatarId: string; inventar
 
       <div id="panel-vestuario" role="tabpanel" aria-labelledby={`tab-vestuario-${slot}`} className="mt-5">
         {error && (
-          <p role="alert" className="mb-4 max-w-xl rounded-2xl bg-error-claro px-4 py-3 font-bold text-error-hondo">
+          <p role="alert" className="mb-4 max-w-xl rounded-xl bg-error-claro px-4 py-3 font-medium text-error-hondo">
             {error}
           </p>
         )}
@@ -439,7 +436,7 @@ function SeccionVestuario({ avatarId, inventario }: { avatarId: string; inventar
               alElegir={() => void equipar(null)}
               muestra={
                 slot === "titulo" ? (
-                  <span className="rounded-full border-2 border-dashed border-tinta-tenue px-3 py-1 text-[0.88rem] font-bold text-tinta-suave">
+                  <span className="rounded-full border border-dashed border-tinta-tenue px-3 py-1 text-[0.85rem] font-medium text-tinta-suave">
                     Ninguno
                   </span>
                 ) : (
@@ -468,8 +465,8 @@ function SeccionVestuario({ avatarId, inventario }: { avatarId: string; inventar
         </fieldset>
 
         {poseidos.length === 0 ? (
-          <div className="mt-5 flex max-w-xl flex-wrap items-center gap-x-4 gap-y-3 rounded-[1.6rem] bg-papel-hondo/60 px-5 py-4">
-            <p className="min-w-0 flex-1">
+          <div className="mt-5 flex max-w-xl flex-wrap items-center gap-x-4 gap-y-3 rounded-2xl border border-dashed border-tinta/15 px-5 py-4">
+            <p className="min-w-0 flex-1 text-[0.95rem] text-tinta-suave">
               {slot === "titulo"
                 ? "Aún no tienes títulos. Se compran en la tienda o se ganan con la racha y en Ranked."
                 : `Aún no tienes ${actual.nombre.toLowerCase()}. Los consigues en la tienda con Diamanticos.`}
@@ -479,9 +476,9 @@ function SeccionVestuario({ avatarId, inventario }: { avatarId: string; inventar
             </EnlaceBoton>
           </div>
         ) : (
-          <p className="mt-4 text-[0.95rem] text-tinta-suave">
+          <p className="mt-4 text-[0.9rem] text-tinta-suave">
             ¿Buscas más?{" "}
-            <Link href="/tienda" className="font-bold text-tinta underline underline-offset-4">
+            <Link href="/tienda" className="font-medium text-cobalto hover:underline">
               Mira la tienda
             </Link>
             .
@@ -534,22 +531,22 @@ function OpcionVestuario({
   return (
     <label
       className={unir(
-        "relative flex flex-col items-center gap-2 rounded-[1.6rem] px-3 pb-4 pt-4 text-center transition-[transform,background-color] duration-200",
+        "relative flex flex-col items-center gap-2 rounded-2xl px-3 pb-4 pt-4 text-center transition-[box-shadow,background-color] duration-200",
         ENFOQUE_OPCION,
         puesta
-          ? "-rotate-1 bg-cobalto text-white shadow-suave"
-          : "cursor-pointer bg-tarjeta shadow-plana hover:-translate-y-0.5 has-[:disabled]:cursor-wait"
+          ? "bg-cobalto-claro ring-2 ring-inset ring-cobalto"
+          : "cursor-pointer bg-tarjeta shadow-plana hover:shadow-suave has-[:disabled]:cursor-wait"
       )}
     >
       <input type="radio" name="vestuario" checked={puesta} onChange={alElegir} className="sr-only" />
       <span className="grid min-h-[5.2rem] place-items-center">{muestra}</span>
-      <span className="font-display font-bold leading-tight">{nombre}</span>
-      <span className={unir("text-[0.84rem] font-bold", puesta ? "text-white/80" : "text-tinta-suave")}>
+      <span className="font-display font-semibold leading-tight">{nombre}</span>
+      <span className={unir("text-[0.8rem] font-medium", puesta ? "text-cobalto-hondo" : "text-tinta-tenue")}>
         {guardando ? "Guardando…" : puesta ? "Puesto" : nota}
       </span>
       {puesta && (
-        <span className="absolute right-3 top-3 grid size-6 place-items-center rounded-full bg-sol text-tinta">
-          <Icono nombre="check" tamano={14} grosor={3} />
+        <span className="absolute right-2.5 top-2.5 grid size-5 place-items-center rounded-full bg-cobalto text-white">
+          <Icono nombre="check" tamano={12} grosor={3} />
         </span>
       )}
     </label>
@@ -564,30 +561,30 @@ function SeccionLogros({ logros }: { logros: Logro[] }) {
   return (
     <section aria-labelledby="titulo-logros">
       <div className="flex flex-wrap items-end justify-between gap-x-6 gap-y-2">
-        <h2 id="titulo-logros" className="ancho-85 text-[clamp(1.9rem,3.6vw,2.8rem)] font-extrabold">
+        <h2 id="titulo-logros" className="ancho-85 text-[clamp(1.52rem,2.16vw,2.24rem)] font-semibold">
           Logros
         </h2>
-        <p className="numeros font-display text-[2.4rem] font-extrabold leading-none">
+        <p className="numeros font-display text-[1.6rem] font-semibold leading-none tracking-[-0.03em]">
           {completados}
-          <span className="text-[1.3rem] text-tinta-tenue"> de {total}</span>
+          <span className="text-[1rem] font-medium tracking-normal text-tinta-tenue"> de {total}</span>
         </p>
       </div>
-      <p className="mt-1 text-tinta-suave">Se ganan solos con lo que haces. No hay que reclamarlos.</p>
+      <p className="mt-1 text-[0.95rem] text-tinta-suave">Se ganan solos con lo que haces. No hay que reclamarlos.</p>
       <ul className="mt-6 grid grid-cols-1 gap-3 sm:grid-cols-2">
         {ordenados.map((logro) => (
           <li
             key={logro.id}
             className={unir(
-              "flex items-center gap-4 rounded-[1.5rem] p-4",
-              logro.completado ? "bg-sol-claro" : "bg-tarjeta shadow-plana"
+              "flex items-center gap-4 rounded-2xl bg-tarjeta p-4 shadow-plana",
+              !logro.completado && "opacity-90"
             )}
           >
             <AnilloLogro logro={logro} />
             <div className="min-w-0">
-              <p className="font-display text-[1.1rem] font-bold leading-tight">{logro.nombre}</p>
-              <p className="text-[0.92rem] text-tinta-suave">{logro.descripcion}</p>
+              <p className="font-display font-semibold leading-tight">{logro.nombre}</p>
+              <p className="text-[0.88rem] text-tinta-suave">{logro.descripcion}</p>
               {!logro.completado && (
-                <p className="numeros mt-0.5 text-[0.88rem] font-bold text-tinta-suave">
+                <p className="numeros mt-0.5 text-[0.82rem] font-medium text-tinta-tenue">
                   {logro.progreso.toLocaleString("es-CO")} de {logro.meta.toLocaleString("es-CO")}
                 </p>
               )}
@@ -605,13 +602,13 @@ function AnilloLogro({ logro }: { logro: Logro }) {
   const parte = logro.meta > 0 ? logro.progreso / logro.meta : 0;
   if (logro.completado) {
     return (
-      <span className="grid size-14 shrink-0 rotate-[-6deg] place-items-center rounded-full bg-sol shadow-plana">
-        <Icono nombre={logro.icono} tamano={26} />
+      <span className="grid size-12 shrink-0 place-items-center rounded-full bg-sol-claro text-sol-hondo ring-1 ring-inset ring-sol/50">
+        <Icono nombre={logro.icono} tamano={22} />
       </span>
     );
   }
   return (
-    <span className="relative grid size-14 shrink-0 place-items-center text-tinta-suave">
+    <span className="relative grid size-12 shrink-0 place-items-center text-tinta-suave">
       <svg viewBox="0 0 56 56" className="absolute inset-0 -rotate-90" aria-hidden>
         <circle cx="28" cy="28" r={radio} fill="none" stroke="var(--color-papel-hondo)" strokeWidth="5" />
         <circle
@@ -626,7 +623,7 @@ function AnilloLogro({ logro }: { logro: Logro }) {
           strokeDashoffset={vuelta * (1 - parte)}
         />
       </svg>
-      <Icono nombre={logro.icono} tamano={22} />
+      <Icono nombre={logro.icono} tamano={19} />
     </span>
   );
 }
@@ -651,30 +648,32 @@ function MetaDiaria({ hoy, meta }: { hoy: number; meta: number }) {
     <section
       id="meta"
       aria-labelledby="titulo-meta"
-      className="grano relative scroll-mt-24 rounded-[2.2rem] bg-sol p-6 shadow-alta sm:p-8"
+      className="relative scroll-mt-24 rounded-3xl bg-tarjeta p-6 shadow-plana sm:p-7"
     >
       <div className="relative z-[2] flex items-start justify-between gap-4">
         <div>
-          <h2 id="titulo-meta" className="ancho-85 text-[2.1rem] font-extrabold leading-none">
+          <h2 id="titulo-meta" className="ancho-85 text-[1.25rem] font-semibold leading-tight">
             Meta diaria
           </h2>
-          <p className="mt-2 font-bold">
+          <p className="mt-1 text-[0.92rem] text-tinta-suave">
             {cumplida ? "Ya la cumpliste hoy." : "Hoy llevas"}{" "}
             <span className="numeros">{hoy}</span> de <span className="numeros">{meta}</span> XP.
           </p>
         </div>
-        <Icono nombre={cumplida ? "check" : "diana"} tamano={44} className="shrink-0" />
+        <span className="grid size-10 shrink-0 place-items-center rounded-full bg-sol-claro text-sol-hondo">
+          <Icono nombre={cumplida ? "check" : "diana"} tamano={22} />
+        </span>
       </div>
       <fieldset className="relative z-[2] mt-5" disabled={guardando}>
         <legend className="sr-only">Cuánta XP quieres ganar cada día</legend>
-        <div className="grid gap-2">
+        <div className="grid gap-1.5">
           {METAS_DIARIAS.map((m) => (
             <label
               key={m.xp}
               className={unir(
-                "flex cursor-pointer items-center gap-4 rounded-2xl px-4 py-3 transition-colors duration-150",
+                "flex cursor-pointer items-center gap-4 rounded-xl px-4 py-2.5 transition-colors duration-150",
                 ENFOQUE_OPCION,
-                meta === m.xp ? "bg-tinta text-white" : "bg-white/65 hover:bg-white"
+                meta === m.xp ? "bg-sol-claro ring-1 ring-inset ring-sol" : "hover:bg-papel"
               )}
             >
               <input
@@ -685,20 +684,20 @@ function MetaDiaria({ hoy, meta }: { hoy: number; meta: number }) {
                 onChange={() => void elegir(m.xp)}
                 className="sr-only"
               />
-              <span className="numeros w-[4.5rem] shrink-0 font-display text-[1.7rem] font-extrabold leading-none">
+              <span className="numeros w-16 shrink-0 font-display text-[1.3rem] font-semibold leading-none tracking-[-0.03em]">
                 {m.xp}
-                <span className="text-[0.85rem]"> XP</span>
+                <span className="text-[0.78rem] font-medium tracking-normal text-tinta-tenue"> XP</span>
               </span>
               <span className="min-w-0">
-                <span className="block font-display font-bold leading-tight">{m.nombre}</span>
-                <span className="block text-[0.9rem] opacity-80">{m.detalle}</span>
+                <span className="block font-display font-semibold leading-tight">{m.nombre}</span>
+                <span className="block text-[0.85rem] text-tinta-tenue">{m.detalle}</span>
               </span>
             </label>
           ))}
         </div>
       </fieldset>
       {error && (
-        <p role="alert" className="relative z-[2] mt-3 rounded-xl bg-error-claro px-4 py-2 font-bold text-error-hondo">
+        <p role="alert" className="relative z-[2] mt-3 rounded-xl bg-error-claro px-4 py-2 font-medium text-error-hondo">
           No se guardó la meta. Revisa tu conexión y elígela otra vez.
         </p>
       )}
@@ -718,13 +717,13 @@ function TarjetaDuelos({ estado, alSubir }: { estado: EstadoRankedPerfil; alSubi
     <section
       aria-labelledby="titulo-duelos"
       style={estiloRango(rango)}
-      className="rounded-[2.2rem] bg-(--e-claro) p-6 sm:p-8"
+      className="rounded-3xl bg-(--e-claro) p-6 sm:p-7"
     >
-      <h2 id="titulo-duelos" className="font-display text-lg font-bold">
+      <h2 id="titulo-duelos" className="rotulo text-tinta-suave">
         Duelos
       </h2>
-      <p className="ancho-80 font-display text-[3rem] font-extrabold leading-none">{rango}</p>
-      <dl className="mt-4 grid grid-cols-3 gap-2 text-center">
+      <p className="ancho-80 mt-1 font-display text-[2.2rem] font-semibold leading-none">{rango}</p>
+      <dl className="mt-5 grid grid-cols-3 divide-x divide-tinta/10 rounded-xl bg-white/70 text-center">
         {(
           [
             ["RP", estado.rp],
@@ -732,16 +731,16 @@ function TarjetaDuelos({ estado, alSubir }: { estado: EstadoRankedPerfil; alSubi
             ["Victorias", estado.victorias],
           ] as const
         ).map(([etiqueta, valor]) => (
-          <div key={etiqueta} className="rounded-2xl bg-white/70 px-2 py-3">
-            <dt className="text-[0.84rem] font-bold text-tinta-suave">{etiqueta}</dt>
-            <dd className="numeros font-display text-[1.7rem] font-extrabold leading-none">{valor}</dd>
+          <div key={etiqueta} className="px-2 py-3">
+            <dt className="text-[0.8rem] font-medium text-tinta-suave">{etiqueta}</dt>
+            <dd className="numeros mt-1 font-display text-[1.35rem] font-semibold leading-none">{valor}</dd>
           </div>
         ))}
       </dl>
 
       {puedeSubir ? (
-        <div className="mt-5 rounded-2xl bg-(--e) p-4 text-(--e-texto)">
-          <p className="font-bold">
+        <div className="mt-5 rounded-xl bg-(--e) p-4 text-(--e-texto)">
+          <p className="text-[0.92rem] font-medium">
             Llegaste a {RP_PRESTIGIO} RP. Si subes a Prestigio {proximo}, tus RP vuelven a 0 y las águilas de
             rango se ganan otra vez.
           </p>
@@ -762,13 +761,13 @@ function TarjetaDuelos({ estado, alSubir }: { estado: EstadoRankedPerfil; alSubi
           </Boton>
         </div>
       ) : (
-        <p className="numeros mt-4 text-[0.98rem]">
+        <p className="numeros mt-4 text-[0.92rem] text-tinta-suave">
           {siguiente ? `Te faltan ${faltan} RP para ${siguiente}. ` : ""}
           Con {RP_PRESTIGIO} RP podrás subir de prestigio.
         </p>
       )}
 
-      <EnlaceBoton href="/ranked" tono="etapa" tamano="sm" className="mt-5" iconoFinal="flecha-der">
+      <EnlaceBoton href="/ranked" tono="etapa" tamano="sm" className="mt-5">
         Ir a los duelos
       </EnlaceBoton>
     </section>
@@ -779,8 +778,8 @@ function TarjetaDuelos({ estado, alSubir }: { estado: EstadoRankedPerfil; alSubi
 
 function TarjetaSalon({ salon, error }: { salon: SalonActual | null | undefined; error: boolean }) {
   return (
-    <section aria-labelledby="titulo-salon" className="rounded-[2.2rem] bg-tarjeta p-6 shadow-suave sm:p-8">
-      <h2 id="titulo-salon" className="font-display text-lg font-bold">
+    <section aria-labelledby="titulo-salon" className="rounded-3xl bg-tarjeta p-6 shadow-plana sm:p-7">
+      <h2 id="titulo-salon" className="rotulo text-tinta-suave">
         Tu salón
       </h2>
       {error ? (
@@ -791,13 +790,13 @@ function TarjetaSalon({ salon, error }: { salon: SalonActual | null | undefined;
         <p className="mt-2">Todavía no tienes un salón vinculado.</p>
       ) : (
         <>
-          <p className="ancho-80 numeros font-display text-[3rem] font-extrabold leading-none">{salon.salon}</p>
+          <p className="ancho-80 numeros mt-1 font-display text-[2.2rem] font-semibold leading-none">{salon.salon}</p>
           <p className="mt-2 text-tinta-suave">
             {salon.profesores ? `Con ${salon.profesores}.` : "Aún no hay docente asignado."}
           </p>
-          <p className="numeros mt-1 font-bold">{enmascararCodigo(salon.codigo)}</p>
+          <p className="numeros mt-1 font-mono text-[0.88rem] text-tinta-suave">{enmascararCodigo(salon.codigo)}</p>
           {!salon.acceso_activo && (
-            <p className="mt-2 rounded-xl bg-error-claro px-3 py-2 font-bold text-error-hondo">
+            <p className="mt-2 rounded-xl bg-error-claro px-3 py-2 font-medium text-error-hondo">
               Tu acceso está pausado. Pide un código nuevo a tu docente.
             </p>
           )}
@@ -825,18 +824,17 @@ function AccesoConfiguracion() {
     <section id="ajustes" aria-labelledby="titulo-ajustes" className="scroll-mt-24">
       <Link
         href="/configuracion"
-        className="tactil flex items-center gap-4 rounded-[1.6rem] bg-tinta p-5 text-white [--alto:5px] [--hondo:#070826]"
+        className="flex items-center gap-4 rounded-2xl bg-tarjeta p-4 shadow-plana transition-shadow hover:shadow-suave"
       >
-        <span className="grid size-12 shrink-0 place-items-center rounded-2xl bg-white/12">
-          <Icono nombre="ajustes" tamano={24} />
+        <span className="grid size-10 shrink-0 place-items-center rounded-lg bg-lima-claro text-lima-hondo">
+          <Icono nombre="ajustes" tamano={20} />
         </span>
         <span className="min-w-0 flex-1">
-          <span id="titulo-ajustes" className="block font-display text-[1.35rem] font-extrabold leading-tight">
+          <span id="titulo-ajustes" className="block font-display font-semibold leading-tight">
             Configuración
           </span>
-          <span className="block text-[0.92rem] text-white/75">{activos.join(", ")}</span>
+          <span className="block truncate text-[0.85rem] text-tinta-tenue">{activos.join(", ")}</span>
         </span>
-        <Icono nombre="flecha-der" tamano={20} />
       </Link>
     </section>
   );

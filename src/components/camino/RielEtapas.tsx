@@ -26,13 +26,13 @@ export function RielEtapas({ camino, activa, unidad }: PropsRiel) {
         className="mb-5 flex flex-col items-center rounded-2xl px-1 pb-2 pt-1.5 text-center leading-none"
         style={{ backgroundColor: tActiva.base, color: tActiva.texto, boxShadow: `0 4px 0 ${tActiva.hondo}` }}
       >
-        <span className="text-[0.68rem] font-bold">Unidad</span>
+        <span className="rotulo text-[0.62rem]">Unidad</span>
         <motion.span
           key={`${activa}-${unidad}`}
           initial={reducir ? { opacity: 0 } : { opacity: 0, y: 6 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ type: "spring", stiffness: 420, damping: 30 }}
-          className="numeros mt-1 font-display text-[1.35rem] font-extrabold"
+          className="numeros mt-1 font-display text-[1.25rem] font-semibold"
         >
           {unidad}
         </motion.span>
@@ -51,14 +51,14 @@ export function RielEtapas({ camino, activa, unidad }: PropsRiel) {
                 aria-current={esActiva ? "step" : undefined}
                 aria-label={`Etapa ${etapa.numero}: ${etapa.titulo}${etapa.accesible ? "" : ", cerrada"}`}
                 className={unir(
-                  "relative grid size-11 place-items-center rounded-full font-display text-lg font-extrabold transition-transform duration-200",
-                  esActiva ? "scale-125 shadow-suave" : "hover:scale-110",
+                  "relative grid size-10 place-items-center rounded-full font-display text-base font-semibold shadow-plana transition-transform duration-200",
+                  esActiva ? "scale-115" : "hover:scale-105",
                   !etapa.accesible && !esActiva && "opacity-60"
                 )}
                 style={{
                   backgroundColor: esActiva || completa ? t.base : etapa.accesible ? "#ffffff" : "var(--color-papel-hondo)",
                   color: esActiva || completa ? t.texto : "var(--color-tinta)",
-                  boxShadow: esActiva ? `0 4px 0 ${t.hondo}` : undefined,
+                  boxShadow: esActiva ? `0 3px 0 ${t.hondo}` : undefined,
                 }}
               >
                 {completa && !esActiva ? <Icono nombre="check" tamano={20} grosor={3} /> : etapa.numero}
@@ -78,15 +78,15 @@ export function IndicadorMovil({ camino, activa, unidad }: PropsRiel) {
   return (
     <div className="sticky top-0 z-30 -mx-4 px-4 pb-2 pt-3 sm:-mx-8 sm:px-8 lg:hidden">
       <div
-        className="flex items-center gap-3 rounded-2xl px-3 py-2 shadow-suave transition-colors duration-500"
+        className="flex items-center gap-3 rounded-xl px-3 py-2 shadow-plana transition-colors duration-500"
         style={{ backgroundColor: t.base, color: t.texto }}
       >
-        <span className="numeros grid size-9 shrink-0 place-items-center rounded-xl bg-black/10 font-display text-xl font-extrabold">
+        <span className="numeros grid size-9 shrink-0 place-items-center rounded-lg bg-black/10 font-display text-lg font-semibold">
           {etapa.numero}
         </span>
         <div className="min-w-0 flex-1">
-          <p className="truncate font-display text-[1.05rem] font-bold leading-tight">{etapa.titulo}</p>
-          <p className="numeros text-[0.8rem] font-bold opacity-80">
+          <p className="truncate font-display text-[1rem] font-semibold leading-tight">{etapa.titulo}</p>
+          <p className="numeros text-[0.78rem] font-medium opacity-80">
             Unidad {unidad} de {etapa.unidades.length}
           </p>
         </div>

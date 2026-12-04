@@ -122,7 +122,7 @@ function Entrada({ seccion, etapaTitulo, completada, mejor, enCurso, avatarId, a
           <div className="relative">
             <span
               aria-hidden
-              className="numeros ancho-60 pointer-events-none absolute -left-1 -top-6 select-none font-display text-[clamp(9rem,24vw,16rem)] font-extrabold leading-[0.8] text-(--e) mix-blend-multiply"
+              className="numeros ancho-60 pointer-events-none absolute -left-1 -top-6 select-none font-display text-[clamp(9rem,24vw,16rem)] font-semibold leading-[0.8] text-(--e) mix-blend-multiply"
             >
               {seccion.numero}
             </span>
@@ -130,7 +130,7 @@ function Entrada({ seccion, etapaTitulo, completada, mejor, enCurso, avatarId, a
               <p className="numeros font-display text-lg font-bold text-tinta-suave">
                 Etapa {seccion.etapaNumero}, {etapaTitulo}
               </p>
-              <h1 className="ancho-85 mt-1 text-[clamp(2.6rem,6.2vw,4.6rem)] font-extrabold">{seccion.titulo}</h1>
+              <h1 className="ancho-85 mt-1 text-[clamp(2.08rem,3.72vw,2.85rem)] font-semibold">{seccion.titulo}</h1>
               <p className="mt-3 max-w-xl text-lg text-tinta-suave">{seccion.tema}</p>
             </div>
           </div>
@@ -149,7 +149,7 @@ function Entrada({ seccion, etapaTitulo, completada, mejor, enCurso, avatarId, a
           </ul>
 
           <div className="mt-8">
-            <h2 className="text-xl font-extrabold">Qué vas a hacer</h2>
+            <h2 className="text-xl font-semibold">Qué vas a hacer</h2>
             <ul className="mt-3 flex flex-wrap gap-x-6 gap-y-2">
               {desglose.map((d) => (
                 <li key={d.tipo} className="numeros flex items-center gap-2 text-[1.05rem]">
@@ -218,8 +218,8 @@ function Entrada({ seccion, etapaTitulo, completada, mejor, enCurso, avatarId, a
             decorativa
             className="absolute -top-16 right-4 z-[2] hidden sm:block lg:-top-6"
           />
-          <div className="relative rounded-[2rem] bg-tarjeta p-6 shadow-suave sm:rotate-[0.6deg] sm:p-8">
-            <h2 id="titulo-vocabulario" className="pr-28 text-2xl font-extrabold">
+          <div className="relative rounded-3xl bg-tarjeta p-6 shadow-plana sm:p-8">
+            <h2 id="titulo-vocabulario" className="pr-28 text-2xl font-semibold">
               Palabras que vas a usar
             </h2>
             <p className="mt-1 text-[0.98rem] text-tinta-suave">Toca el altavoz para oír cómo suenan.</p>
@@ -272,7 +272,7 @@ function SeccionCerrada({ seccion, etapaAbierta }: { seccion: SeccionExtendida; 
         <p className="font-display text-lg font-bold text-tinta-suave">
           Sección {seccion.numero} de la etapa {seccion.etapaNumero}
         </p>
-        <h1 className="ancho-85 mt-1 text-[clamp(2.3rem,5.6vw,3.6rem)] font-extrabold">Esta sección aún está cerrada.</h1>
+        <h1 className="ancho-85 mt-1 text-[clamp(1.84rem,3.36vw,2.23rem)] font-semibold">Esta sección aún está cerrada.</h1>
         <p className="mt-3 max-w-lg text-lg text-tinta-suave">
           {etapaAbierta
             ? "Completa las secciones anteriores de esta etapa para llegar hasta aquí."
@@ -297,7 +297,7 @@ function SeccionInexistente() {
   return (
     <main className="mx-auto flex min-h-dvh max-w-3xl flex-col justify-center gap-6 px-6 py-16">
       <Aguila tamano={140} animo="triste" decorativa />
-      <h1 className="ancho-85 text-[clamp(2.3rem,5.6vw,3.6rem)] font-extrabold">No encontramos esta sección.</h1>
+      <h1 className="ancho-85 text-[clamp(1.84rem,3.36vw,2.23rem)] font-semibold">No encontramos esta sección.</h1>
       <p className="max-w-lg text-lg text-tinta-suave">
         Puede que el enlace esté incompleto. Desde el camino puedes abrir cualquier sección disponible.
       </p>

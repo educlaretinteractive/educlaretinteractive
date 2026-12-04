@@ -66,7 +66,7 @@ export default function Portada() {
           <span className="grid size-12 place-items-center rounded-2xl bg-sol shadow-plana">
             <Aguila tamano={42} decorativa />
           </span>
-          <span className="ancho-75 font-display text-[1.7rem] font-extrabold tracking-tight">EduClaret</span>
+          <span className="ancho-75 font-display text-[1.7rem] font-semibold tracking-tight">EduClaret</span>
         </Link>
         <nav className="flex items-center gap-1 sm:gap-2" aria-label="Cuenta">
           <Link href="/login" className="rounded-full px-4 py-2 font-display font-bold hover:bg-tinta/5">
@@ -84,7 +84,7 @@ export default function Portada() {
             <p className="font-display text-lg font-bold text-tinta-suave">
               Inglés para estudiantes del Colegio Claret de Cali
             </p>
-            <h1 className="ancho-75 mt-3 max-w-[12ch] text-[clamp(3.3rem,8.4vw,7.2rem)] font-extrabold leading-[0.86]">
+            <h1 className="ancho-75 mt-3 max-w-[12ch] text-[clamp(2.64rem,5.04vw,5.18rem)] font-semibold leading-[1.02]">
               Empiezas saludando. Terminas opinando en inglés.
             </h1>
             <p className="mt-6 max-w-[34rem] text-[1.2rem] text-tinta-suave">
@@ -100,7 +100,7 @@ export default function Portada() {
               </EnlaceBoton>
             </div>
             <p className="mt-4 max-w-md text-[0.98rem] text-tinta-tenue">
-              Para registrarte necesitas el código de salón que te entrega tu docente.
+              Con tu correo basta para registrarte. El código de salón es opcional.
             </p>
           </div>
           <EjercicioVivo />
@@ -109,7 +109,7 @@ export default function Portada() {
         <section aria-labelledby="titulo-camino" className="relative bg-papel-hondo/70 py-24">
           <div className="mx-auto grid grid-cols-1 max-w-7xl gap-12 px-5 sm:px-10 lg:grid-cols-[minmax(0,0.75fr)_minmax(0,1.25fr)]">
             <div className="lg:sticky lg:top-16 lg:self-start">
-              <h2 id="titulo-camino" className="ancho-80 text-[clamp(2.5rem,5vw,4.2rem)] font-extrabold">
+              <h2 id="titulo-camino" className="ancho-80 text-[clamp(2rem,3vw,2.4rem)] font-semibold">
                 Ocho etapas, del A1 al C1.
               </h2>
               <p className="mt-4 max-w-md text-[1.1rem] text-tinta-suave">
@@ -144,7 +144,7 @@ export default function Portada() {
         <section aria-labelledby="titulo-seccion" className="mx-auto max-w-7xl px-5 py-24 sm:px-10">
           <div className="grid grid-cols-1 gap-14 lg:grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)] lg:items-center">
             <div>
-              <h2 id="titulo-seccion" className="ancho-80 text-[clamp(2.4rem,4.8vw,4rem)] font-extrabold">
+              <h2 id="titulo-seccion" className="ancho-80 text-[clamp(1.92rem,2.88vw,2.4rem)] font-semibold">
                 Cuatro maneras de practicar en cada sección.
               </h2>
               <p className="mt-4 max-w-md text-[1.1rem] text-tinta-suave">
@@ -157,7 +157,7 @@ export default function Portada() {
                 <li
                   key={c.consigna}
                   className={unir(
-                    "grano relative flex flex-col rounded-[1.8rem] p-5 shadow-alta sm:min-h-[19rem]",
+                    "grano relative flex flex-col rounded-[1.25rem] p-5 shadow-alta sm:min-h-[19rem]",
                     c.tono,
                     c.giro,
                     i > 0 && "sm:-ml-6"
@@ -167,7 +167,7 @@ export default function Portada() {
                   <span className="relative z-[2] grid size-12 place-items-center rounded-2xl bg-white/25">
                     <Icono nombre={c.icono} tamano={24} />
                   </span>
-                  <p className="relative z-[2] mt-4 font-display text-lg font-extrabold leading-tight">{c.consigna}</p>
+                  <p className="relative z-[2] mt-4 font-display text-lg font-semibold leading-tight">{c.consigna}</p>
                   <p lang="en" className="relative z-[2] mt-2 font-display text-[1.02rem] font-bold opacity-90">
                     “{c.muestra}”
                   </p>
@@ -192,7 +192,7 @@ export default function Portada() {
               ))}
             </div>
             <div>
-              <h2 id="titulo-aguilas" className="ancho-80 text-[clamp(2.4rem,4.8vw,4rem)] font-extrabold">
+              <h2 id="titulo-aguilas" className="ancho-80 text-[clamp(1.92rem,2.88vw,2.4rem)] font-semibold">
                 Un águila que te acompaña y se viste a tu gusto.
               </h2>
               <p className="mt-4 max-w-md text-[1.1rem] text-tinta-suave">
@@ -206,7 +206,7 @@ export default function Portada() {
         <section aria-labelledby="titulo-docentes" className="rounded-t-[3rem] bg-tinta text-white">
           <div className="mx-auto grid grid-cols-1 max-w-7xl gap-12 px-5 py-20 sm:px-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
             <div>
-              <h2 id="titulo-docentes" className="ancho-80 text-[clamp(2.3rem,4.6vw,3.8rem)] font-extrabold">
+              <h2 id="titulo-docentes" className="ancho-80 text-[clamp(1.84rem,2.76vw,2.4rem)] font-semibold">
                 Para docentes: tu salón en una sola pantalla.
               </h2>
               <EnlaceBoton href="/login" tono="sol" tamano="lg" className="mt-8">

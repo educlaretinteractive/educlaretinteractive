@@ -6,51 +6,60 @@
    ───────────────────────────────────────────────────────────── */
 
 @theme inline {
-  --font-display: var(--fuente-display), "Arial Narrow", ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--fuente-display), ui-sans-serif, system-ui, sans-serif;
   --font-sans: var(--fuente-texto), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--fuente-mono), ui-monospace, "SFMono-Regular", monospace;
 }
 
 @theme {
-  --color-papel: #f4f3fb;
-  --color-papel-hondo: #e3e1f1;
+  /* Superficies sobrias: papel casi blanco, líneas finas en vez de cajas. */
+  --color-papel: #f6f6f8;
+  --color-papel-hondo: #e4e4ea;
   --color-tarjeta: #ffffff;
-  --color-tinta: #171a45;
-  --color-tinta-suave: #474b78;
-  --color-tinta-tenue: #7f82aa;
+  --color-linea: #ebebf0;
+  --color-tinta: #15162c;
+  --color-tinta-suave: #4b4d66;
+  --color-tinta-tenue: #6e7088;
 
-  --color-cobalto: #2e4bff;
-  --color-cobalto-hondo: #1a2db8;
-  --color-cobalto-claro: #e1e6ff;
+  --color-cobalto: #3450f2;
+  --color-cobalto-hondo: #2337b8;
+  --color-cobalto-claro: #e8ebfe;
   --color-sol: #ffc21a;
-  --color-sol-hondo: #c98f00;
-  --color-sol-claro: #fff3cc;
-  --color-menta: #1fcb8c;
+  --color-sol-hondo: #d29700;
+  --color-sol-claro: #fff5d6;
+  --color-menta: #1fc287;
   --color-menta-hondo: #0f9265;
-  --color-menta-claro: #d6f7ea;
-  --color-coral: #ff6a3d;
-  --color-coral-hondo: #c8461d;
-  --color-coral-claro: #ffe3d8;
-  --color-rosa: #ff4fa3;
-  --color-rosa-hondo: #c42a78;
-  --color-rosa-claro: #ffe0ef;
-  --color-uva: #7a4cf5;
-  --color-uva-hondo: #5130c2;
-  --color-uva-claro: #ebe3ff;
-  --color-turquesa: #12b5c6;
+  --color-menta-claro: #dcf6ec;
+  --color-coral: #ff7448;
+  --color-coral-hondo: #cf4d24;
+  --color-coral-claro: #ffe8df;
+  --color-rosa: #f7559f;
+  --color-rosa-hondo: #c42f77;
+  --color-rosa-claro: #fde4f0;
+  --color-uva: #7550ee;
+  --color-uva-hondo: #5233c4;
+  --color-uva-claro: #eee8ff;
+  --color-turquesa: #14afc0;
   --color-turquesa-hondo: #0a8391;
-  --color-turquesa-claro: #d5f3f6;
-  --color-lima: #b5e445;
+  --color-turquesa-claro: #daf3f6;
+  --color-lima: #b2de4a;
   --color-lima-hondo: #7fa91a;
-  --color-lima-claro: #effad6;
+  --color-lima-claro: #f0f9db;
   --color-noche: #2a2f7a;
   --color-noche-hondo: #14174a;
-  --color-error: #ef3b5d;
-  --color-error-hondo: #b5213f;
-  --color-error-claro: #ffe0e7;
+  --color-error: #e5384f;
+  --color-error-hondo: #b21f37;
+  --color-error-claro: #fde4e8;
 
-  --shadow-suave: 0 1px 0 rgb(23 26 69 / 0.05), 0 14px 30px -16px rgb(23 26 69 / 0.42);
-  --shadow-alta: 0 2px 0 rgb(23 26 69 / 0.05), 0 36px 64px -30px rgb(23 26 69 / 0.6);
-  --shadow-plana: 0 1px 0 rgb(23 26 69 / 0.06), 0 6px 14px -10px rgb(23 26 69 / 0.35);
+  /* Pesos contenidos: firmeza sin grosor (estilo Linear 510/590). */
+  --font-weight-bold: 620;
+  --font-weight-extrabold: 680;
+  --font-weight-black: 760;
+
+  /* Sombras: una línea fina que separa y, si hace falta, una caída corta. */
+  --shadow-plana: 0 0 0 1px rgb(21 22 44 / 0.07), 0 1px 2px rgb(21 22 44 / 0.04);
+  --shadow-suave: 0 0 0 1px rgb(21 22 44 / 0.07), 0 1px 2px rgb(21 22 44 / 0.04), 0 10px 24px -14px rgb(21 22 44 / 0.16);
+  --shadow-alta: 0 0 0 1px rgb(21 22 44 / 0.08), 0 2px 4px rgb(21 22 44 / 0.04), 0 28px 56px -28px rgb(21 22 44 / 0.34);
 
   --ease-resorte: cubic-bezier(0.34, 1.56, 0.64, 1);
   --ease-salida: cubic-bezier(0.16, 1, 0.3, 1);
@@ -99,11 +108,6 @@
   }
 }
 
-:root {
-  /* Grano de impresión: motas de tinta sobre el papel. */
-  --ruido: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .09 0 0 0 0 .1 0 0 0 0 .27 0 0 0 .6 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23g)'/%3E%3C/svg%3E");
-}
-
 @layer base {
   html {
     color-scheme: light;
@@ -115,22 +119,10 @@
     background-color: var(--color-papel);
     color: var(--color-tinta);
     font-family: var(--font-sans);
-    font-size: 1.0625rem;
-    line-height: 1.55;
+    font-size: 1rem;
+    line-height: 1.6;
     -webkit-font-smoothing: antialiased;
     text-rendering: optimizeLegibility;
-  }
-
-  body::before {
-    content: "";
-    position: fixed;
-    inset: 0;
-    z-index: 60;
-    pointer-events: none;
-    background-image: var(--ruido);
-    background-size: 180px;
-    mix-blend-mode: multiply;
-    opacity: 0.16;
   }
 
   h1,
@@ -138,9 +130,8 @@
   h3,
   h4 {
     font-family: var(--font-display);
-    font-variation-settings: "opsz" 96;
-    line-height: 1.02;
-    letter-spacing: -0.022em;
+    line-height: 1.08;
+    letter-spacing: -0.028em;
     text-wrap: balance;
   }
 
@@ -149,13 +140,13 @@
   }
 
   ::selection {
-    background: var(--color-sol);
+    background: var(--color-sol-claro);
     color: var(--color-tinta);
   }
 
   :focus-visible {
-    outline: 3px solid var(--color-cobalto);
-    outline-offset: 3px;
+    outline: 2px solid var(--color-cobalto);
+    outline-offset: 2px;
   }
 
   button:not(:disabled),
@@ -176,13 +167,10 @@ html[data-texto="grande"] {
 }
 
 html[data-contraste="alto"] {
-  --color-tinta-suave: #23275a;
-  --color-tinta-tenue: #3d4173;
-  --color-papel-hondo: #c9c6e3;
-}
-
-html[data-contraste="alto"] body::before {
-  opacity: 0;
+  --color-tinta-suave: #262840;
+  --color-tinta-tenue: #3c3e58;
+  --color-papel-hondo: #c4c4d2;
+  --color-linea: #c9c9d6;
 }
 
 html[data-movimiento="reducido"] *,
@@ -202,53 +190,45 @@ html[data-movimiento="reducido"] *::after {
 
 /* Ancho variable de Bricolage: ancho-75 … ancho-100. */
 @utility ancho-* {
-  font-variation-settings: "wdth" --value(integer), "opsz" 96;
+  --ancho: --value(integer);
+  letter-spacing: -0.03em;
 }
 
-/* Textura de impresión sobre una superficie de color. */
+/* Antes era textura de impresión; ahora solo aísla la capa (superficies limpias). */
 @utility grano {
   position: relative;
   isolation: isolate;
-  &::after {
-    content: "";
-    position: absolute;
-    inset: 0;
-    z-index: 1;
-    pointer-events: none;
-    border-radius: inherit;
-    background-image: var(--ruido);
-    background-size: 180px;
-    mix-blend-mode: multiply;
-    opacity: 0.3;
-  }
 }
 
-/* Pieza táctil: se apoya sobre su propia sombra y se hunde al pulsarla. */
+/* Pieza táctil: borde inferior sólido y corto (como una tecla), sin desenfoque. */
 @utility tactil {
-  --alto: 5px;
+  --alto: 3px;
   position: relative;
-  box-shadow:
-    0 var(--alto) 0 var(--hondo, var(--color-papel-hondo)),
-    0 calc(var(--alto) + 12px) 22px -14px rgb(23 26 69 / 0.5);
+  box-shadow: 0 var(--alto) 0 var(--hondo, var(--color-papel-hondo));
   transform: translateY(0);
   transition:
-    transform 150ms var(--ease-resorte),
-    box-shadow 150ms ease,
-    filter 180ms ease;
+    transform 120ms var(--ease-salida),
+    box-shadow 120ms ease,
+    filter 160ms ease,
+    background-color 160ms ease;
   &:hover:not(:disabled) {
-    filter: brightness(1.05) saturate(1.06);
-    transform: translateY(-1px);
-    box-shadow:
-      0 calc(var(--alto) + 1px) 0 var(--hondo, var(--color-papel-hondo)),
-      0 calc(var(--alto) + 16px) 26px -14px rgb(23 26 69 / 0.5);
+    filter: brightness(1.04);
   }
   &:active:not(:disabled) {
     transform: translateY(var(--alto));
-    box-shadow:
-      0 0 0 var(--hondo, var(--color-papel-hondo)),
-      0 4px 10px -6px rgb(23 26 69 / 0.4);
+    box-shadow: 0 0 0 var(--hondo, var(--color-papel-hondo));
     transition-duration: 60ms;
   }
+}
+
+/* Etiqueta pequeña en mayúsculas, monoespaciada (como las de Arc y Vercel). */
+@utility rotulo {
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  font-weight: 500;
+  line-height: 1.3;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
 }
 
 @media (prefers-reduced-motion: reduce) {

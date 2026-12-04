@@ -17,7 +17,7 @@ import { unir } from "@/lib/tema";
 import { usePerfil } from "@/lib/usePerfil";
 
 const CAMPO =
-  "w-full rounded-xl bg-papel px-4 py-3 text-[1.05rem] font-semibold outline-none ring-2 ring-transparent transition-shadow placeholder:font-medium placeholder:text-tinta-tenue focus:ring-cobalto";
+  "w-full rounded-xl bg-tarjeta px-3.5 py-2.5 text-[1rem] outline-none ring-1 ring-inset ring-tinta/15 transition-shadow placeholder:text-tinta-tenue hover:ring-tinta/25 focus:ring-2 focus:ring-cobalto";
 
 export function VistaSoporte() {
   const { perfil, cargando } = usePerfil();
@@ -99,8 +99,8 @@ function FormularioSoporte() {
   return (
     <div className="mx-auto max-w-[78rem] px-4 pb-24 pt-8 sm:px-8 lg:pt-12">
       <header>
-        <h1 className="ancho-80 text-[clamp(2.8rem,6.6vw,5rem)] font-extrabold leading-[0.9]">Soporte</h1>
-        <p className="mt-3 max-w-xl text-[1.1rem] text-tinta-suave">
+        <h1 className="ancho-80 text-[clamp(2.24rem,3.96vw,3.1rem)] font-semibold leading-[1.02]">Soporte</h1>
+        <p className="mt-3 max-w-xl text-[1.02rem] text-tinta-suave">
           ¿Algo no funciona? Cuéntanos qué viste y lo revisamos. Mientras más claro, más rápido lo arreglamos.
         </p>
       </header>
@@ -109,15 +109,15 @@ function FormularioSoporte() {
         {enviado ? (
           <section
             aria-labelledby="titulo-enviado"
-            className="rounded-[2rem] bg-menta-claro p-6 shadow-suave sm:p-8"
+            className="rounded-3xl bg-tarjeta p-6 shadow-plana sm:p-8"
           >
-            <span className="grid size-12 place-items-center rounded-full bg-menta text-tinta" aria-hidden>
-              <Icono nombre="check" tamano={26} grosor={3} />
+            <span className="grid size-11 place-items-center rounded-full bg-menta-claro text-menta-hondo" aria-hidden>
+              <Icono nombre="check" tamano={22} grosor={2.6} />
             </span>
-            <h2 id="titulo-enviado" className="ancho-85 mt-4 text-[clamp(1.8rem,3.2vw,2.4rem)] font-extrabold">
+            <h2 id="titulo-enviado" className="ancho-85 mt-4 text-[clamp(1.44rem,1.92vw,1.92rem)] font-semibold">
               ¡Reporte enviado!
             </h2>
-            <p role="status" className="mt-2 max-w-lg text-[1.05rem]">
+            <p role="status" className="mt-2 max-w-lg text-tinta-suave">
               Gracias por avisarnos. Ya lo recibimos y lo vamos a revisar.
             </p>
             <div className="mt-6 flex flex-wrap gap-3">
@@ -134,9 +134,9 @@ function FormularioSoporte() {
             onSubmit={(e) => void enviar(e)}
             noValidate
             aria-labelledby="titulo-formulario"
-            className="min-w-0 rounded-[2rem] bg-tarjeta p-6 shadow-suave sm:p-8"
+            className="min-w-0 rounded-3xl bg-tarjeta p-6 shadow-plana sm:p-8"
           >
-            <h2 id="titulo-formulario" className="ancho-85 text-[clamp(1.8rem,3.2vw,2.4rem)] font-extrabold">
+            <h2 id="titulo-formulario" className="ancho-85 text-[clamp(1.44rem,1.92vw,1.92rem)] font-semibold">
               Reportar un problema
             </h2>
 
@@ -177,7 +177,7 @@ function FormularioSoporte() {
                     placeholder="/ranked"
                     spellCheck={false}
                     autoCapitalize="none"
-                    className={unir(CAMPO, "font-mono text-[0.98rem]")}
+                    className={unir(CAMPO, "font-mono text-[0.92rem]")}
                   />
                 </Campo>
               </div>
@@ -217,34 +217,34 @@ function FormularioSoporte() {
             </div>
 
             {error && (
-              <p role="alert" className="mt-5 rounded-xl bg-error-claro px-4 py-3 font-bold text-error-hondo">
+              <p role="alert" className="mt-5 rounded-xl bg-error-claro px-4 py-3 font-medium text-error-hondo">
                 {error}
               </p>
             )}
 
-            <Boton type="submit" tono="tinta" icono="check" className="mt-6" disabled={enviando}>
+            <Boton type="submit" tono="tinta" className="mt-6" disabled={enviando}>
               {enviando ? "Enviando…" : "Enviar reporte"}
             </Boton>
           </form>
         )}
 
         <aside aria-label="Consejos" className="lg:pt-2">
-          <h2 className="font-display text-[1.3rem] font-extrabold">Para que podamos ayudarte</h2>
-          <ul className="mt-3 grid gap-3 text-[1rem] text-tinta-suave">
+          <h2 className="font-display text-[1.05rem] font-semibold">Para que podamos ayudarte</h2>
+          <ul className="mt-3 grid gap-3 text-[0.95rem] text-tinta-suave">
             <li className="flex gap-3">
-              <span className="mt-2 size-2.5 shrink-0 rounded-full bg-sol" aria-hidden />
+              <span className="mt-[0.55rem] size-1.5 shrink-0 rounded-full bg-sol" aria-hidden />
               Di en qué pantalla estabas y qué tocaste justo antes del problema.
             </li>
             <li className="flex gap-3">
-              <span className="mt-2 size-2.5 shrink-0 rounded-full bg-menta" aria-hidden />
+              <span className="mt-[0.55rem] size-1.5 shrink-0 rounded-full bg-menta" aria-hidden />
               Escribe los pasos en orden: así podemos repetir el error.
             </li>
             <li className="flex gap-3">
-              <span className="mt-2 size-2.5 shrink-0 rounded-full bg-coral" aria-hidden />
+              <span className="mt-[0.55rem] size-1.5 shrink-0 rounded-full bg-coral" aria-hidden />
               Usa un lenguaje respetuoso. Los reportes con insultos no se envían.
             </li>
           </ul>
-          <p className="mt-6 rounded-2xl bg-papel px-4 py-3 text-[0.95rem] text-tinta-suave">
+          <p className="mt-6 border-t border-tinta/10 pt-4 text-[0.88rem] text-tinta-tenue">
             Tu nombre, tu correo y la hora del envío se incluyen en el reporte para poder responderte.
           </p>
         </aside>
@@ -267,10 +267,10 @@ function Campo({
   return (
     <div>
       <div className="mb-1.5 flex items-baseline justify-between gap-3">
-        <label htmlFor={id} className="font-display font-bold">
+        <label htmlFor={id} className="font-display text-[0.92rem] font-medium">
           {etiqueta}
         </label>
-        {cuenta && <span className="numeros text-[0.85rem] font-bold text-tinta-suave">{cuenta}</span>}
+        {cuenta && <span className="numeros text-[0.8rem] text-tinta-tenue">{cuenta}</span>}
       </div>
       {children}
     </div>

@@ -160,7 +160,7 @@ function ModuloPorId({ id }: { id: string }) {
     return (
       <main className="mx-auto flex min-h-dvh max-w-3xl flex-col justify-center gap-6 px-6 py-16">
         <Aguila tamano={140} animo="triste" decorativa />
-        <h1 className="ancho-85 text-[clamp(2.2rem,5.4vw,3.4rem)] font-extrabold">
+        <h1 className="ancho-85 text-[clamp(1.76rem,3.24vw,2.11rem)] font-semibold">
           {datos.error ?? "No encontramos ese módulo."}
         </h1>
         <EnlaceBoton href="/practica" tono="tinta" tamano="lg" icono="flecha-izq" className="self-start">
@@ -180,7 +180,7 @@ function ModuloPorId({ id }: { id: string }) {
           <Aguila tamano={190} animo={terminado ? "celebra" : "atenta"} decorativa />
           <div>
             <p className="font-display text-lg font-bold text-tinta-suave">{modulo.titulo}</p>
-            <h1 className="ancho-80 mt-1 text-[clamp(2.6rem,6vw,4.4rem)] font-extrabold">
+            <h1 className="ancho-80 mt-1 text-[clamp(2.08rem,3.6vw,2.73rem)] font-semibold">
               {terminado ? "Módulo terminado." : "Este módulo aún no tiene ejercicios."}
             </h1>
             {terminado && (
@@ -263,7 +263,7 @@ function ModuloPorId({ id }: { id: string }) {
                   ({indice + 1} de {ejercicios.length})
                 </span>
               </p>
-              <h1 lang="en" className="ancho-90 mt-3 text-[clamp(1.9rem,4.3vw,3.2rem)] font-extrabold leading-[1.04]">
+              <h1 lang="en" className="ancho-90 mt-3 text-[clamp(1.52rem,2.58vw,1.98rem)] font-semibold leading-[1.04]">
                 {ejercicio.pregunta}
               </h1>
               <p className="mt-4 text-tinta-suave">
@@ -362,7 +362,7 @@ function ModuloPorId({ id }: { id: string }) {
               animate={{ y: 0, opacity: 1 }}
               exit={reducir ? { opacity: 0 } : { y: "100%" }}
               transition={{ type: "spring", stiffness: 380, damping: 34 }}
-              className={unir("rounded-t-[2rem] shadow-alta", resultado.es_correcto ? "bg-menta-claro" : "bg-error-claro")}
+              className={unir("rounded-t-3xl shadow-alta", resultado.es_correcto ? "bg-menta-claro" : "bg-error-claro")}
             >
               <div className="mx-auto flex max-w-6xl flex-col gap-4 px-4 py-6 pb-[max(1.5rem,env(safe-area-inset-bottom))] sm:flex-row sm:items-end sm:justify-between sm:px-8">
                 <div className="flex items-start gap-4">
@@ -375,7 +375,7 @@ function ModuloPorId({ id }: { id: string }) {
                     <Icono nombre={resultado.es_correcto ? "check" : "x"} tamano={30} grosor={3} />
                   </span>
                   <div className="max-w-2xl">
-                    <p className="font-display text-2xl font-extrabold">
+                    <p className="font-display text-2xl font-semibold">
                       {resultado.es_correcto ? "¡Correcto!" : "Esta no era."}
                     </p>
                     <p className="numeros mt-1 text-[1.02rem] text-tinta-suave">

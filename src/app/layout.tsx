@@ -1,11 +1,18 @@
 import type { Metadata, Viewport } from "next";
-import { Atkinson_Hyperlegible_Next, Bricolage_Grotesque } from "next/font/google";
+import { Atkinson_Hyperlegible_Next, Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
 
-const display = Bricolage_Grotesque({
+// Titulares e interfaz: Geist, con tracking cerrado y pesos contenidos.
+const display = Geist({
   subsets: ["latin", "latin-ext"],
-  axes: ["opsz", "wdth"],
   variable: "--fuente-display",
+  display: "swap",
+});
+
+// Rótulos y cifras pequeñas en monoespaciada.
+const mono = Geist_Mono({
+  subsets: ["latin", "latin-ext"],
+  variable: "--fuente-mono",
   display: "swap",
 });
 
@@ -30,13 +37,13 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: "#f4f3fb",
+  themeColor: "#f6f6f8",
   colorScheme: "light",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="es" className={`${display.variable} ${texto.variable}`}>
+    <html lang="es" className={`${display.variable} ${texto.variable} ${mono.variable}`}>
       <body className="min-h-dvh overflow-x-clip">{children}</body>
     </html>
   );

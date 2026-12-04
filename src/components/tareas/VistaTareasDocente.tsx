@@ -60,7 +60,7 @@ export function VistaTareasDocente({ nombre }: { nombre: string }) {
     <div className="mx-auto max-w-[90rem] px-4 pb-24 pt-8 sm:px-8 lg:pt-12">
       <header>
         <p className="font-display text-xl font-bold text-tinta-suave">Tareas, {nombre}</p>
-        <h1 className="ancho-80 mt-1 max-w-[18ch] text-[clamp(2.6rem,6vw,4.8rem)] font-extrabold leading-[0.9]">
+        <h1 className="ancho-80 mt-1 max-w-[18ch] text-[clamp(2.08rem,3.6vw,2.98rem)] font-semibold leading-[1.02]">
           Arma una tarea con ejercicios de Práctica.
         </h1>
         <p className="mt-3 max-w-2xl text-[1.1rem] text-tinta-suave">
@@ -159,8 +159,8 @@ function TareasAsignadas({
     );
   if (tareas.length === 0)
     return (
-      <div className="max-w-xl rounded-[2rem] bg-tarjeta p-6 shadow-suave">
-        <p className="font-display text-2xl font-extrabold">Aún no asignas tareas.</p>
+      <div className="max-w-xl rounded-2xl bg-tarjeta p-6 shadow-plana">
+        <p className="font-display text-2xl font-semibold">Aún no asignas tareas.</p>
         <p className="mt-1 text-tinta-suave">Arma la primera con ejercicios de Práctica; tarda un par de minutos.</p>
         <Boton tono="cobalto" className="mt-4" icono="mas" onClick={alNueva}>
           Crear tarea
@@ -209,10 +209,10 @@ function TarjetaAsignada({
   }
 
   return (
-    <li className="flex flex-col rounded-[2rem] bg-tarjeta p-6 shadow-suave">
+    <li className="flex flex-col rounded-2xl bg-tarjeta p-6 shadow-plana">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="min-w-0">
-          <h3 className="font-display text-[1.5rem] font-extrabold leading-tight">{t.titulo}</h3>
+          <h3 className="font-display text-[1.5rem] font-semibold leading-tight">{t.titulo}</h3>
           <p className="mt-0.5 text-tinta-suave">
             {destinoDe(t)}. Entrega el {formatearLimite(t.fechaLimite)}.
           </p>
@@ -244,7 +244,7 @@ function TarjetaAsignada({
       <div className="mt-5">
         <div className="flex items-baseline justify-between gap-2">
           <p className="font-bold">
-            <span className="numeros font-display text-2xl font-extrabold">{cumplieron}</span> de {total} cumplieron la meta
+            <span className="numeros font-display text-2xl font-semibold">{cumplieron}</span> de {total} cumplieron la meta
           </p>
           <p className="numeros text-[0.9rem] text-tinta-suave">{empezaron} empezaron</p>
         </div>

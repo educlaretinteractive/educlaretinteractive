@@ -207,8 +207,8 @@ export function MotorPractica({ items, alResponder, alTerminar, alSalir }: Props
           </p>
 
           {item.lectura && (
-            <article className="mt-4 rounded-[1.6rem] bg-tarjeta p-5 shadow-plana sm:p-6">
-              <h3 className="font-display text-xl font-extrabold">{item.lectura.titulo}</h3>
+            <article className="mt-4 rounded-[1.25rem] bg-tarjeta p-5 shadow-plana sm:p-6">
+              <h3 className="font-display text-xl font-semibold">{item.lectura.titulo}</h3>
               <p lang="en" className="mt-2 text-[1.08rem] leading-relaxed">
                 {item.lectura.texto}
               </p>
@@ -218,7 +218,7 @@ export function MotorPractica({ items, alResponder, alTerminar, alSalir }: Props
           {item.enunciado && (
             <p
               className={unir(
-                "ancho-85 mt-4 break-words font-display font-extrabold leading-tight",
+                "ancho-85 mt-4 break-words font-display font-semibold leading-tight",
                 item.lectura ? "text-[1.5rem]" : "text-[clamp(1.8rem,4.6vw,2.7rem)]"
               )}
             >
@@ -444,7 +444,7 @@ export function MotorPractica({ items, alResponder, alTerminar, alSalir }: Props
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0 }}
             className={unir(
-              "mt-8 flex flex-col gap-4 rounded-[1.8rem] p-5 sm:flex-row sm:items-center sm:p-6",
+              "mt-8 flex flex-col gap-4 rounded-[1.25rem] p-5 sm:flex-row sm:items-center sm:p-6",
               correccion.correcta ? "bg-menta-claro" : "bg-error-claro"
             )}
           >
@@ -457,7 +457,7 @@ export function MotorPractica({ items, alResponder, alTerminar, alSalir }: Props
               <Icono nombre={correccion.correcta ? "check" : "x"} tamano={26} />
             </span>
             <div className="min-w-0 flex-1">
-              <p className={unir("font-display text-xl font-extrabold", correccion.correcta ? "text-menta-hondo" : "text-error-hondo")}>
+              <p className={unir("font-display text-xl font-semibold", correccion.correcta ? "text-menta-hondo" : "text-error-hondo")}>
                 {correccion.correcta
                   ? correccion.casi
                     ? "¡Bien! Revisa un detalle"

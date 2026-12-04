@@ -262,7 +262,7 @@ function Prueba({ config }: { config: ConfiguracionEtapa }) {
             <Icono nombre="x" tamano={24} grosor={2.6} />
           </button>
 
-          <p className="numeros font-display text-[1.35rem] font-extrabold leading-none">
+          <p className="numeros font-display text-[1.35rem] font-semibold leading-none">
             {numeroPregunta}
             <span className="text-tinta-tenue"> / {total}</span>
           </p>
@@ -320,7 +320,7 @@ function Prueba({ config }: { config: ConfiguracionEtapa }) {
                 className="transition-[stroke-dashoffset] duration-200 ease-linear"
               />
             </svg>
-            <span className="numeros font-display text-[1.05rem] font-extrabold">{restante}</span>
+            <span className="numeros font-display text-[1.05rem] font-semibold">{restante}</span>
           </div>
         </div>
       </header>
@@ -337,7 +337,7 @@ function Prueba({ config }: { config: ConfiguracionEtapa }) {
           >
             <div className="lg:pt-4">
               <p className="font-display text-lg font-bold text-tinta-suave">{pregunta.temaPrevio}</p>
-              <h1 lang="en" className="ancho-90 mt-3 text-[clamp(1.9rem,4.3vw,3.1rem)] font-extrabold leading-[1.04]">
+              <h1 lang="en" className="ancho-90 mt-3 text-[clamp(1.52rem,2.58vw,1.92rem)] font-semibold leading-[1.04]">
                 {pregunta.enunciado}
               </h1>
               <div className="mt-8 hidden lg:block">
@@ -438,7 +438,7 @@ function Prueba({ config }: { config: ConfiguracionEtapa }) {
               animate={{ y: 0, opacity: 1 }}
               exit={reducir ? { opacity: 0 } : { y: "100%" }}
               transition={{ type: "spring", stiffness: 380, damping: 34 }}
-              className={unir("rounded-t-[2rem] shadow-alta", retro.bien ? "bg-menta-claro" : "bg-error-claro")}
+              className={unir("rounded-t-3xl shadow-alta", retro.bien ? "bg-menta-claro" : "bg-error-claro")}
             >
               <div className="mx-auto flex max-w-6xl flex-col gap-4 px-4 py-6 pb-[max(1.5rem,env(safe-area-inset-bottom))] sm:flex-row sm:items-end sm:justify-between sm:px-8">
                 <div className="flex items-start gap-4">
@@ -451,7 +451,7 @@ function Prueba({ config }: { config: ConfiguracionEtapa }) {
                     <Icono nombre={retro.bien ? "check" : retro.porTiempo ? "reloj" : "x"} tamano={30} grosor={3} />
                   </span>
                   <div className="max-w-2xl">
-                    <p className="font-display text-2xl font-extrabold">
+                    <p className="font-display text-2xl font-semibold">
                       {retro.bien ? "Correcto." : retro.porTiempo ? "Se acabó el tiempo." : "No era esa."}
                     </p>
                     {!retro.bien && (
@@ -498,9 +498,9 @@ function Prueba({ config }: { config: ConfiguracionEtapa }) {
               aria-labelledby="titulo-salida-salto"
               initial={reducir ? undefined : { y: 30, scale: 0.98 }}
               animate={{ y: 0, scale: 1 }}
-              className="w-full max-w-md rounded-[1.8rem] bg-tarjeta p-6 shadow-alta"
+              className="w-full max-w-md rounded-[1.25rem] bg-tarjeta p-6 shadow-alta"
             >
-              <h2 id="titulo-salida-salto" className="text-2xl font-extrabold">
+              <h2 id="titulo-salida-salto" className="text-2xl font-semibold">
                 ¿Salir de la prueba?
               </h2>
               <p className="mt-2 text-tinta-suave">
@@ -566,7 +566,7 @@ function Portada({
         <div className="mt-8 grid grid-cols-1 gap-12 lg:mt-14 lg:grid-cols-[minmax(0,1.05fr)_minmax(0,0.95fr)] lg:items-center">
           <div>
             <p className="font-display text-xl font-bold text-tinta-suave">Prueba de salto, nivel {config.nivelIngles}</p>
-            <h1 className="ancho-80 mt-2 text-[clamp(3rem,7.6vw,5.8rem)] font-extrabold leading-[0.9]">
+            <h1 className="ancho-80 mt-2 text-[clamp(2.4rem,4.56vw,3.4rem)] font-semibold leading-[1.02]">
               Salta a la etapa {numero}.
             </h1>
             <p className="mt-5 max-w-xl text-[1.12rem]">
@@ -588,11 +588,11 @@ function Portada({
             initial={reducir ? false : { rotate: 6, y: 30, opacity: 0 }}
             animate={{ rotate: 2.5, y: 0, opacity: 1 }}
             transition={{ type: "spring", stiffness: 140, damping: 18 }}
-            className="grano relative overflow-hidden rounded-[2.6rem] bg-(--e) p-7 text-(--e-texto) shadow-alta sm:p-10"
+            className="relative overflow-hidden rounded-3xl bg-(--e) p-7 text-(--e-texto) sm:p-10"
           >
             <span
               aria-hidden
-              className="ancho-75 numeros pointer-events-none absolute -right-6 -top-16 font-display text-[19rem] font-extrabold leading-none opacity-20"
+              className="ancho-75 numeros pointer-events-none absolute -right-6 -top-16 font-display text-[19rem] font-semibold leading-none opacity-20"
             >
               {numero}
             </span>
@@ -600,7 +600,7 @@ function Portada({
               {reglas.map(([etiqueta, valor]) => (
                 <div key={etiqueta}>
                   <dt className="text-[0.95rem] font-bold opacity-80">{etiqueta}</dt>
-                  <dd className="numeros font-display text-[3.2rem] font-extrabold leading-none">{valor}</dd>
+                  <dd className="numeros font-display text-[3.2rem] font-semibold leading-none">{valor}</dd>
                 </div>
               ))}
             </dl>
@@ -654,7 +654,7 @@ function Final({
         </motion.div>
 
         <div className={aprobado ? "text-(--e-texto)" : undefined}>
-          <h1 className="ancho-80 text-[clamp(2.6rem,6.8vw,5rem)] font-extrabold leading-[0.92]">
+          <h1 className="ancho-80 text-[clamp(2.08rem,4.08vw,3.1rem)] font-semibold leading-[1.02]">
             {aprobado
               ? yaAbierta
                 ? `Pasaste la prueba de la etapa ${numero}.`
@@ -697,7 +697,7 @@ function Final({
 
           <div className="mt-8 flex flex-wrap gap-3">
             {aprobado ? (
-              <EnlaceBoton href="/dashboard" tono="tinta" tamano="lg" iconoFinal="flecha-der">
+              <EnlaceBoton href="/dashboard" tono="tinta" tamano="lg">
                 Ir a mi camino
               </EnlaceBoton>
             ) : (
@@ -721,7 +721,7 @@ function PruebaInexistente({ numero }: { numero: number }) {
   return (
     <div className="mx-auto grid min-h-dvh max-w-3xl content-center gap-6 px-4 sm:px-8">
       <Aguila tamano={140} animo="atenta" decorativa />
-      <h1 className="ancho-80 text-[clamp(2.4rem,6vw,4rem)] font-extrabold leading-[0.95]">
+      <h1 className="ancho-80 text-[clamp(1.92rem,3.6vw,2.48rem)] font-semibold leading-[1.02]">
         {numero === 1 ? "La etapa 1 no tiene prueba de salto." : "Esa prueba de salto no existe."}
       </h1>
       <p className="max-w-lg text-[1.1rem] text-tinta-suave">

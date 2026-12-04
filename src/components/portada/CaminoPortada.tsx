@@ -68,11 +68,11 @@ export function CaminoPortada() {
             >
               <article
                 style={{ rotate: `${GIROS[i]}deg` }}
-                className="grano relative w-full max-w-[30rem] overflow-hidden rounded-[2rem] bg-(--e) p-6 text-(--e-texto) shadow-alta sm:w-[74%] sm:p-7"
+                className="relative w-full max-w-[30rem] overflow-hidden rounded-3xl bg-(--e) p-6 text-(--e-texto) sm:w-[74%] sm:p-7"
               >
                 <span
                   aria-hidden
-                  className="numeros ancho-60 absolute -right-2 -top-7 font-display text-[9.5rem] font-extrabold leading-none text-(--e-hondo) mix-blend-multiply"
+                  className="numeros ancho-60 absolute -right-2 -top-7 font-display text-[9.5rem] font-semibold leading-none text-(--e-hondo) mix-blend-multiply"
                 >
                   {n}
                 </span>
@@ -80,7 +80,7 @@ export function CaminoPortada() {
                   <span className="numeros rounded-full bg-white/85 px-2.5 py-0.5 text-tinta">{config.nivelIngles}</span>
                   <span className="opacity-85">{etiqueta}</span>
                 </p>
-                <h3 className="ancho-85 relative z-[2] mt-3 max-w-[16ch] text-[1.9rem] font-extrabold leading-[0.98]">
+                <h3 className="ancho-85 relative z-[2] mt-3 max-w-[16ch] text-[1.9rem] font-semibold leading-[0.98]">
                   {tituloCorto(config)}
                 </h3>
                 <p className="relative z-[2] mt-2 max-w-[30ch] opacity-90">{config.situacionPrincipal}</p>

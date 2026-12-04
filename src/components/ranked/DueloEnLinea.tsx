@@ -145,22 +145,22 @@ export function DueloEnLinea({ inicial, avatarId, nombre, alAplicar, alSalir }: 
       <section className="mx-auto grid max-w-5xl grid-cols-1 gap-10 py-6 lg:grid-cols-[minmax(0,1.2fr)_minmax(0,0.8fr)] lg:items-center">
         <div>
           <p className="font-display text-lg font-bold text-tinta-suave">Duelo en línea contra {rival?.nombre ?? "un estudiante"}</p>
-          <h1 className="ancho-75 mt-1 text-[clamp(3rem,8vw,6rem)] font-extrabold leading-[0.88]">{titulo}</h1>
+          <h1 className="ancho-75 mt-1 text-[clamp(2.4rem,4.8vw,3.4rem)] font-semibold leading-[1.02]">{titulo}</h1>
           <dl className="mt-8 flex flex-wrap gap-4">
-            <div className="rounded-[1.6rem] bg-tarjeta px-6 py-4 shadow-suave">
+            <div className="rounded-[1.25rem] bg-tarjeta px-6 py-4 shadow-suave">
               <dt className="text-[0.95rem] font-bold text-tinta-suave">Marcador</dt>
-              <dd className="numeros font-display text-[2.4rem] font-extrabold leading-none">
+              <dd className="numeros font-display text-[2.4rem] font-semibold leading-none">
                 {vista.puntos} <span className="text-tinta-tenue">a</span> {rival?.puntos ?? 0}
               </dd>
             </div>
             <div
               className={unir(
-                "rounded-[1.6rem] px-6 py-4 shadow-suave",
+                "rounded-[1.25rem] px-6 py-4 shadow-suave",
                 rp > 0 ? "bg-menta" : rp < 0 ? "bg-coral" : "bg-papel-hondo"
               )}
             >
               <dt className="text-[0.95rem] font-bold">RP</dt>
-              <dd className="numeros font-display text-[2.4rem] font-extrabold leading-none">
+              <dd className="numeros font-display text-[2.4rem] font-semibold leading-none">
                 {cambio === null ? "…" : rp > 0 ? `+${rp}` : rp < 0 ? `−${Math.abs(rp)}` : "±0"}
               </dd>
             </div>
@@ -185,7 +185,7 @@ export function DueloEnLinea({ inicial, avatarId, nombre, alAplicar, alSalir }: 
     return (
       <section className="mx-auto max-w-xl py-16 text-center">
         <Aguila personaje={avatarId} tamano={130} animo="tranquila" decorativa className="mx-auto" />
-        <h1 className="ancho-85 mt-6 text-[2.4rem] font-extrabold">Este duelo se canceló.</h1>
+        <h1 className="ancho-85 mt-6 text-[2.4rem] font-semibold">Este duelo se canceló.</h1>
         <p className="mt-2 text-tinta-suave">Nadie perdió RP. Puedes buscar otro rival cuando quieras.</p>
         <Boton tono="tinta" tamano="lg" className="mt-6" icono="flecha-izq" onClick={alSalir}>
           Volver a la arena
@@ -200,13 +200,13 @@ export function DueloEnLinea({ inicial, avatarId, nombre, alAplicar, alSalir }: 
         <Aguila personaje={avatarId} tamano={60} animo={respuesta ? (respuesta.bien ? "celebra" : "triste") : "atenta"} decorativa />
         <div className="min-w-0">
           <p className="truncate font-display font-bold">{nombre}</p>
-          <p className="numeros font-display text-3xl font-extrabold leading-none">{vista.puntos}</p>
+          <p className="numeros font-display text-3xl font-semibold leading-none">{vista.puntos}</p>
           <p className="numeros text-[0.85rem] font-bold text-tinta-suave">
             {Math.min(vista.respondidas, vista.total)}/{vista.total}
           </p>
         </div>
       </div>
-      <span className="font-display text-xl font-extrabold text-tinta-tenue">vs</span>
+      <span className="font-display text-xl font-semibold text-tinta-tenue">vs</span>
       <div className="flex min-w-0 items-center justify-end gap-3 text-right">
         <div className="min-w-0">
           <p className="truncate font-display font-bold">{rival?.nombre ?? "Esperando rival"}</p>
@@ -214,7 +214,7 @@ export function DueloEnLinea({ inicial, avatarId, nombre, alAplicar, alSalir }: 
             key={rival?.puntos ?? -1}
             initial={reducir ? false : { scale: 1.25 }}
             animate={{ scale: 1 }}
-            className="numeros font-display text-3xl font-extrabold leading-none"
+            className="numeros font-display text-3xl font-semibold leading-none"
           >
             {rival ? rival.puntos : "–"}
           </motion.p>
@@ -234,7 +234,7 @@ export function DueloEnLinea({ inicial, avatarId, nombre, alAplicar, alSalir }: 
     return (
       <section className="mx-auto max-w-3xl py-4">
         {marcador}
-        <div className="grano relative mt-8 overflow-hidden rounded-[2.4rem] bg-noche p-7 text-white shadow-alta sm:p-10">
+        <div className="relative mt-8 overflow-hidden rounded-3xl bg-noche p-7 text-white sm:p-10">
           <div aria-hidden className="pointer-events-none absolute -right-16 -top-16 size-72">
             {[0, 1, 2].map((n) => (
               <span
@@ -248,12 +248,12 @@ export function DueloEnLinea({ inicial, avatarId, nombre, alAplicar, alSalir }: 
             {vista.privado ? (
               <>
                 <p className="font-display text-lg font-bold text-sol">Sala privada</p>
-                <h1 className="ancho-80 mt-1 text-[clamp(2rem,5vw,3rem)] font-extrabold leading-tight">
+                <h1 className="ancho-80 mt-1 text-[clamp(1.6rem,3vw,1.86rem)] font-semibold leading-tight">
                   Comparte este código con tu rival
                 </h1>
                 <div className="mt-6 flex flex-wrap items-center gap-4">
                   <p
-                    className="numeros rounded-2xl bg-white px-5 py-3 font-display text-[clamp(2.2rem,7vw,3.4rem)] font-extrabold tracking-[0.18em] text-tinta"
+                    className="numeros rounded-2xl bg-white px-5 py-3 font-display text-[clamp(2.2rem,7vw,3.4rem)] font-semibold tracking-[0.18em] text-tinta"
                     aria-label={`Código ${vista.codigo?.split("").join(" ") ?? ""}`}
                   >
                     {vista.codigo}
@@ -266,7 +266,7 @@ export function DueloEnLinea({ inicial, avatarId, nombre, alAplicar, alSalir }: 
             ) : (
               <>
                 <p className="font-display text-lg font-bold text-sol">Buscando rival</p>
-                <h1 className="ancho-80 mt-1 text-[clamp(2rem,5vw,3rem)] font-extrabold leading-tight">
+                <h1 className="ancho-80 mt-1 text-[clamp(1.6rem,3vw,1.86rem)] font-semibold leading-tight">
                   Te emparejamos con alguien de {vista.rango} o de una liga vecina.
                 </h1>
               </>
@@ -294,10 +294,10 @@ export function DueloEnLinea({ inicial, avatarId, nombre, alAplicar, alSalir }: 
     return (
       <section className="mx-auto max-w-3xl py-4">
         {marcador}
-        <div className="mt-8 flex flex-col items-start gap-6 rounded-[2.4rem] bg-tarjeta p-7 shadow-suave sm:flex-row sm:items-center sm:p-10">
+        <div className="mt-8 flex flex-col items-start gap-6 rounded-3xl bg-tarjeta p-7 shadow-suave sm:flex-row sm:items-center sm:p-10">
           <Aguila personaje={avatarId} tamano={120} animo="tranquila" flotando decorativa />
           <div>
-            <h1 className="ancho-85 text-[2.2rem] font-extrabold leading-tight">Terminaste con {vista.puntos} puntos.</h1>
+            <h1 className="ancho-85 text-[2.2rem] font-semibold leading-tight">Terminaste con {vista.puntos} puntos.</h1>
             <p className="mt-2 max-w-md text-tinta-suave">
               {rival
                 ? `${rival.nombre} va en la pregunta ${Math.min(rival.respondidas + 1, vista.total)} de ${vista.total}. El marcador se actualiza solo.`
@@ -339,7 +339,7 @@ export function DueloEnLinea({ inicial, avatarId, nombre, alAplicar, alSalir }: 
         >
           <span
             className={unir(
-              "numeros grid size-11 place-items-center rounded-full bg-tarjeta font-display text-xl font-extrabold",
+              "numeros grid size-11 place-items-center rounded-full bg-tarjeta font-display text-xl font-semibold",
               urgente && "text-error"
             )}
           >
@@ -359,7 +359,7 @@ export function DueloEnLinea({ inicial, avatarId, nombre, alAplicar, alSalir }: 
         >
           <div>
             <p className="font-display font-bold text-tinta-suave">{pregunta.categoria}</p>
-            <h2 lang="en" className="ancho-90 mt-2 text-[clamp(1.8rem,4vw,2.9rem)] font-extrabold leading-[1.05]">
+            <h2 lang="en" className="ancho-90 mt-2 text-[clamp(1.44rem,2.4vw,2.32rem)] font-semibold leading-[1.05]">
               {pregunta.enunciado}
             </h2>
           </div>
@@ -400,7 +400,7 @@ export function DueloEnLinea({ inicial, avatarId, nombre, alAplicar, alSalir }: 
               <motion.div
                 initial={reducir ? { opacity: 0 } : { opacity: 0, y: 14 }}
                 animate={{ opacity: 1, y: 0 }}
-                className="mt-5 rounded-[1.6rem] bg-tarjeta p-5 shadow-suave"
+                className="mt-5 rounded-[1.25rem] bg-tarjeta p-5 shadow-suave"
                 role="status"
               >
                 <span className={unir("numeros inline-block rounded-full px-3 py-1 font-bold", respuesta.bien ? "bg-menta" : "bg-error-claro")}>

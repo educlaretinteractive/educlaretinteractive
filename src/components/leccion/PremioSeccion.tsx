@@ -75,7 +75,7 @@ export function PremioSeccion({ seccion, premio, aciertos, total, siguienteId, a
           <p className="numeros font-display text-lg font-bold text-tinta-suave">
             Terminaste la sección {seccion.numero} de la etapa {seccion.etapaNumero}
           </p>
-          <h1 className="ancho-75 mt-1 text-[clamp(3.6rem,11vw,8rem)] font-extrabold leading-[0.84]">
+          <h1 className="ancho-75 mt-1 text-[clamp(2.88rem,6.6vw,5.2rem)] font-semibold leading-[1.02]">
             {TITULOS[estrellas]}
           </h1>
           <p className="mt-4 max-w-xl text-xl text-tinta-suave">{seccion.titulo}</p>
@@ -90,7 +90,7 @@ export function PremioSeccion({ seccion, premio, aciertos, total, siguienteId, a
                   animate={{ scale: 1, rotate: ganada ? (i - 1) * 8 : 0 }}
                   transition={{ type: "spring", stiffness: 420, damping: 14, delay: 0.35 + i * 0.22 }}
                   className={unir(
-                    "grid size-[4.5rem] place-items-center rounded-[1.4rem]",
+                    "grid size-[4.5rem] place-items-center rounded-2xl",
                     ganada ? "bg-sol text-tinta shadow-alta" : "bg-tinta/8 text-tinta/25"
                   )}
                 >
@@ -101,10 +101,10 @@ export function PremioSeccion({ seccion, premio, aciertos, total, siguienteId, a
           </ol>
 
           <div className="relative mt-10">
-            <dl className="grano relative grid grid-cols-2 gap-x-6 gap-y-5 rounded-[2rem] bg-(--e) p-7 text-(--e-texto) shadow-alta sm:grid-cols-3 sm:-rotate-1 sm:p-9">
+            <dl className="relative grid grid-cols-2 gap-x-6 gap-y-5 rounded-3xl bg-(--e) p-7 text-(--e-texto) sm:grid-cols-3 sm:-rotate-1 sm:p-9">
               <div className="relative z-[2]">
                 <dt className="text-[0.95rem] font-bold opacity-80">Correctas</dt>
-                <dd className="numeros font-display text-[2.6rem] font-extrabold leading-none">
+                <dd className="numeros font-display text-[2.6rem] font-semibold leading-none">
                   {aciertos}
                   <span className="text-[1.4rem] opacity-70">/{total}</span>
                 </dd>
@@ -113,14 +113,14 @@ export function PremioSeccion({ seccion, premio, aciertos, total, siguienteId, a
                 <dt className="text-[0.95rem] font-bold opacity-80">
                   {premio.xpGanado > 0 ? "XP ganados" : "XP"}
                 </dt>
-                <dd className="font-display text-[2.6rem] font-extrabold leading-none">
+                <dd className="font-display text-[2.6rem] font-semibold leading-none">
                   {premio.xpGanado > 0 ? <Cifra valor={premio.xpGanado} desde={0} prefijo="+" /> : <span className="numeros">0</span>}
                 </dd>
               </div>
               {premio.racha !== null ? (
                 <div className="relative z-[2]">
                   <dt className="text-[0.95rem] font-bold opacity-80">Racha</dt>
-                  <dd className="numeros flex items-center gap-1.5 font-display text-[2.6rem] font-extrabold leading-none">
+                  <dd className="numeros flex items-center gap-1.5 font-display text-[2.6rem] font-semibold leading-none">
                     <Icono nombre="fuego" tamano={30} />
                     {premio.racha}
                   </dd>
@@ -129,7 +129,7 @@ export function PremioSeccion({ seccion, premio, aciertos, total, siguienteId, a
               {premio.diamanticosGanados > 0 && (
                 <div className="relative z-[2]">
                   <dt className="text-[0.95rem] font-bold opacity-80">Diamanticos</dt>
-                  <dd className="flex items-center gap-1.5 font-display text-[2.6rem] font-extrabold leading-none">
+                  <dd className="flex items-center gap-1.5 font-display text-[2.6rem] font-semibold leading-none">
                     <Icono nombre="diamante" tamano={28} />
                     <Cifra valor={premio.diamanticosGanados} desde={0} prefijo="+" />
                   </dd>

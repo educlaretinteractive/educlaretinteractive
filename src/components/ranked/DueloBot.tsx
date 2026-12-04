@@ -154,24 +154,24 @@ export function DueloBot({ preguntas, bot, semilla, avatarId, rpGanar, rpPerder,
       <section className="mx-auto grid grid-cols-1 max-w-5xl gap-10 py-6 lg:grid-cols-[minmax(0,1.2fr)_minmax(0,0.8fr)] lg:items-center">
         <div>
           <p className="font-display text-lg font-bold text-tinta-suave">Duelo contra {bot.nombre}</p>
-          <h1 className="ancho-75 mt-1 text-[clamp(3.4rem,9vw,6.6rem)] font-extrabold leading-[0.86]">
+          <h1 className="ancho-75 mt-1 text-[clamp(2.72rem,5.4vw,4.75rem)] font-semibold leading-[1.02]">
             {desenlace === "victoria" ? "¡Ganaste!" : desenlace === "derrota" ? "Esta vez ganó el bot." : "Empate."}
           </h1>
           <dl className="mt-8 flex flex-wrap gap-4">
-            <div className="rounded-[1.6rem] bg-tarjeta px-6 py-4 shadow-suave">
+            <div className="rounded-[1.25rem] bg-tarjeta px-6 py-4 shadow-suave">
               <dt className="text-[0.95rem] font-bold text-tinta-suave">Marcador</dt>
-              <dd className="numeros font-display text-[2.4rem] font-extrabold leading-none">
+              <dd className="numeros font-display text-[2.4rem] font-semibold leading-none">
                 {marcador.yo} <span className="text-tinta-tenue">a</span> {marcador.bot}
               </dd>
             </div>
             <div
               className={unir(
-                "rounded-[1.6rem] px-6 py-4 shadow-suave",
+                "rounded-[1.25rem] px-6 py-4 shadow-suave",
                 desenlace === "victoria" ? "bg-menta" : desenlace === "derrota" ? "bg-coral" : "bg-papel-hondo"
               )}
             >
               <dt className="text-[0.95rem] font-bold">RP</dt>
-              <dd className="numeros font-display text-[2.4rem] font-extrabold leading-none">{cambio}</dd>
+              <dd className="numeros font-display text-[2.4rem] font-semibold leading-none">{cambio}</dd>
             </div>
           </dl>
           <Boton tono="tinta" tamano="lg" icono="flecha-izq" onClick={alSalir} className="mt-8">
@@ -207,7 +207,7 @@ export function DueloBot({ preguntas, bot, semilla, avatarId, rpGanar, rpPerder,
           />
           <div>
             <p className="font-display font-bold">Tú</p>
-            <p className="numeros font-display text-3xl font-extrabold leading-none">{marcador.yo}</p>
+            <p className="numeros font-display text-3xl font-semibold leading-none">{marcador.yo}</p>
           </div>
         </div>
         <div className="relative grid size-20 place-items-center">
@@ -226,7 +226,7 @@ export function DueloBot({ preguntas, bot, semilla, avatarId, rpGanar, rpPerder,
             />
           </svg>
           <span
-            className={unir("numeros font-display text-2xl font-extrabold", urgente && "text-error")}
+            className={unir("numeros font-display text-2xl font-semibold", urgente && "text-error")}
             role="timer"
             aria-label={`${Math.ceil(restanteMs / 1000)} segundos`}
           >
@@ -236,7 +236,7 @@ export function DueloBot({ preguntas, bot, semilla, avatarId, rpGanar, rpPerder,
         <div className="flex items-center justify-end gap-3 text-right">
           <div>
             <p className="font-display font-bold">{bot.nombre}</p>
-            <p className="numeros font-display text-3xl font-extrabold leading-none">{marcador.bot}</p>
+            <p className="numeros font-display text-3xl font-semibold leading-none">{marcador.bot}</p>
             <p className="h-5 text-[0.85rem] font-bold text-tinta-suave" aria-live="polite">
               {!ronda && botListo ? "Ya respondió" : ""}
             </p>
@@ -273,7 +273,7 @@ export function DueloBot({ preguntas, bot, semilla, avatarId, rpGanar, rpPerder,
         >
           <div>
             <p className="font-display font-bold text-tinta-suave">{pregunta.categoria}</p>
-            <h2 lang="en" className="ancho-90 mt-2 text-[clamp(1.8rem,4vw,2.9rem)] font-extrabold leading-[1.05]">
+            <h2 lang="en" className="ancho-90 mt-2 text-[clamp(1.44rem,2.4vw,2.32rem)] font-semibold leading-[1.05]">
               {pregunta.enunciado}
             </h2>
           </div>
@@ -327,7 +327,7 @@ export function DueloBot({ preguntas, bot, semilla, avatarId, rpGanar, rpPerder,
               <motion.div
                 initial={reducir ? { opacity: 0 } : { opacity: 0, y: 14 }}
                 animate={{ opacity: 1, y: 0 }}
-                className="mt-5 rounded-[1.6rem] bg-tarjeta p-5 shadow-suave"
+                className="mt-5 rounded-[1.25rem] bg-tarjeta p-5 shadow-suave"
                 role="status"
               >
                 <div className="flex flex-wrap gap-2 text-[0.95rem] font-bold">

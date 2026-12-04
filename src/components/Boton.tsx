@@ -23,16 +23,17 @@ const TONOS: Record<TonoBoton, string> = {
   coral: "bg-coral text-tinta [--hondo:var(--color-coral-hondo)]",
   uva: "bg-uva text-white [--hondo:var(--color-uva-hondo)]",
   rosa: "bg-rosa text-tinta [--hondo:var(--color-rosa-hondo)]",
-  papel: "bg-tarjeta text-tinta ring-2 ring-inset ring-papel-hondo [--hondo:var(--color-papel-hondo)]",
+  papel: "bg-tarjeta text-tinta ring-1 ring-inset ring-tinta/12 hover:bg-papel [--hondo:var(--color-papel-hondo)]",
   error: "bg-error text-white [--hondo:var(--color-error-hondo)]",
   etapa: "bg-(--e) text-(--e-texto) [--hondo:var(--e-hondo)]",
-  tinta: "bg-tinta text-white [--hondo:#070826]",
+  tinta: "bg-tinta text-white [--hondo:#05060f]",
 };
 
+// Tres tamaños con radios contenidos; la sombra sólida crece apenas con el tamaño.
 const TAMANOS: Record<TamanoBoton, string> = {
-  sm: "min-h-10 gap-1.5 rounded-xl px-4 text-[0.95rem] [--alto:4px]",
-  md: "min-h-12 gap-2 rounded-2xl px-5 text-[1.05rem]",
-  lg: "min-h-14 gap-2.5 rounded-[1.15rem] px-7 text-[1.2rem] [--alto:6px]",
+  sm: "min-h-9 gap-1.5 rounded-lg px-3.5 text-[0.9rem] [--alto:2px]",
+  md: "min-h-11 gap-2 rounded-xl px-4.5 text-[0.98rem]",
+  lg: "min-h-13 gap-2 rounded-xl px-6 text-[1.06rem] [--alto:4px]",
 };
 
 interface PropsComunes {
@@ -51,7 +52,7 @@ export function clasesBoton(
   extra?: string
 ): string {
   return [
-    "tactil inline-flex select-none items-center justify-center font-display font-bold leading-none tracking-[-0.01em] disabled:cursor-not-allowed disabled:opacity-55",
+    "tactil inline-flex select-none items-center justify-center text-center font-display font-semibold leading-none tracking-[-0.012em] disabled:cursor-not-allowed disabled:opacity-50",
     TONOS[tono],
     TAMANOS[tamano],
     ancho ? "w-full" : "",
@@ -60,12 +61,12 @@ export function clasesBoton(
 }
 
 function Contenido({ icono, iconoFinal, children, tamano }: PropsComunes) {
-  const medida = tamano === "lg" ? 22 : tamano === "sm" ? 17 : 19;
+  const medida = tamano === "lg" ? 20 : tamano === "sm" ? 16 : 18;
   return (
     <>
-      {icono && <Icono nombre={icono} tamano={medida} grosor={2.4} />}
+      {icono && <Icono nombre={icono} tamano={medida} grosor={2.2} />}
       {children}
-      {iconoFinal && <Icono nombre={iconoFinal} tamano={medida} grosor={2.4} />}
+      {iconoFinal && <Icono nombre={iconoFinal} tamano={medida} grosor={2.2} />}
     </>
   );
 }

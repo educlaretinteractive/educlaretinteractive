@@ -60,7 +60,7 @@ export function VistaHabilidad() {
   if (!repaso && !habilidad) {
     return (
       <div className="mx-auto max-w-2xl px-6 py-20">
-        <h1 className="ancho-85 text-[2.6rem] font-extrabold">Esa práctica no existe.</h1>
+        <h1 className="ancho-85 text-[2.4rem] font-semibold">Esa práctica no existe.</h1>
         <EnlaceBoton href="/practica" tono="tinta" className="mt-6" icono="flecha-izq">
           Volver a Práctica
         </EnlaceBoton>
@@ -132,7 +132,7 @@ export function VistaHabilidad() {
             <p className="font-display text-lg font-bold text-tinta-suave">
               {repaso ? "Repaso terminado" : `${INFO_HABILIDAD[habilidad as Habilidad].nombre}, nivel ${nivel}`}
             </p>
-            <h1 className="ancho-80 numeros text-[clamp(2.8rem,7vw,4.6rem)] font-extrabold leading-[0.95]">
+            <h1 className="ancho-80 numeros text-[clamp(2.24rem,4.2vw,2.85rem)] font-semibold leading-[1.02]">
               {aciertos} de {total}
             </h1>
             <p className="mt-2 max-w-md text-[1.1rem] text-tinta-suave">
@@ -155,7 +155,7 @@ export function VistaHabilidad() {
 
         {fallos.length > 0 && (
           <section aria-labelledby="titulo-fallos" className="mt-10">
-            <h2 id="titulo-fallos" className="text-2xl font-extrabold">
+            <h2 id="titulo-fallos" className="text-2xl font-semibold">
               Para repasar
             </h2>
             <ul className="mt-4 space-y-3">
@@ -208,12 +208,12 @@ export function VistaHabilidad() {
           <Icono nombre="flecha-izq" tamano={18} />
           Práctica
         </Link>
-        <h1 className="ancho-80 mt-4 text-[clamp(2.6rem,6vw,4.4rem)] font-extrabold leading-[0.92]">Repasa lo que fallaste.</h1>
+        <h1 className="ancho-80 mt-4 text-[clamp(2.08rem,3.6vw,2.73rem)] font-semibold leading-[1.02]">Repasa lo que fallaste.</h1>
         {itemsRepaso.length === 0 ? (
-          <div className="mt-8 flex flex-col items-start gap-5 rounded-[2rem] bg-menta-claro p-7 sm:flex-row sm:items-center">
+          <div className="mt-8 flex flex-col items-start gap-5 rounded-3xl bg-menta-claro p-7 sm:flex-row sm:items-center">
             <Aguila tamano={110} animo="celebra" decorativa />
             <div>
-              <p className="font-display text-2xl font-extrabold">No tienes ejercicios pendientes.</p>
+              <p className="font-display text-2xl font-semibold">No tienes ejercicios pendientes.</p>
               <p className="mt-1 text-tinta-suave">Cuando falles uno en la práctica, aparece aquí para que lo vuelvas a intentar.</p>
             </div>
           </div>
@@ -248,7 +248,7 @@ export function VistaHabilidad() {
         Práctica
       </Link>
 
-      <header className="grano relative mt-4 overflow-hidden rounded-[2.4rem] bg-(--h) p-7 text-(--h-texto) shadow-alta sm:p-10">
+      <header className="relative mt-4 overflow-hidden rounded-3xl bg-(--h) p-7 text-(--h-texto) sm:p-10">
         <Icono
           nombre={color.icono}
           tamano={260}
@@ -257,23 +257,23 @@ export function VistaHabilidad() {
         />
         <div className="relative z-[2] grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,1fr)_auto] lg:items-end">
           <div>
-            <h1 className="ancho-80 text-[clamp(2.8rem,7vw,5rem)] font-extrabold leading-[0.9]">{info.nombre}</h1>
+            <h1 className="ancho-80 text-[clamp(2.24rem,4.2vw,3.1rem)] font-semibold leading-[1.02]">{info.nombre}</h1>
             <p className="mt-3 max-w-lg text-[1.12rem] opacity-90">{info.descripcion}</p>
           </div>
           <dl className="numeros grid grid-cols-3 gap-3 text-center">
             <div className="rounded-2xl bg-white/20 px-4 py-3">
               <dt className="text-[0.85rem] font-bold opacity-85">Respondidas</dt>
-              <dd className="font-display text-2xl font-extrabold">{stats?.respondidas ?? 0}</dd>
+              <dd className="font-display text-2xl font-semibold">{stats?.respondidas ?? 0}</dd>
             </div>
             <div className="rounded-2xl bg-white/20 px-4 py-3">
               <dt className="text-[0.85rem] font-bold opacity-85">Aciertos</dt>
-              <dd className="font-display text-2xl font-extrabold">
+              <dd className="font-display text-2xl font-semibold">
                 {stats && stats.respondidas > 0 ? `${Math.round((stats.correctas / stats.respondidas) * 100)}%` : "—"}
               </dd>
             </div>
             <div className="rounded-2xl bg-white/20 px-4 py-3">
               <dt className="text-[0.85rem] font-bold opacity-85">Dominados</dt>
-              <dd className="font-display text-2xl font-extrabold">
+              <dd className="font-display text-2xl font-semibold">
                 {stats?.dominados ?? 0}
                 <span className="text-[0.95rem] opacity-80">/{totalBanco}</span>
               </dd>
@@ -283,7 +283,7 @@ export function VistaHabilidad() {
       </header>
 
       <section aria-labelledby="titulo-niveles" className="mt-10">
-        <h2 id="titulo-niveles" className="text-[1.7rem] font-extrabold">
+        <h2 id="titulo-niveles" className="text-[1.7rem] font-semibold">
           Elige tu nivel
         </h2>
         <p className="mt-1 text-tinta-suave">
@@ -301,12 +301,12 @@ export function VistaHabilidad() {
                 aria-checked={activo}
                 onClick={() => setNivelElegido(n.numero)}
                 className={unir(
-                  "tactil flex flex-col items-start rounded-[1.4rem] p-4 text-left [--alto:4px]",
+                  "tactil flex flex-col items-start rounded-2xl p-4 text-left [--alto:4px]",
                   activo ? "bg-tinta text-white [--hondo:var(--color-noche-hondo)]" : "bg-tarjeta"
                 )}
               >
                 <span className="flex w-full items-center justify-between">
-                  <span className="ancho-75 font-display text-[2rem] font-extrabold leading-none">{n.etiqueta}</span>
+                  <span className="ancho-75 font-display text-[2rem] font-semibold leading-none">{n.etiqueta}</span>
                   {n.numero === nivelSugerido && (
                     <span className={unir("rounded-full px-2 py-0.5 text-[0.75rem] font-bold", activo ? "bg-sol text-tinta" : "bg-(--h-claro)")}>
                       Tu nivel
@@ -324,8 +324,8 @@ export function VistaHabilidad() {
       </section>
 
       {bloqueadoPorAudio ? (
-        <div className="mt-8 rounded-[2rem] bg-sol-claro p-6 sm:p-8">
-          <p className="font-display text-xl font-extrabold">Los ejercicios con audio están apagados.</p>
+        <div className="mt-8 rounded-3xl bg-sol-claro p-6 sm:p-8">
+          <p className="font-display text-xl font-semibold">Los ejercicios con audio están apagados.</p>
           <p className="mt-1 max-w-lg text-tinta-suave">Enciéndelos en Configuración para practicar {info.nombre}.</p>
           <EnlaceBoton href="/configuracion#sonido" tono="tinta" className="mt-4" icono="ajustes">
             Ir a Configuración

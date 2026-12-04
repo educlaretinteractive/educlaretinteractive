@@ -2,9 +2,9 @@ import { unir } from "@/lib/tema";
 
 /** Campo de formulario del panel docente. */
 export const CAMPO =
-  "w-full rounded-2xl bg-tarjeta px-4 py-3 text-[1.05rem] shadow-plana outline-none ring-[3px] ring-transparent transition-shadow placeholder:text-tinta-tenue focus:ring-cobalto disabled:opacity-60";
+  "w-full rounded-xl bg-tarjeta px-3.5 py-2.5 text-[1rem] outline-none ring-1 ring-inset ring-tinta/15 transition-shadow placeholder:text-tinta-tenue hover:ring-tinta/25 focus:ring-2 focus:ring-cobalto disabled:opacity-60";
 
-export const ETIQUETA = "mb-1.5 block font-display font-bold";
+export const ETIQUETA = "mb-1.5 block font-display text-[0.92rem] font-medium";
 
 export interface AvisoPanel {
   ok: boolean;
@@ -29,8 +29,8 @@ export function Aviso({ aviso, className }: { aviso: AvisoPanel | null; classNam
     <p
       role={aviso.ok ? "status" : "alert"}
       className={unir(
-        "rounded-2xl px-5 py-3 font-bold",
-        aviso.ok ? "bg-menta-claro" : "bg-error-claro text-error-hondo",
+        "rounded-xl px-4 py-3 font-medium",
+        aviso.ok ? "bg-menta-claro text-tinta" : "bg-error-claro text-error-hondo",
         className
       )}
     >

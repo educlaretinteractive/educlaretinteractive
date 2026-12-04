@@ -197,13 +197,13 @@ export function TramoEtapa({ etapa, mejores, leccionEnCurso, avatarId, alVerse }
       <div
         ref={cabeceraRef}
         className={unir(
-          "grano relative overflow-hidden rounded-[2.2rem] bg-(--e) px-6 pb-9 pt-8 text-(--e-texto) shadow-alta sm:px-10 sm:pb-11 sm:pt-10",
+          "relative overflow-hidden rounded-3xl bg-(--e) px-6 pb-8 pt-7 text-(--e-texto) sm:px-10 sm:pb-10 sm:pt-9",
           recta && "saturate-[0.55]"
         )}
       >
         <motion.span
           aria-hidden
-          className="pointer-events-none absolute -right-4 -top-16 select-none font-display text-[clamp(11rem,30vw,19rem)] font-extrabold leading-none text-(--e-hondo) mix-blend-multiply"
+          className="pointer-events-none absolute -right-4 -top-16 select-none font-display text-[clamp(10rem,26vw,16rem)] font-semibold leading-none tracking-[-0.06em] text-(--e-hondo) opacity-60 mix-blend-multiply"
           style={
             reducir
               ? { fontVariationSettings: '"wdth" 90, "opsz" 96' }
@@ -214,7 +214,7 @@ export function TramoEtapa({ etapa, mejores, leccionEnCurso, avatarId, alVerse }
         </motion.span>
 
         <div className="relative z-[2] max-w-[36rem]">
-          <div className="flex flex-wrap items-center gap-2 text-[0.9rem] font-bold">
+          <div className="flex flex-wrap items-center gap-2 text-[0.82rem] font-medium">
             <span className="rounded-full bg-(--e-texto)/12 px-3 py-1">
               Etapa {etapa.numero} de {TOTAL_ETAPAS}
             </span>
@@ -228,29 +228,29 @@ export function TramoEtapa({ etapa, mejores, leccionEnCurso, avatarId, alVerse }
           </div>
           <h2
             id={`titulo-etapa-${etapa.numero}`}
-            className="ancho-85 mt-4 text-[clamp(2.1rem,5vw,3.6rem)] font-extrabold"
+            className="ancho-85 mt-4 text-[clamp(1.8rem,3.6vw,2.6rem)] font-semibold"
           >
             {etapa.titulo}
           </h2>
-          <p className="mt-4 max-w-[30rem] text-[1.05rem] opacity-90">{etapa.config.situacionPrincipal}.</p>
-          <p className="mt-5 max-w-[30rem] rounded-2xl bg-(--e-texto)/10 px-4 py-3 font-display text-[1.15rem] font-semibold">
-            <span className="block text-[0.85rem] font-bold opacity-75">Al terminar podrás decir</span>
+          <p className="mt-3 max-w-[30rem] opacity-85">{etapa.config.situacionPrincipal}.</p>
+          <p className="mt-5 max-w-[30rem] border-l-2 border-(--e-texto)/30 pl-4 font-display text-[1.08rem] font-medium">
+            <span className="rotulo block opacity-70">Al terminar podrás decir</span>
             <span lang="en">{META_COMUNICATIVA[etapa.numero]}</span>
           </p>
 
-          <dl className="mt-7 flex flex-wrap gap-x-10 gap-y-3">
+          <dl className="mt-6 flex flex-wrap gap-x-10 gap-y-3">
             <div>
-              <dt className="text-[0.85rem] font-bold opacity-75">Secciones</dt>
-              <dd className="numeros font-display text-4xl font-extrabold">
+              <dt className="text-[0.82rem] font-medium opacity-75">Secciones</dt>
+              <dd className="numeros font-display text-3xl font-semibold tracking-[-0.03em]">
                 {etapa.completadas}
-                <span className="text-xl opacity-60">/{etapa.total}</span>
+                <span className="text-lg font-medium opacity-60">/{etapa.total}</span>
               </dd>
             </div>
             <div>
-              <dt className="text-[0.85rem] font-bold opacity-75">Estrellas</dt>
-              <dd className="numeros flex items-center gap-1.5 font-display text-4xl font-extrabold">
+              <dt className="text-[0.82rem] font-medium opacity-75">Estrellas</dt>
+              <dd className="numeros flex items-center gap-1.5 font-display text-3xl font-semibold tracking-[-0.03em]">
                 {estrellas.ganadas}
-                <span className="text-xl opacity-60">/{estrellas.posibles}</span>
+                <span className="text-lg font-medium opacity-60">/{estrellas.posibles}</span>
               </dd>
             </div>
           </dl>
@@ -349,10 +349,10 @@ function CabeceraUnidad({ unidad, y }: { unidad: UnidadCamino; y: number }) {
       style={{ top: y, height: CABECERA_UNIDAD - 20 }}
     >
       <div className="min-w-0">
-        <p className="text-[0.9rem] font-bold text-tinta-suave">Unidad {unidad.numero}</p>
-        <h3 className="ancho-90 truncate text-[1.55rem] font-extrabold">{unidad.tema}</h3>
+        <p className="rotulo text-tinta-tenue">Unidad {unidad.numero}</p>
+        <h3 className="ancho-90 mt-0.5 truncate text-[1.3rem] font-semibold">{unidad.tema}</h3>
       </div>
-      <p className="numeros shrink-0 rounded-full bg-tarjeta px-3 py-1 text-[0.9rem] font-bold shadow-plana">
+      <p className="numeros shrink-0 rounded-full bg-tarjeta px-3 py-1 text-[0.85rem] font-semibold shadow-plana">
         {unidad.hechas} de {total}
       </p>
     </div>
@@ -390,8 +390,8 @@ function Nodo({ fila, mejor, enCurso, abierta, alAlternar, avatarId }: PropsNodo
     estado === "completada" || estado === "actual"
       ? "bg-(--e) text-(--e-texto) [--hondo:var(--e-hondo)]"
       : estado === "disponible"
-        ? "bg-tarjeta text-tinta ring-4 ring-inset ring-(--e) [--hondo:var(--e-hondo)]"
-        : "bg-papel-hondo text-tinta-tenue [--hondo:#cdcae2]";
+        ? "bg-tarjeta text-tinta ring-[3px] ring-inset ring-(--e) [--hondo:var(--e-hondo)]"
+        : "bg-papel-hondo text-tinta-tenue [--hondo:#d3d3dc]";
 
   return (
     <div
@@ -407,7 +407,7 @@ function Nodo({ fila, mejor, enCurso, abierta, alAlternar, avatarId }: PropsNodo
           aria-expanded={abierta}
           aria-controls={idFicha}
           aria-label={`Sección ${seccion.numero}: ${seccion.titulo}. ${TEXTO_ESTADO[estado]}`}
-          className={unir("tactil grid place-items-center [--alto:7px]", forma, medida, tinta)}
+          className={unir("tactil grid place-items-center [--alto:5px]", forma, medida, tinta)}
         >
           <Icono
             nombre={estado === "bloqueada" ? "candado" : esJefe ? "corona" : actividad.icono}
@@ -439,7 +439,7 @@ function Nodo({ fila, mejor, enCurso, abierta, alAlternar, avatarId }: PropsNodo
             )}
           >
             <Aguila personaje={avatarId} tamano={64} flotando animo="atenta" decorativa />
-            <p className="w-max max-w-[9rem] rounded-2xl bg-tinta px-3 py-2 text-[0.85rem] font-bold leading-tight text-white shadow-suave">
+            <p className="w-max max-w-[9rem] rounded-xl bg-tinta px-3 py-2 text-[0.82rem] font-semibold leading-tight text-white shadow-suave">
               {enCurso ? `Ibas en la ${enCurso.indice + 1} de 16` : "Sigue aquí"}
             </p>
           </div>
@@ -479,12 +479,12 @@ function FichaSeccion({
   const { seccion, estado } = nodo;
   const desglose = desgloseEjercicios(seccion);
   return (
-    <div className="rounded-[1.6rem] bg-tarjeta p-5 text-tinta shadow-alta ring-1 ring-tinta/5">
-      <div className="flex items-center justify-between gap-3 text-[0.85rem] font-bold text-tinta-suave">
+    <div className="rounded-2xl bg-tarjeta p-5 text-tinta shadow-alta">
+      <div className="flex items-center justify-between gap-3 text-[0.82rem] font-medium text-tinta-suave">
         <span className="numeros">Sección {seccion.numero} de 50</span>
         <span className="numeros rounded-full bg-(--e-claro) px-2.5 py-0.5 text-tinta">+{seccion.xp} XP</span>
       </div>
-      <h4 className="ancho-90 mt-2 text-[1.5rem] font-extrabold">{seccion.titulo}</h4>
+      <h4 className="ancho-90 mt-2 text-[1.3rem] font-semibold">{seccion.titulo}</h4>
       <p className="mt-1 text-[0.98rem] text-tinta-suave">
         {seccion.tema}. <span lang="en">{seccion.habilidad}</span>
       </p>
@@ -492,7 +492,7 @@ function FichaSeccion({
         {desglose.map((d) => (
           <li
             key={d.tipo}
-            className="numeros inline-flex items-center gap-1.5 rounded-full bg-papel px-2.5 py-1 text-[0.85rem] font-bold"
+            className="numeros inline-flex items-center gap-1.5 rounded-full bg-papel px-2.5 py-1 text-[0.82rem] font-medium"
           >
             <Icono nombre={d.icono} tamano={15} />
             {d.cantidad} {d.etiqueta.toLowerCase()}
@@ -501,14 +501,14 @@ function FichaSeccion({
       </ul>
 
       {estado === "bloqueada" ? (
-        <p className="mt-4 flex items-center gap-2 rounded-2xl bg-papel px-3 py-2.5 text-[0.95rem] font-bold text-tinta-suave">
+        <p className="mt-4 flex items-center gap-2 rounded-xl bg-papel px-3 py-2.5 text-[0.9rem] font-medium text-tinta-suave">
           <Icono nombre="candado" tamano={18} />
           Termina la sección anterior para abrir esta.
         </p>
       ) : (
         <div className="mt-4 space-y-3">
           {estado === "completada" && mejor && (
-            <p className="numeros text-[0.95rem] font-bold text-tinta-suave">
+            <p className="numeros text-[0.9rem] font-medium text-tinta-suave">
               Tu mejor resultado: {mejor.mejor} de {mejor.total}
               {mejor.intentos > 1 ? `, en ${mejor.intentos} intentos` : ""}
             </p>
@@ -531,8 +531,8 @@ function FichaSeccion({
 function EtapaCerrada({ numero }: { numero: number }) {
   return (
     <div className="relative mx-auto -mt-6 max-w-[34rem] px-2">
-      <div className="relative z-[2] mx-4 rounded-[1.6rem] bg-tarjeta p-6 shadow-suave">
-        <p className="flex items-center gap-2 font-display text-xl font-bold">
+      <div className="relative z-[2] mx-4 rounded-2xl bg-tarjeta p-6 shadow-suave">
+        <p className="flex items-center gap-2 font-display text-lg font-semibold">
           <Icono nombre="candado" tamano={22} />
           Se abre al terminar la etapa {numero - 1}
         </p>
@@ -541,7 +541,7 @@ function EtapaCerrada({ numero }: { numero: number }) {
         </p>
         <Link
           href={`/examen-salto/${numero}`}
-          className="mt-4 inline-flex items-center gap-2 rounded-full bg-(--e-claro) px-4 py-2 font-display font-bold text-tinta underline-offset-4 hover:underline"
+          className="mt-4 inline-flex items-center gap-2 rounded-lg bg-(--e-claro) px-3.5 py-2 font-display font-semibold text-tinta underline-offset-4 hover:underline"
         >
           <Icono nombre="saltar" tamano={18} />
           Presentar el examen de salto
@@ -554,7 +554,7 @@ function EtapaCerrada({ numero }: { numero: number }) {
         {[0, 1, 2].map((i) => (
           <span
             key={i}
-            className="absolute size-16 rounded-full bg-papel-hondo shadow-[0_6px_0_#cdcae2]"
+            className="absolute size-16 rounded-full bg-papel-hondo shadow-[0_5px_0_#d3d3dc]"
             style={{ top: 40 + i * 64, left: `calc(50% + ${(onda(i) * 4.5).toFixed(2)}rem - 2rem)` }}
           />
         ))}

@@ -345,12 +345,12 @@ function HeroRango({
     <section
       aria-labelledby="titulo-rango"
       style={estiloRango(rango)}
-      className="grano relative overflow-hidden rounded-[2.4rem] bg-(--e) p-7 text-(--e-texto) shadow-alta sm:p-9"
+      className="relative overflow-hidden rounded-3xl bg-(--e) p-7 text-(--e-texto) sm:p-9"
     >
-      <p className="relative z-[2] font-display text-lg font-bold opacity-85">
+      <p className="rotulo relative z-[2] opacity-75">
         Tu liga{prestigio > 1 ? `, prestigio ${prestigio}` : ""}
       </p>
-      <h1 id="titulo-rango" className="ancho-70 relative z-[2] mt-1 text-[clamp(3.6rem,9vw,6.6rem)] font-extrabold leading-[0.84]">
+      <h1 id="titulo-rango" className="ancho-70 relative z-[2] mt-1 text-[clamp(2.88rem,5.4vw,4.75rem)] font-semibold leading-[1.02]">
         {rango}
       </h1>
       <div className="relative z-[2] mt-7 flex flex-wrap items-end gap-x-8 gap-y-5">
@@ -372,21 +372,21 @@ function HeroRango({
             />
           </svg>
           <span className="text-center">
-            <Cifra valor={rp} desde={0} className="block font-display text-[2.2rem] font-extrabold leading-none" />
-            <span className="text-[0.9rem] font-bold opacity-80">RP</span>
+            <Cifra valor={rp} desde={0} className="block font-display text-[2.2rem] font-semibold leading-none" />
+            <span className="text-[0.82rem] font-medium opacity-75">RP</span>
           </span>
         </div>
         <dl className="grid grid-cols-2 gap-x-8 gap-y-2">
           <div>
-            <dt className="text-[0.92rem] font-bold opacity-80">Victorias</dt>
-            <dd className="numeros font-display text-2xl font-extrabold">{victorias}</dd>
+            <dt className="text-[0.85rem] font-medium opacity-75">Victorias</dt>
+            <dd className="numeros font-display text-2xl font-semibold">{victorias}</dd>
           </div>
           <div>
-            <dt className="text-[0.92rem] font-bold opacity-80">Derrotas</dt>
-            <dd className="numeros font-display text-2xl font-extrabold">{derrotas}</dd>
+            <dt className="text-[0.85rem] font-medium opacity-75">Derrotas</dt>
+            <dd className="numeros font-display text-2xl font-semibold">{derrotas}</dd>
           </div>
           <div className="col-span-2">
-            <dd className="numeros font-bold">{siguiente ? `Faltan ${faltan} RP para ${siguiente}` : "Llegaste a la liga más alta."}</dd>
+            <dd className="numeros text-[0.92rem] font-medium">{siguiente ? `Faltan ${faltan} RP para ${siguiente}` : "Llegaste a la liga más alta."}</dd>
           </div>
         </dl>
       </div>
@@ -445,8 +445,8 @@ function Arena({ rango, rp, restantes, panel, alBuscar, alCrearSala, alUnirse, a
       aria-controls={`panel-arena-${id}`}
       onClick={() => setModo(id)}
       className={unir(
-        "rounded-full px-4 py-2 font-display font-bold transition-colors sm:px-5",
-        modo === id ? "bg-sol text-tinta" : "text-white/75 hover:text-white"
+        "rounded-full px-3.5 py-1.5 font-display text-[0.9rem] font-medium transition-colors sm:px-4",
+        modo === id ? "bg-white text-tinta" : "text-white/70 hover:text-white"
       )}
     >
       {texto}
@@ -457,12 +457,12 @@ function Arena({ rango, rp, restantes, panel, alBuscar, alCrearSala, alUnirse, a
   const premio = rpContraBot(rp, rango, botElegido);
 
   return (
-    <section aria-labelledby="titulo-arena" className="grano relative overflow-hidden rounded-[2.4rem] bg-noche p-6 text-white shadow-alta sm:p-9 lg:self-start">
+    <section aria-labelledby="titulo-arena" className="relative overflow-hidden rounded-3xl bg-noche p-6 text-white sm:p-9 lg:self-start">
       <div className="relative z-[2] flex flex-wrap items-center justify-between gap-4">
-        <h2 id="titulo-arena" className="ancho-80 text-[clamp(2.2rem,4.4vw,3.2rem)] font-extrabold leading-none">
+        <h2 id="titulo-arena" className="ancho-80 text-[clamp(1.76rem,2.64vw,2.4rem)] font-semibold leading-none">
           Arena
         </h2>
-        <div role="tablist" aria-label="Tipo de duelo" className="flex rounded-full bg-noche-hondo p-1">
+        <div role="tablist" aria-label="Tipo de duelo" className="flex rounded-full bg-white/[0.06] p-1 ring-1 ring-inset ring-white/10">
           {pestana("online", "Contra estudiantes")}
           {pestana("bot", "Contra Claret Bot")}
         </div>
@@ -470,7 +470,7 @@ function Arena({ rango, rp, restantes, panel, alBuscar, alCrearSala, alUnirse, a
 
       {modo === "online" ? (
         <div id="panel-arena-online" role="tabpanel" aria-labelledby="arena-online" className="@container relative z-[2] mt-7">
-          <p className="max-w-lg text-[1.05rem] text-white/80">
+          <p className="max-w-lg text-white/70">
             {PREGUNTAS_POR_DUELO} preguntas de tu liga, {SEGUNDOS_POR_PREGUNTA} segundos cada una. Si tu rival está conectado,
             ves su marcador en vivo; si no, juegas ya y responde después las mismas preguntas.
           </p>
@@ -479,21 +479,21 @@ function Arena({ rango, rp, restantes, panel, alBuscar, alCrearSala, alUnirse, a
               type="button"
               onClick={() => conectar(alBuscar)}
               disabled={ocupado}
-              className="tactil flex min-h-40 flex-col justify-between rounded-[1.8rem] bg-sol p-6 text-left text-tinta [--hondo:var(--color-sol-hondo)] disabled:opacity-70"
+              className="tactil flex min-h-40 flex-col justify-between rounded-2xl bg-sol p-6 text-left text-tinta [--alto:4px] [--hondo:var(--color-sol-hondo)] disabled:opacity-70"
             >
               <span className="relative grid size-14 place-items-center">
                 <span aria-hidden className="absolute inset-0 rounded-full bg-tinta/15 motion-safe:animate-latido" />
                 <Icono nombre="diana" tamano={30} />
               </span>
               <span>
-                <span className="block font-display text-[1.7rem] font-extrabold leading-tight">
+                <span className="block font-display text-[1.45rem] font-semibold leading-tight tracking-[-0.03em]">
                   {ocupado ? "Conectando…" : "Buscar rival"}
                 </span>
-                <span className="block text-[0.95rem] font-bold opacity-80">De {rango} o de una liga vecina</span>
+                <span className="block text-[0.9rem] font-medium opacity-75">De {rango} o de una liga vecina</span>
               </span>
             </button>
-            <div className="flex flex-col gap-3 rounded-[1.8rem] bg-noche-hondo/70 p-5">
-              <p className="font-display text-lg font-bold">Sala privada</p>
+            <div className="flex flex-col gap-3 rounded-2xl bg-white/[0.04] p-5 ring-1 ring-inset ring-white/10">
+              <p className="font-display font-semibold">Sala privada</p>
               <Boton
                 tono="papel"
                 tamano="sm"
@@ -514,7 +514,7 @@ function Arena({ rango, rp, restantes, panel, alBuscar, alCrearSala, alUnirse, a
                   placeholder="CÓDIGO"
                   autoComplete="off"
                   inputMode="text"
-                  className="numeros min-w-0 flex-1 rounded-xl border-2 border-white/20 bg-white/10 px-3 py-2 font-display text-lg font-bold tracking-[0.2em] text-white placeholder:tracking-normal placeholder:text-white/40 focus:border-sol focus:outline-none"
+                  className="numeros min-w-0 flex-1 rounded-lg border border-white/15 bg-white/[0.06] px-3 py-1.5 font-mono text-base font-medium tracking-[0.2em] text-white placeholder:tracking-normal placeholder:text-white/40 focus:border-sol focus:outline-none"
                 />
                 <Boton tono="sol" tamano="sm" type="submit" disabled={codigo.length !== 6 || ocupado}>
                   Unirme
@@ -525,14 +525,14 @@ function Arena({ rango, rp, restantes, panel, alBuscar, alCrearSala, alUnirse, a
 
           {abiertos.length > 0 && (
             <div className="mt-6">
-              <p className="font-display font-bold text-white/75">Tus duelos abiertos</p>
+              <p className="rotulo text-white/60">Tus duelos abiertos</p>
               <ul className="mt-2 flex flex-wrap gap-2">
                 {abiertos.map((d) => (
                   <li key={d.id}>
                     <button
                       type="button"
                       onClick={() => alAbrir(d)}
-                      className="inline-flex items-center gap-2 rounded-full bg-white/10 px-3.5 py-2 font-bold hover:bg-white/20"
+                      className="inline-flex items-center gap-2 rounded-full bg-white/[0.06] px-3.5 py-1.5 text-[0.9rem] font-medium ring-1 ring-inset ring-white/10 hover:bg-white/[0.12]"
                     >
                       <span className={unir("size-2.5 rounded-full", d.rival ? "bg-menta" : "bg-sol")} aria-hidden />
                       {d.rival
@@ -551,7 +551,7 @@ function Arena({ rango, rp, restantes, panel, alBuscar, alCrearSala, alUnirse, a
         </div>
       ) : (
         <div id="panel-arena-bot" role="tabpanel" aria-labelledby="arena-bot" className="relative z-[2] mt-7">
-          <p className="text-[1.05rem] text-white/80">Elige a qué Claret Bot retas. Cuanto más fuerte, más RP ganas.</p>
+          <p className="text-white/70">Elige a qué Claret Bot retas. Cuanto más fuerte, más RP ganas.</p>
           <div role="radiogroup" aria-label="Rival" className="mt-5 grid grid-cols-2 gap-3 sm:grid-cols-5">
             {NOMBRES_LIGA.map((liga) => {
               const bot = crearBotRanked(liga, 0);
@@ -565,24 +565,24 @@ function Arena({ rango, rp, restantes, panel, alBuscar, alCrearSala, alUnirse, a
                   onClick={() => setBotElegido(liga)}
                   style={estiloRango(liga)}
                   className={unir(
-                    "flex flex-col items-center rounded-[1.4rem] px-2 pb-3 pt-2 text-center transition-transform",
-                    activo ? "bg-(--e) text-(--e-texto) ring-4 ring-sol" : "bg-noche-hondo/70 hover:-translate-y-0.5"
+                    "flex flex-col items-center rounded-2xl px-2 pb-3 pt-2 text-center transition-transform",
+                    activo ? "bg-(--e) text-(--e-texto) ring-2 ring-sol ring-offset-2 ring-offset-noche" : "bg-white/[0.04] ring-1 ring-inset ring-white/10 hover:bg-white/[0.08]"
                   )}
                 >
                   <Aguila personaje={bot.avatarId} tamano={64} animo={activo ? "feliz" : "atenta"} decorativa />
-                  <span className="mt-1 font-display text-[0.98rem] font-extrabold leading-tight">{bot.nombre.replace("Claret Bot ", "")}</span>
-                  <span className={unir("text-[0.8rem] font-bold", activo ? "opacity-80" : "text-white/60")}>{liga}</span>
+                  <span className="mt-1 font-display text-[0.98rem] font-semibold leading-tight">{bot.nombre.replace("Claret Bot ", "")}</span>
+                  <span className={unir("text-[0.78rem] font-medium", activo ? "opacity-80" : "text-white/55")}>{liga}</span>
                 </button>
               );
             })}
           </div>
-          <div className="mt-5 grid grid-cols-1 gap-4 rounded-[1.8rem] bg-noche-hondo/70 p-5 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-center">
+          <div className="mt-5 grid grid-cols-1 gap-4 border-t border-white/10 pt-5 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-center">
             <div>
-              <p className="font-display text-xl font-extrabold">{elegido.nombre}</p>
-              <p className="text-white/75">
+              <p className="font-display text-lg font-semibold">{elegido.nombre}</p>
+              <p className="text-[0.95rem] text-white/70">
                 {elegido.estilo}. Acierta cerca del {Math.round(elegido.precision * 100)}%.
               </p>
-              <p className="numeros mt-2 font-bold">
+              <p className="numeros mt-2 text-[0.92rem] font-semibold">
                 <span className="text-menta">Ganas +{premio.ganar} RP</span>
                 <span className="text-white/50"> / </span>
                 <span className="text-coral">pierdes −{premio.perder} RP</span>
@@ -592,7 +592,7 @@ function Arena({ rango, rp, restantes, panel, alBuscar, alCrearSala, alUnirse, a
               <Boton tono="sol" tamano="lg" icono="play" onClick={() => alRetarBot(botElegido)} disabled={restantes === 0}>
                 Retar
               </Boton>
-              <p className="numeros text-[0.9rem] font-bold text-white/70">
+              <p className="numeros text-[0.85rem] font-medium text-white/60">
                 {restantes} de {MAX_PARTIDAS_BOT_POR_VENTANA} disponibles ahora
               </p>
             </div>
@@ -632,23 +632,23 @@ function TarjetaTemporada({
   const dias = termina && reloj ? Math.max(0, Math.ceil((termina - reloj) / 86400000)) : null;
 
   return (
-    <section aria-labelledby="titulo-temporada" className="rounded-[2.4rem] bg-tarjeta p-6 shadow-suave sm:p-8">
+    <section aria-labelledby="titulo-temporada" className="rounded-3xl bg-tarjeta p-6 shadow-plana sm:p-7">
       <div className="flex flex-wrap items-baseline justify-between gap-2">
-        <h2 id="titulo-temporada" className="ancho-85 text-[1.8rem] font-extrabold leading-tight">
+        <h2 id="titulo-temporada" className="ancho-85 text-[1.25rem] font-semibold leading-tight">
           {t ? nombreTemporada(t.id) : "Temporada"}
         </h2>
         {dias !== null && (
-          <p className="numeros font-bold text-tinta-suave">{dias === 1 ? "Termina mañana" : `Quedan ${dias} días`}</p>
+          <p className="numeros text-[0.88rem] font-medium text-tinta-tenue">{dias === 1 ? "Termina mañana" : `Quedan ${dias} días`}</p>
         )}
       </div>
-      <p className="mt-1 text-tinta-suave">
+      <p className="mt-1 text-[0.95rem] text-tinta-suave">
         Al cerrar el mes recibes el premio de la liga más alta que alcanzaste.
         {t ? ` Por ahora: ${ligaMax}.` : ""}
       </p>
       {t?.porReclamar && (
-        <div className="mt-4 flex flex-wrap items-center gap-3 rounded-2xl bg-sol p-4">
-          <Icono nombre="trofeo" tamano={26} />
-          <p className="flex-1 font-bold">Tienes recompensas de una temporada anterior.</p>
+        <div className="mt-4 flex flex-wrap items-center gap-3 rounded-xl bg-sol-claro p-4 ring-1 ring-inset ring-sol/50">
+          <Icono nombre="trofeo" tamano={22} className="text-sol-hondo" />
+          <p className="flex-1 font-semibold">Tienes recompensas de una temporada anterior.</p>
           <Boton tono="tinta" tamano="sm" onClick={alReclamar}>
             Reclamar
           </Boton>
@@ -667,7 +667,7 @@ function TarjetaTemporada({
                 r.nombre === ligaMax ? "bg-(--e) text-(--e-texto)" : alcanzada ? "bg-(--e-claro)" : "bg-papel"
               )}
             >
-              <span className="w-20 shrink-0 font-display font-extrabold">{r.nombre}</span>
+              <span className="w-20 shrink-0 font-display font-semibold">{r.nombre}</span>
               <span className="numeros inline-flex items-center gap-1 font-bold">
                 <Icono nombre="diamante" tamano={16} />
                 {premio.diamanticos}
@@ -691,8 +691,8 @@ function Ligas({ panel, rango }: { panel: PanelRanked | null | undefined; rango:
   const total = Object.values(ligas).reduce((s, n) => s + n, 0);
   const mayor = Math.max(1, ...Object.values(ligas));
   return (
-    <section aria-labelledby="titulo-ligas" className="rounded-[2.4rem] bg-tarjeta p-6 shadow-suave sm:p-8">
-      <h2 id="titulo-ligas" className="ancho-85 text-[1.8rem] font-extrabold leading-tight">
+    <section aria-labelledby="titulo-ligas" className="rounded-3xl bg-tarjeta p-6 shadow-plana sm:p-7">
+      <h2 id="titulo-ligas" className="ancho-85 text-[1.25rem] font-semibold leading-tight">
         Ligas {panel?.alcanceLigas === "grado" ? "de tu grado" : "del colegio"}
       </h2>
       <p className="numeros mt-1 text-tinta-suave">
@@ -704,7 +704,7 @@ function Ligas({ panel, rango }: { panel: PanelRanked | null | undefined; rango:
           const mia = r.nombre === rango;
           return (
             <li key={r.nombre} style={estiloRango(r.nombre)} className="grid grid-cols-[5.5rem_minmax(0,1fr)_auto] items-center gap-3">
-              <span className="font-display font-extrabold">
+              <span className="font-display font-semibold">
                 {r.nombre}
                 <span className="numeros block text-[0.78rem] font-bold text-tinta-tenue">desde {r.desde}</span>
               </span>
@@ -714,10 +714,10 @@ function Ligas({ panel, rango }: { panel: PanelRanked | null | undefined; rango:
                   style={{ width: `${Math.max(n > 0 ? 6 : 0, (n / mayor) * 100)}%` }}
                 />
                 {mia && (
-                  <span className="absolute inset-y-0 right-2 flex items-center text-[0.8rem] font-extrabold">Tú</span>
+                  <span className="absolute inset-y-0 right-2 flex items-center text-[0.8rem] font-semibold">Tú</span>
                 )}
               </span>
-              <span className="numeros w-8 text-right font-display font-extrabold">{n}</span>
+              <span className="numeros w-8 text-right font-display font-semibold">{n}</span>
             </li>
           );
         })}
@@ -731,8 +731,8 @@ const FECHA_CORTA = new Intl.DateTimeFormat("es-CO", { day: "numeric", month: "s
 function Historial({ panel, alAbrir }: { panel: PanelRanked | null | undefined; alAbrir: (v: VistaDuelo) => void }) {
   const duelos = (panel?.historial ?? []).slice(0, 8);
   return (
-    <section aria-labelledby="titulo-historial" className="rounded-[2.4rem] bg-tarjeta p-6 shadow-suave sm:p-8">
-      <h2 id="titulo-historial" className="ancho-85 text-[1.8rem] font-extrabold leading-tight">
+    <section aria-labelledby="titulo-historial" className="rounded-3xl bg-tarjeta p-6 shadow-plana sm:p-7">
+      <h2 id="titulo-historial" className="ancho-85 text-[1.25rem] font-semibold leading-tight">
         Tus últimos duelos
       </h2>
       {panel === undefined ? (
@@ -755,7 +755,7 @@ function Historial({ panel, alAbrir }: { panel: PanelRanked | null | undefined; 
               <>
                 <span
                   className={unir(
-                    "grid size-9 shrink-0 place-items-center rounded-xl font-display font-extrabold",
+                    "grid size-9 shrink-0 place-items-center rounded-xl font-display font-semibold",
                     abierto ? "bg-sol-claro" : d.ganador === "yo" ? "bg-menta" : d.ganador === "rival" ? "bg-coral" : "bg-papel-hondo"
                   )}
                   aria-label={abierto ? "En curso" : d.ganador === "yo" ? "Victoria" : d.ganador === "rival" ? "Derrota" : "Empate"}
@@ -769,7 +769,7 @@ function Historial({ panel, alAbrir }: { panel: PanelRanked | null | undefined; 
                     {abierto ? ", toca para seguir" : ""}
                   </span>
                 </span>
-                <span className="numeros text-right font-display font-extrabold">
+                <span className="numeros text-right font-display font-semibold">
                   {d.puntos}–{d.rival?.puntos ?? 0}
                   {!abierto && d.rpCambio !== null && (
                     <span className={unir("block text-[0.8rem]", d.rpCambio > 0 ? "text-menta-hondo" : d.rpCambio < 0 ? "text-coral-hondo" : "text-tinta-tenue")}>
@@ -782,11 +782,11 @@ function Historial({ panel, alAbrir }: { panel: PanelRanked | null | undefined; 
             return (
               <li key={d.id}>
                 {abierto ? (
-                  <button type="button" onClick={() => alAbrir(d)} className="flex w-full items-center gap-3 rounded-2xl bg-sol-claro/60 p-2.5 text-left hover:bg-sol-claro">
+                  <button type="button" onClick={() => alAbrir(d)} className="flex w-full items-center gap-3 rounded-xl bg-sol-claro/60 p-2.5 text-left hover:bg-sol-claro">
                     {contenido}
                   </button>
                 ) : (
-                  <div className="flex items-center gap-3 rounded-2xl bg-papel/70 p-2.5">{contenido}</div>
+                  <div className="flex items-center gap-3 rounded-xl p-2.5">{contenido}</div>
                 )}
               </li>
             );
@@ -851,7 +851,7 @@ function TablaRanking({ sinSalon, sinGrado }: { sinSalon: boolean; sinGrado: boo
   return (
     <section aria-labelledby="titulo-tabla">
       <div className="flex flex-wrap items-end justify-between gap-4">
-        <h2 id="titulo-tabla" className="ancho-85 text-[clamp(2.2rem,4.4vw,3.4rem)] font-extrabold">
+        <h2 id="titulo-tabla" className="ancho-85 text-[clamp(1.76rem,2.64vw,2.4rem)] font-semibold">
           Tabla de XP
         </h2>
         <div className="flex flex-wrap gap-2">
@@ -865,7 +865,7 @@ function TablaRanking({ sinSalon, sinGrado }: { sinSalon: boolean; sinGrado: boo
           Cargando la tabla…
         </p>
       ) : filas === null ? (
-        <p className="mt-6 font-bold text-error-hondo" role="alert">
+        <p className="mt-6 font-medium text-error-hondo" role="alert">
           No pudimos cargar la tabla. Revisa la conexión y vuelve a intentarlo.
         </p>
       ) : filas.length === 0 && (alcance === "salon" ? sinSalon : sinGrado) ? (
@@ -888,18 +888,18 @@ function TablaRanking({ sinSalon, sinGrado }: { sinSalon: boolean; sinGrado: boo
                   {f ? (
                     <>
                       <Aguila personaje={f.avatar} tamano={p.avatar} animo={p.puesto === 1 ? "celebra" : "feliz"} decorativa />
-                      <span className={unir("mt-1 block max-w-full truncate font-display font-extrabold", f.esYo && "text-cobalto")}>
+                      <span className={unir("mt-1 block max-w-full truncate font-display font-semibold", f.esYo && "text-cobalto")}>
                         {f.nombre}
                         {f.esYo ? " (tú)" : ""}
                       </span>
-                      <span className="numeros text-[0.9rem] font-bold text-tinta-suave">{f.xp.toLocaleString("es-CO")} XP</span>
+                      <span className="numeros text-[0.85rem] font-medium text-tinta-tenue">{f.xp.toLocaleString("es-CO")} XP</span>
                     </>
                   ) : (
                     <span className="mb-2 text-[0.9rem] text-tinta-tenue">Libre</span>
                   )}
                   <span
                     className={unir(
-                      "grano mt-2 grid w-full place-items-start justify-center rounded-t-[1.2rem] pt-2 font-display text-[2.2rem] font-extrabold",
+                      "mt-2 grid w-full place-items-start justify-center rounded-t-xl pt-2 font-display text-[1.8rem] font-semibold tracking-[-0.03em]",
                       p.alto,
                       f ? p.fondo : "bg-papel-hondo"
                     )}
@@ -912,37 +912,37 @@ function TablaRanking({ sinSalon, sinGrado }: { sinSalon: boolean; sinGrado: boo
           </ol>
 
           {resto.length > 0 && (
-            <ol className="mt-4 space-y-2.5" start={4}>
+            <ol className="mt-6 divide-y divide-linea overflow-hidden rounded-2xl bg-tarjeta shadow-plana" start={4}>
               {resto.map((f) => (
                 <li
                   key={`${f.puesto}-${f.nombre}`}
                   className={unir(
-                    "flex items-center gap-3 rounded-2xl px-3 py-2.5 sm:gap-4 sm:px-4",
-                    f.esYo ? "bg-cobalto text-white shadow-alta" : "bg-tarjeta/80"
+                    "flex items-center gap-3 px-3 py-2.5 sm:gap-4 sm:px-4",
+                    f.esYo && "bg-cobalto-claro"
                   )}
                 >
                   <span
                     className={unir(
-                      "numeros grid size-10 shrink-0 place-items-center rounded-xl font-display text-lg font-extrabold",
-                      f.esYo ? "bg-white/15" : "bg-papel"
+                      "numeros w-7 shrink-0 text-center font-display font-semibold",
+                      f.esYo ? "text-cobalto-hondo" : "text-tinta-tenue"
                     )}
                   >
                     {f.puesto}
                   </span>
-                  <Aguila personaje={f.avatar} tamano={40} decorativa />
+                  <Aguila personaje={f.avatar} tamano={36} decorativa />
                   <span className="min-w-0 flex-1">
-                    <span className="block truncate font-display text-[1.1rem] font-bold">
+                    <span className="block truncate font-display font-semibold">
                       {f.nombre}
                       {f.esYo ? " (tú)" : ""}
                     </span>
-                    <span className={unir("numeros inline-flex items-center gap-1 text-[0.9rem]", f.esYo ? "text-white/80" : "text-tinta-suave")}>
-                      <Icono nombre="fuego" tamano={14} />
+                    <span className="numeros inline-flex items-center gap-1 text-[0.82rem] text-tinta-tenue">
+                      <Icono nombre="fuego" tamano={13} className="text-coral-hondo" />
                       {f.racha} {f.racha === 1 ? "día" : "días"}
                     </span>
                   </span>
-                  <span className="numeros text-right font-display text-xl font-extrabold">
+                  <span className="numeros text-right font-display text-[1.05rem] font-semibold">
                     {f.xp.toLocaleString("es-CO")}
-                    <span className="ml-1 text-[0.85rem] font-bold opacity-70">XP</span>
+                    <span className="ml-1 text-[0.78rem] font-medium text-tinta-tenue">XP</span>
                   </span>
                 </li>
               ))}
@@ -966,20 +966,20 @@ function Selector<T extends string>({
   nombre: string;
 }) {
   return (
-    <div className="relative flex rounded-full bg-papel-hondo p-1" role="group" aria-label={nombre}>
+    <div className="relative flex rounded-lg bg-tinta/[0.05] p-0.5" role="group" aria-label={nombre}>
       {opciones.map((o) => (
         <button
           key={o.valor}
           type="button"
           onClick={() => alCambiar(o.valor)}
           aria-pressed={valor === o.valor}
-          className="relative z-[1] rounded-full px-3.5 py-1.5 font-display text-[0.95rem] font-bold"
+          className={unir("relative z-[1] rounded-md px-3 py-1.5 font-display text-[0.88rem] font-medium transition-colors", valor === o.valor ? "text-tinta" : "text-tinta-suave hover:text-tinta")}
         >
           {valor === o.valor && (
             <motion.span
               layoutId={`selector-${nombre}`}
               transition={{ type: "spring", stiffness: 420, damping: 34 }}
-              className="absolute inset-0 -z-[1] rounded-full bg-tarjeta shadow-plana"
+              className="absolute inset-0 -z-[1] rounded-md bg-tarjeta shadow-plana"
             />
           )}
           {o.etiqueta}

@@ -26,7 +26,7 @@ interface PropsInsignia {
 export function InsigniaTitulo({ id, texto, tamano = "md", className }: PropsInsignia) {
   const lado = LADO[tamano];
   const base = unir(
-    "inline-flex max-w-full items-center whitespace-nowrap font-display font-extrabold leading-none",
+    "inline-flex max-w-full items-center whitespace-nowrap font-display font-semibold leading-none",
     ESCALA[tamano],
     className
   );

@@ -22,8 +22,8 @@ export default function PaginaTerminos() {
 
       <div className="mt-8 grid grid-cols-1 gap-12 lg:grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)] lg:gap-20">
         <header className="lg:sticky lg:top-10 lg:self-start">
-          <div className="grano relative -rotate-1 rounded-[2rem] bg-turquesa p-7 shadow-alta">
-            <h1 className="ancho-80 relative z-[2] text-[clamp(2.6rem,5.4vw,4rem)] font-extrabold">
+          <div className="relative rounded-3xl bg-turquesa p-7">
+            <h1 className="ancho-80 relative z-[2] text-[clamp(2.08rem,3.24vw,2.48rem)] font-semibold">
               Términos y datos personales
             </h1>
             <p className="relative z-[2] mt-3 text-lg">
@@ -47,7 +47,7 @@ export default function PaginaTerminos() {
         <ol className="space-y-12">
           {TERMINOS.map((t, i) => (
             <li key={t.titulo} id={`apartado-${i + 1}`} className="scroll-mt-10">
-              <h2 className="flex items-baseline gap-3 text-[1.9rem] font-extrabold">
+              <h2 className="flex items-baseline gap-3 text-[1.9rem] font-semibold">
                 <span className="numeros font-display text-turquesa-hondo">{i + 1}.</span>
                 {t.titulo}
               </h2>

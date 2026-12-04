@@ -471,7 +471,7 @@ export function CrearTarea({ alCrear }: { alCrear: (titulo: string) => void }) {
                       <fieldset key={s.id} className="rounded-2xl bg-papel/70 p-4">
                         <legend className="sr-only">Estudiantes de {etiquetaSalon(s.grado, s.letra)}</legend>
                         <div className="flex items-center justify-between gap-2">
-                          <p className="font-display text-lg font-extrabold">{etiquetaSalon(s.grado, s.letra)}</p>
+                          <p className="font-display text-lg font-semibold">{etiquetaSalon(s.grado, s.letra)}</p>
                           {s.estudiantes.length > 0 && (
                             <button
                               type="button"
@@ -589,8 +589,8 @@ export function CrearTarea({ alCrear }: { alCrear: (titulo: string) => void }) {
 
       {/* ── Resumen ─────────────────────────────────────── */}
       <aside aria-labelledby="titulo-resumen" className="xl:sticky xl:top-6 xl:self-start">
-        <div className="grano relative overflow-hidden rounded-[2.2rem] bg-noche p-6 text-white shadow-alta sm:p-7">
-          <h2 id="titulo-resumen" className="relative z-[2] font-display text-[1.6rem] font-extrabold leading-tight">
+        <div className="relative overflow-hidden rounded-3xl bg-noche p-6 text-white sm:p-7">
+          <h2 id="titulo-resumen" className="relative z-[2] font-display text-[1.6rem] font-semibold leading-tight">
             {titulo.trim() || "Tu tarea"}
           </h2>
           <p className="numeros relative z-[2] mt-1 text-white/75">
@@ -660,13 +660,13 @@ export function CrearTarea({ alCrear }: { alCrear: (titulo: string) => void }) {
 
 function Paso({ numero, titulo, detalle, children }: { numero: number; titulo: string; detalle?: string; children: ReactNode }) {
   return (
-    <section aria-labelledby={`paso-${numero}`} className="rounded-[2.2rem] bg-tarjeta p-5 shadow-suave sm:p-7">
+    <section aria-labelledby={`paso-${numero}`} className="rounded-3xl bg-tarjeta p-5 shadow-plana sm:p-7">
       <div className="mb-5 flex items-start gap-4">
-        <span aria-hidden className="numeros grid size-11 shrink-0 place-items-center rounded-2xl bg-tinta font-display text-xl font-extrabold text-white">
+        <span aria-hidden className="numeros grid size-11 shrink-0 place-items-center rounded-2xl bg-tinta font-display text-xl font-semibold text-white">
           {numero}
         </span>
         <div>
-          <h2 id={`paso-${numero}`} className="font-display text-[1.6rem] font-extrabold leading-tight">
+          <h2 id={`paso-${numero}`} className="font-display text-[1.6rem] font-semibold leading-tight">
             {titulo}
           </h2>
           {detalle && <p className="text-tinta-suave">{detalle}</p>}

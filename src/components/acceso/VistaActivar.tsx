@@ -63,7 +63,7 @@ export function VistaActivar() {
     return (
       <main className="mx-auto flex min-h-dvh max-w-3xl flex-col justify-center gap-6 px-6 py-16">
         <Aguila tamano={130} animo="atenta" decorativa />
-        <h1 className="ancho-85 text-[clamp(2.3rem,5.5vw,3.6rem)] font-extrabold">Primero entra a tu cuenta.</h1>
+        <h1 className="ancho-85 text-[clamp(1.84rem,3.3vw,2.23rem)] font-semibold">Primero entra a tu cuenta.</h1>
         <p className="max-w-md text-lg text-tinta-suave">Después podrás escribir el código de tu salón.</p>
         <EnlaceBoton href="/login" tono="tinta" tamano="lg" className="self-start">
           Ir a entrar
@@ -79,7 +79,7 @@ export function VistaActivar() {
     <main className="mx-auto grid grid-cols-1 min-h-dvh max-w-6xl items-center gap-12 px-5 py-12 sm:px-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,0.9fr)] lg:gap-16">
       <div>
         <p className="font-display text-lg font-bold text-tinta-suave">Hola, {nombre}.</p>
-        <h1 className="ancho-80 mt-1 text-[clamp(2.6rem,6vw,4.4rem)] font-extrabold">
+        <h1 className="ancho-80 mt-1 text-[clamp(2.08rem,3.6vw,2.73rem)] font-semibold">
           {yaActivo ? "¿Te cambiaron de salón?" : "Activa tu acceso con el código del salón."}
         </h1>
         <p className="mt-3 max-w-lg text-lg text-tinta-suave">
@@ -124,14 +124,14 @@ export function VistaActivar() {
       </div>
 
       <div className="relative">
-        <div className="grano relative rotate-[2deg] rounded-[2.2rem] bg-sol p-7 shadow-alta sm:p-9">
+        <div className="relative rounded-3xl bg-sol p-7 sm:p-9">
           <p className="relative z-[2] font-display text-lg font-bold">Así se lee un código</p>
           <ol className="relative z-[2] mt-5 flex flex-wrap items-start gap-2">
             {PARTES_CODIGO.map((parte, i) => (
               <li key={parte.texto} className="flex items-start gap-2">
-                {i > 0 && <span className="pt-3 font-display text-2xl font-extrabold text-sol-hondo">-</span>}
+                {i > 0 && <span className="pt-3 font-display text-2xl font-semibold text-sol-hondo">-</span>}
                 <span>
-                  <span className="numeros block rounded-2xl bg-tarjeta px-3.5 py-2 font-display text-[1.7rem] font-extrabold tracking-[0.06em] shadow-plana">
+                  <span className="numeros block rounded-2xl bg-tarjeta px-3.5 py-2 font-display text-[1.7rem] font-semibold tracking-[0.06em] shadow-plana">
                     {parte.texto}
                   </span>
                   <span className="mt-2 block max-w-[8rem] text-[0.92rem] font-bold leading-tight">{parte.explica}</span>

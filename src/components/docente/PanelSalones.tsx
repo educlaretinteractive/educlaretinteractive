@@ -224,7 +224,7 @@ export function PanelSalones({ esAdmin }: { esAdmin: boolean }) {
     <div className="grid grid-cols-1 gap-10 lg:grid-cols-[minmax(0,0.78fr)_minmax(0,1.22fr)] lg:items-start">
       <div className="grid gap-8">
         <section aria-labelledby="titulo-elegir-salon">
-          <h2 id="titulo-elegir-salon" className="ancho-85 text-[clamp(1.7rem,3vw,2.3rem)] font-extrabold">
+          <h2 id="titulo-elegir-salon" className="ancho-85 text-[clamp(1.36rem,1.8vw,1.84rem)] font-semibold">
             Elige un salón
           </h2>
           <div className="mt-4 flex flex-wrap items-end gap-4">
@@ -252,7 +252,7 @@ export function PanelSalones({ esAdmin }: { esAdmin: boolean }) {
                   <label
                     key={s}
                     className={unir(
-                      "grid size-12 cursor-pointer place-items-center rounded-xl font-display text-lg font-extrabold transition-colors",
+                      "grid size-12 cursor-pointer place-items-center rounded-xl font-display text-lg font-semibold transition-colors",
                       "has-[:focus-visible]:outline has-[:focus-visible]:outline-[3px] has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-cobalto",
                       s === letra ? "bg-tinta text-white" : "bg-tarjeta shadow-plana hover:bg-papel-hondo"
                     )}
@@ -287,7 +287,7 @@ export function PanelSalones({ esAdmin }: { esAdmin: boolean }) {
                         activo ? "bg-cobalto text-white [--hondo:var(--color-cobalto-hondo)]" : "bg-tarjeta"
                       )}
                     >
-                      <span className="numeros block font-display text-[1.6rem] font-extrabold leading-none">
+                      <span className="numeros block font-display text-[1.6rem] font-semibold leading-none">
                         {s.nombre || etiquetaSalon(s.grado, s.letra)}
                       </span>
                       <span className="numeros block text-[0.82rem] font-bold opacity-80">
@@ -303,9 +303,9 @@ export function PanelSalones({ esAdmin }: { esAdmin: boolean }) {
 
         <section
           aria-labelledby="titulo-generar"
-          className="grano relative rounded-[2.2rem] bg-cobalto p-6 text-white shadow-alta sm:p-8"
+          className="relative rounded-3xl bg-cobalto p-6 text-white sm:p-8"
         >
-          <h2 id="titulo-generar" className="ancho-85 relative z-[2] text-[1.9rem] font-extrabold leading-none">
+          <h2 id="titulo-generar" className="ancho-85 relative z-[2] text-[1.9rem] font-semibold leading-none">
             Códigos nuevos para {salon}
           </h2>
           <p className="relative z-[2] mt-2 text-white/80">Cada código sirve para una sola cuenta de estudiante.</p>
@@ -321,7 +321,7 @@ export function PanelSalones({ esAdmin }: { esAdmin: boolean }) {
                   className="grid size-12 place-items-center rounded-xl bg-white/15 hover:bg-white/25"
                   aria-label="Uno menos"
                 >
-                  <span aria-hidden className="font-display text-2xl font-extrabold leading-none">
+                  <span aria-hidden className="font-display text-2xl font-semibold leading-none">
                     −
                   </span>
                 </button>
@@ -333,7 +333,7 @@ export function PanelSalones({ esAdmin }: { esAdmin: boolean }) {
                   max={40}
                   value={cantidad}
                   onChange={(e) => setCantidad(Math.round(Number(e.target.value) || 1))}
-                  className={unir(CAMPO, "numeros w-24 text-center font-display text-xl font-extrabold text-tinta")}
+                  className={unir(CAMPO, "numeros w-24 text-center font-display text-xl font-semibold text-tinta")}
                 />
                 <button
                   type="button"
@@ -379,9 +379,9 @@ export function PanelSalones({ esAdmin }: { esAdmin: boolean }) {
         </section>
 
         {generados.length > 0 && (
-          <section aria-labelledby="titulo-generados" className="rotate-[0.6deg] rounded-[2.2rem] bg-sol p-6 shadow-alta sm:p-8">
+          <section aria-labelledby="titulo-generados" className="rounded-3xl bg-sol-claro p-6 ring-1 ring-inset ring-sol/50 sm:p-8">
             <div className="flex flex-wrap items-center justify-between gap-3">
-              <h2 id="titulo-generados" className="ancho-85 text-[1.7rem] font-extrabold leading-none">
+              <h2 id="titulo-generados" className="ancho-85 text-[1.7rem] font-semibold leading-none">
                 Listos para entregar
               </h2>
               <Boton
@@ -396,7 +396,7 @@ export function PanelSalones({ esAdmin }: { esAdmin: boolean }) {
             <ul className="mt-4 grid gap-2">
               {generados.map((g) => (
                 <li key={g.codigo} className="flex items-center justify-between gap-3 rounded-2xl bg-white/75 px-4 py-2.5">
-                  <span className="numeros font-display text-[1.3rem] font-extrabold tracking-[0.04em]">{g.codigo}</span>
+                  <span className="numeros font-display text-[1.3rem] font-semibold tracking-[0.04em]">{g.codigo}</span>
                   <button
                     type="button"
                     onClick={() => void copiar(g.codigo, `El código ${g.codigo}`)}
@@ -411,8 +411,8 @@ export function PanelSalones({ esAdmin }: { esAdmin: boolean }) {
           </section>
         )}
 
-        <section aria-labelledby="titulo-docentes-salon" className="rounded-[2.2rem] bg-tarjeta p-6 shadow-suave sm:p-8">
-          <h2 id="titulo-docentes-salon" className="font-display text-xl font-extrabold">
+        <section aria-labelledby="titulo-docentes-salon" className="rounded-3xl bg-tarjeta p-6 shadow-plana sm:p-7">
+          <h2 id="titulo-docentes-salon" className="font-display text-xl font-semibold">
             Docentes de {salon}
           </h2>
           {cargando ? (
@@ -470,9 +470,9 @@ export function PanelSalones({ esAdmin }: { esAdmin: boolean }) {
         </section>
       </div>
 
-      <section aria-labelledby="titulo-codigos" className="rounded-[2.4rem] bg-tarjeta p-5 shadow-suave sm:p-8">
+      <section aria-labelledby="titulo-codigos" className="rounded-3xl bg-tarjeta p-5 shadow-plana sm:p-7">
         <div className="flex flex-wrap items-end justify-between gap-5">
-          <h2 id="titulo-codigos" className="ancho-80 font-display text-[clamp(2.6rem,5vw,3.8rem)] font-extrabold leading-none">
+          <h2 id="titulo-codigos" className="ancho-80 font-display text-[clamp(2.08rem,3vw,2.4rem)] font-semibold leading-none">
             Salón <span className="numeros">{salon}</span>
           </h2>
           <dl className="flex flex-wrap gap-x-6 gap-y-2">
@@ -486,7 +486,7 @@ export function PanelSalones({ esAdmin }: { esAdmin: boolean }) {
             ).map(([etiqueta, valor]) => (
               <div key={etiqueta}>
                 <dt className="text-[0.85rem] font-bold text-tinta-suave">{etiqueta}</dt>
-                <dd className="numeros font-display text-[1.8rem] font-extrabold leading-none">{valor}</dd>
+                <dd className="numeros font-display text-[1.8rem] font-semibold leading-none">{valor}</dd>
               </div>
             ))}
           </dl>
@@ -546,7 +546,7 @@ export function PanelSalones({ esAdmin }: { esAdmin: boolean }) {
                   return (
                     <tr key={f.id} className="bg-papel">
                       <td className="rounded-l-2xl px-3 py-3">
-                        <span className="numeros font-display text-[1.05rem] font-extrabold tracking-[0.03em]">{f.codigo}</span>
+                        <span className="numeros font-display text-[1.05rem] font-semibold tracking-[0.03em]">{f.codigo}</span>
                       </td>
                       <td className="px-3 py-3">
                         <span className={unir("rounded-full px-3 py-1 text-[0.85rem] font-bold", TONO_ESTADO[f.estado])}>

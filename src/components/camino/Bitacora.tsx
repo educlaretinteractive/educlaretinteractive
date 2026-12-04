@@ -39,105 +39,104 @@ export function Bitacora({ perfil, racha, resumen, pendientes, alReintentar }: P
   }, [perfil.id]);
 
   return (
-    <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-1">
-      <MetaDelDia resumen={resumen} />
-
-      <div className="grid grid-cols-2 gap-4 sm:col-span-1 lg:-mt-2">
-        <div className="rotate-[-1.5deg] rounded-[1.5rem] bg-coral p-4 text-tinta shadow-suave">
-          <Icono nombre="fuego" tamano={26} grosor={2.3} />
-          <p className="mt-2 font-display text-[2.6rem] font-extrabold leading-none">
-            <Cifra valor={racha} />
-          </p>
-          <p className="mt-1 text-[0.9rem] font-bold">
-            {racha === 1 ? "día seguido" : "días seguidos"}
-          </p>
-          {perfil.congelantes_racha > 0 && (
-            <p className="mt-2 inline-flex items-center gap-1 rounded-full bg-white/45 px-2 py-0.5 text-[0.8rem] font-bold">
-              <Icono nombre="nieve" tamano={14} />
-              <span className="numeros">{perfil.congelantes_racha}</span> guardado
-              {perfil.congelantes_racha === 1 ? "" : "s"}
-            </p>
-          )}
-        </div>
-        <div className="mt-3 rotate-[1.2deg] rounded-[1.5rem] bg-tarjeta p-4 shadow-suave">
-          <Icono nombre="diamante" tamano={26} grosor={2.1} className="text-turquesa-hondo" />
-          <p className="mt-2 font-display text-[2.6rem] font-extrabold leading-none">
-            <Cifra valor={perfil.diamanticos} />
-          </p>
-          <p className="mt-1 text-[0.9rem] font-bold text-tinta-suave">Diamanticos</p>
-        </div>
-      </div>
-
-      <Semana resumen={resumen} />
-
-      <div className="rounded-[1.5rem] bg-tarjeta p-5 shadow-suave">
-        <dl className="grid grid-cols-2 gap-4">
-          <div>
-            <dt className="text-[0.85rem] font-bold text-tinta-suave">XP total</dt>
-            <dd className="font-display text-3xl font-extrabold">
-              <Cifra valor={perfil.xp_total} />
-            </dd>
-          </div>
-          <div>
-            <dt className="text-[0.85rem] font-bold text-tinta-suave">Nivel</dt>
-            <dd className="font-display text-3xl font-extrabold">
-              <Cifra valor={perfil.nivel} />
-            </dd>
-          </div>
-        </dl>
-        <p className="numeros mt-3 text-[0.9rem] text-tinta-suave">
-          Te faltan {100 - (perfil.xp_total % 100)} XP para el nivel {perfil.nivel + 1}.
-        </p>
-      </div>
-
+    <div className="flex flex-col gap-4">
       {pendientes > 0 && (
-        <div className="rounded-[1.5rem] bg-sol-claro p-5 ring-2 ring-sol">
-          <p className="font-display text-lg font-bold">
+        <div className="rounded-2xl bg-sol-claro p-4 ring-1 ring-inset ring-sol/60">
+          <p className="font-display font-semibold">
             <span className="numeros">{pendientes}</span>{" "}
             {pendientes === 1 ? "sección espera conexión" : "secciones esperan conexión"}
           </p>
-          <p className="mt-1 text-[0.95rem] text-tinta-suave">
+          <p className="mt-1 text-[0.9rem] text-tinta-suave">
             Las guardamos en este dispositivo. Se suben solas cuando vuelva internet.
           </p>
           <button
             type="button"
             onClick={alReintentar}
-            className="mt-3 inline-flex items-center gap-1.5 font-display font-bold underline underline-offset-4"
+            className="mt-2 inline-flex items-center gap-1.5 text-[0.9rem] font-semibold underline underline-offset-4"
           >
-            <Icono nombre="recargar" tamano={17} />
+            <Icono nombre="recargar" tamano={16} />
             Reintentar ahora
           </button>
         </div>
       )}
 
-      {tareas.length > 0 && (
-        <div className="rounded-[1.5rem] bg-tarjeta p-5 shadow-suave">
-          <h2 className="flex items-center gap-2 text-xl font-extrabold">
-            <Icono nombre="calendario" tamano={20} />
-            Tareas de esta semana
-          </h2>
-          <ul className="mt-3 space-y-2">
-            {tareas.map((t) => (
-              <li key={t.id}>
-                <Link
-                  href={`/modulo/${t.id}`}
-                  className="flex items-center justify-between gap-3 rounded-2xl bg-papel px-3 py-2.5 hover:bg-cobalto-claro"
-                >
-                  <span className="min-w-0">
-                    <span className="block truncate font-bold">{t.titulo}</span>
-                    <span className="block text-[0.85rem] text-tinta-suave">
-                      Vence {t.fecha_limite ? formatearLimite(t.fecha_limite) : "pronto"}
-                    </span>
-                  </span>
-                  <Icono nombre="flecha-der" tamano={18} className="shrink-0" />
-                </Link>
-              </li>
-            ))}
-          </ul>
-        </div>
-      )}
+      <div className="divide-y divide-linea rounded-3xl bg-tarjeta shadow-plana">
+        <MetaDelDia resumen={resumen} />
 
-      <MiniRanking filas={ranking} />
+        <dl className="grid grid-cols-2">
+          <div className="border-r border-linea p-5">
+            <dt className="flex items-center gap-1.5 text-[0.85rem] font-medium text-tinta-suave">
+              <Icono nombre="fuego" tamano={16} className="text-coral-hondo" />
+              Racha
+            </dt>
+            <dd className="mt-1.5 font-display text-[1.9rem] font-semibold leading-none tracking-[-0.03em]">
+              <Cifra valor={racha} />
+              <span className="ml-1 text-[0.95rem] font-medium tracking-normal text-tinta-tenue">
+                {racha === 1 ? "día" : "días"}
+              </span>
+            </dd>
+            {perfil.congelantes_racha > 0 && (
+              <p className="mt-2 inline-flex items-center gap-1 text-[0.8rem] font-medium text-tinta-suave">
+                <Icono nombre="nieve" tamano={13} className="text-turquesa-hondo" />
+                <span className="numeros">{perfil.congelantes_racha}</span> guardado
+                {perfil.congelantes_racha === 1 ? "" : "s"}
+              </p>
+            )}
+          </div>
+          <div className="p-5">
+            <dt className="flex items-center gap-1.5 text-[0.85rem] font-medium text-tinta-suave">
+              <Icono nombre="diamante" tamano={16} className="text-turquesa-hondo" />
+              Diamanticos
+            </dt>
+            <dd className="mt-1.5 font-display text-[1.9rem] font-semibold leading-none tracking-[-0.03em]">
+              <Cifra valor={perfil.diamanticos} />
+            </dd>
+          </div>
+          <div className="border-r border-t border-linea p-5">
+            <dt className="text-[0.85rem] font-medium text-tinta-suave">XP total</dt>
+            <dd className="mt-1.5 font-display text-[1.9rem] font-semibold leading-none tracking-[-0.03em]">
+              <Cifra valor={perfil.xp_total} />
+            </dd>
+          </div>
+          <div className="border-t border-linea p-5">
+            <dt className="text-[0.85rem] font-medium text-tinta-suave">Nivel</dt>
+            <dd className="mt-1.5 font-display text-[1.9rem] font-semibold leading-none tracking-[-0.03em]">
+              <Cifra valor={perfil.nivel} />
+            </dd>
+            <p className="numeros mt-2 text-[0.8rem] text-tinta-tenue">
+              {100 - (perfil.xp_total % 100)} XP para el {perfil.nivel + 1}
+            </p>
+          </div>
+        </dl>
+
+        <Semana resumen={resumen} />
+
+        {tareas.length > 0 && (
+          <section className="p-5">
+            <h2 className="flex items-center gap-2 text-[1.02rem] font-semibold">
+              <Icono nombre="calendario" tamano={17} className="text-coral-hondo" />
+              Tareas de esta semana
+            </h2>
+            <ul className="-mx-2 mt-2">
+              {tareas.map((t) => (
+                <li key={t.id}>
+                  <Link
+                    href={`/modulo/${t.id}`}
+                    className="flex items-center justify-between gap-3 rounded-lg px-2 py-2 transition-colors hover:bg-papel"
+                  >
+                    <span className="min-w-0 truncate font-medium">{t.titulo}</span>
+                    <span className="shrink-0 text-[0.82rem] text-tinta-tenue">
+                      {t.fecha_limite ? formatearLimite(t.fecha_limite) : "Pronto"}
+                    </span>
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </section>
+        )}
+
+        <MiniRanking filas={ranking} />
+      </div>
     </div>
   );
 }
@@ -150,18 +149,18 @@ function MetaDelDia({ resumen }: { resumen: ResumenEstudiante }) {
   const cumplida = hoy >= meta;
 
   return (
-    <div className="grano relative overflow-hidden rounded-[1.8rem] bg-sol p-5 text-tinta shadow-alta">
-      <div className="relative z-[2] flex items-center gap-4">
-        <div className="relative size-28 shrink-0">
+    <section className="p-5">
+      <div className="flex items-center gap-4">
+        <div className="relative size-20 shrink-0">
           <svg viewBox="0 0 120 120" className="size-full -rotate-90" aria-hidden>
-            <circle cx="60" cy="60" r="48" fill="none" stroke="var(--color-sol-hondo)" strokeOpacity="0.35" strokeWidth="14" />
+            <circle cx="60" cy="60" r="48" fill="none" stroke="var(--color-sol-claro)" strokeWidth="12" />
             <motion.circle
               cx="60"
               cy="60"
               r="48"
               fill="none"
-              stroke="var(--color-tinta)"
-              strokeWidth="14"
+              stroke="var(--color-sol)"
+              strokeWidth="12"
               strokeLinecap="round"
               initial={reducir ? false : { pathLength: 0 }}
               animate={{ pathLength: fraccion }}
@@ -170,27 +169,27 @@ function MetaDelDia({ resumen }: { resumen: ResumenEstudiante }) {
           </svg>
           <div className="absolute inset-0 grid place-items-center">
             {cumplida ? (
-              <Icono nombre="check" tamano={40} grosor={3} />
+              <Icono nombre="check" tamano={28} grosor={2.6} className="text-sol-hondo" />
             ) : (
-              <Icono nombre="diana" tamano={34} grosor={2.2} />
+              <Icono nombre="diana" tamano={24} grosor={2} className="text-sol-hondo" />
             )}
           </div>
         </div>
         <div className="min-w-0">
-          <h2 className="text-[1.35rem] font-extrabold">Meta del día</h2>
-          <p className="numeros mt-1 font-display text-[2.1rem] font-extrabold leading-none">
+          <h2 className="text-[0.85rem] font-medium text-tinta-suave">Meta del día</h2>
+          <p className="numeros mt-1 font-display text-[1.9rem] font-semibold leading-none tracking-[-0.03em]">
             {hoy}
-            <span className="text-lg opacity-60"> / {meta} XP</span>
+            <span className="text-[0.95rem] font-medium tracking-normal text-tinta-tenue"> / {meta} XP</span>
           </p>
-          <p className="mt-2 text-[0.95rem] font-bold">
+          <p className="mt-1.5 text-[0.88rem] text-tinta-suave">
             {cumplida ? "Cumplida. Lo de hoy ya cuenta para tu racha." : `Te faltan ${meta - hoy} XP.`}
           </p>
-          <Link href="/perfil#meta" className="mt-1 inline-block text-[0.9rem] font-bold underline underline-offset-4">
+          <Link href="/perfil#meta" className="mt-1 inline-block text-[0.85rem] font-medium text-cobalto hover:underline">
             Cambiar meta
           </Link>
         </div>
       </div>
-    </div>
+    </section>
   );
 }
 
@@ -203,20 +202,20 @@ function Semana({ resumen }: { resumen: ResumenEstudiante }) {
   const activos = dias.filter((d) => d.xp > 0).length;
 
   return (
-    <div className="rounded-[1.5rem] bg-tarjeta p-5 shadow-suave sm:col-span-2 lg:col-span-1">
+    <section className="p-5">
       <div className="flex items-baseline justify-between gap-3">
-        <h2 className="text-xl font-extrabold">Tu semana</h2>
-        <p className="numeros text-[0.9rem] font-bold text-tinta-suave">
+        <h2 className="text-[1.02rem] font-semibold">Tu semana</h2>
+        <p className="numeros text-[0.82rem] text-tinta-tenue">
           {total} XP en {activos} {activos === 1 ? "día" : "días"}
         </p>
       </div>
       {dias.length === 0 ? (
-        <p className="mt-3 text-tinta-suave">Completa una sección y aquí verás tus días activos.</p>
+        <p className="mt-3 text-[0.9rem] text-tinta-suave">Completa una sección y aquí verás tus días activos.</p>
       ) : (
         <div className="relative mt-4">
           <div
             aria-hidden
-            className="absolute inset-x-0 border-t-2 border-dashed border-tinta/20"
+            className="absolute inset-x-0 border-t border-dashed border-tinta/25"
             style={{ bottom: `calc(1.75rem + ${(meta / maximo) * 6}rem)` }}
           />
           <ol className="flex items-end gap-2">
@@ -228,9 +227,9 @@ function Semana({ resumen }: { resumen: ResumenEstudiante }) {
                   <div className="flex h-24 w-full items-end">
                     <motion.div
                       className={unir(
-                        "w-full rounded-lg",
+                        "w-full rounded-md",
                         dia.xp >= meta ? "bg-menta" : dia.xp > 0 ? "bg-cobalto" : "bg-papel-hondo",
-                        esHoy && "ring-2 ring-tinta ring-offset-2"
+                        esHoy && "ring-2 ring-tinta/80 ring-offset-2"
                       )}
                       initial={reducir ? false : { height: 0 }}
                       animate={{ height: `${alto}rem` }}
@@ -238,7 +237,7 @@ function Semana({ resumen }: { resumen: ResumenEstudiante }) {
                       title={`${dia.xp} XP`}
                     />
                   </div>
-                  <span className={unir("text-[0.8rem] font-bold", esHoy ? "text-tinta" : "text-tinta-tenue")}>
+                  <span className={unir("text-[0.78rem] font-medium", esHoy ? "text-tinta" : "text-tinta-tenue")}>
                     {inicialDia(dia.dia)}
                   </span>
                 </li>
@@ -247,7 +246,7 @@ function Semana({ resumen }: { resumen: ResumenEstudiante }) {
           </ol>
         </div>
       )}
-    </div>
+    </section>
   );
 }
 
@@ -255,44 +254,46 @@ function MiniRanking({ filas }: { filas: FilaRanking[] | null }) {
   const yo = filas?.find((f) => f.esYo);
   const podio = filas?.slice(0, 3) ?? [];
   return (
-    <div className="rounded-[1.5rem] bg-uva p-5 text-white shadow-suave">
+    <section className="p-5">
       <div className="flex items-center justify-between gap-3">
-        <h2 className="text-xl font-extrabold">Tu salón esta semana</h2>
-        <Icono nombre="ranking" tamano={22} />
+        <h2 className="flex items-center gap-2 text-[1.02rem] font-semibold">
+          <Icono nombre="ranking" tamano={17} className="text-uva" />
+          Tu salón esta semana
+        </h2>
       </div>
       {filas === null ? (
-        <p className="mt-3 text-white/80">Cargando posiciones…</p>
+        <p className="mt-3 text-[0.9rem] text-tinta-tenue">Cargando posiciones…</p>
       ) : filas.length === 0 ? (
-        <p className="mt-3 text-white/85">Aún no hay XP esta semana en tu salón. El primero en sumar arranca arriba.</p>
+        <p className="mt-3 text-[0.9rem] text-tinta-suave">Aún no hay XP esta semana en tu salón. El primero en sumar arranca arriba.</p>
       ) : (
-        <ol className="mt-3 space-y-1.5">
+        <ol className="-mx-2 mt-2 space-y-0.5">
           {podio.map((f) => (
             <li
               key={`${f.puesto}-${f.nombre}`}
               className={unir(
-                "flex items-center gap-3 rounded-xl px-2.5 py-1.5",
-                f.esYo ? "bg-white text-tinta" : "bg-white/10"
+                "flex items-center gap-3 rounded-lg px-2 py-1.5",
+                f.esYo && "bg-uva-claro"
               )}
             >
-              <span className="numeros w-6 font-display text-lg font-extrabold">{f.puesto}</span>
-              <Aguila personaje={f.avatar} tamano={30} decorativa />
-              <span className="min-w-0 flex-1 truncate font-bold">{f.esYo ? "Tú" : f.nombre}</span>
-              <span className="numeros font-bold">{f.xp}</span>
+              <span className="numeros w-5 text-center font-display font-semibold text-tinta-tenue">{f.puesto}</span>
+              <Aguila personaje={f.avatar} tamano={28} decorativa />
+              <span className="min-w-0 flex-1 truncate font-medium">{f.esYo ? "Tú" : f.nombre}</span>
+              <span className="numeros text-[0.9rem] font-semibold text-tinta-suave">{f.xp}</span>
             </li>
           ))}
           {yo && yo.puesto > 3 && (
-            <li className="flex items-center gap-3 rounded-xl bg-white px-2.5 py-1.5 text-tinta">
-              <span className="numeros w-6 font-display text-lg font-extrabold">{yo.puesto}</span>
-              <Aguila personaje={yo.avatar} tamano={30} decorativa />
-              <span className="flex-1 font-bold">Tú</span>
-              <span className="numeros font-bold">{yo.xp}</span>
+            <li className="mt-1 flex items-center gap-3 rounded-lg border-t border-linea bg-uva-claro px-2 py-1.5">
+              <span className="numeros w-5 text-center font-display font-semibold text-tinta-tenue">{yo.puesto}</span>
+              <Aguila personaje={yo.avatar} tamano={28} decorativa />
+              <span className="flex-1 font-medium">Tú</span>
+              <span className="numeros text-[0.9rem] font-semibold text-tinta-suave">{yo.xp}</span>
             </li>
           )}
         </ol>
       )}
-      <Link href="/ranked" className="mt-4 inline-flex items-center gap-1.5 font-display font-bold underline underline-offset-4">
+      <Link href="/ranked" className="mt-3 inline-flex text-[0.88rem] font-medium text-cobalto hover:underline">
         Ver ranking completo
       </Link>
-    </div>
+    </section>
   );
 }
