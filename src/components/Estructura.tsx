@@ -14,6 +14,7 @@ import { useAvatarId, useSincronizacionProgreso } from "@/lib/progreso";
 import { diaColombia } from "@/lib/racha";
 import { ahoraMs } from "@/lib/ranked";
 import { refrescarResumen, useResumenEstudiante } from "@/lib/resumen";
+import { CLAVE_RUTA_PREVIA } from "@/lib/soporte";
 import { useInventario } from "@/lib/tienda";
 import { unir } from "@/lib/tema";
 import { refrescarPerfil, usePerfil } from "@/lib/usePerfil";
@@ -34,6 +35,13 @@ const ITEM_CONFIGURACION: ItemNav = {
   corta: "Ajustes",
   icono: "ajustes",
   tinta: "var(--color-lima)",
+};
+
+const ITEM_SOPORTE: ItemNav = {
+  href: "/soporte",
+  etiqueta: "Soporte",
+  icono: "pluma",
+  tinta: "var(--color-uva)",
 };
 
 const NAV_ESTUDIANTE: ItemNav[] = [
@@ -71,6 +79,11 @@ export function Estructura({ children }: { children: ReactNode }) {
   const perfilId = perfil?.id;
 
   useSincronizacionProgreso(estudianteId);
+
+  // Soporte rellena «ruta donde ocurrió» con la última pantalla distinta de Soporte.
+  useEffect(() => {
+    if (!ruta.startsWith("/soporte")) window.sessionStorage.setItem(CLAVE_RUTA_PREVIA, ruta);
+  }, [ruta]);
 
   // Preferencias de la cuenta: se traen una vez y se aplican a toda la app.
   useEffect(() => {
@@ -129,7 +142,8 @@ export function Estructura({ children }: { children: ReactNode }) {
           ))}
         </ul>
 
-        <div className="mb-3 mt-4">
+        <div className="mb-3 mt-4 flex flex-col gap-2.5">
+          <EnlaceLateral item={ITEM_SOPORTE} esActivo={activo(ruta, ITEM_SOPORTE.href)} resorte={resorte} />
           <EnlaceLateral item={ITEM_CONFIGURACION} esActivo={activo(ruta, ITEM_CONFIGURACION.href)} resorte={resorte} />
         </div>
 

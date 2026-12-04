@@ -12,10 +12,11 @@ import { CampoCodigo, useValidacionCodigo } from "./CampoCodigo";
 import { Turnstile, TURNSTILE_SITEKEY } from "../Turnstile";
 import { accesoActivo, destinoSegunRol } from "@/lib/acceso";
 import { FORMATO_CODIGO, mensajeErrorRegistro, validarCodigo } from "@/lib/codigosAcceso";
+import { limpiarNombre, validarContrasenia, validarNombre } from "@/lib/moderacion";
 import { supabase } from "@/lib/supabase";
 import { unir } from "@/lib/tema";
 import { perfilActual, refrescarPerfil } from "@/lib/usePerfil";
-import { mensajeErrorVerificacion, reenviarConfirmacion, urlDeConfirmacion } from "@/lib/verificacionCorreo";
+import { mensajeErrorVerificacion, reenviarConfirmacion } from "@/lib/verificacionCorreo";
 
 type Modo = "login" | "registro";
 
@@ -90,7 +91,16 @@ export function VistaAcceso() {
 
     try {
       if (modo === "registro") {
-        if (nombre.trim().length < 3) throw new Error("Escribe tu nombre completo.");
+        const vNombre = validarNombre(nombre);
+        if (!vNombre.valido) {
+          setError(vNombre.mensaje);
+          return;
+        }
+        const vClave = validarContrasenia(clave, { correo: email, nombre });
+        if (!vClave.valido) {
+          setError(vClave.mensaje);
+          return;
+        }
         if (conCodigo) {
           if (!normalizado) throw new Error("Escribe tu código o elige «Continuar sin código».");
           if (!formatoValido) throw new Error(`Escribe un código válido, por ejemplo ${FORMATO_CODIGO}.`);
@@ -98,19 +108,35 @@ export function VistaAcceso() {
           if (!comprobacion.valido) throw new Error(comprobacion.mensaje);
         }
 
-        const { data, error: err } = await supabase.auth.signUp({
-          email,
-          password: clave,
-          options: {
+        // El registro pasa por el servidor, que repite la validación del nombre y la contraseña.
+        const respuesta = await fetch("/api/registro", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            email,
+            password: clave,
+            nombre: limpiarNombre(nombre),
+            codigo: conCodigo ? normalizado : undefined,
             captchaToken,
-            data: conCodigo
-              ? { nombre_completo: nombre.trim(), codigo_acceso: normalizado }
-              : { nombre_completo: nombre.trim() },
-            emailRedirectTo: urlDeConfirmacion(),
-          },
+          }),
         });
-        if (err) throw err;
-        if (!data.session) {
+        const resultado = (await respuesta.json().catch(() => null)) as
+          | { ok: true; sesion: { access_token: string; refresh_token: string } | null }
+          | { ok: false; mensaje: string; validacion: boolean }
+          | null;
+        if (!resultado) throw new Error("No pudimos crear la cuenta. Inténtalo de nuevo en un momento.");
+        if (!resultado.ok) {
+          if (resultado.validacion) {
+            setError(resultado.mensaje);
+            return;
+          }
+          throw new Error(resultado.mensaje);
+        }
+        if (resultado.sesion) {
+          const { error: errSesion } = await supabase.auth.setSession(resultado.sesion);
+          if (errSesion) throw errSesion;
+        }
+        if (!resultado.sesion) {
           setCorreoPendiente(email);
           setAviso("¡Cuenta creada! Te enviamos un enlace para confirmar el correo. Ábrelo y luego entra.");
           setModo("login");
@@ -287,7 +313,8 @@ export function VistaAcceso() {
                   onChange={(e) => setNombre(e.target.value)}
                   autoComplete="name"
                   required
-                  minLength={3}
+                  minLength={5}
+                  maxLength={60}
                   placeholder="Tu nombre y apellidos"
                   className={CAMPO}
                 />
@@ -323,8 +350,9 @@ export function VistaAcceso() {
                   onChange={(e) => setClave(e.target.value)}
                   autoComplete={modo === "login" ? "current-password" : "new-password"}
                   required
-                  minLength={6}
-                  placeholder={modo === "registro" ? "Mínimo 6 caracteres" : undefined}
+                  minLength={modo === "registro" ? 8 : 1}
+                  maxLength={72}
+                  placeholder={modo === "registro" ? "Mínimo 8, con letras y números" : undefined}
                   className={unir(CAMPO, "pr-14")}
                 />
                 <button

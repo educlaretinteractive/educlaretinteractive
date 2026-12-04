@@ -4,7 +4,7 @@ import { use, useEffect, useState, type FormEvent, type ReactNode } from "react"
 import { browser } from "react-dom";
 import { useRouter } from "next/navigation";
 import { motion, useReducedMotion } from "framer-motion";
-import { Boton } from "../Boton";
+import { Boton, EnlaceBoton } from "../Boton";
 import { PantallaCarga } from "../Cargando";
 import { Icono, type NombreIcono } from "../Icono";
 import { esStaff } from "@/lib/acceso";
@@ -16,6 +16,7 @@ import {
   type EstadoGuardado,
 } from "@/lib/configuracion";
 import { leerEnVozAlta } from "@/lib/leccion";
+import { validarContrasenia } from "@/lib/moderacion";
 import { METAS_DIARIAS, fijarMetaDiaria, useResumenEstudiante } from "@/lib/resumen";
 import { reproducirAcierto } from "@/lib/sonido";
 import { supabase } from "@/lib/supabase";
@@ -27,6 +28,7 @@ const SECCIONES: { id: string; titulo: string; icono: NombreIcono; tinta: string
   { id: "voz", titulo: "Voz en inglés", icono: "microfono", tinta: "bg-cobalto" },
   { id: "meta", titulo: "Meta y recordatorio", icono: "diana", tinta: "bg-sol", soloEstudiante: true },
   { id: "accesibilidad", titulo: "Accesibilidad", icono: "ojo", tinta: "bg-uva" },
+  { id: "soporte", titulo: "Soporte", icono: "pluma", tinta: "bg-uva" },
   { id: "cuenta", titulo: "Cuenta", icono: "usuario", tinta: "bg-coral" },
 ];
 
@@ -82,6 +84,16 @@ export function VistaConfiguracion() {
           <SeccionVoz ajustes={ajustes} actualizar={actualizar} />
           {!staff && <SeccionMeta ajustes={ajustes} actualizar={actualizar} usuarioId={perfil.id} />}
           <SeccionAccesibilidad ajustes={ajustes} actualizar={actualizar} />
+          <Seccion
+            id="soporte"
+            titulo="Soporte"
+            detalle="¿Algo no funciona como debería? Envíanos un reporte con lo que viste."
+            className="bg-tarjeta shadow-suave"
+          >
+            <EnlaceBoton tono="tinta" icono="pluma" href="/soporte">
+              Reportar un problema
+            </EnlaceBoton>
+          </Seccion>
           <SeccionCuenta
             nombre={perfil.nombre_completo}
             rol={perfil.rol}
@@ -525,8 +537,9 @@ function SeccionCuenta({
   async function cambiarContrasena(e: FormEvent) {
     e.preventDefault();
     setMensaje(null);
-    if (nueva.length < 8) {
-      setMensaje({ tipo: "error", texto: "La contraseña nueva necesita al menos 8 caracteres." });
+    const validacion = validarContrasenia(nueva, { correo: correo ?? undefined, nombre });
+    if (!validacion.valido) {
+      setMensaje({ tipo: "error", texto: validacion.mensaje });
       return;
     }
     if (nueva !== repetida) {
