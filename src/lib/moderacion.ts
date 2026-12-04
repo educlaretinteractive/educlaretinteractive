@@ -276,8 +276,9 @@ export function validarContrasenia(clave: string, contexto: ContextoClave = {}):
   if (clave.length < CLAVE_MIN) return fallo(`La contraseña necesita al menos ${CLAVE_MIN} caracteres.`);
   if (clave.length > CLAVE_MAX) return fallo(`La contraseña puede tener como máximo ${CLAVE_MAX} caracteres.`);
   if (/\s/.test(clave)) return fallo("La contraseña no puede tener espacios.");
-  if (!/\p{L}/u.test(clave) || !/\d/.test(clave)) {
-    return fallo("Combina letras y números en la contraseña (por ejemplo: Sol2026ok).");
+  // Debe coincidir con «Password requirements» de Supabase Auth (minúscula, mayúscula y número).
+  if (!/\p{Ll}/u.test(clave) || !/\p{Lu}/u.test(clave) || !/\d/.test(clave)) {
+    return fallo("Usa al menos una mayúscula, una minúscula y un número (por ejemplo: Sol2026ok).");
   }
   if (/^(.)\1+$/.test(clave)) return fallo("Esa contraseña es demasiado fácil de adivinar.");
 

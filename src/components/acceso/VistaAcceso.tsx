@@ -352,7 +352,7 @@ export function VistaAcceso() {
                   required
                   minLength={modo === "registro" ? 8 : 1}
                   maxLength={72}
-                  placeholder={modo === "registro" ? "Mínimo 8, con letras y números" : undefined}
+                  placeholder={modo === "registro" ? "Mínimo 8: mayúscula, minúscula y número" : undefined}
                   className={unir(CAMPO, "pr-14")}
                 />
                 <button
