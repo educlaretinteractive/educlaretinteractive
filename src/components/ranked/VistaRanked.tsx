@@ -282,7 +282,7 @@ export function VistaRanked() {
             avance={avance}
             avatarId={avatarId}
           />
-          <TarjetaTemporada panel={panel} reloj={reloj} alReclamar={() => void reclamar()} />
+          <TarjetaTemporada panel={panel} rpActual={estado.rp} reloj={reloj} alReclamar={() => void reclamar()} />
         </div>
 
         <Arena
@@ -299,7 +299,7 @@ export function VistaRanked() {
       </div>
 
       <div className="mt-16 grid grid-cols-1 gap-10 lg:grid-cols-[minmax(0,1.25fr)_minmax(0,0.75fr)]">
-        <TablaRanking />
+        <TablaRanking sinSalon={!perfil.salon_id} sinGrado={perfil.grado == null} />
         <div className="flex flex-col gap-8">
           <Ligas panel={panel} rango={rango} />
           <Historial panel={panel} alAbrir={(v) => setOnline(v)} />
@@ -451,7 +451,7 @@ function Arena({ rango, rp, restantes, panel, alBuscar, alCrearSala, alUnirse, a
   const premio = rpContraBot(rp, rango, botElegido);
 
   return (
-    <section aria-labelledby="titulo-arena" className="grano relative overflow-hidden rounded-[2.4rem] bg-noche p-6 text-white shadow-alta sm:p-9">
+    <section aria-labelledby="titulo-arena" className="grano relative overflow-hidden rounded-[2.4rem] bg-noche p-6 text-white shadow-alta sm:p-9 lg:self-start">
       <div className="relative z-[2] flex flex-wrap items-center justify-between gap-4">
         <h2 id="titulo-arena" className="ancho-80 text-[clamp(2.2rem,4.4vw,3.2rem)] font-extrabold leading-none">
           Arena
@@ -463,12 +463,12 @@ function Arena({ rango, rp, restantes, panel, alBuscar, alCrearSala, alUnirse, a
       </div>
 
       {modo === "online" ? (
-        <div id="panel-arena-online" role="tabpanel" aria-labelledby="arena-online" className="relative z-[2] mt-7">
+        <div id="panel-arena-online" role="tabpanel" aria-labelledby="arena-online" className="@container relative z-[2] mt-7">
           <p className="max-w-lg text-[1.05rem] text-white/80">
             {PREGUNTAS_POR_DUELO} preguntas de tu liga, {SEGUNDOS_POR_PREGUNTA} segundos cada una. Si tu rival está conectado,
             ves su marcador en vivo; si no, juegas ya y responde después las mismas preguntas.
           </p>
-          <div className="mt-6 grid grid-cols-1 gap-4 sm:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)]">
+          <div className="mt-6 grid grid-cols-1 gap-4 @2xl:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)]">
             <button
               type="button"
               onClick={() => conectar(alBuscar)}
@@ -611,15 +611,17 @@ function nombreTemporada(id: string): string {
 
 function TarjetaTemporada({
   panel,
+  rpActual,
   reloj,
   alReclamar,
 }: {
   panel: PanelRanked | null | undefined;
+  rpActual: number;
   reloj: number;
   alReclamar: () => void;
 }) {
   const t = panel?.temporada;
-  const ligaMax = calcularRangoRanked(t?.rpMax ?? 0);
+  const ligaMax = calcularRangoRanked(Math.max(t?.rpMax ?? 0, rpActual));
   const termina = t?.termina ? new Date(`${t.termina}T00:00:00-05:00`).getTime() : 0;
   const dias = termina && reloj ? Math.max(0, Math.ceil((termina - reloj) / 86400000)) : null;
 
@@ -664,7 +666,7 @@ function TarjetaTemporada({
                 <Icono nombre="diamante" tamano={16} />
                 {premio.diamanticos}
               </span>
-              <span className="min-w-0 flex-1 truncate text-[0.9rem] opacity-80">{premio.extra ?? ""}</span>
+              <span className="min-w-0 flex-1 text-[0.85rem] leading-snug opacity-80">{premio.extra ?? ""}</span>
               {alcanzada && <Icono nombre="check" tamano={18} />}
             </li>
           );
@@ -810,7 +812,7 @@ const PODIO = [
   { puesto: 3, alto: "h-20", fondo: "bg-coral", avatar: 64 },
 ];
 
-function TablaRanking() {
+function TablaRanking({ sinSalon, sinGrado }: { sinSalon: boolean; sinGrado: boolean }) {
   const [alcance, setAlcance] = useState<AlcanceRanking>("salon");
   const [periodo, setPeriodo] = useState<PeriodoRanking>("semana");
   const [filas, setFilas] = useState<FilaRanking[] | null | undefined>(undefined);
@@ -859,6 +861,11 @@ function TablaRanking() {
       ) : filas === null ? (
         <p className="mt-6 font-bold text-error-hondo" role="alert">
           No pudimos cargar la tabla. Revisa la conexión y vuelve a intentarlo.
+        </p>
+      ) : filas.length === 0 && (alcance === "salon" ? sinSalon : sinGrado) ? (
+        <p className="mt-6 max-w-md rounded-2xl bg-tarjeta px-5 py-4 shadow-plana">
+          Aún no tienes {alcance === "salon" ? "salón" : "grado"} asignado. Cuando tu docente te agregue, aquí ves la tabla de
+          tus compañeros.
         </p>
       ) : filas.length === 0 ? (
         <p className="mt-6 max-w-md rounded-2xl bg-tarjeta px-5 py-4 shadow-plana">
