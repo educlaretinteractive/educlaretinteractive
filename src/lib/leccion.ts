@@ -1,6 +1,7 @@
 "use client";
 
 import { supabase } from "./supabase";
+import { ajustesActuales } from "./configuracion";
 import {
   esIdSeccionValido,
   type EjercicioExtendido,
@@ -221,16 +222,23 @@ type VentanaConVoz = Window & {
   webkitSpeechRecognition?: ConstructorReconocimiento;
 };
 
-/** Lee un texto en inglés. Devuelve false si el navegador no puede. */
-export function leerEnVozAlta(texto: string, lento = false): boolean {
+/**
+ * Lee un texto en inglés con la velocidad y el acento de la configuración.
+ * `velocidad` permite probar un valor antes de guardarlo. Devuelve false si el navegador no puede.
+ */
+export function leerEnVozAlta(texto: string, lento = false, velocidad?: number): boolean {
   if (typeof window === "undefined") return false;
   if (typeof SpeechSynthesisUtterance === "undefined" || !("speechSynthesis" in window)) {
     return false;
   }
   try {
+    const { velocidadVoz, acento } = ajustesActuales();
+    const base = velocidad ?? velocidadVoz;
     const frase = new SpeechSynthesisUtterance(texto);
-    frase.lang = "en-US";
-    frase.rate = lento ? 0.65 : 0.9;
+    frase.lang = acento;
+    const voz = window.speechSynthesis.getVoices().find((v) => v.lang.replace("_", "-") === acento);
+    if (voz) frase.voice = voz;
+    frase.rate = lento ? Math.max(0.5, Math.round(base * 0.72 * 100) / 100) : base;
     window.speechSynthesis.cancel();
     window.speechSynthesis.speak(frase);
     return true;

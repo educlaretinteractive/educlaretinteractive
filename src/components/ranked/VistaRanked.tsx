@@ -1,6 +1,6 @@
 "use client";
 
-import { use, useEffect, useState } from "react";
+import { use, useEffect, useRef, useState, type FormEvent } from "react";
 import { browser } from "react-dom";
 import { motion, useReducedMotion } from "framer-motion";
 import { Aguila } from "../Aguila";
@@ -8,100 +8,247 @@ import { Boton } from "../Boton";
 import { Cifra } from "../Cifra";
 import { PantallaCarga } from "../Cargando";
 import { Icono } from "../Icono";
-import { DueloBot, SEGUNDOS_POR_PREGUNTA, type Desenlace } from "./DueloBot";
+import { DueloBot, SEGUNDOS_POR_PREGUNTA, type Desenlace, type MarcadorDuelo } from "./DueloBot";
+import { DueloEnLinea } from "./DueloEnLinea";
 import { crearBotRanked, type BotRanked } from "@/lib/botRanked";
+import {
+  PREMIOS_LIGA,
+  aplicarResultado,
+  buscarDuelo,
+  crearSala,
+  obtenerPanel,
+  reclamarTemporada,
+  registrarDueloBot,
+  unirseSala,
+  type PanelRanked,
+  type VistaDuelo,
+} from "@/lib/duelosRanked";
 import { nuevaSemilla } from "@/lib/leccion";
 import { obtenerPreguntasRanked, type PreguntaRanked } from "@/lib/preguntasRanked";
 import { useAvatarId, useEstadoRankedSincronizado } from "@/lib/progreso";
-import { RP_VICTORIA, estiloRango, progresoRango, rpDerrota } from "@/lib/rangos";
+import { RANGOS, RP_VICTORIA, estiloRango, progresoRango, rpDerrota } from "@/lib/rangos";
 import {
   MAX_PARTIDAS_BOT_POR_VENTANA,
+  STORAGE_KEY_RANKED,
   VENTANA_BOT_MS,
   ahoraMs,
+  calcularRangoRanked,
   normalizarVentanaBot,
+  parsearEstadoRanked,
   useReglasRanked,
   useRelojInicial,
+  type EstadoRankedPerfil,
 } from "@/lib/ranked";
-import {
-  obtenerRanking,
-  type AlcanceRanking,
-  type FilaRanking,
-  type PeriodoRanking,
-} from "@/lib/resumen";
+import { obtenerRanking, type AlcanceRanking, type FilaRanking, type PeriodoRanking } from "@/lib/resumen";
+import { refrescarInventario } from "@/lib/tienda";
 import { unir } from "@/lib/tema";
 import { usePerfil } from "@/lib/usePerfil";
 
 const PREGUNTAS_POR_DUELO = 8;
+const NOMBRES_LIGA = RANGOS.map((r) => r.nombre) as string[];
 
-interface Duelo {
+interface DueloContraBot {
   preguntas: PreguntaRanked[];
   bot: BotRanked;
   semilla: number;
-  rpInicial: number;
+  rpGanar: number;
+  rpPerder: number;
+}
+
+/** Ganar a un bot más fuerte da más RP; perder contra uno más débil cuesta más. */
+function rpContraBot(rp: number, rangoJugador: string, rangoBot: string) {
+  const diferencia = NOMBRES_LIGA.indexOf(rangoBot) - NOMBRES_LIGA.indexOf(rangoJugador);
+  const ganar = Math.max(5, Math.min(57, RP_VICTORIA + diferencia * 8));
+  const factor = Math.min(1.6, Math.max(0.4, 1 - diferencia * 0.25));
+  const perder = Math.min(rp, Math.round(rpDerrota(rp) * factor));
+  return { ganar, perder };
+}
+
+/** Lee el estado más reciente del dispositivo (para callbacks asíncronos). */
+function estadoRankedActual(respaldo: EstadoRankedPerfil): EstadoRankedPerfil {
+  try {
+    const raw = window.localStorage.getItem(STORAGE_KEY_RANKED);
+    return raw ? parsearEstadoRanked(raw) : respaldo;
+  } catch {
+    return respaldo;
+  }
 }
 
 export function VistaRanked() {
   use(browser("El ranking y los duelos usan la sesión del navegador."));
-  const { perfil, cargando } = usePerfil("estudiante");
+  const { perfil, setPerfil, cargando } = usePerfil("estudiante");
   const [estado, cambiarEstado] = useEstadoRankedSincronizado();
   const [reglas, guardarReglas] = useReglasRanked();
   const [avatarId] = useAvatarId();
   const reloj = useRelojInicial();
-  const reducir = useReducedMotion();
-  const [duelo, setDuelo] = useState<Duelo | null>(null);
-  const [aviso, setAviso] = useState<string | null>(null);
+  const [duelo, setDuelo] = useState<DueloContraBot | null>(null);
+  const [online, setOnline] = useState<VistaDuelo | null>(null);
+  const [panel, setPanel] = useState<PanelRanked | null | undefined>(undefined);
+  const [versionPanel, setVersionPanel] = useState(0);
+  const [aviso, setAviso] = useState<{ tipo: "ok" | "error"; texto: string } | null>(null);
+  const cambiarRef = useRef(cambiarEstado);
+  const estadoRef = useRef(estado);
+  useEffect(() => {
+    cambiarRef.current = cambiarEstado;
+    estadoRef.current = estado;
+  });
+  const perfilId = perfil?.id;
+
+  // Panel (historial, ligas, temporada) y resultados en línea que aún no se aplicaron.
+  useEffect(() => {
+    if (!perfilId) return;
+    let activo = true;
+    void obtenerPanel().then(async (p) => {
+      if (!activo) return;
+      setPanel(p);
+      const pendientes = (p?.historial ?? []).filter((d) => d.modalidad === "online" && d.estado === "terminado" && !d.aplicado);
+      let delta = 0;
+      let victorias = 0;
+      let derrotas = 0;
+      for (const d of pendientes) {
+        const cambio = await aplicarResultado(d.id);
+        if (cambio === null) continue;
+        delta += cambio;
+        if (d.ganador === "yo") victorias += 1;
+        else if (d.ganador === "rival") derrotas += 1;
+      }
+      if (!activo || (delta === 0 && victorias === 0 && derrotas === 0)) return;
+      const actual = estadoRankedActual(estadoRef.current);
+      cambiarRef.current({
+        ...actual,
+        rp: Math.max(0, actual.rp + delta),
+        victorias: actual.victorias + victorias,
+        derrotas: actual.derrotas + derrotas,
+      });
+      setAviso({
+        tipo: "ok",
+        texto: `Terminaron duelos en línea mientras no estabas: ${delta >= 0 ? "+" : "−"}${Math.abs(delta)} RP.`,
+      });
+    });
+    return () => {
+      activo = false;
+    };
+  }, [perfilId, versionPanel]);
 
   if (cargando || !perfil) return <PantallaCarga texto="Abriendo el ranking" />;
 
   const { rango, siguiente, faltan, avance } = progresoRango(estado.rp);
-  const restantes = Math.max(
-    0,
-    MAX_PARTIDAS_BOT_POR_VENTANA - normalizarVentanaBot(reglas, reloj).botPartidasEnVentana
-  );
-  const botVista = crearBotRanked(rango, estado.rp);
+  const restantes = Math.max(0, MAX_PARTIDAS_BOT_POR_VENTANA - normalizarVentanaBot(reglas, reloj).botPartidasEnVentana);
+  const recargarPanel = () => setVersionPanel((v) => v + 1);
 
-  function empezar() {
+  function empezarBot(rangoBot: string) {
     const ahora = ahoraMs();
     const r = normalizarVentanaBot(reglas, ahora);
     if (r.botPartidasEnVentana >= MAX_PARTIDAS_BOT_POR_VENTANA) {
       const minutos = Math.max(1, Math.ceil((r.botVentanaInicioMs + VENTANA_BOT_MS - ahora) / 60000));
-      setAviso(`Ya jugaste ${MAX_PARTIDAS_BOT_POR_VENTANA} duelos seguidos. Descansa y vuelve en ${minutos} min.`);
+      setAviso({
+        tipo: "error",
+        texto: `Ya jugaste ${MAX_PARTIDAS_BOT_POR_VENTANA} duelos contra el bot. Vuelve en ${minutos} min o reta a un estudiante.`,
+      });
       return;
     }
     setAviso(null);
     guardarReglas({ ...r, botPartidasEnVentana: r.botPartidasEnVentana + 1 });
     const semilla = nuevaSemilla();
+    const { ganar, perder } = rpContraBot(estado.rp, rango, rangoBot);
     setDuelo({
-      preguntas: obtenerPreguntasRanked(rango, PREGUNTAS_POR_DUELO, semilla),
-      bot: crearBotRanked(rango, estado.rp),
+      preguntas: obtenerPreguntasRanked(rangoBot, PREGUNTAS_POR_DUELO, semilla),
+      bot: crearBotRanked(rangoBot, RANGOS.find((x) => x.nombre === rangoBot)?.desde ?? 0),
       semilla,
-      rpInicial: estado.rp,
+      rpGanar: ganar,
+      rpPerder: perder,
     });
     window.scrollTo({ top: 0 });
   }
 
-  function aplicar(desenlace: Desenlace) {
-    if (desenlace === "victoria") {
-      cambiarEstado({ ...estado, rp: estado.rp + RP_VICTORIA, victorias: estado.victorias + 1 });
-    } else if (desenlace === "derrota") {
-      cambiarEstado({ ...estado, rp: estado.rp - rpDerrota(estado.rp), derrotas: estado.derrotas + 1 });
+  function terminarBot(d: Desenlace, m: MarcadorDuelo) {
+    if (!duelo) return;
+    const cambio = d === "victoria" ? duelo.rpGanar : d === "derrota" ? -duelo.rpPerder : 0;
+    cambiarEstado({
+      ...estado,
+      rp: Math.max(0, estado.rp + cambio),
+      victorias: estado.victorias + (d === "victoria" ? 1 : 0),
+      derrotas: estado.derrotas + (d === "derrota" ? 1 : 0),
+    });
+    void registrarDueloBot({ bot: duelo.bot.rango, ...m, rpCambio: cambio }).then(recargarPanel);
+  }
+
+  async function entrarEnLinea(accion: () => Promise<VistaDuelo>) {
+    setAviso(null);
+    try {
+      setOnline(await accion());
+      window.scrollTo({ top: 0 });
+    } catch (e) {
+      setAviso({ tipo: "error", texto: e instanceof Error ? e.message : "No se pudo conectar con el duelo." });
+    }
+  }
+
+  function aplicarEnLinea(cambio: number, ganador: VistaDuelo["ganador"]) {
+    const actual = estadoRankedActual(estado);
+    cambiarEstado({
+      ...actual,
+      rp: Math.max(0, actual.rp + cambio),
+      victorias: actual.victorias + (ganador === "yo" ? 1 : 0),
+      derrotas: actual.derrotas + (ganador === "rival" ? 1 : 0),
+    });
+  }
+
+  async function reclamar() {
+    try {
+      const premio = await reclamarTemporada();
+      if (premio.diamanticos > 0) {
+        setPerfil((p) => (p ? { ...p, diamanticos: p.diamanticos + premio.diamanticos } : p));
+      }
+      void refrescarInventario();
+      setAviso({
+        tipo: "ok",
+        texto:
+          premio.diamanticos > 0
+            ? `Recibiste ${premio.diamanticos} Diamanticos${premio.items.length > 0 ? " y premios nuevos para tu colección en la tienda" : ""}.`
+            : "No había recompensas pendientes.",
+      });
+      recargarPanel();
+    } catch (e) {
+      setAviso({ tipo: "error", texto: e instanceof Error ? e.message : "No se pudo reclamar." });
     }
   }
 
   if (duelo) {
     return (
-      <div style={estiloRango(rango)} className="min-h-dvh bg-(--e-claro) px-4 pb-24 pt-8 sm:px-8 lg:pt-12">
+      <div style={estiloRango(duelo.bot.rango)} className="min-h-dvh bg-(--e-claro) px-4 pb-24 pt-8 sm:px-8 lg:pt-12">
         <DueloBot
           preguntas={duelo.preguntas}
           bot={duelo.bot}
           semilla={duelo.semilla}
           avatarId={avatarId}
-          rp={duelo.rpInicial}
-          alTerminar={aplicar}
+          rpGanar={duelo.rpGanar}
+          rpPerder={duelo.rpPerder}
+          alTerminar={terminarBot}
           alSalir={() => setDuelo(null)}
           alRendirse={() => {
-            aplicar("derrota");
+            cambiarEstado({
+              ...estado,
+              rp: Math.max(0, estado.rp - duelo.rpPerder),
+              derrotas: estado.derrotas + 1,
+            });
             setDuelo(null);
+          }}
+        />
+      </div>
+    );
+  }
+
+  if (online) {
+    return (
+      <div style={estiloRango(online.rango)} className="min-h-dvh bg-(--e-claro) px-4 pb-24 pt-8 sm:px-8 lg:pt-12">
+        <DueloEnLinea
+          inicial={online}
+          avatarId={avatarId}
+          nombre={perfil.nombre_completo.split(" ")[0] || "Tú"}
+          alAplicar={aplicarEnLinea}
+          alSalir={() => {
+            setOnline(null);
+            recargarPanel();
           }}
         />
       </div>
@@ -110,112 +257,540 @@ export function VistaRanked() {
 
   return (
     <div className="mx-auto max-w-[88rem] px-4 pb-24 pt-8 sm:px-8 lg:pt-12">
-      <div className="grid grid-cols-1 gap-12 lg:grid-cols-[minmax(0,0.95fr)_minmax(0,1.05fr)] lg:gap-14">
-        <div style={estiloRango(rango)}>
-          <section
-            aria-labelledby="titulo-rango"
-            className="grano relative overflow-hidden rounded-[2.4rem] bg-(--e) p-7 text-(--e-texto) shadow-alta sm:p-10"
-          >
-            <p className="relative z-[2] font-display text-lg font-bold opacity-85">
-              Tu rango{estado.prestigio > 1 ? `, prestigio ${estado.prestigio}` : ""}
-            </p>
-            <h1
-              id="titulo-rango"
-              className="ancho-70 relative z-[2] mt-1 text-[clamp(3.8rem,10vw,7.4rem)] font-extrabold leading-[0.84]"
-            >
-              {rango}
-            </h1>
-            <div className="relative z-[2] mt-8 flex flex-wrap items-end gap-x-10 gap-y-6">
-              <div className="relative grid size-36 place-items-center">
-                <svg viewBox="0 0 120 120" className="absolute inset-0 -rotate-90" aria-hidden>
-                  <circle cx="60" cy="60" r="50" fill="none" stroke="currentColor" strokeOpacity={0.18} strokeWidth="12" />
-                  <motion.circle
-                    cx="60"
-                    cy="60"
-                    r="50"
-                    fill="none"
-                    stroke="var(--e-hondo)"
-                    strokeWidth="12"
-                    strokeLinecap="round"
-                    pathLength={1}
-                    initial={reducir ? false : { pathLength: 0 }}
-                    animate={{ pathLength: avance }}
-                    transition={{ duration: 1.1, ease: [0.2, 0.8, 0.3, 1] }}
-                  />
-                </svg>
-                <span className="text-center">
-                  <Cifra valor={estado.rp} desde={0} className="block font-display text-[2.4rem] font-extrabold leading-none" />
-                  <span className="text-[0.9rem] font-bold opacity-80">RP</span>
-                </span>
-              </div>
-              <dl className="grid grid-cols-2 gap-x-8 gap-y-2">
-                <div>
-                  <dt className="text-[0.92rem] font-bold opacity-80">Victorias</dt>
-                  <dd className="numeros font-display text-2xl font-extrabold">{estado.victorias}</dd>
-                </div>
-                <div>
-                  <dt className="text-[0.92rem] font-bold opacity-80">Derrotas</dt>
-                  <dd className="numeros font-display text-2xl font-extrabold">{estado.derrotas}</dd>
-                </div>
-                <div className="col-span-2">
-                  <dd className="numeros font-bold">
-                    {siguiente ? `Faltan ${faltan} RP para ${siguiente}` : "Llegaste al rango más alto."}
-                  </dd>
-                </div>
-              </dl>
-            </div>
-            <Aguila
-              personaje={avatarId}
-              tamano={150}
-              animo="feliz"
-              decorativa
-              className="absolute -bottom-4 -right-4 z-[1] hidden opacity-95 sm:block"
-            />
-          </section>
+      {aviso && (
+        <p
+          role={aviso.tipo === "ok" ? "status" : "alert"}
+          className={unir(
+            "mb-6 max-w-2xl rounded-2xl px-5 py-3 font-bold",
+            aviso.tipo === "ok" ? "bg-menta-claro" : "bg-sol-claro"
+          )}
+        >
+          {aviso.texto}
+        </p>
+      )}
 
-          <section
-            aria-labelledby="titulo-duelo"
-            className="relative z-[2] -mt-6 ml-3 rounded-[2rem] bg-tarjeta p-6 shadow-alta sm:ml-10 sm:rotate-[1deg] sm:p-8"
-          >
-            <div className="flex items-start gap-4">
-              <span className="grid size-16 shrink-0 place-items-center rounded-2xl bg-(--e-claro)">
-                <Aguila personaje={botVista.avatarId} tamano={56} animo="atenta" decorativa />
-              </span>
-              <div>
-                <h2 id="titulo-duelo" className="text-[1.7rem] font-extrabold leading-tight">
-                  Duelo contra {botVista.nombre}
-                </h2>
-                <p className="mt-1 text-tinta-suave">{botVista.estilo}.</p>
-              </div>
-            </div>
-            <p className="numeros mt-4 text-[1.02rem]">
-              {PREGUNTAS_POR_DUELO} preguntas de {SEGUNDOS_POR_PREGUNTA} segundos. Responder rápido da más puntos. Si
-              ganas, +{RP_VICTORIA} RP; si pierdes, −{rpDerrota(estado.rp)} RP.
-            </p>
-            <div className="mt-5 flex flex-wrap items-center gap-4">
-              <Boton tono="etapa" tamano="lg" icono="play" onClick={empezar}>
-                Empezar duelo
-              </Boton>
-              <p className="numeros text-[0.95rem] font-bold text-tinta-suave">
-                {restantes} de {MAX_PARTIDAS_BOT_POR_VENTANA} duelos disponibles ahora
-              </p>
-            </div>
-            {aviso && (
-              <p role="alert" className="mt-4 rounded-xl bg-sol-claro px-4 py-3 font-bold">
-                {aviso}
-              </p>
-            )}
-          </section>
+      <div className="grid grid-cols-1 gap-8 lg:grid-cols-[minmax(0,0.85fr)_minmax(0,1.15fr)] lg:gap-10">
+        <div className="flex flex-col gap-8">
+          <HeroRango
+            rango={rango}
+            rp={estado.rp}
+            prestigio={estado.prestigio}
+            victorias={estado.victorias}
+            derrotas={estado.derrotas}
+            siguiente={siguiente}
+            faltan={faltan}
+            avance={avance}
+            avatarId={avatarId}
+          />
+          <TarjetaTemporada panel={panel} reloj={reloj} alReclamar={() => void reclamar()} />
         </div>
 
+        <Arena
+          rango={rango}
+          rp={estado.rp}
+          restantes={restantes}
+          panel={panel}
+          alBuscar={() => entrarEnLinea(buscarDuelo)}
+          alCrearSala={() => entrarEnLinea(crearSala)}
+          alUnirse={(codigo) => entrarEnLinea(() => unirseSala(codigo))}
+          alAbrir={(v) => setOnline(v)}
+          alRetarBot={empezarBot}
+        />
+      </div>
+
+      <div className="mt-16 grid grid-cols-1 gap-10 lg:grid-cols-[minmax(0,1.25fr)_minmax(0,0.75fr)]">
         <TablaRanking />
+        <div className="flex flex-col gap-8">
+          <Ligas panel={panel} rango={rango} />
+          <Historial panel={panel} alAbrir={(v) => setOnline(v)} />
+        </div>
       </div>
     </div>
   );
 }
 
 // ─────────────────────────────────────────────────────────────
-// Tabla del salón o del grado
+// Rango actual
+// ─────────────────────────────────────────────────────────────
+
+function HeroRango({
+  rango,
+  rp,
+  prestigio,
+  victorias,
+  derrotas,
+  siguiente,
+  faltan,
+  avance,
+  avatarId,
+}: {
+  rango: string;
+  rp: number;
+  prestigio: number;
+  victorias: number;
+  derrotas: number;
+  siguiente: string | null;
+  faltan: number;
+  avance: number;
+  avatarId: string;
+}) {
+  const reducir = useReducedMotion();
+  return (
+    <section
+      aria-labelledby="titulo-rango"
+      style={estiloRango(rango)}
+      className="grano relative overflow-hidden rounded-[2.4rem] bg-(--e) p-7 text-(--e-texto) shadow-alta sm:p-9"
+    >
+      <p className="relative z-[2] font-display text-lg font-bold opacity-85">
+        Tu liga{prestigio > 1 ? `, prestigio ${prestigio}` : ""}
+      </p>
+      <h1 id="titulo-rango" className="ancho-70 relative z-[2] mt-1 text-[clamp(3.6rem,9vw,6.6rem)] font-extrabold leading-[0.84]">
+        {rango}
+      </h1>
+      <div className="relative z-[2] mt-7 flex flex-wrap items-end gap-x-8 gap-y-5">
+        <div className="relative grid size-32 place-items-center">
+          <svg viewBox="0 0 120 120" className="absolute inset-0 -rotate-90" aria-hidden>
+            <circle cx="60" cy="60" r="50" fill="none" stroke="currentColor" strokeOpacity={0.18} strokeWidth="12" />
+            <motion.circle
+              cx="60"
+              cy="60"
+              r="50"
+              fill="none"
+              stroke="var(--e-hondo)"
+              strokeWidth="12"
+              strokeLinecap="round"
+              pathLength={1}
+              initial={reducir ? false : { pathLength: 0 }}
+              animate={{ pathLength: avance }}
+              transition={{ duration: 1.1, ease: [0.2, 0.8, 0.3, 1] }}
+            />
+          </svg>
+          <span className="text-center">
+            <Cifra valor={rp} desde={0} className="block font-display text-[2.2rem] font-extrabold leading-none" />
+            <span className="text-[0.9rem] font-bold opacity-80">RP</span>
+          </span>
+        </div>
+        <dl className="grid grid-cols-2 gap-x-8 gap-y-2">
+          <div>
+            <dt className="text-[0.92rem] font-bold opacity-80">Victorias</dt>
+            <dd className="numeros font-display text-2xl font-extrabold">{victorias}</dd>
+          </div>
+          <div>
+            <dt className="text-[0.92rem] font-bold opacity-80">Derrotas</dt>
+            <dd className="numeros font-display text-2xl font-extrabold">{derrotas}</dd>
+          </div>
+          <div className="col-span-2">
+            <dd className="numeros font-bold">{siguiente ? `Faltan ${faltan} RP para ${siguiente}` : "Llegaste a la liga más alta."}</dd>
+          </div>
+        </dl>
+      </div>
+      <Aguila
+        personaje={avatarId}
+        tamano={140}
+        animo="feliz"
+        decorativa
+        className="absolute -bottom-4 -right-3 z-[1] hidden opacity-95 sm:block"
+      />
+    </section>
+  );
+}
+
+// ─────────────────────────────────────────────────────────────
+// Arena: duelos en línea y contra Claret Bot
+// ─────────────────────────────────────────────────────────────
+
+interface PropsArena {
+  rango: string;
+  rp: number;
+  restantes: number;
+  panel: PanelRanked | null | undefined;
+  alBuscar: () => Promise<void>;
+  alCrearSala: () => Promise<void>;
+  alUnirse: (codigo: string) => Promise<void>;
+  alAbrir: (v: VistaDuelo) => void;
+  alRetarBot: (rangoBot: string) => void;
+}
+
+function Arena({ rango, rp, restantes, panel, alBuscar, alCrearSala, alUnirse, alAbrir, alRetarBot }: PropsArena) {
+  const [modo, setModo] = useState<"online" | "bot">("online");
+  const [codigo, setCodigo] = useState("");
+  const [ocupado, setOcupado] = useState(false);
+  const [botElegido, setBotElegido] = useState(rango);
+  const abiertos = (panel?.historial ?? []).filter((d) => d.modalidad === "online" && (d.estado === "buscando" || d.estado === "jugando"));
+
+  /** Bloquea los botones mientras dura la llamada; si falla, vuelven a quedar activos. */
+  function conectar(accion: () => Promise<void>) {
+    setOcupado(true);
+    void accion().finally(() => setOcupado(false));
+  }
+
+  function enviar(e: FormEvent) {
+    e.preventDefault();
+    if (codigo.trim().length !== 6) return;
+    conectar(() => alUnirse(codigo));
+  }
+
+  const pestana = (id: "online" | "bot", texto: string) => (
+    <button
+      type="button"
+      role="tab"
+      id={`arena-${id}`}
+      aria-selected={modo === id}
+      aria-controls={`panel-arena-${id}`}
+      onClick={() => setModo(id)}
+      className={unir(
+        "rounded-full px-4 py-2 font-display font-bold transition-colors sm:px-5",
+        modo === id ? "bg-sol text-tinta" : "text-white/75 hover:text-white"
+      )}
+    >
+      {texto}
+    </button>
+  );
+
+  const elegido = crearBotRanked(botElegido, 0);
+  const premio = rpContraBot(rp, rango, botElegido);
+
+  return (
+    <section aria-labelledby="titulo-arena" className="grano relative overflow-hidden rounded-[2.4rem] bg-noche p-6 text-white shadow-alta sm:p-9">
+      <div className="relative z-[2] flex flex-wrap items-center justify-between gap-4">
+        <h2 id="titulo-arena" className="ancho-80 text-[clamp(2.2rem,4.4vw,3.2rem)] font-extrabold leading-none">
+          Arena
+        </h2>
+        <div role="tablist" aria-label="Tipo de duelo" className="flex rounded-full bg-noche-hondo p-1">
+          {pestana("online", "Contra estudiantes")}
+          {pestana("bot", "Contra Claret Bot")}
+        </div>
+      </div>
+
+      {modo === "online" ? (
+        <div id="panel-arena-online" role="tabpanel" aria-labelledby="arena-online" className="relative z-[2] mt-7">
+          <p className="max-w-lg text-[1.05rem] text-white/80">
+            {PREGUNTAS_POR_DUELO} preguntas de tu liga, {SEGUNDOS_POR_PREGUNTA} segundos cada una. Si tu rival está conectado,
+            ves su marcador en vivo; si no, juegas ya y responde después las mismas preguntas.
+          </p>
+          <div className="mt-6 grid grid-cols-1 gap-4 sm:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)]">
+            <button
+              type="button"
+              onClick={() => conectar(alBuscar)}
+              disabled={ocupado}
+              className="tactil flex min-h-40 flex-col justify-between rounded-[1.8rem] bg-sol p-6 text-left text-tinta [--hondo:var(--color-sol-hondo)] disabled:opacity-70"
+            >
+              <span className="relative grid size-14 place-items-center">
+                <span aria-hidden className="absolute inset-0 rounded-full bg-tinta/15 motion-safe:animate-latido" />
+                <Icono nombre="diana" tamano={30} />
+              </span>
+              <span>
+                <span className="block font-display text-[1.7rem] font-extrabold leading-tight">
+                  {ocupado ? "Conectando…" : "Buscar rival"}
+                </span>
+                <span className="block text-[0.95rem] font-bold opacity-80">De {rango} o de una liga vecina</span>
+              </span>
+            </button>
+            <div className="flex flex-col gap-3 rounded-[1.8rem] bg-noche-hondo/70 p-5">
+              <p className="font-display text-lg font-bold">Sala privada</p>
+              <Boton
+                tono="papel"
+                tamano="sm"
+                icono="grupo"
+                disabled={ocupado}
+                onClick={() => conectar(alCrearSala)}
+              >
+                Crear sala con código
+              </Boton>
+              <form onSubmit={enviar} className="flex gap-2">
+                <label htmlFor="codigo-sala" className="sr-only">
+                  Código de la sala
+                </label>
+                <input
+                  id="codigo-sala"
+                  value={codigo}
+                  onChange={(e) => setCodigo(e.target.value.toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 6))}
+                  placeholder="CÓDIGO"
+                  autoComplete="off"
+                  inputMode="text"
+                  className="numeros min-w-0 flex-1 rounded-xl border-2 border-white/20 bg-white/10 px-3 py-2 font-display text-lg font-bold tracking-[0.2em] text-white placeholder:tracking-normal placeholder:text-white/40 focus:border-sol focus:outline-none"
+                />
+                <Boton tono="sol" tamano="sm" type="submit" disabled={codigo.length !== 6 || ocupado}>
+                  Unirme
+                </Boton>
+              </form>
+            </div>
+          </div>
+
+          {abiertos.length > 0 && (
+            <div className="mt-6">
+              <p className="font-display font-bold text-white/75">Tus duelos abiertos</p>
+              <ul className="mt-2 flex flex-wrap gap-2">
+                {abiertos.map((d) => (
+                  <li key={d.id}>
+                    <button
+                      type="button"
+                      onClick={() => alAbrir(d)}
+                      className="inline-flex items-center gap-2 rounded-full bg-white/10 px-3.5 py-2 font-bold hover:bg-white/20"
+                    >
+                      <span className={unir("size-2.5 rounded-full", d.rival ? "bg-menta" : "bg-sol")} aria-hidden />
+                      {d.rival
+                        ? `Contra ${d.rival.nombre}, ${d.puntos} a ${d.rival.puntos}`
+                        : d.privado
+                          ? `Sala ${d.codigo ?? ""}`
+                          : d.respondidas >= d.total
+                            ? "Reto enviado, esperando rival"
+                            : "Buscando rival"}
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
+        </div>
+      ) : (
+        <div id="panel-arena-bot" role="tabpanel" aria-labelledby="arena-bot" className="relative z-[2] mt-7">
+          <p className="text-[1.05rem] text-white/80">Elige a qué Claret Bot retas. Cuanto más fuerte, más RP ganas.</p>
+          <div role="radiogroup" aria-label="Rival" className="mt-5 grid grid-cols-2 gap-3 sm:grid-cols-5">
+            {NOMBRES_LIGA.map((liga) => {
+              const bot = crearBotRanked(liga, 0);
+              const activo = botElegido === liga;
+              return (
+                <button
+                  key={liga}
+                  type="button"
+                  role="radio"
+                  aria-checked={activo}
+                  onClick={() => setBotElegido(liga)}
+                  style={estiloRango(liga)}
+                  className={unir(
+                    "flex flex-col items-center rounded-[1.4rem] px-2 pb-3 pt-2 text-center transition-transform",
+                    activo ? "bg-(--e) text-(--e-texto) ring-4 ring-sol" : "bg-noche-hondo/70 hover:-translate-y-0.5"
+                  )}
+                >
+                  <Aguila personaje={bot.avatarId} tamano={64} animo={activo ? "feliz" : "atenta"} decorativa />
+                  <span className="mt-1 font-display text-[0.98rem] font-extrabold leading-tight">{bot.nombre.replace("Claret Bot ", "")}</span>
+                  <span className={unir("text-[0.8rem] font-bold", activo ? "opacity-80" : "text-white/60")}>{liga}</span>
+                </button>
+              );
+            })}
+          </div>
+          <div className="mt-5 grid grid-cols-1 gap-4 rounded-[1.8rem] bg-noche-hondo/70 p-5 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-center">
+            <div>
+              <p className="font-display text-xl font-extrabold">{elegido.nombre}</p>
+              <p className="text-white/75">
+                {elegido.estilo}. Acierta cerca del {Math.round(elegido.precision * 100)}%.
+              </p>
+              <p className="numeros mt-2 font-bold">
+                <span className="text-menta">Ganas +{premio.ganar} RP</span>
+                <span className="text-white/50"> / </span>
+                <span className="text-coral">pierdes −{premio.perder} RP</span>
+              </p>
+            </div>
+            <div className="flex flex-col items-start gap-2 sm:items-end">
+              <Boton tono="sol" tamano="lg" icono="play" onClick={() => alRetarBot(botElegido)} disabled={restantes === 0}>
+                Retar
+              </Boton>
+              <p className="numeros text-[0.9rem] font-bold text-white/70">
+                {restantes} de {MAX_PARTIDAS_BOT_POR_VENTANA} disponibles ahora
+              </p>
+            </div>
+          </div>
+        </div>
+      )}
+    </section>
+  );
+}
+
+// ─────────────────────────────────────────────────────────────
+// Temporada
+// ─────────────────────────────────────────────────────────────
+
+function nombreTemporada(id: string): string {
+  const m = /^(\d{4})-(\d{2})$/.exec(id);
+  if (!m) return "Temporada actual";
+  const fecha = new Date(Date.UTC(Number(m[1]), Number(m[2]) - 1, 15));
+  const mes = fecha.toLocaleDateString("es-CO", { month: "long", timeZone: "UTC" });
+  return `Temporada de ${mes}`;
+}
+
+function TarjetaTemporada({
+  panel,
+  reloj,
+  alReclamar,
+}: {
+  panel: PanelRanked | null | undefined;
+  reloj: number;
+  alReclamar: () => void;
+}) {
+  const t = panel?.temporada;
+  const ligaMax = calcularRangoRanked(t?.rpMax ?? 0);
+  const termina = t?.termina ? new Date(`${t.termina}T00:00:00-05:00`).getTime() : 0;
+  const dias = termina && reloj ? Math.max(0, Math.ceil((termina - reloj) / 86400000)) : null;
+
+  return (
+    <section aria-labelledby="titulo-temporada" className="rounded-[2.4rem] bg-tarjeta p-6 shadow-suave sm:p-8">
+      <div className="flex flex-wrap items-baseline justify-between gap-2">
+        <h2 id="titulo-temporada" className="ancho-85 text-[1.8rem] font-extrabold leading-tight">
+          {t ? nombreTemporada(t.id) : "Temporada"}
+        </h2>
+        {dias !== null && (
+          <p className="numeros font-bold text-tinta-suave">{dias === 1 ? "Termina mañana" : `Quedan ${dias} días`}</p>
+        )}
+      </div>
+      <p className="mt-1 text-tinta-suave">
+        Al cerrar el mes recibes el premio de la liga más alta que alcanzaste.
+        {t ? ` Por ahora: ${ligaMax}.` : ""}
+      </p>
+      {t?.porReclamar && (
+        <div className="mt-4 flex flex-wrap items-center gap-3 rounded-2xl bg-sol p-4">
+          <Icono nombre="trofeo" tamano={26} />
+          <p className="flex-1 font-bold">Tienes recompensas de una temporada anterior.</p>
+          <Boton tono="tinta" tamano="sm" onClick={alReclamar}>
+            Reclamar
+          </Boton>
+        </div>
+      )}
+      <ol className="mt-5 space-y-2">
+        {RANGOS.map((r) => {
+          const premio = PREMIOS_LIGA[r.nombre];
+          const alcanzada = NOMBRES_LIGA.indexOf(r.nombre) <= NOMBRES_LIGA.indexOf(ligaMax);
+          return (
+            <li
+              key={r.nombre}
+              style={estiloRango(r.nombre)}
+              className={unir(
+                "flex items-center gap-3 rounded-2xl px-3 py-2.5",
+                r.nombre === ligaMax ? "bg-(--e) text-(--e-texto)" : alcanzada ? "bg-(--e-claro)" : "bg-papel"
+              )}
+            >
+              <span className="w-20 shrink-0 font-display font-extrabold">{r.nombre}</span>
+              <span className="numeros inline-flex items-center gap-1 font-bold">
+                <Icono nombre="diamante" tamano={16} />
+                {premio.diamanticos}
+              </span>
+              <span className="min-w-0 flex-1 truncate text-[0.9rem] opacity-80">{premio.extra ?? ""}</span>
+              {alcanzada && <Icono nombre="check" tamano={18} />}
+            </li>
+          );
+        })}
+      </ol>
+    </section>
+  );
+}
+
+// ─────────────────────────────────────────────────────────────
+// Ligas y historial
+// ─────────────────────────────────────────────────────────────
+
+function Ligas({ panel, rango }: { panel: PanelRanked | null | undefined; rango: string }) {
+  const ligas = panel?.ligas ?? {};
+  const total = Object.values(ligas).reduce((s, n) => s + n, 0);
+  const mayor = Math.max(1, ...Object.values(ligas));
+  return (
+    <section aria-labelledby="titulo-ligas" className="rounded-[2.4rem] bg-tarjeta p-6 shadow-suave sm:p-8">
+      <h2 id="titulo-ligas" className="ancho-85 text-[1.8rem] font-extrabold leading-tight">
+        Ligas {panel?.alcanceLigas === "grado" ? "de tu grado" : "del colegio"}
+      </h2>
+      <p className="numeros mt-1 text-tinta-suave">
+        {panel === undefined ? "Cargando…" : `${total} ${total === 1 ? "estudiante" : "estudiantes"} con RP`}
+      </p>
+      <ol className="mt-5 space-y-3">
+        {[...RANGOS].reverse().map((r) => {
+          const n = ligas[r.nombre] ?? 0;
+          const mia = r.nombre === rango;
+          return (
+            <li key={r.nombre} style={estiloRango(r.nombre)} className="grid grid-cols-[5.5rem_minmax(0,1fr)_auto] items-center gap-3">
+              <span className="font-display font-extrabold">
+                {r.nombre}
+                <span className="numeros block text-[0.78rem] font-bold text-tinta-tenue">desde {r.desde}</span>
+              </span>
+              <span className="relative h-7 overflow-hidden rounded-full bg-papel">
+                <span
+                  className={unir("absolute inset-y-0 left-0 rounded-full bg-(--e)", mia && "ring-2 ring-tinta ring-inset")}
+                  style={{ width: `${Math.max(n > 0 ? 6 : 0, (n / mayor) * 100)}%` }}
+                />
+                {mia && (
+                  <span className="absolute inset-y-0 right-2 flex items-center text-[0.8rem] font-extrabold">Tú</span>
+                )}
+              </span>
+              <span className="numeros w-8 text-right font-display font-extrabold">{n}</span>
+            </li>
+          );
+        })}
+      </ol>
+    </section>
+  );
+}
+
+const FECHA_CORTA = new Intl.DateTimeFormat("es-CO", { day: "numeric", month: "short", timeZone: "America/Bogota" });
+
+function Historial({ panel, alAbrir }: { panel: PanelRanked | null | undefined; alAbrir: (v: VistaDuelo) => void }) {
+  const duelos = (panel?.historial ?? []).slice(0, 8);
+  return (
+    <section aria-labelledby="titulo-historial" className="rounded-[2.4rem] bg-tarjeta p-6 shadow-suave sm:p-8">
+      <h2 id="titulo-historial" className="ancho-85 text-[1.8rem] font-extrabold leading-tight">
+        Tus últimos duelos
+      </h2>
+      {panel === undefined ? (
+        <p className="mt-3 text-tinta-suave" role="status">
+          Cargando…
+        </p>
+      ) : panel === null ? (
+        <p className="mt-3 font-bold text-error-hondo" role="alert">
+          No pudimos cargar tu historial.
+        </p>
+      ) : duelos.length === 0 ? (
+        <p className="mt-3 text-tinta-suave">Aún no juegas duelos. Tu primer duelo aparece aquí.</p>
+      ) : (
+        <ul className="mt-4 space-y-2">
+          {duelos.map((d) => {
+            const abierto = d.estado === "buscando" || d.estado === "jugando";
+            const rival = d.modalidad === "bot" ? crearBotRanked(d.rival?.rango ?? "Bronce", 0).nombre : d.rival?.nombre ?? "Sin rival aún";
+            const etiqueta = abierto ? "…" : d.ganador === "yo" ? "V" : d.ganador === "rival" ? "D" : "E";
+            const contenido = (
+              <>
+                <span
+                  className={unir(
+                    "grid size-9 shrink-0 place-items-center rounded-xl font-display font-extrabold",
+                    abierto ? "bg-sol-claro" : d.ganador === "yo" ? "bg-menta" : d.ganador === "rival" ? "bg-coral" : "bg-papel-hondo"
+                  )}
+                  aria-label={abierto ? "En curso" : d.ganador === "yo" ? "Victoria" : d.ganador === "rival" ? "Derrota" : "Empate"}
+                >
+                  {etiqueta}
+                </span>
+                <span className="min-w-0 flex-1">
+                  <span className="block truncate font-bold">{rival}</span>
+                  <span className="numeros block text-[0.85rem] text-tinta-suave">
+                    {d.modalidad === "bot" ? "Bot" : "En línea"}, {d.creadoEn ? FECHA_CORTA.format(new Date(d.creadoEn)) : ""}
+                    {abierto ? ", toca para seguir" : ""}
+                  </span>
+                </span>
+                <span className="numeros text-right font-display font-extrabold">
+                  {d.puntos}–{d.rival?.puntos ?? 0}
+                  {!abierto && d.rpCambio !== null && (
+                    <span className={unir("block text-[0.8rem]", d.rpCambio > 0 ? "text-menta-hondo" : d.rpCambio < 0 ? "text-coral-hondo" : "text-tinta-tenue")}>
+                      {d.rpCambio > 0 ? `+${d.rpCambio}` : d.rpCambio < 0 ? `−${Math.abs(d.rpCambio)}` : "±0"} RP
+                    </span>
+                  )}
+                </span>
+              </>
+            );
+            return (
+              <li key={d.id}>
+                {abierto ? (
+                  <button type="button" onClick={() => alAbrir(d)} className="flex w-full items-center gap-3 rounded-2xl bg-sol-claro/60 p-2.5 text-left hover:bg-sol-claro">
+                    {contenido}
+                  </button>
+                ) : (
+                  <div className="flex items-center gap-3 rounded-2xl bg-papel/70 p-2.5">{contenido}</div>
+                )}
+              </li>
+            );
+          })}
+        </ul>
+      )}
+    </section>
+  );
+}
+
+// ─────────────────────────────────────────────────────────────
+// Podio y tabla de XP
 // ─────────────────────────────────────────────────────────────
 
 const ALCANCES: { valor: AlcanceRanking; etiqueta: string }[] = [
@@ -228,7 +803,12 @@ const PERIODOS: { valor: PeriodoRanking; etiqueta: string }[] = [
   { valor: "total", etiqueta: "Siempre" },
 ];
 
-const PODIO = ["bg-sol", "bg-papel-hondo", "bg-coral-claro"];
+/** Orden visual del podio: segundo, primero, tercero. */
+const PODIO = [
+  { puesto: 2, alto: "h-28", fondo: "bg-turquesa", avatar: 72 },
+  { puesto: 1, alto: "h-40", fondo: "bg-sol", avatar: 92 },
+  { puesto: 3, alto: "h-20", fondo: "bg-coral", avatar: 64 },
+];
 
 function TablaRanking() {
   const [alcance, setAlcance] = useState<AlcanceRanking>("salon");
@@ -257,6 +837,9 @@ function TablaRanking() {
     setPeriodo(p);
   }
 
+  const podio = (filas ?? []).filter((f) => f.puesto <= 3);
+  const resto = (filas ?? []).filter((f) => f.puesto > 3);
+
   return (
     <section aria-labelledby="titulo-tabla">
       <div className="flex flex-wrap items-end justify-between gap-4">
@@ -283,46 +866,76 @@ function TablaRanking() {
           Completa una sección y estrena la tabla.
         </p>
       ) : (
-        <ol className="mt-6 space-y-2.5">
-          {filas.map((f) => (
-            <li
-              key={`${f.puesto}-${f.nombre}`}
-              className={unir(
-                "flex items-center gap-3 rounded-2xl px-3 py-2.5 sm:gap-4 sm:px-4",
-                f.esYo ? "bg-cobalto text-white shadow-alta" : f.puesto <= 3 ? "bg-tarjeta shadow-suave" : "bg-tarjeta/70"
-              )}
-            >
-              <span
-                className={unir(
-                  "numeros grid size-10 shrink-0 place-items-center rounded-xl font-display text-lg font-extrabold",
-                  f.esYo ? "bg-white/15" : (PODIO[f.puesto - 1] ?? "bg-papel")
-                )}
-              >
-                {f.puesto}
-              </span>
-              <Aguila personaje={f.avatar} tamano={f.puesto <= 3 ? 48 : 40} decorativa />
-              <span className="min-w-0 flex-1">
-                <span className="block truncate font-display text-[1.1rem] font-bold">
-                  {f.nombre}
-                  {f.esYo ? " (tú)" : ""}
-                </span>
-                <span
+        <>
+          <ol className="mt-8 grid grid-cols-3 items-end gap-2 sm:gap-4" aria-label="Podio">
+            {PODIO.map((p) => {
+              const f = podio.find((x) => x.puesto === p.puesto);
+              return (
+                <li key={p.puesto} className="flex min-w-0 flex-col items-center text-center">
+                  {f ? (
+                    <>
+                      <Aguila personaje={f.avatar} tamano={p.avatar} animo={p.puesto === 1 ? "celebra" : "feliz"} decorativa />
+                      <span className={unir("mt-1 block max-w-full truncate font-display font-extrabold", f.esYo && "text-cobalto")}>
+                        {f.nombre}
+                        {f.esYo ? " (tú)" : ""}
+                      </span>
+                      <span className="numeros text-[0.9rem] font-bold text-tinta-suave">{f.xp.toLocaleString("es-CO")} XP</span>
+                    </>
+                  ) : (
+                    <span className="mb-2 text-[0.9rem] text-tinta-tenue">Libre</span>
+                  )}
+                  <span
+                    className={unir(
+                      "grano mt-2 grid w-full place-items-start justify-center rounded-t-[1.2rem] pt-2 font-display text-[2.2rem] font-extrabold",
+                      p.alto,
+                      f ? p.fondo : "bg-papel-hondo"
+                    )}
+                  >
+                    <span className="relative z-[2]">{p.puesto}</span>
+                  </span>
+                </li>
+              );
+            })}
+          </ol>
+
+          {resto.length > 0 && (
+            <ol className="mt-4 space-y-2.5" start={4}>
+              {resto.map((f) => (
+                <li
+                  key={`${f.puesto}-${f.nombre}`}
                   className={unir(
-                    "numeros inline-flex items-center gap-1 text-[0.9rem]",
-                    f.esYo ? "text-white/80" : "text-tinta-suave"
+                    "flex items-center gap-3 rounded-2xl px-3 py-2.5 sm:gap-4 sm:px-4",
+                    f.esYo ? "bg-cobalto text-white shadow-alta" : "bg-tarjeta/80"
                   )}
                 >
-                  <Icono nombre="fuego" tamano={14} />
-                  {f.racha} {f.racha === 1 ? "día" : "días"}
-                </span>
-              </span>
-              <span className="numeros text-right font-display text-xl font-extrabold">
-                {f.xp.toLocaleString("es-CO")}
-                <span className="ml-1 text-[0.85rem] font-bold opacity-70">XP</span>
-              </span>
-            </li>
-          ))}
-        </ol>
+                  <span
+                    className={unir(
+                      "numeros grid size-10 shrink-0 place-items-center rounded-xl font-display text-lg font-extrabold",
+                      f.esYo ? "bg-white/15" : "bg-papel"
+                    )}
+                  >
+                    {f.puesto}
+                  </span>
+                  <Aguila personaje={f.avatar} tamano={40} decorativa />
+                  <span className="min-w-0 flex-1">
+                    <span className="block truncate font-display text-[1.1rem] font-bold">
+                      {f.nombre}
+                      {f.esYo ? " (tú)" : ""}
+                    </span>
+                    <span className={unir("numeros inline-flex items-center gap-1 text-[0.9rem]", f.esYo ? "text-white/80" : "text-tinta-suave")}>
+                      <Icono nombre="fuego" tamano={14} />
+                      {f.racha} {f.racha === 1 ? "día" : "días"}
+                    </span>
+                  </span>
+                  <span className="numeros text-right font-display text-xl font-extrabold">
+                    {f.xp.toLocaleString("es-CO")}
+                    <span className="ml-1 text-[0.85rem] font-bold opacity-70">XP</span>
+                  </span>
+                </li>
+              ))}
+            </ol>
+          )}
+        </>
       )}
     </section>
   );

@@ -2,6 +2,7 @@
 
 import { use, useEffect, useMemo, useState } from "react";
 import { browser } from "react-dom";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { motion, useReducedMotion } from "framer-motion";
 import { Aguila } from "../Aguila";
@@ -10,9 +11,10 @@ import { Boton, EnlaceBoton } from "../Boton";
 import { Cifra } from "../Cifra";
 import { PantallaCarga } from "../Cargando";
 import { Icono, type NombreIcono } from "../Icono";
+import { InsigniaTitulo } from "../InsigniaTitulo";
 import { esStaff } from "@/lib/acceso";
 import { enmascararCodigo, miSalonActual, type SalonActual } from "@/lib/codigosAcceso";
-import { useAjustesClaret, type AjustesClaret } from "@/lib/configuracion";
+import { useAjustesClaret } from "@/lib/configuracion";
 import { calcularLogros, resumenLogros, type Logro } from "@/lib/logros";
 import { AVATAR_INICIAL, PERSONAJES_CLARET, personajePorId, skinDesbloqueada } from "@/lib/personajes";
 import { useAvatarId, useEstadoRankedSincronizado } from "@/lib/progreso";
@@ -48,7 +50,6 @@ export function VistaPerfil() {
   const { completadas } = useSeccionesCompletadas(idEstudiante, resumen.secciones);
   const [avatarId, cambiarAvatar] = useAvatarId();
   const [estado, cambiarEstado] = useEstadoRankedSincronizado();
-  const [ajustes, actualizarAjuste] = useAjustesClaret();
   const [salon, setSalon] = useState<SalonActual | null | undefined>(undefined);
   const [errorSalon, setErrorSalon] = useState(false);
   const [saliendo, setSaliendo] = useState(false);
@@ -84,7 +85,7 @@ export function VistaPerfil() {
 
   if (cargando || !perfil || (!staff && cargandoInv)) return <PantallaCarga texto="Abriendo tu perfil" />;
 
-  const titulo = staff ? undefined : itemEquipado(inventario, "titulo")?.texto;
+  const titulo = staff ? undefined : itemEquipado(inventario, "titulo");
   const poseidas = skinsPoseidas(inventario);
   const personaje = personajePorId(avatarId);
 
@@ -141,12 +142,7 @@ export function VistaPerfil() {
         </motion.div>
 
         <div className="min-w-0">
-          {titulo && (
-            <p className="mb-3 inline-flex items-center gap-2 rounded-full bg-sol-claro px-4 py-1.5 font-display font-bold">
-              <Icono nombre="medalla" tamano={18} />
-              {titulo}
-            </p>
-          )}
+          {titulo?.texto && <InsigniaTitulo id={titulo.id} texto={titulo.texto} tamano="lg" className="mb-4" />}
           <h1 className="ancho-80 break-words text-[clamp(2.5rem,6.2vw,4.9rem)] font-extrabold leading-[0.92]">
             {perfil.nombre_completo}
           </h1>
@@ -193,7 +189,7 @@ export function VistaPerfil() {
           {!staff && <MetaDiaria hoy={resumen.xpHoy} meta={resumen.metaDiariaXp} />}
           {!staff && <TarjetaDuelos estado={estado} alSubir={subirPrestigio} />}
           {!staff && <TarjetaSalon salon={salon} error={errorSalon} />}
-          <Ajustes ajustes={ajustes} alCambiar={actualizarAjuste} staff={staff} />
+          <AccesoConfiguracion />
           <Boton tono="papel" icono="salir" ancho disabled={saliendo} onClick={() => void cerrarSesion()}>
             {saliendo ? "Cerrando sesión" : "Cerrar sesión"}
           </Boton>
@@ -569,72 +565,32 @@ function TarjetaSalon({ salon, error }: { salon: SalonActual | null | undefined;
 
 // ─────────────────────────────────────────────────────────────
 
-const OPCIONES_AJUSTES: { clave: keyof AjustesClaret; titulo: string; detalle: string; soloEstudiante?: boolean }[] = [
-  { clave: "sonido", titulo: "Sonidos de respuesta", detalle: "Un tono al acertar y otro al fallar." },
-  {
-    clave: "mensajes",
-    titulo: "Mensajes de ánimo",
-    detalle: "Una frase del águila al entrar a tu camino.",
-    soloEstudiante: true,
-  },
-  {
-    clave: "audio",
-    titulo: "Ejercicios de audio",
-    detalle: "Escuchar frases en las lecciones y en Practicar.",
-    soloEstudiante: true,
-  },
-];
-
-function Ajustes({
-  ajustes,
-  alCambiar,
-  staff,
-}: {
-  ajustes: AjustesClaret;
-  alCambiar: (clave: keyof AjustesClaret, valor: boolean) => void;
-  staff: boolean;
-}) {
-  const reducir = useReducedMotion();
+/** Los ajustes viven en /configuracion; aquí queda un acceso con lo que está activo. */
+function AccesoConfiguracion() {
+  const [ajustes] = useAjustesClaret();
+  const activos = [
+    ajustes.sonido ? "sonido" : null,
+    ajustes.audio ? "audio" : null,
+    `voz ${ajustes.velocidadVoz.toFixed(2).replace(".", ",")}×`,
+    ajustes.recordatorio ? `aviso a las ${ajustes.horaRecordatorio}` : null,
+  ].filter(Boolean);
   return (
     <section id="ajustes" aria-labelledby="titulo-ajustes" className="scroll-mt-24">
-      <h2 id="titulo-ajustes" className="ancho-85 text-[2.1rem] font-extrabold leading-none">
-        Ajustes
-      </h2>
-      <p className="mt-1 text-[0.95rem] text-tinta-suave">Se guardan en este dispositivo.</p>
-      <ul className="mt-4 grid gap-2">
-        {OPCIONES_AJUSTES.filter((o) => !staff || !o.soloEstudiante).map((o) => {
-          const activo = ajustes[o.clave];
-          return (
-            <li key={o.clave}>
-              <button
-                type="button"
-                role="switch"
-                aria-checked={activo}
-                onClick={() => alCambiar(o.clave, !activo)}
-                className="flex w-full items-center gap-4 rounded-2xl bg-tarjeta px-4 py-3 text-left shadow-plana transition-transform duration-150 active:scale-[0.98]"
-              >
-                <span className="min-w-0 flex-1">
-                  <span className="block font-display font-bold">{o.titulo}</span>
-                  <span className="block text-[0.9rem] text-tinta-suave">{o.detalle}</span>
-                </span>
-                <span
-                  aria-hidden
-                  className={unir(
-                    "flex h-8 w-14 shrink-0 items-center rounded-full p-1 transition-colors duration-200",
-                    activo ? "justify-end bg-menta" : "justify-start bg-papel-hondo"
-                  )}
-                >
-                  <motion.span
-                    layout={!reducir}
-                    transition={{ type: "spring", stiffness: 500, damping: 30 }}
-                    className="size-6 rounded-full bg-white shadow-plana"
-                  />
-                </span>
-              </button>
-            </li>
-          );
-        })}
-      </ul>
+      <Link
+        href="/configuracion"
+        className="tactil flex items-center gap-4 rounded-[1.6rem] bg-tinta p-5 text-white [--alto:5px] [--hondo:#070826]"
+      >
+        <span className="grid size-12 shrink-0 place-items-center rounded-2xl bg-white/12">
+          <Icono nombre="ajustes" tamano={24} />
+        </span>
+        <span className="min-w-0 flex-1">
+          <span id="titulo-ajustes" className="block font-display text-[1.35rem] font-extrabold leading-tight">
+            Configuración
+          </span>
+          <span className="block text-[0.92rem] text-white/75">{activos.join(", ")}</span>
+        </span>
+        <Icono nombre="flecha-der" tamano={20} />
+      </Link>
     </section>
   );
 }

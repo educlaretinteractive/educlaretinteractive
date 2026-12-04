@@ -120,7 +120,7 @@ const HABILIDADES_POR_TEMA: Record<string, string> = {
   "Dominio conversacional": "Conversation mastery",
 };
 
-type NivelIngles = "A1" | "A2" | "B1" | "B2" | "C1";
+export type NivelIngles = "A1" | "A2" | "B1" | "B2" | "C1";
 
 interface FamiliaBanco {
   tema: string;
@@ -128,7 +128,7 @@ interface FamiliaBanco {
   vocabulario: readonly VocabularioItem[];
 }
 
-interface PatronGramatica {
+export interface PatronGramatica {
   enunciado: string;
   opciones: readonly string[];
   respuestaCorrecta: string;
@@ -2066,6 +2066,29 @@ function construirSeccion(etapaNumero: number, numero: number): SeccionExtendida
       prng
     ),
   };
+}
+
+export interface VocabularioPractica extends VocabularioItem {
+  tema: string;
+}
+
+export interface BancoPractica {
+  etapa: number;
+  nivelIngles: NivelIngles;
+  vocabulario: readonly VocabularioPractica[];
+  patrones: readonly PatronGramatica[];
+}
+
+/** Los bancos de cada etapa, de solo lectura, para la práctica por habilidades. */
+export function bancosPractica(): BancoPractica[] {
+  return BANCOS_ETAPA.map((banco, indice) => ({
+    etapa: indice + 1,
+    nivelIngles: banco.nivelIngles,
+    vocabulario: banco.familias.flatMap((familia) =>
+      familia.vocabulario.map((item) => ({ ...item, tema: familia.tema }))
+    ),
+    patrones: banco.patrones,
+  }));
 }
 
 const MEMORIA_ETAPAS = new Map<number, SeccionExtendida[]>();

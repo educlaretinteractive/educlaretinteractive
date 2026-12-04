@@ -170,6 +170,30 @@
   }
 }
 
+/* Preferencias de accesibilidad elegidas en /configuracion. */
+html[data-texto="grande"] {
+  font-size: 112.5%;
+}
+
+html[data-contraste="alto"] {
+  --color-tinta-suave: #23275a;
+  --color-tinta-tenue: #3d4173;
+  --color-papel-hondo: #c9c6e3;
+}
+
+html[data-contraste="alto"] body::before {
+  opacity: 0;
+}
+
+html[data-movimiento="reducido"] *,
+html[data-movimiento="reducido"] *::before,
+html[data-movimiento="reducido"] *::after {
+  animation-duration: 0.01ms !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 0.01ms !important;
+  scroll-behavior: auto !important;
+}
+
 /* Cifras de XP, rachas, niveles y puntajes: siempre alineadas. */
 @utility numeros {
   font-variant-numeric: tabular-nums lining-nums;

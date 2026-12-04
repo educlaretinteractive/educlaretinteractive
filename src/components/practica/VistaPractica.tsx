@@ -1,247 +1,329 @@
 "use client";
 
-import { use, useEffect, useMemo, useState } from "react";
+import { use, useEffect, useMemo, useState, type ReactNode } from "react";
 import { browser } from "react-dom";
 import Link from "next/link";
-import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
-import { Aguila } from "../Aguila";
-import { Boton, EnlaceBoton } from "../Boton";
+import { EnlaceBoton } from "../Boton";
 import { PantallaCarga } from "../Cargando";
 import { Icono } from "../Icono";
-import { useAjustesClaret } from "@/lib/configuracion";
+import { COLOR_HABILIDAD, estiloHabilidad } from "./estiloHabilidad";
 import { obtenerSeccion } from "@/lib/contenidoExtendido";
-import { DICTADOS } from "@/lib/dictados";
-import { crearPrng, estrellasPorAciertos, leerEnVozAlta, mezclar, nuevaSemilla } from "@/lib/leccion";
+import { estrellasPorAciertos } from "@/lib/leccion";
 import { formatearLimite, listarModulos, tareasDeLaSemana } from "@/lib/modulos";
-import { useAvatarId } from "@/lib/progreso";
+import {
+  INFO_HABILIDAD,
+  itemPorId,
+  totalDelBanco,
+  useResumenPractica,
+  type Habilidad,
+  type ResumenPractica,
+} from "@/lib/practicaHabilidades";
 import { useResumenEstudiante } from "@/lib/resumen";
-import { reproducirAcierto, reproducirError } from "@/lib/sonido";
 import { estiloEtapa, unir } from "@/lib/tema";
 import { ETIQUETA_DIFICULTAD, type Modulo } from "@/lib/types";
 import { usePerfil } from "@/lib/usePerfil";
+
+/** Las dos primeras ocupan media fila; las otras tres, un tercio. */
+const ANCHO_TARJETA: Record<Habilidad, string> = {
+  listening: "md:col-span-3",
+  speaking: "md:col-span-3",
+  reading: "md:col-span-2",
+  writing: "md:col-span-2",
+  gramatica: "md:col-span-2",
+};
+
+const ORDEN_TARJETAS: readonly Habilidad[] = ["listening", "speaking", "reading", "writing", "gramatica"];
 
 export function VistaPractica() {
   use(browser("La práctica usa la sesión, el audio y el progreso del navegador."));
   const { perfil, cargando } = usePerfil("estudiante");
   const { resumen } = useResumenEstudiante(perfil?.id);
-  const [avatarId] = useAvatarId();
-  const [ajustes] = useAjustesClaret();
+  const { resumen: practica, cargando: cargandoPractica, error } = useResumenPractica(perfil?.id);
 
   if (cargando || !perfil) return <PantallaCarga texto="Preparando la práctica" />;
 
   return (
     <div className="mx-auto max-w-[88rem] px-4 pb-24 pt-8 sm:px-8 lg:pt-12">
-      <header className="grid grid-cols-1 gap-4 lg:grid-cols-[minmax(0,1fr)_minmax(0,24rem)] lg:items-end">
+      <header className="grid grid-cols-1 gap-4 lg:grid-cols-[minmax(0,1fr)_minmax(0,26rem)] lg:items-end">
         <h1 className="ancho-80 text-[clamp(2.8rem,6.6vw,5.2rem)] font-extrabold leading-[0.9]">Practica a tu ritmo.</h1>
         <p className="text-[1.1rem] text-tinta-suave">
-          Entrena el oído, repasa las secciones que más te costaron o resuelve lo que dejó tu docente.
+          Elige una habilidad y entrena por rondas de diez. Aquí no hay vidas ni XP: solo práctica, y lo que falles vuelve
+          para que lo domines.
         </p>
       </header>
 
-      <div className="mt-10 grid grid-cols-1 gap-8 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,0.85fr)] lg:items-start">
-        {ajustes.audio ? (
-          <EntrenaOido avatarId={avatarId} />
-        ) : (
-          <section className="rounded-[2.2rem] bg-menta-claro p-7 sm:p-9">
-            <h2 className="ancho-85 text-[clamp(1.8rem,3.4vw,2.5rem)] font-extrabold">Los ejercicios de audio están apagados.</h2>
-            <p className="mt-2 max-w-md text-[1.05rem]">
-              Puedes volver a encenderlos en tu perfil, en la parte de ajustes.
-            </p>
-            <EnlaceBoton href="/perfil#ajustes" tono="menta" className="mt-5" icono="volumen">
-              Ir a ajustes
-            </EnlaceBoton>
-          </section>
-        )}
+      {error && (
+        <p role="alert" className="mt-6 max-w-xl rounded-2xl bg-error-claro px-5 py-3 font-bold text-error-hondo">
+          No pudimos cargar tu historial de práctica. Puedes practicar igual; revisa la conexión.
+        </p>
+      )}
+
+      <ul className="mt-10 grid grid-cols-1 gap-5 md:grid-cols-6">
+        {ORDEN_TARJETAS.map((h) => (
+          <TarjetaHabilidad key={h} habilidad={h} practica={practica} cargando={cargandoPractica} />
+        ))}
+      </ul>
+
+      <Repaso secciones={resumen.secciones} practica={practica} cargando={cargandoPractica} />
+
+      <div className="mt-16">
         <DelDocente />
       </div>
-
-      <Repaso secciones={resumen.secciones} />
     </div>
   );
 }
 
 // ─────────────────────────────────────────────────────────────
-// Oído: escuchar una frase y elegir su traducción
+// Tarjetas de habilidad
 // ─────────────────────────────────────────────────────────────
 
-function EntrenaOido({ avatarId }: { avatarId: string }) {
-  const reducir = useReducedMotion();
-  const [ajustes] = useAjustesClaret();
-  const [orden, setOrden] = useState(() => DICTADOS.map((_, i) => i));
-  const [paso, setPaso] = useState(0);
-  const [elegida, setElegida] = useState<number | null>(null);
-  const [aciertos, setAciertos] = useState(0);
-  const [sinVoz, setSinVoz] = useState(false);
-
-  const terminado = paso >= orden.length;
-  const actual = terminado ? null : DICTADOS[orden[paso]];
-  const resuelto = elegida !== null;
-
-  function escuchar(lento = false) {
-    if (!actual) return;
-    setSinVoz(!leerEnVozAlta(actual.frase, lento));
-  }
-
-  function elegir(i: number) {
-    if (!actual || resuelto) return;
-    setElegida(i);
-    const bien = i === actual.correcta;
-    if (bien) setAciertos((a) => a + 1);
-    if (ajustes.sonido) (bien ? reproducirAcierto : reproducirError)();
-  }
-
-  function siguiente() {
-    setElegida(null);
-    setPaso((p) => p + 1);
-  }
-
-  function otraRonda() {
-    setOrden(mezclar(DICTADOS.map((_, i) => i), crearPrng(nuevaSemilla())));
-    setPaso(0);
-    setElegida(null);
-    setAciertos(0);
-  }
+function TarjetaHabilidad({
+  habilidad,
+  practica,
+  cargando,
+}: {
+  habilidad: Habilidad;
+  practica: ResumenPractica;
+  cargando: boolean;
+}) {
+  const info = INFO_HABILIDAD[habilidad];
+  const stats = practica.habilidades[habilidad];
+  const total = totalDelBanco(habilidad);
+  const dominados = stats?.dominados ?? 0;
+  const precision = stats && stats.respondidas > 0 ? Math.round((stats.correctas / stats.respondidas) * 100) : null;
+  const grande = ANCHO_TARJETA[habilidad] === "md:col-span-3";
 
   return (
-    <section aria-labelledby="titulo-oido" className="relative">
-      <div className="grano relative rounded-[2.2rem] bg-menta p-6 shadow-alta sm:p-9">
-        <div className="relative z-[2] flex flex-wrap items-baseline justify-between gap-3">
-          <h2 id="titulo-oido" className="ancho-85 text-[clamp(1.9rem,3.4vw,2.6rem)] font-extrabold">
-            Entrena el oído
-          </h2>
-          {!terminado && (
-            <p className="numeros font-display font-bold">
-              {paso + 1} de {orden.length}
+    <li className={unir("min-w-0", ANCHO_TARJETA[habilidad])} style={estiloHabilidad(habilidad)}>
+      <Link
+        href={`/practica/${habilidad}`}
+        className={unir(
+          "tactil grano group relative flex h-full flex-col overflow-hidden rounded-[2.2rem] bg-(--h) p-6 text-(--h-texto) [--alto:6px] [--hondo:var(--h-hondo)] sm:p-7",
+          grande ? "min-h-[19rem]" : "min-h-[17rem]"
+        )}
+      >
+        <ArteHabilidad habilidad={habilidad} />
+        <span className="relative z-[2] mt-auto block">
+          <span className={unir("ancho-80 block font-display font-extrabold leading-[0.95]", grande ? "text-[clamp(2.4rem,4.4vw,3.4rem)]" : "text-[clamp(1.9rem,3vw,2.4rem)]")}>
+            {info.nombre}
+          </span>
+          <span className="mt-2 block max-w-sm text-[1rem] opacity-90">{info.descripcion}</span>
+          <span className="numeros mt-4 block text-[0.95rem] font-bold">
+            {cargando
+              ? "Cargando tu avance…"
+              : stats
+                ? `${stats.respondidas} respondidas${precision !== null ? `, ${precision}% de aciertos` : ""}`
+                : `${total} ejercicios esperándote`}
+          </span>
+          <span className="mt-2 flex items-center gap-3">
+            <span className="h-2 flex-1 overflow-hidden rounded-full bg-black/15" aria-hidden>
+              <span className="block h-full rounded-full bg-white/90" style={{ width: `${Math.min(100, (dominados / total) * 100)}%` }} />
+            </span>
+            <span className="numeros shrink-0 text-[0.88rem] font-bold">
+              {dominados}/{total} dominados
+            </span>
+          </span>
+          <span className="mt-5 inline-flex items-center gap-2 rounded-full bg-tinta px-4 py-2 font-display font-bold text-white transition-transform group-hover:translate-x-1">
+            Entrenar
+            <Icono nombre="flecha-der" tamano={18} />
+          </span>
+        </span>
+      </Link>
+    </li>
+  );
+}
+
+/** Un dibujo propio por habilidad, en la esquina de cada tarjeta. */
+function ArteHabilidad({ habilidad }: { habilidad: Habilidad }) {
+  const comun = "pointer-events-none absolute right-5 top-5 z-[2]";
+  let arte: ReactNode;
+  switch (habilidad) {
+    case "listening":
+      arte = (
+        <svg viewBox="0 0 160 64" className="h-16 w-40" aria-hidden>
+          {[14, 30, 48, 22, 58, 36, 18, 44, 26, 52, 12, 32, 20].map((alto, i) => (
+            <rect key={i} x={i * 12 + 2} y={32 - alto / 2} width="7" height={alto} rx="3.5" fill="currentColor" opacity={0.35 + (i % 3) * 0.2} />
+          ))}
+        </svg>
+      );
+      break;
+    case "speaking":
+      arte = (
+        <svg viewBox="0 0 130 84" className="h-20 w-32" aria-hidden>
+          <path d="M8 8h86a8 8 0 0 1 8 8v30a8 8 0 0 1-8 8H40l-18 16V54H16a8 8 0 0 1-8-8V16a8 8 0 0 1 8-8z" fill="var(--color-tinta)" />
+          <text x="55" y="40" textAnchor="middle" fontFamily="var(--font-display)" fontWeight="800" fontSize="22" fill="#fff">
+            Hi!
+          </text>
+          <path d="M108 30q8 8 0 16M116 24q14 14 0 28" fill="none" stroke="var(--color-tinta)" strokeWidth="4" strokeLinecap="round" />
+        </svg>
+      );
+      break;
+    case "reading":
+      arte = (
+        <svg viewBox="0 0 110 72" className="h-16 w-28" aria-hidden>
+          {[0, 1, 2, 3, 4].map((n) => (
+            <rect key={n} x="4" y={6 + n * 13} width={n === 4 ? 56 : 100} height="6" rx="3" fill="var(--color-tinta)" opacity="0.8" />
+          ))}
+          <rect x="30" y="16" width="38" height="12" rx="3" fill="var(--color-tarjeta)" opacity="0.9" />
+          <rect x="34" y="19" width="30" height="6" rx="3" fill="var(--color-tinta)" />
+        </svg>
+      );
+      break;
+    case "writing":
+      arte = (
+        <svg viewBox="0 0 120 70" className="h-16 w-28" aria-hidden>
+          <path d="M6 48c14-26 24-26 26-8s12 18 22-6 20-20 24 2 14 12 24-10" fill="none" stroke="var(--color-tinta)" strokeWidth="5" strokeLinecap="round" />
+          <path d="M6 62h104" stroke="var(--color-tinta)" strokeWidth="3" strokeDasharray="6 6" strokeLinecap="round" opacity="0.6" />
+        </svg>
+      );
+      break;
+    case "gramatica":
+      arte = (
+        <span className="flex flex-col items-end gap-1.5 font-display text-[0.95rem] font-extrabold" aria-hidden>
+          <span className="rounded-lg bg-tinta px-2.5 py-1 text-white">I am</span>
+          <span className="rounded-lg bg-tarjeta px-2.5 py-1 text-tinta">she is</span>
+          <span className="rounded-lg bg-tinta/80 px-2.5 py-1 text-white">they are</span>
+        </span>
+      );
+      break;
+  }
+  return <span className={comun}>{arte}</span>;
+}
+
+// ─────────────────────────────────────────────────────────────
+// Repaso: ejercicios fallados y secciones con menos estrellas
+// ─────────────────────────────────────────────────────────────
+
+type EstadisticaSeccion = { mejor: number; total: number; intentos: number };
+
+function Repaso({
+  secciones,
+  practica,
+  cargando,
+}: {
+  secciones: Readonly<Record<string, EstadisticaSeccion>>;
+  practica: ResumenPractica;
+  cargando: boolean;
+}) {
+  const fallados = practica.pendientes
+    .map((p) => ({ pendiente: p, item: itemPorId(p.habilidad, p.item) }))
+    .filter((f) => Boolean(f.item))
+    .slice(0, 6);
+  const totalFallados = practica.pendientes.length;
+
+  const flojas = Object.entries(secciones)
+    .map(([id, s]) => ({ seccion: obtenerSeccion(id), ...s, estrellas: estrellasPorAciertos(s.mejor, s.total) }))
+    .filter((s): s is typeof s & { seccion: NonNullable<typeof s.seccion> } => Boolean(s.seccion) && s.estrellas < 3)
+    .sort((a, b) => a.mejor / Math.max(1, a.total) - b.mejor / Math.max(1, b.total))
+    .slice(0, 6);
+
+  return (
+    <section aria-labelledby="titulo-repaso" className="mt-20">
+      <h2 id="titulo-repaso" className="ancho-85 text-[clamp(1.9rem,3.6vw,2.8rem)] font-extrabold">
+        Repasa lo que más te costó
+      </h2>
+      <div className="mt-6 grid grid-cols-1 gap-6 lg:grid-cols-2">
+        <div className="rounded-[2.2rem] bg-error-claro p-6 sm:p-7">
+          <div className="flex flex-wrap items-end justify-between gap-3">
+            <h3 className="font-display text-[1.4rem] font-extrabold">Ejercicios que fallaste</h3>
+            {totalFallados > 0 && (
+              <EnlaceBoton href="/practica/repaso" tono="tinta" tamano="sm" icono="recargar">
+                {`Repasar ${totalFallados > 10 ? "10" : totalFallados}`}
+              </EnlaceBoton>
+            )}
+          </div>
+          {cargando ? (
+            <p className="mt-4 text-tinta-suave" role="status">
+              Buscando…
             </p>
+          ) : fallados.length === 0 ? (
+            <p className="mt-4 text-tinta-suave">
+              Nada pendiente. Cuando falles un ejercicio de práctica, aparece aquí con un botón para reintentarlo.
+            </p>
+          ) : (
+            <ul className="mt-4 space-y-2.5">
+              {fallados.map(({ pendiente, item }) => (
+                <li
+                  key={pendiente.item}
+                  style={estiloHabilidad(pendiente.habilidad)}
+                  className="flex items-center gap-3 rounded-2xl bg-tarjeta p-3 shadow-plana"
+                >
+                  <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-(--h) text-(--h-texto)">
+                    <Icono nombre={COLOR_HABILIDAD[pendiente.habilidad].icono} tamano={19} />
+                  </span>
+                  <span className="min-w-0 flex-1">
+                    <span className="block truncate font-bold">{item?.enunciado ?? item?.consigna}</span>
+                    <span className="block text-[0.88rem] text-tinta-suave">
+                      {INFO_HABILIDAD[pendiente.habilidad].nombre}, fallado {pendiente.fallos}{" "}
+                      {pendiente.fallos === 1 ? "vez" : "veces"}
+                    </span>
+                  </span>
+                  <Link
+                    href={`/practica/repaso?item=${encodeURIComponent(pendiente.item)}`}
+                    className="tactil shrink-0 rounded-xl bg-tinta px-3 py-2 font-bold text-white [--alto:3px] [--hondo:var(--color-noche-hondo)]"
+                  >
+                    Reintentar
+                  </Link>
+                </li>
+              ))}
+            </ul>
           )}
         </div>
-        <p className="relative z-[2] mt-1 max-w-md">Escucha la frase y elige qué significa. No cambia tu XP ni tu racha.</p>
 
-        <AnimatePresence mode="wait" initial={false}>
-          {actual ? (
-            <motion.div
-              key={paso}
-              initial={reducir ? { opacity: 0 } : { opacity: 0, x: 30 }}
-              animate={{ opacity: 1, x: 0 }}
-              exit={reducir ? { opacity: 0 } : { opacity: 0, x: -30 }}
-              transition={{ type: "spring", stiffness: 320, damping: 32 }}
-              className="relative z-[2] mt-6 grid grid-cols-1 gap-6 sm:grid-cols-[auto_minmax(0,1fr)] sm:items-start"
-            >
-              <div className="flex items-center gap-3 sm:flex-col">
-                <button
-                  type="button"
-                  onClick={() => escuchar()}
-                  aria-label="Escuchar la frase"
-                  className="tactil grid size-24 place-items-center rounded-[1.8rem] bg-tinta text-white [--alto:6px] [--hondo:#070826]"
-                >
-                  <Icono nombre="volumen" tamano={44} />
-                </button>
-                <button
-                  type="button"
-                  onClick={() => escuchar(true)}
-                  className="tactil inline-flex items-center gap-1.5 rounded-xl bg-tarjeta px-3 py-2 font-display text-[0.95rem] font-bold"
-                >
-                  <Icono nombre="reloj" tamano={18} />
-                  Despacio
-                </button>
-              </div>
-              <div>
-                <div role="radiogroup" aria-label="¿Qué significa?" className="grid gap-2.5">
-                  {actual.opciones.map((opcion, i) => {
-                    const estado = !resuelto
-                      ? "normal"
-                      : i === actual.correcta
-                        ? "correcta"
-                        : i === elegida
-                          ? "fallida"
-                          : "apagada";
-                    return (
-                      <motion.button
-                        key={opcion}
-                        type="button"
-                        role="radio"
-                        aria-checked={elegida === i}
-                        disabled={resuelto}
-                        onClick={() => elegir(i)}
-                        animate={
-                          reducir
-                            ? undefined
-                            : estado === "fallida"
-                              ? { x: [0, -8, 7, -4, 0] }
-                              : estado === "correcta"
-                                ? { scale: [1, 1.04, 1] }
-                                : { x: 0, scale: 1 }
-                        }
-                        transition={{ duration: 0.34 }}
-                        className={unir(
-                          "tactil w-full rounded-2xl px-4 py-3.5 text-left text-[1.08rem] font-bold disabled:cursor-default [--alto:4px]",
-                          estado === "normal" && "bg-tarjeta",
-                          estado === "correcta" && "bg-sol [--hondo:var(--color-sol-hondo)]",
-                          estado === "fallida" && "bg-error text-white [--hondo:var(--color-error-hondo)]",
-                          estado === "apagada" && "bg-tarjeta/60 text-tinta-tenue"
-                        )}
-                      >
-                        {opcion}
-                      </motion.button>
-                    );
-                  })}
-                </div>
-                {resuelto && (
-                  <div className="mt-4 flex flex-wrap items-center justify-between gap-3" aria-live="polite">
-                    <p className="font-bold">
-                      <span className="block text-[0.9rem] opacity-80">La frase era</span>
-                      <span lang="en" className="font-display text-xl">
-                        {actual.frase}
-                      </span>
-                    </p>
-                    <Boton tono="tinta" onClick={siguiente} iconoFinal="flecha-der" autoFocus>
-                      {paso + 1 >= orden.length ? "Ver resultado" : "Siguiente"}
-                    </Boton>
-                  </div>
-                )}
-                {sinVoz && (
-                  <p role="alert" className="mt-3 rounded-xl bg-tarjeta px-3 py-2 text-[0.95rem] font-bold">
-                    Este navegador no puede leer en voz alta.
-                  </p>
-                )}
-              </div>
-            </motion.div>
+        <div className="rounded-[2.2rem] bg-sol-claro p-6 sm:p-7">
+          <h3 className="font-display text-[1.4rem] font-extrabold">Secciones con menos estrellas</h3>
+          {flojas.length === 0 ? (
+            <p className="mt-4 text-tinta-suave">
+              {Object.keys(secciones).length === 0
+                ? "Cuando completes secciones en el camino, las que no tengan tres estrellas aparecen aquí."
+                : "Todas tus secciones tienen tres estrellas. Impresionante."}{" "}
+              <Link href="/dashboard" className="font-bold underline underline-offset-4">
+                Ir al camino
+              </Link>
+            </p>
           ) : (
-            <motion.div
-              key="fin"
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              className="relative z-[2] mt-6 flex flex-wrap items-end gap-6"
-            >
-              <p className="numeros ancho-70 font-display text-[5rem] font-extrabold leading-none">
-                {aciertos}
-                <span className="text-[2.2rem] opacity-60">/{orden.length}</span>
-              </p>
-              <div className="pb-2">
-                <p className="text-lg font-bold">
-                  {aciertos === orden.length ? "Oído afinado. No se te escapó ninguna." : "Otra ronda y las cazas todas."}
-                </p>
-                <Boton tono="tinta" icono="recargar" onClick={otraRonda} className="mt-3">
-                  Otra ronda
-                </Boton>
-              </div>
-            </motion.div>
+            <ul className="mt-4 space-y-2.5">
+              {flojas.map(({ seccion, mejor, total, estrellas }) => (
+                <li
+                  key={seccion.id}
+                  style={estiloEtapa(seccion.etapaNumero)}
+                  className="flex items-center gap-3 rounded-2xl bg-tarjeta p-3 shadow-plana"
+                >
+                  <span className="numeros grid size-10 shrink-0 place-items-center rounded-xl bg-(--e) font-display font-extrabold text-(--e-texto)">
+                    {seccion.etapaNumero}
+                  </span>
+                  <span className="min-w-0 flex-1">
+                    <span className="block truncate font-bold">{seccion.titulo}</span>
+                    <span className="flex items-center gap-2 text-[0.88rem] text-tinta-suave">
+                      <span className="flex text-(--e-hondo)" aria-label={`${estrellas} de 3 estrellas`}>
+                        {[0, 1, 2].map((n) => (
+                          <Icono key={n} nombre="estrella" tamano={15} relleno={n < estrellas} grosor={1.8} />
+                        ))}
+                      </span>
+                      <span className="numeros">
+                        {mejor}/{total}
+                      </span>
+                    </span>
+                  </span>
+                  <Link
+                    href={`/seccion/${seccion.id}`}
+                    className="tactil shrink-0 rounded-xl bg-tinta px-3 py-2 font-bold text-white [--alto:3px] [--hondo:var(--color-noche-hondo)]"
+                  >
+                    Repetir
+                  </Link>
+                </li>
+              ))}
+            </ul>
           )}
-        </AnimatePresence>
+          <p className="mt-4 text-[0.92rem] text-tinta-suave">Repetir una sección no suma XP otra vez, pero puede subir tus estrellas.</p>
+        </div>
       </div>
-      <Aguila
-        personaje={avatarId}
-        tamano={110}
-        animo={elegida === null ? "atenta" : actual && elegida === actual.correcta ? "celebra" : "triste"}
-        decorativa
-        className="absolute -right-2 -top-14 z-[3] hidden sm:block"
-      />
     </section>
   );
 }
 
 // ─────────────────────────────────────────────────────────────
-// Lo que publicó el docente
+// Tareas y práctica libre del docente
 // ─────────────────────────────────────────────────────────────
 
 function DelDocente() {
@@ -278,28 +360,32 @@ function DelDocente() {
           No pudimos cargar las tareas. Revisa la conexión y vuelve a abrir la página.
         </p>
       ) : (
-        <>
-          <h3 className="mt-6 font-display text-lg font-bold text-tinta-suave">Para esta semana</h3>
-          {tareas.length === 0 ? (
-            <p className="mt-2 text-tinta-suave">No hay tareas que venzan antes del viernes.</p>
-          ) : (
-            <ul className="mt-3 space-y-3">
-              {tareas.map((m) => (
-                <FilaModulo key={m.id} modulo={m} tarea />
-              ))}
-            </ul>
-          )}
-          <h3 className="mt-7 font-display text-lg font-bold text-tinta-suave">Práctica libre</h3>
-          {libres.length === 0 ? (
-            <p className="mt-2 text-tinta-suave">Tu docente aún no ha publicado ejercicios libres.</p>
-          ) : (
-            <ul className="mt-3 space-y-3">
-              {libres.map((m) => (
-                <FilaModulo key={m.id} modulo={m} />
-              ))}
-            </ul>
-          )}
-        </>
+        <div className="grid grid-cols-1 gap-x-10 md:grid-cols-2">
+          <div>
+            <h3 className="mt-6 font-display text-lg font-bold text-tinta-suave">Para esta semana</h3>
+            {tareas.length === 0 ? (
+              <p className="mt-2 text-tinta-suave">No hay tareas que venzan antes del viernes.</p>
+            ) : (
+              <ul className="mt-3 space-y-3">
+                {tareas.map((m) => (
+                  <FilaModulo key={m.id} modulo={m} tarea />
+                ))}
+              </ul>
+            )}
+          </div>
+          <div>
+            <h3 className="mt-6 font-display text-lg font-bold text-tinta-suave">Práctica libre</h3>
+            {libres.length === 0 ? (
+              <p className="mt-2 text-tinta-suave">Tu docente aún no ha publicado ejercicios libres.</p>
+            ) : (
+              <ul className="mt-3 space-y-3">
+                {libres.map((m) => (
+                  <FilaModulo key={m.id} modulo={m} />
+                ))}
+              </ul>
+            )}
+          </div>
+        </div>
       )}
     </section>
   );
@@ -333,68 +419,5 @@ function FilaModulo({ modulo, tarea = false }: { modulo: Modulo; tarea?: boolean
         <Icono nombre="flecha-der" tamano={20} />
       </Link>
     </li>
-  );
-}
-
-// ─────────────────────────────────────────────────────────────
-// Repasar secciones: primero las de menor precisión
-// ─────────────────────────────────────────────────────────────
-
-function Repaso({ secciones }: { secciones: Readonly<Record<string, { mejor: number; total: number; intentos: number }>> }) {
-  const lista = Object.entries(secciones)
-    .map(([id, s]) => ({ seccion: obtenerSeccion(id), ...s }))
-    .filter((s): s is typeof s & { seccion: NonNullable<typeof s.seccion> } => Boolean(s.seccion))
-    .sort((a, b) => a.mejor / Math.max(1, a.total) - b.mejor / Math.max(1, b.total))
-    .slice(0, 8);
-
-  return (
-    <section aria-labelledby="titulo-repaso" className="mt-16">
-      <div className="grid grid-cols-1 gap-3 lg:grid-cols-[minmax(0,1fr)_minmax(0,24rem)] lg:items-end">
-        <h2 id="titulo-repaso" className="ancho-85 text-[clamp(1.9rem,3.6vw,2.8rem)] font-extrabold">
-          Repasa lo que más te costó
-        </h2>
-        <p className="text-tinta-suave">Repetir una sección no suma XP otra vez, pero puede mejorar tus estrellas.</p>
-      </div>
-      {lista.length === 0 ? (
-        <p className="mt-5 max-w-xl rounded-2xl bg-tarjeta px-5 py-4 shadow-plana">
-          Cuando completes secciones en el camino, aquí aparecen ordenadas de la que más te costó a la que menos.{" "}
-          <Link href="/dashboard" className="font-bold underline underline-offset-4">
-            Ir al camino
-          </Link>
-        </p>
-      ) : (
-        <ul className="mt-6 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
-          {lista.map(({ seccion, mejor, total }, i) => {
-            const estrellas = estrellasPorAciertos(mejor, total);
-            return (
-              <li key={seccion.id} style={estiloEtapa(seccion.etapaNumero)}>
-                <Link
-                  href={`/seccion/${seccion.id}`}
-                  className={unir(
-                    "tactil flex h-full flex-col rounded-[1.6rem] bg-(--e-claro) p-5 [--alto:5px] [--hondo:var(--e)]",
-                    i % 2 === 0 ? "sm:rotate-[-0.6deg]" : "sm:rotate-[0.6deg]"
-                  )}
-                >
-                  <span className="numeros text-[0.9rem] font-bold text-tinta-suave">
-                    Etapa {seccion.etapaNumero}, sección {seccion.numero}
-                  </span>
-                  <span className="mt-1 font-display text-[1.25rem] font-extrabold leading-tight">{seccion.titulo}</span>
-                  <span className="mt-auto flex items-center justify-between pt-4">
-                    <span className="flex text-(--e-hondo)" aria-label={`${estrellas} de 3 estrellas`}>
-                      {[0, 1, 2].map((n) => (
-                        <Icono key={n} nombre="estrella" tamano={20} relleno={n < estrellas} grosor={1.8} />
-                      ))}
-                    </span>
-                    <span className="numeros font-display font-bold">
-                      {mejor}/{total}
-                    </span>
-                  </span>
-                </Link>
-              </li>
-            );
-          })}
-        </ul>
-      )}
-    </section>
   );
 }

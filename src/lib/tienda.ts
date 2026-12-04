@@ -33,6 +33,8 @@ export interface ItemTienda {
   texto?: string;
   /** Los consumibles se pueden comprar varias veces. */
   consumible?: boolean;
+  /** Rareza fija para premios que no tienen precio. */
+  rareza?: RarezaItem;
 }
 
 /** Mismo catálogo que public.catalogo_tienda: el servidor decide precio y propiedad. */
@@ -147,6 +149,154 @@ export const ITEMS_TIENDA: ItemTienda[] = [
     slot: "titulo",
     texto: "Leyenda Claret",
   },
+  {
+    id: "marco-laurel",
+    nombre: "Corona de laurel",
+    descripcion: "Hojas de laurel trenzadas alrededor de tu águila.",
+    precio: 60,
+    categoria: "marco",
+    icono: "marco",
+    slot: "marco",
+  },
+  {
+    id: "marco-neon",
+    nombre: "Marco neón",
+    descripcion: "Un tubo de luz cobalto que brilla en rosa por fuera.",
+    precio: 75,
+    categoria: "marco",
+    icono: "marco",
+    slot: "marco",
+  },
+  {
+    id: "marco-cristal",
+    nombre: "Marco cristal",
+    descripcion: "Un aro tallado que cambia de color según la luz.",
+    precio: 120,
+    categoria: "marco",
+    icono: "marco",
+    slot: "marco",
+  },
+  {
+    id: "marco-estelar",
+    nombre: "Órbita estelar",
+    descripcion: "Tres estrellas giran despacio alrededor de tu águila.",
+    precio: 160,
+    categoria: "marco",
+    icono: "marco",
+    slot: "marco",
+  },
+  {
+    id: "fondo-cuaderno",
+    nombre: "Hoja de cuaderno",
+    descripcion: "Renglones azules y margen rojo, como tu cuaderno de inglés.",
+    precio: 35,
+    categoria: "fondo",
+    icono: "libro",
+    slot: "fondo",
+  },
+  {
+    id: "fondo-confeti",
+    nombre: "Confeti",
+    descripcion: "Papelitos de colores para celebrar cada sección.",
+    precio: 70,
+    categoria: "fondo",
+    icono: "estrella",
+    slot: "fondo",
+  },
+  {
+    id: "fondo-noche",
+    nombre: "Noche estrellada",
+    descripcion: "Luna creciente y un cielo índigo lleno de estrellas.",
+    precio: 95,
+    categoria: "fondo",
+    icono: "estrella",
+    slot: "fondo",
+  },
+  {
+    id: "fondo-aurora",
+    nombre: "Aurora",
+    descripcion: "Luces verdes, turquesa y violeta sobre un cielo profundo.",
+    precio: 130,
+    categoria: "fondo",
+    icono: "sol",
+    slot: "fondo",
+  },
+  {
+    id: "titulo-cazador",
+    nombre: "Título: Cazador de errores",
+    descripcion: "Para quien vuelve sobre lo que falló hasta dominarlo.",
+    precio: 40,
+    categoria: "titulo",
+    icono: "diana",
+    slot: "titulo",
+    texto: "Cazador de errores",
+  },
+  {
+    id: "titulo-oido",
+    nombre: "Título: Oído de águila",
+    descripcion: "Para quien entiende el inglés a la primera escucha.",
+    precio: 55,
+    categoria: "titulo",
+    icono: "volumen",
+    slot: "titulo",
+    texto: "Oído de águila",
+  },
+  {
+    id: "titulo-pluma",
+    nombre: "Título: Pluma veloz",
+    descripcion: "Para quien escribe en inglés sin miedo.",
+    precio: 70,
+    categoria: "titulo",
+    icono: "pluma",
+    slot: "titulo",
+    texto: "Pluma veloz",
+  },
+  {
+    id: "titulo-poliglota",
+    nombre: "Título: Políglota en camino",
+    descripcion: "Un sello de pasaporte para quien ya piensa en otro idioma.",
+    precio: 120,
+    categoria: "titulo",
+    icono: "ruta",
+    slot: "titulo",
+    texto: "Políglota en camino",
+  },
+];
+
+/** Recompensas de temporada en Ranked: no se venden, se ganan. */
+export const RECOMPENSAS_TEMPORADA: ItemTienda[] = [
+  {
+    id: "titulo-temporada-elite",
+    nombre: "Élite de temporada",
+    descripcion: "Se gana al llegar a Platino en una temporada de Ranked.",
+    precio: 0,
+    categoria: "titulo",
+    icono: "trofeo",
+    slot: "titulo",
+    texto: "Élite de temporada",
+    rareza: "epico",
+  },
+  {
+    id: "titulo-temporada-diamante",
+    nombre: "Diamante de temporada",
+    descripcion: "Se gana al llegar a Diamante en una temporada de Ranked.",
+    precio: 0,
+    categoria: "titulo",
+    icono: "diamante",
+    slot: "titulo",
+    texto: "Diamante de temporada",
+    rareza: "legendario",
+  },
+  {
+    id: "marco-campeon",
+    nombre: "Marco de campeón",
+    descripcion: "Oro macizo, laurel y corona. Solo para Diamante en Ranked.",
+    precio: 0,
+    categoria: "marco",
+    icono: "corona",
+    slot: "marco",
+    rareza: "legendario",
+  },
 ];
 
 export interface TituloRacha extends ItemTienda {
@@ -163,7 +313,7 @@ export const TITULOS_RACHA: TituloRacha[] = [
 ];
 
 const ITEM_POR_ID: Record<string, ItemTienda> = Object.fromEntries(
-  [...ITEMS_TIENDA, ...TITULOS_RACHA].map((item) => [item.id, item])
+  [...ITEMS_TIENDA, ...RECOMPENSAS_TEMPORADA, ...TITULOS_RACHA].map((item) => [item.id, item])
 );
 
 export const ETIQUETAS_CATEGORIA: Record<CategoriaItemTienda, string> = {
@@ -179,6 +329,7 @@ export type RarezaItem = "comun" | "raro" | "epico" | "legendario";
 
 /** Rareza derivada del precio. */
 export function rarezaItem(item: ItemTienda): RarezaItem {
+  if (item.rareza) return item.rareza;
   if (item.precio >= 140) return "legendario";
   if (item.precio >= 90) return "epico";
   if (item.precio >= 40) return "raro";
