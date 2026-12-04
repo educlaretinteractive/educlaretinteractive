@@ -350,6 +350,7 @@ export default function Dashboard() {
           totalEstrellas={TOTAL_SECCIONES_POR_ETAPA}
           porcentajeEtapa={porcentajeEtapa}
           bloques={opcionesBloque}
+          bloqueActual={bloqueActual}
           nivel={perfil.nivel}
           xpEnNivel={xpEnNivel}
           xpTotal={perfil.xp_total}
