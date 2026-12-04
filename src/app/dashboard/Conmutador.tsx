@@ -31,7 +31,7 @@ export function Conmutador({
       role="tablist"
       aria-label={etiqueta}
       suppressHydrationWarning
-      className={`sin-scrollbar flex gap-1.5 overflow-x-auto rounded-2xl border-2 border-b-4 border-duo-line bg-white p-1.5 ${className}`}
+      className={`sin-scrollbar flex gap-1.5 overflow-x-auto rounded-2xl border-2 border-b-4 border-duo-line bg-white dark:bg-[#1F171A] p-1.5 ${className}`}
     >
       {opciones.map((op) => {
         const seleccionada = op.id === activa;

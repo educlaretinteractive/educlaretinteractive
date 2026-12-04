@@ -49,7 +49,7 @@ export function PanelLateral({
             icono: "volumen" as const,
             titulo: "Escuchar",
             detalle: "Entrena el oído",
-            clases: "border-[#E3D8CC] bg-white text-[#181214]",
+            clases: "border-[#E3D8CC] dark:border-[#4A3A40] bg-white dark:bg-[#1F171A] text-[#181214] dark:text-[#F4EEF0]",
           },
         ]
       : []),
@@ -73,14 +73,14 @@ export function PanelLateral({
     <div className="space-y-7">
       <section
         aria-label="Metas de hoy"
-        className="rounded-3xl border-2 border-[#181214] bg-[#FFF3CF] p-6 shadow-[6px_6px_0_#C98E12]"
+        className="rounded-3xl border-2 border-[#181214] dark:border-[#5A474E] bg-[#FFF3CF] dark:bg-[#2B2210] p-6 shadow-[6px_6px_0_#C98E12]"
       >
-        <h2 className="titulo-editorial text-3xl text-[#5C0A1B]">Hoy</h2>
+        <h2 className="titulo-editorial text-3xl text-[#5C0A1B] dark:text-[#F5B82E]">Hoy</h2>
         <dl className="mt-4 space-y-5">
           <div>
             <div className="flex items-baseline justify-between gap-3">
-              <dt className="text-sm font-extrabold text-[#181214]">Meta de XP</dt>
-              <dd className="text-3xl font-extrabold tabular-nums leading-none text-oro-texto">
+              <dt className="text-sm font-extrabold text-[#181214] dark:text-[#F4EEF0]">Meta de XP</dt>
+              <dd className="text-3xl font-extrabold tabular-nums leading-none text-oro-texto dark:text-[#F5B82E]">
                 {Math.round(metaDiariaXp)}%
               </dd>
             </div>
@@ -88,8 +88,8 @@ export function PanelLateral({
           </div>
           <div>
             <div className="flex items-baseline justify-between gap-3">
-              <dt className="text-sm font-extrabold text-[#181214]">Racha</dt>
-              <dd className="text-3xl font-extrabold tabular-nums leading-none text-[#B81D38]">
+              <dt className="text-sm font-extrabold text-[#181214] dark:text-[#F4EEF0]">Racha</dt>
+              <dd className="text-3xl font-extrabold tabular-nums leading-none text-[#B81D38] dark:text-[#FF6B83]">
                 {racha} {racha === 1 ? "día" : "días"}
               </dd>
             </div>
@@ -125,11 +125,11 @@ export function PanelLateral({
 
       <section
         aria-label="Actividad de la semana"
-        className="rounded-3xl border-2 border-[#0B5A27] bg-[#E6F7EC] p-6"
+        className="rounded-3xl border-2 border-[#0B5A27] bg-[#E6F7EC] dark:bg-[#10261B] p-6"
       >
         <div className="flex items-baseline justify-between gap-3">
-          <h2 className="titulo-editorial text-3xl text-[#0B5A27]">Tu semana</h2>
-          <p className="text-sm font-extrabold tabular-nums text-[#0B5A27]">{diasActivos}/7 días</p>
+          <h2 className="titulo-editorial text-3xl text-[#0B5A27] dark:text-[#6EE7A0]">Tu semana</h2>
+          <p className="text-sm font-extrabold tabular-nums text-[#0B5A27] dark:text-[#6EE7A0]">{diasActivos}/7 días</p>
         </div>
         <div className="mt-5 flex h-28 items-end justify-between gap-2">
           {DIAS.map((dia, i) => {
@@ -145,10 +145,10 @@ export function PanelLateral({
                   transition={{ duration: reducir ? 0 : 0.4, delay: reducir ? 0 : i * 0.05 }}
                   style={{ height: `${altura}%`, transformOrigin: "bottom" }}
                   className={`w-full max-w-8 rounded-t-lg ${
-                    xp > 0 ? "border-b-4 border-[#0B5A27] bg-[#16A34A]" : "bg-[#C9E8D4]"
+                    xp > 0 ? "border-b-4 border-[#0B5A27] bg-[#16A34A]" : "bg-[#C9E8D4] dark:bg-[#1D4030]"
                   }`}
                 />
-                <span className="text-xs font-extrabold text-[#0B5A27]">{dia}</span>
+                <span className="text-xs font-extrabold text-[#0B5A27] dark:text-[#6EE7A0]">{dia}</span>
               </div>
             );
           })}

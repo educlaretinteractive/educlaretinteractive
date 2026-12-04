@@ -100,14 +100,14 @@ export function BandaEtapa({
       </div>
 
       <PanelDesplegable visible={mostrarGuia && !vistaEtapas && Boolean(estacion)} id="guia-etapa">
-        <ul className="grid gap-x-10 gap-y-4 border-t-2 border-[#C98E12] bg-[#FFF3CF] p-6 text-[#181214] sm:grid-cols-2 sm:p-8">
+        <ul className="grid gap-x-10 gap-y-4 border-t-2 border-[#C98E12] bg-[#FFF3CF] dark:bg-[#2B2210] p-6 text-[#181214] dark:text-[#F4EEF0] sm:grid-cols-2 sm:p-8">
           {estacion?.vocabulario.map((item) => (
             <li key={item.ingles}>
               <p className="flex flex-wrap items-baseline justify-between gap-2">
                 <span className="text-base font-extrabold">{item.ingles}</span>
-                <span className="text-sm font-semibold text-[#5A4A50]">{item.espanol}</span>
+                <span className="text-sm font-semibold text-[#5A4A50] dark:text-[#CDBFC4]">{item.espanol}</span>
               </p>
-              <p className="text-sm italic text-[#6B5A55]">“{item.ejemplo}”</p>
+              <p className="text-sm italic text-[#6B5A55] dark:text-[#B8A8AE]">“{item.ejemplo}”</p>
             </li>
           ))}
         </ul>

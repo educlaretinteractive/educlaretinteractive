@@ -11,9 +11,9 @@ import type { SeccionExtendida } from "@/lib/contenidoExtendido";
 const POSICIONES = [50, 26, 74, 50, 28, 72, 50, 26, 74, 50];
 /** Cada parte tiene su tinta: oro, granate y verde, de más suave a más viva. */
 const TINTAS = [
-  { fondo: "#FFE9A8", texto: "#5C3B00", marca: "#F5B82E" },
-  { fondo: "#F9D5DB", texto: "#5C0A1B", marca: "#B81D38" },
-  { fondo: "#CFF0DB", texto: "#0B5A27", marca: "#16A34A" },
+  { fondo: "#FFE9A8", texto: "#5C3B00", marca: "#F5B82E", fondoOsc: "#3A2C0E", textoOsc: "#FFD98A" },
+  { fondo: "#F9D5DB", texto: "#5C0A1B", marca: "#B81D38", fondoOsc: "#3A1520", textoOsc: "#FFB3C0" },
+  { fondo: "#CFF0DB", texto: "#0B5A27", marca: "#16A34A", fondoOsc: "#12301F", textoOsc: "#8DF0B4" },
 ];
 const POR_GRUPO = 5;
 const GRUPOS = POSICIONES.length / POR_GRUPO;
@@ -76,7 +76,7 @@ export function CaminoNodos({
           strokeLinecap="round"
           vectorEffect="non-scaling-stroke"
           strokeDasharray="2 10"
-          className="text-[#D9CFC4] "
+          className="text-[#D9CFC4] dark:text-[#4A3A40] "
         />
         {Array.from({ length: POSICIONES.length - 1 }, (_, i) => {
           const desde = secciones[i];
@@ -115,11 +115,13 @@ export function CaminoNodos({
                 transition={{ ...trans, delay: reducir ? 0 : g * 0.08 }}
                 suppressHydrationWarning
                 style={{
-                  backgroundColor: TINTAS[g % TINTAS.length].fondo,
-                  color: TINTAS[g % TINTAS.length].texto,
+                  ["--f" as string]: TINTAS[g % TINTAS.length].fondo,
+                  ["--t" as string]: TINTAS[g % TINTAS.length].texto,
+                  ["--fo" as string]: TINTAS[g % TINTAS.length].fondoOsc,
+                  ["--to" as string]: TINTAS[g % TINTAS.length].textoOsc,
                   borderLeftColor: TINTAS[g % TINTAS.length].marca,
                 }}
-                className="flex h-11 items-center gap-3 rounded-xl border-l-[10px] px-4"
+                className="bg-[var(--f)] text-[var(--t)] dark:bg-[var(--fo)] dark:text-[var(--to)] flex h-11 items-center gap-3 rounded-xl border-l-[10px] px-4"
               >
                 <Icono nombre={actividadGrupo.icono} className="h-4 w-4 shrink-0" />
                 <p className="min-w-0 flex-1 truncate text-sm font-extrabold">
@@ -149,7 +151,7 @@ export function CaminoNodos({
                         ? "border-[#0B5A27] bg-[#16A34A] text-white"
                         : actual
                         ? "border-[#C98E12] bg-[#F5B82E] text-[#181214] shadow-[0_0_0_7px_rgba(245,184,46,0.28)]"
-                        : "border-[#CFC3B8] bg-[#E9E0D6] text-[#8A7A74] "
+                        : "border-[#CFC3B8] dark:border-[#4A3A40] bg-[#E9E0D6] dark:bg-[#2C2326] text-[#8A7A74] dark:text-[#9A8A90] "
                     }`}
                   >
                     {completada ? (
@@ -180,7 +182,7 @@ export function CaminoNodos({
                       <motion.span
                         layoutId="foco-fila-camino"
                         transition={resorte}
-                        className="pointer-events-none absolute inset-y-2 left-32 right-0 rounded-2xl border-2 border-dashed border-[#C98E12] bg-[#FFF3CF] sm:left-44 "
+                        className="pointer-events-none absolute inset-y-2 left-32 right-0 rounded-2xl border-2 border-dashed border-[#C98E12] bg-[#FFF3CF] dark:bg-[#2B2210] sm:left-44 "
                       />
                     )}
                     <div className="relative flex h-full items-center">
@@ -226,7 +228,7 @@ export function CaminoNodos({
                             completada
                               ? "text-[#16A34A]"
                               : actual
-                              ? "text-[#B81D38]"
+                              ? "text-[#B81D38] dark:text-[#FF6B83]"
                               : "text-duo-muted "
                           }`}
                         >
@@ -236,7 +238,7 @@ export function CaminoNodos({
                         <span
                           title={`${s.tema} · ${s.habilidad}`}
                           className={`titulo-editorial mt-0.5 line-clamp-2 block text-lg leading-tight sm:text-xl ${
-                            desbloqueada ? "text-[#181214] " : "text-[#8A7A74] "
+                            desbloqueada ? "text-[#181214] dark:text-[#F4EEF0] " : "text-[#8A7A74] dark:text-[#9A8A90] "
                           }`}
                         >
                           {s.tema}
@@ -245,7 +247,7 @@ export function CaminoNodos({
                           {s.habilidad}
                         </span>
                         <span className="mt-1 block text-xs font-bold text-duo-muted ">
-                          {act.etiqueta} · <span className="text-oro-texto ">+{s.xp} XP</span>
+                          {act.etiqueta} · <span className="text-oro-texto dark:text-[#F5B82E] ">+{s.xp} XP</span>
                         </span>
                       </button>
                     </div>

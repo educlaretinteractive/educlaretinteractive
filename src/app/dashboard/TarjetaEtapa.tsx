@@ -49,8 +49,8 @@ export function TarjetaEtapa({
       suppressHydrationWarning
       aria-label={`Etapa ${cfg.etapaNumero}: ${cfg.etapaTitulo}`}
       style={bloqueada ? undefined : { boxShadow: `6px 6px 0 ${acento.sombra}` }}
-      className={`flex h-full flex-col overflow-hidden rounded-3xl border-2 bg-white ${
-        bloqueada ? "border-dashed border-[#CFC3B8] bg-[#F6F0E8]" : "border-[#181214]"
+      className={`flex h-full flex-col overflow-hidden rounded-3xl border-2 bg-white dark:bg-[#1F171A] ${
+        bloqueada ? "border-dashed border-[#CFC3B8] dark:border-[#4A3A40] bg-[#F6F0E8] dark:bg-[#1A1416]" : "border-[#181214] dark:border-[#5A474E]"
       } ${ancha ? "md:flex-row" : ""}`}
     >
       {/* Losa de color con el numeral */}
@@ -58,7 +58,7 @@ export function TarjetaEtapa({
         style={bloqueada ? undefined : { backgroundColor: acento.losa, color: acento.texto }}
         className={`relative flex shrink-0 items-end justify-between gap-3 p-5 ${
           ancha ? "md:w-60 md:flex-col md:items-start md:justify-between" : "h-32"
-        } ${bloqueada ? "bg-[#E9E0D6] text-[#A8998F]" : ""}`}
+        } ${bloqueada ? "bg-[#E9E0D6] dark:bg-[#2C2326] text-[#A8998F]" : ""}`}
       >
         <span
           aria-hidden="true"
@@ -73,26 +73,26 @@ export function TarjetaEtapa({
       </div>
 
       <div className="flex min-w-0 flex-1 flex-col p-5 sm:p-6">
-        <h3 className="titulo-editorial text-2xl leading-tight text-[#181214]">{cfg.etapaTitulo}</h3>
-        <p className="mt-1 text-sm font-semibold italic text-[#5A4A50]">“{frase}”</p>
+        <h3 className="titulo-editorial text-2xl leading-tight text-[#181214] dark:text-[#F4EEF0]">{cfg.etapaTitulo}</h3>
+        <p className="mt-1 text-sm font-semibold italic text-[#5A4A50] dark:text-[#CDBFC4]">“{frase}”</p>
         {temas.length > 0 && !bloqueada && (
-          <p className="mt-3 text-sm font-bold text-[#3A2E2C]">{temas.join(" · ")}</p>
+          <p className="mt-3 text-sm font-bold text-[#3A2E2C] dark:text-[#CDBFC4]">{temas.join(" · ")}</p>
         )}
 
         <div className="mt-auto pt-5">
           <div className="mb-1.5 flex items-center justify-between text-xs font-extrabold">
-            <span className="inline-flex items-center gap-1 text-oro-texto">
+            <span className="inline-flex items-center gap-1 text-oro-texto dark:text-[#F5B82E]">
               <Icono nombre="diamante" className="h-4 w-4" />
               {hechas}/{total} estrellas
             </span>
-            <span className="tabular-nums text-[#5A4A50]">{porcentaje}%</span>
+            <span className="tabular-nums text-[#5A4A50] dark:text-[#CDBFC4]">{porcentaje}%</span>
           </div>
           <BarraAnimada valor={porcentaje} color={estado === "completada" ? "bg-[#16A34A]" : "bg-[#F5B82E]"} />
           {bloqueada ? (
             <button
               type="button"
               onClick={onExamen}
-              className="mt-4 flex min-h-[48px] w-full items-center justify-center rounded-2xl border-2 border-b-4 border-[#E3D8CC] bg-white px-6 text-sm font-extrabold text-[#181214] transition hover:border-[#B81D38]/50 active:translate-y-0.5 active:border-b-2 sm:w-auto"
+              className="mt-4 flex min-h-[48px] w-full items-center justify-center rounded-2xl border-2 border-b-4 border-[#E3D8CC] dark:border-[#4A3A40] bg-white dark:bg-[#1F171A] px-6 text-sm font-extrabold text-[#181214] dark:text-[#F4EEF0] transition hover:border-[#B81D38]/50 active:translate-y-0.5 active:border-b-2 sm:w-auto"
             >
               Hacer examen de salto
             </button>

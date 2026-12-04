@@ -45,7 +45,7 @@ export function HeroDashboard(p: Props) {
   return (
     <section
       aria-label="Tu próxima lección"
-      className="border-b-[6px] border-[#C98E12] bg-[#FFF3CF] [background-image:radial-gradient(circle_at_0%_0%,#FFE08A_0,transparent_46%)]"
+      className="border-b-[6px] border-[#C98E12] bg-[#FFF3CF] dark:bg-[#2B2210] [background-image:radial-gradient(circle_at_0%_0%,#FFE08A_0,transparent_46%)]"
     >
       <div className="mx-auto grid max-w-[1440px] lg:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)]">
         {/* Titular */}
@@ -63,7 +63,7 @@ export function HeroDashboard(p: Props) {
               <MascotaClaret className={`h-10 w-10 ${p.mascotaAnimada ? "animar-pop" : ""}`} />
             </motion.button>
             <div className="min-w-0">
-              <p className="titulo-editorial text-xl text-[#5C0A1B]">Hola, {p.primerNombre}</p>
+              <p className="titulo-editorial text-xl text-[#5C0A1B] dark:text-[#F5B82E]">Hola, {p.primerNombre}</p>
               <AnimatePresence mode="wait" initial={false}>
                 <motion.p
                   key={p.frase}
@@ -71,7 +71,7 @@ export function HeroDashboard(p: Props) {
                   animate={{ opacity: 1, x: 0 }}
                   exit={{ opacity: 0 }}
                   transition={{ duration: reducir ? 0 : 0.2 }}
-                  className="text-sm font-bold text-[#5A4A50]"
+                  className="text-sm font-bold text-[#5A4A50] dark:text-[#CDBFC4]"
                 >
                   {p.frase}
                 </motion.p>
@@ -88,15 +88,15 @@ export function HeroDashboard(p: Props) {
               transition={{ duration: reducir ? 0 : 0.3, ease: [0.22, 1, 0.36, 1] }}
               className="mt-10 min-w-0 lg:mt-14"
             >
-              <p className="text-base font-extrabold text-oro-texto">
+              <p className="text-base font-extrabold text-oro-texto dark:text-[#F5B82E]">
                 {hayLeccion
                   ? `Estrella ${p.seccionActual!.numero} de ${p.totalEstrellas} · ${actividad?.etiqueta}`
                   : `Etapa ${p.cfg.etapaNumero} · ${p.cfg.etiquetaNivel}`}
               </p>
-              <h1 className="titulo-editorial mt-2 max-w-3xl text-5xl leading-[0.95] tracking-tight text-[#5C0A1B] sm:text-6xl lg:text-7xl">
+              <h1 className="titulo-editorial mt-2 max-w-3xl text-5xl leading-[0.95] tracking-tight text-[#5C0A1B] dark:text-[#FFF3CF] sm:text-6xl lg:text-7xl">
                 {hayLeccion ? p.seccionActual!.tema : p.cfg.situacionPrincipal}
               </h1>
-              <p className="mt-4 max-w-xl text-lg font-semibold leading-snug text-[#3A2E2C]">
+              <p className="mt-4 max-w-xl text-lg font-semibold leading-snug text-[#3A2E2C] dark:text-[#CDBFC4]">
                 {hayLeccion ? p.seccionActual!.habilidad : p.mensajeDelDia}
               </p>
             </motion.div>
@@ -123,7 +123,7 @@ export function HeroDashboard(p: Props) {
               suppressHydrationWarning
               className={`min-h-[60px] rounded-2xl border-2 border-b-[6px] px-7 text-lg font-extrabold transition active:translate-y-1 active:border-b-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#181214] ${
                 hayLeccion
-                  ? "border-[#E3D8CC] bg-white text-[#5C0A1B] hover:bg-[#FFFBF0]"
+                  ? "border-[#E3D8CC] dark:border-[#4A3A40] bg-white dark:bg-[#1F171A] text-[#5C0A1B] dark:text-[#F5B82E] hover:bg-[#FFFBF0] dark:hover:bg-[#2B2210]"
                   : "border-[#5C0A1B] bg-[#B81D38] text-white hover:bg-[#C9223F]"
               }`}
             >
@@ -188,9 +188,9 @@ export function HeroDashboard(p: Props) {
       {/* Pista de la etapa: 5 tramos con marcador compartido */}
       <div className="border-t-2 border-[#181214]/10 bg-white/60">
         <div className="mx-auto max-w-[1440px] px-5 py-5 sm:px-8 lg:px-10">
-          <div className="flex flex-wrap items-baseline justify-between gap-x-4 text-sm font-extrabold text-[#181214]">
+          <div className="flex flex-wrap items-baseline justify-between gap-x-4 text-sm font-extrabold text-[#181214] dark:text-[#F4EEF0]">
             <span>{p.cfg.etapaTitulo}</span>
-            <span className="tabular-nums text-[#5A4A50]">
+            <span className="tabular-nums text-[#5A4A50] dark:text-[#CDBFC4]">
               {p.completadasEtapa} de {p.totalEstrellas} estrellas · {p.porcentajeEtapa}%
             </span>
           </div>
@@ -204,7 +204,7 @@ export function HeroDashboard(p: Props) {
           >
             {p.bloques.map((b, i) => (
               <li key={i}>
-                <div className="h-3.5 overflow-hidden rounded-full border-2 border-[#E3D8CC] bg-[#F6EBCB]">
+                <div className="h-3.5 overflow-hidden rounded-full border-2 border-[#E3D8CC] dark:border-[#4A3A40] bg-[#F6EBCB] dark:bg-[#2B2210]">
                   <motion.div
                     initial={{ width: reducir ? `${b.hechas * 10}%` : 0 }}
                     animate={{ width: `${b.hechas * 10}%` }}
@@ -212,13 +212,13 @@ export function HeroDashboard(p: Props) {
                     className={`h-full rounded-full ${b.hechas === 10 ? "bg-[#16A34A]" : "bg-[#F5B82E]"}`}
                   />
                 </div>
-                <p className="mt-1.5 flex items-center gap-1 text-xs font-bold tabular-nums text-[#5A4A50]">
+                <p className="mt-1.5 flex items-center gap-1 text-xs font-bold tabular-nums text-[#5A4A50] dark:text-[#CDBFC4]">
                   {i * 10 + 1}–{i * 10 + 10}
                   {i === p.bloqueActual && p.etapaDesbloqueada && (
                     <motion.span
                       layoutId="hero-aqui"
                       transition={reducir ? { duration: 0 } : { type: "spring", stiffness: 380, damping: 30 }}
-                      className="text-[#B81D38]"
+                      className="text-[#B81D38] dark:text-[#FF6B83]"
                     >
                       ← aquí
                     </motion.span>
