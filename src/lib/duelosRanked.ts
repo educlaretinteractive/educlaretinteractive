@@ -141,8 +141,11 @@ export interface DatosDueloBot {
   rpCambio: number;
 }
 
-/** Deja el duelo contra el bot en el historial (el RP ya se aplicó en el dispositivo). */
-export async function registrarDueloBot(d: DatosDueloBot): Promise<boolean> {
+/**
+ * Guarda el duelo contra el bot y aplica su RP en el servidor.
+ * Devuelve null si quedó guardado o el motivo por el que no se aceptó.
+ */
+export async function registrarDueloBot(d: DatosDueloBot): Promise<string | null> {
   const { error } = await supabase.rpc("registrar_duelo_bot_ranked", {
     p_bot: d.bot,
     p_puntos: Math.max(0, Math.min(300, Math.round(d.puntos))),
@@ -152,7 +155,21 @@ export async function registrarDueloBot(d: DatosDueloBot): Promise<boolean> {
     p_total: d.total,
     p_rp_cambio: Math.max(-200, Math.min(60, Math.round(d.rpCambio))),
   });
-  return !error;
+  if (!error) return null;
+  return error.message.startsWith("Ya jugaste")
+    ? error.message
+    : "No pudimos guardar el duelo. Tu RP se mantiene como estaba.";
+}
+
+/** Con 900 RP o más, el servidor reinicia el RP y sube un prestigio. Devuelve el progreso guardado. */
+export async function subirPrestigio(): Promise<unknown> {
+  const { data, error } = await supabase.rpc("subir_prestigio_ranked");
+  if (error) {
+    throw new Error(
+      error.message.startsWith("Necesitas") ? error.message : "No pudimos subir de prestigio. Inténtalo de nuevo."
+    );
+  }
+  return data;
 }
 
 // ─────────────────────────────────────────────────────────────

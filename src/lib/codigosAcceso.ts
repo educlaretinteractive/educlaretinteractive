@@ -159,7 +159,9 @@ export async function validarCodigo(
       salon: null,
       mensaje: rpcSinMigracion(error)
         ? MENSAJE_SIN_MIGRACION
-        : "No pudimos comprobar el código en este momento. Inténtalo de nuevo.",
+        : error.message.startsWith("Demasiados intentos")
+          ? error.message
+          : "No pudimos comprobar el código en este momento. Inténtalo de nuevo.",
     };
   }
 
@@ -213,7 +215,11 @@ export async function activarCodigo(
     cambio?: boolean;
   }>(data)[0];
 
-  if (!fila) throw new Error("No se pudo activar el código. Inténtalo de nuevo.");
+  // El servidor no distingue entre un código inexistente y uno no disponible,
+  // para no dar pistas a quien intente adivinar códigos.
+  if (!fila) {
+    throw new Error("Ese código no es válido o ya no está disponible. Revísalo o pide uno nuevo a tu docente.");
+  }
   return {
     salon: fila.salon,
     codigo: fila.codigo,

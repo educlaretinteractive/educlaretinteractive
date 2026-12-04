@@ -113,6 +113,34 @@ export function useEstadoRankedSincronizado() {
 
 let sincronizadoPara: string | null = null;
 
+const numero = (valor: unknown, fallback: number) =>
+  typeof valor === "number" && Number.isFinite(valor) ? valor : fallback;
+
+function escribirRankedRemoto(remoto: Partial<ProgresoRemoto>) {
+  escribirAlmacen(STORAGE_KEY_RANKED, {
+    rp: Math.max(0, numero(remoto.rp, 0)),
+    prestigio: Math.max(1, numero(remoto.prestigio, 1)),
+    victorias: Math.max(0, numero(remoto.victorias, 0)),
+    derrotas: Math.max(0, numero(remoto.derrotas, 0)),
+  });
+}
+
+/**
+ * El RP, el prestigio y el récord los calcula el servidor. Tras un duelo o un
+ * cambio de prestigio se vuelven a leer para que el perfil muestre lo guardado.
+ */
+export async function refrescarProgresoRemoto() {
+  const { data, error } = await supabase.rpc("obtener_progreso_juego");
+  if (error || !data) return false;
+  escribirRankedRemoto(data as ProgresoRemoto);
+  return true;
+}
+
+/** Aplica la respuesta de una función que devuelve el progreso guardado. */
+export function aplicarProgresoRemoto(data: unknown) {
+  if (data && typeof data === "object") escribirRankedRemoto(data as ProgresoRemoto);
+}
+
 /** Carga una vez el progreso guardado en Supabase y lo refleja en el almacén local. */
 export function useSincronizacionProgreso(perfilId?: string) {
   useEffect(() => {
@@ -127,8 +155,6 @@ export function useSincronizacionProgreso(perfilId?: string) {
         return;
       }
       const remoto = data as ProgresoRemoto;
-      const numero = (valor: unknown, fallback: number) =>
-        typeof valor === "number" && Number.isFinite(valor) ? valor : fallback;
       escribirAlmacen(
         CLAVE_ETAPA_DESBLOQUEADA,
         Math.min(8, Math.max(1, Math.round(numero(remoto.etapa, 1))))
@@ -139,12 +165,7 @@ export function useSincronizacionProgreso(perfilId?: string) {
           ? remoto.avatar
           : "basica-amarilla"
       );
-      escribirAlmacen(STORAGE_KEY_RANKED, {
-        rp: Math.max(0, numero(remoto.rp, 0)),
-        prestigio: Math.max(1, numero(remoto.prestigio, 1)),
-        victorias: Math.max(0, numero(remoto.victorias, 0)),
-        derrotas: Math.max(0, numero(remoto.derrotas, 0)),
-      });
+      escribirRankedRemoto(remoto);
       if (Array.isArray(remoto.secciones_completadas)) {
         escribirAlmacen(
           CLAVE_SECCIONES_COMPLETADAS,

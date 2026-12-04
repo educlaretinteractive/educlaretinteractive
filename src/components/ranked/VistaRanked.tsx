@@ -1,6 +1,6 @@
 "use client";
 
-import { use, useEffect, useRef, useState, type FormEvent } from "react";
+import { use, useEffect, useState, type FormEvent } from "react";
 import { browser } from "react-dom";
 import { motion, useReducedMotion } from "framer-motion";
 import { Aguila } from "../Aguila";
@@ -25,7 +25,7 @@ import {
 } from "@/lib/duelosRanked";
 import { nuevaSemilla } from "@/lib/leccion";
 import { obtenerPreguntasRanked, type PreguntaRanked } from "@/lib/preguntasRanked";
-import { useAvatarId, useEstadoRankedSincronizado } from "@/lib/progreso";
+import { refrescarProgresoRemoto, useAvatarId, useEstadoRankedSincronizado } from "@/lib/progreso";
 import { RANGOS, RP_VICTORIA, estiloRango, progresoRango, rpDerrota } from "@/lib/rangos";
 import {
   MAX_PARTIDAS_BOT_POR_VENTANA,
@@ -86,12 +86,6 @@ export function VistaRanked() {
   const [panel, setPanel] = useState<PanelRanked | null | undefined>(undefined);
   const [versionPanel, setVersionPanel] = useState(0);
   const [aviso, setAviso] = useState<{ tipo: "ok" | "error"; texto: string } | null>(null);
-  const cambiarRef = useRef(cambiarEstado);
-  const estadoRef = useRef(estado);
-  useEffect(() => {
-    cambiarRef.current = cambiarEstado;
-    estadoRef.current = estado;
-  });
   const perfilId = perfil?.id;
 
   // Panel (historial, ligas, temporada) y resultados en línea que aún no se aplicaron.
@@ -103,23 +97,17 @@ export function VistaRanked() {
       setPanel(p);
       const pendientes = (p?.historial ?? []).filter((d) => d.modalidad === "online" && d.estado === "terminado" && !d.aplicado);
       let delta = 0;
-      let victorias = 0;
-      let derrotas = 0;
+      let aplicados = 0;
       for (const d of pendientes) {
         const cambio = await aplicarResultado(d.id);
         if (cambio === null) continue;
         delta += cambio;
-        if (d.ganador === "yo") victorias += 1;
-        else if (d.ganador === "rival") derrotas += 1;
+        aplicados += 1;
       }
-      if (!activo || (delta === 0 && victorias === 0 && derrotas === 0)) return;
-      const actual = estadoRankedActual(estadoRef.current);
-      cambiarRef.current({
-        ...actual,
-        rp: Math.max(0, actual.rp + delta),
-        victorias: actual.victorias + victorias,
-        derrotas: actual.derrotas + derrotas,
-      });
+      if (aplicados === 0) return;
+      // El servidor ya sumó el RP y el récord: se vuelve a leer lo guardado.
+      await refrescarProgresoRemoto();
+      if (!activo) return;
       setAviso({
         tipo: "ok",
         texto: `Terminaron duelos en línea mientras no estabas: ${delta >= 0 ? "+" : "−"}${Math.abs(delta)} RP.`,
@@ -170,7 +158,15 @@ export function VistaRanked() {
       victorias: estado.victorias + (d === "victoria" ? 1 : 0),
       derrotas: estado.derrotas + (d === "derrota" ? 1 : 0),
     });
-    void registrarDueloBot({ bot: duelo.bot.rango, ...m, rpCambio: cambio }).then(recargarPanel);
+    void guardarDueloBot({ bot: duelo.bot.rango, ...m, rpCambio: cambio });
+  }
+
+  // El RP del duelo lo aplica el servidor; el cambio local solo adelanta lo que se verá.
+  async function guardarDueloBot(datos: Parameters<typeof registrarDueloBot>[0]) {
+    const motivo = await registrarDueloBot(datos);
+    if (motivo) setAviso({ tipo: "error", texto: motivo });
+    await refrescarProgresoRemoto();
+    recargarPanel();
   }
 
   async function entrarEnLinea(accion: () => Promise<VistaDuelo>) {
@@ -191,6 +187,7 @@ export function VistaRanked() {
       victorias: actual.victorias + (ganador === "yo" ? 1 : 0),
       derrotas: actual.derrotas + (ganador === "rival" ? 1 : 0),
     });
+    void refrescarProgresoRemoto();
   }
 
   async function reclamar() {
@@ -230,6 +227,15 @@ export function VistaRanked() {
               ...estado,
               rp: Math.max(0, estado.rp - duelo.rpPerder),
               derrotas: estado.derrotas + 1,
+            });
+            void guardarDueloBot({
+              bot: duelo.bot.rango,
+              puntos: 0,
+              puntosBot: 1,
+              aciertos: 0,
+              aciertosBot: 0,
+              total: PREGUNTAS_POR_DUELO,
+              rpCambio: -duelo.rpPerder,
             });
             setDuelo(null);
           }}

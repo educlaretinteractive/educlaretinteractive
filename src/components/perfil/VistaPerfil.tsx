@@ -17,7 +17,8 @@ import { enmascararCodigo, miSalonActual, type SalonActual } from "@/lib/codigos
 import { useAjustesClaret } from "@/lib/configuracion";
 import { calcularLogros, resumenLogros, type Logro } from "@/lib/logros";
 import { AVATAR_INICIAL, PERSONAJES_CLARET, personajePorId, skinDesbloqueada } from "@/lib/personajes";
-import { useAvatarId, useEstadoRankedSincronizado } from "@/lib/progreso";
+import { subirPrestigio as pedirPrestigio } from "@/lib/duelosRanked";
+import { aplicarProgresoRemoto, useAvatarId, useEstadoRankedSincronizado } from "@/lib/progreso";
 import { rachaVigente } from "@/lib/racha";
 import { ahoraMs, type EstadoRankedPerfil } from "@/lib/ranked";
 import { RP_PRESTIGIO, estiloRango, progresoRango } from "@/lib/rangos";
@@ -60,7 +61,7 @@ export function VistaPerfil() {
   const { resumen } = useResumenEstudiante(idEstudiante);
   const { completadas } = useSeccionesCompletadas(idEstudiante, resumen.secciones);
   const [avatarId, cambiarAvatar] = useAvatarId();
-  const [estado, cambiarEstado] = useEstadoRankedSincronizado();
+  const [estado] = useEstadoRankedSincronizado();
   const [salon, setSalon] = useState<SalonActual | null | undefined>(undefined);
   const [errorSalon, setErrorSalon] = useState(false);
   const [saliendo, setSaliendo] = useState(false);
@@ -106,10 +107,18 @@ export function VistaPerfil() {
     router.replace("/login");
   }
 
-  function subirPrestigio() {
+  async function subirPrestigio() {
     if (estado.rp < RP_PRESTIGIO) return;
-    const siguiente: EstadoRankedPerfil = { ...estado, rp: 0, prestigio: estado.prestigio + 1 };
-    cambiarEstado(siguiente);
+    // El servidor comprueba los 900 RP y guarda el nuevo prestigio.
+    let guardado: unknown;
+    try {
+      guardado = await pedirPrestigio();
+    } catch (e) {
+      setAviso(e instanceof Error ? e.message : "No pudimos subir de prestigio. Inténtalo de nuevo.");
+      return;
+    }
+    aplicarProgresoRemoto(guardado);
+    const siguiente = { prestigio: estado.prestigio + 1, ...(guardado as Partial<EstadoRankedPerfil>) };
     let extra = "";
     if (personaje.rpRequerido > 0 && !personaje.esDeTienda) {
       cambiarAvatar(AVATAR_INICIAL);
