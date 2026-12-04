@@ -192,7 +192,7 @@ export default function ExamenSaltoClient({ etapaParam }: { etapaParam: string }
         <div className="mx-auto flex max-w-3xl flex-wrap items-center justify-between gap-3">
           <Link
             href="/dashboard"
-            className="rounded-xl border border-white/15 bg-[#141824] px-3 py-1.5 text-xs font-extrabold text-[#EFE7EA] transition hover:bg-[#1A1F2B]"
+            className="rounded-xl border-2 border-b-4 border-white/15 bg-[#141824] px-3 py-1.5 text-xs font-extrabold text-[#EFE7EA] transition hover:bg-[#1A1F2B]"
           >
             ← Salir al dashboard
           </Link>
@@ -222,7 +222,7 @@ export default function ExamenSaltoClient({ etapaParam }: { etapaParam: string }
       <main className="mx-auto flex w-full max-w-3xl flex-1 flex-col justify-center px-4 py-8">
         <TransicionPresencia clave={fase} className="w-full">
         {fase === "instrucciones" && (
-          <section className="rounded-2xl border border-white/10 bg-[#0E1119] p-6 sm:p-8 space-y-6">
+          <section className="rounded-3xl border-2 border-white/10 bg-[#0E1119] shadow-[0_5px_0_rgba(0,0,0,0.35)] p-6 sm:p-8 space-y-6">
             <div className="space-y-2">
               <span className="inline-block rounded-full bg-claret-900/80 px-3 py-1 text-xs font-bold text-[#E3B08A] ring-1 ring-[#D9A075]/30">
                 Examen adaptativo · Modo concentración
@@ -288,14 +288,14 @@ export default function ExamenSaltoClient({ etapaParam }: { etapaParam: string }
             <div className="flex flex-wrap items-center justify-end gap-3 pt-2">
               <Link
                 href="/dashboard"
-                className="rounded-xl border border-white/15 px-4 py-2.5 text-xs font-extrabold text-[#D9CDD2] hover:bg-[#141824]"
+                className="rounded-xl border-2 border-b-4 border-white/15 px-4 py-2.5 text-xs font-extrabold text-[#D9CDD2] hover:bg-[#141824]"
               >
                 Volver
               </Link>
               <button
                 type="button"
                 onClick={iniciarExamen}
-                className="boton-amigable rounded-xl border border-claret-700 bg-claret-700 px-6 py-2.5 text-xs font-bold text-white transition hover:bg-claret-600"
+                className="boton-amigable rounded-xl border-2 border-b-4 border-[#5C0A1B] bg-[#B81D38] active:translate-y-0.5 active:border-b-2 px-6 py-2.5 text-xs font-bold text-white transition hover:bg-[#C9223F]"
               >
                 Comenzar examen adaptativo
               </button>
@@ -304,7 +304,7 @@ export default function ExamenSaltoClient({ etapaParam }: { etapaParam: string }
         )}
 
         {fase === "jugando" && preguntaActual && (
-          <section className="rounded-2xl border border-white/10 bg-[#0E1119] p-6 sm:p-8 space-y-6">
+          <section className="rounded-3xl border-2 border-white/10 bg-[#0E1119] shadow-[0_5px_0_rgba(0,0,0,0.35)] p-6 sm:p-8 space-y-6">
             <div className="flex flex-wrap items-center justify-between gap-3">
               <div className="flex flex-wrap items-center gap-2 text-xs font-extrabold text-duo-muted">
                 <span>
@@ -353,7 +353,7 @@ export default function ExamenSaltoClient({ etapaParam }: { etapaParam: string }
                     type="button"
                     disabled={Boolean(feedbackPregunta)}
                     onClick={() => setOpcionElegida(op)}
-                    className={`rounded-xl border p-3.5 text-left text-xs sm:text-sm font-bold transition ${
+                    className={`rounded-xl border-2 border-b-4 p-3.5 text-left text-xs sm:text-sm font-bold transition ${
                       seleccionada
                         ? "border-[#D9A075] bg-[#D9A075]/15 text-white"
                         : "border-white/10 bg-[#08090D]/70 text-[#EFE7EA] hover:border-white/25"
@@ -387,7 +387,7 @@ export default function ExamenSaltoClient({ etapaParam }: { etapaParam: string }
                   type="button"
                   disabled={!opcionElegida}
                   onClick={comprobarRespuesta}
-                  className="boton-amigable rounded-xl border border-claret-700 bg-claret-700 px-5 py-2.5 text-xs font-bold text-white transition hover:bg-claret-600 disabled:opacity-40"
+                  className="boton-amigable rounded-xl border-2 border-b-4 border-[#5C0A1B] bg-[#B81D38] active:translate-y-0.5 active:border-b-2 px-5 py-2.5 text-xs font-bold text-white transition hover:bg-[#C9223F] disabled:opacity-40"
                 >
                   Comprobar
                 </button>
@@ -405,7 +405,7 @@ export default function ExamenSaltoClient({ etapaParam }: { etapaParam: string }
         )}
 
         {fase === "finalizado" && (
-          <section className="space-y-5 rounded-2xl border border-white/10 bg-[#0E1119] p-6 text-center sm:p-8">
+          <section className="space-y-5 rounded-3xl border-2 border-white/10 bg-[#0E1119] shadow-[0_5px_0_rgba(0,0,0,0.35)] p-6 text-center sm:p-8">
             {motivoFin === "aprobado" ? (
               <>
                 <span className="inline-block rounded-full bg-[#D9A075]/20 px-3.5 py-1 text-xs font-bold uppercase text-[#E38A98] ring-1 ring-[#D9A075]/40">
@@ -422,7 +422,7 @@ export default function ExamenSaltoClient({ etapaParam }: { etapaParam: string }
                   <button
                     type="button"
                     onClick={() => router.push("/dashboard")}
-                    className="boton-amigable rounded-xl border border-claret-700 bg-claret-700 px-6 py-2.5 text-xs font-bold text-white hover:bg-claret-600"
+                    className="boton-amigable rounded-xl border-2 border-b-4 border-[#5C0A1B] bg-[#B81D38] active:translate-y-0.5 active:border-b-2 px-6 py-2.5 text-xs font-bold text-white hover:bg-[#C9223F]"
                   >
                     Ir al camino de aprendizaje
                   </button>
@@ -444,13 +444,13 @@ export default function ExamenSaltoClient({ etapaParam }: { etapaParam: string }
                   <button
                     type="button"
                     onClick={iniciarExamen}
-                    className="boton-amigable rounded-xl border border-claret-700 bg-claret-700 px-5 py-2.5 text-xs font-bold text-white hover:bg-claret-600"
+                    className="boton-amigable rounded-xl border-2 border-b-4 border-[#5C0A1B] bg-[#B81D38] active:translate-y-0.5 active:border-b-2 px-5 py-2.5 text-xs font-bold text-white hover:bg-[#C9223F]"
                   >
                     Intentar de nuevo
                   </button>
                   <Link
                     href="/dashboard"
-                    className="rounded-xl border border-white/15 px-5 py-2.5 text-xs font-extrabold text-[#EFE7EA] hover:bg-[#141824]"
+                    className="rounded-xl border-2 border-b-4 border-white/15 px-5 py-2.5 text-xs font-extrabold text-[#EFE7EA] hover:bg-[#141824]"
                   >
                     Volver al dashboard
                   </Link>

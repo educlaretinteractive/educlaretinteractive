@@ -12,7 +12,7 @@ export default function ConfiguracionPage() {
       <Header />
 
       <main className="mx-auto max-w-[1440px] space-y-6 px-4 py-6 sm:px-6 lg:px-8 lg:py-8">
-        <section className="relative overflow-hidden rounded-3xl border border-[#4C0C1C] bg-[#3A0611] p-5 text-white sm:p-7 lg:p-8">
+        <section className="relative overflow-hidden rounded-3xl border-2 border-[#4C0C1C] shadow-[0_5px_0_#4C0C1C] bg-[#3A0611] p-5 text-white sm:p-7 lg:p-8">
           <div
             aria-hidden="true"
             className="halo-lento pointer-events-none absolute -right-24 -top-24 h-72 w-72 rounded-full bg-[#B42B43]/35 blur-3xl"

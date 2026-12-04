@@ -10,6 +10,8 @@ import {
   TransicionPresencia,
 } from "@/components/motion";
 import { usePerfil } from "@/lib/usePerfil";
+import { supabase } from "@/lib/supabase";
+import { RankingSalon, type FilaSalon } from "./RankingSalon";
 import {
   AvatarPersonaje,
   PERSONAJES_CLARET,
@@ -127,6 +129,7 @@ export default function RankedPage() {
   const [codigoEntrada, setCodigoEntrada] = useState("");
   const [esAnfitrion, setEsAnfitrion] = useState(false);
   const [aviso, setAviso] = useState<string | null>(null);
+  const [rankingSalon, setRankingSalon] = useState<FilaSalon[] | null>(null);
   const [buscando, setBuscando] = useState(false);
   const relojInicial = useRelojInicial();
   const [reloj, setReloj] = useState(relojInicial);
@@ -259,6 +262,16 @@ export default function RankedPage() {
     alRecibirInvitacion,
     alRecibirMensaje,
   });
+
+  useEffect(() => {
+    let vivo = true;
+    supabase.rpc("ranking_mi_salon").then(({ data, error }) => {
+      if (vivo && !error && Array.isArray(data)) setRankingSalon(data as FilaSalon[]);
+    });
+    return () => {
+      vivo = false;
+    };
+  }, []);
 
   useEffect(() => {
     if (typeof window === "undefined") return;
@@ -725,7 +738,7 @@ export default function RankedPage() {
 
       <main className="mx-auto max-w-[1440px] space-y-6 px-4 py-6 sm:px-6 lg:px-8 lg:space-y-8 lg:py-8">
         <section
-          className="relative overflow-hidden rounded-[1.75rem] border border-[#4C0C1C] p-5 text-white sm:p-7 lg:p-9"
+          className="relative overflow-hidden rounded-3xl border-2 border-[#3A0611] p-5 text-white shadow-[0_6px_0_#2A040D] sm:p-7 lg:p-9"
           style={{
             backgroundImage:
               "radial-gradient(circle at 8% 0%, rgba(180,43,67,0.36), transparent 40%), radial-gradient(circle at 92% 112%, rgba(217,160,117,0.16), transparent 44%), linear-gradient(125deg, #23030A 0%, #3A0611 48%, #5A0B1A 100%)",
@@ -818,8 +831,9 @@ export default function RankedPage() {
 
         {vista === "menu" && (
           <>
+            <RankingSalon filas={rankingSalon} />
             <div className="grid gap-4 lg:grid-cols-2">
-              <TarjetaBento className="border-claret-200 p-5 sm:p-6 dark:border-claret-800">
+              <TarjetaBento className="rounded-3xl border-2 shadow-[0_5px_0_var(--color-duo-line)] dark:shadow-[0_5px_0_rgba(0,0,0,0.35)] border-duo-line p-5 sm:p-6 dark:border-white/10">
                 <div
                   className="absolute inset-x-0 top-0 h-1.5 bg-gradient-to-r from-claret-700 via-claret-500 to-[#E3B08A]"
                   aria-hidden="true"
@@ -860,13 +874,13 @@ export default function RankedPage() {
                 <button
                   type="button"
                   onClick={iniciarDueloBot}
-                  className="boton-amigable relative mt-5 inline-flex min-h-[46px] w-full items-center justify-center rounded-xl border border-claret-700 bg-claret-700 px-4 py-3 text-sm font-semibold text-white hover:bg-claret-600"
+                  className="boton-amigable relative mt-5 inline-flex min-h-[46px] w-full items-center justify-center rounded-xl border-2 border-b-4 border-[#5C0A1B] bg-[#B81D38] text-white active:translate-y-0.5 active:border-b-2 px-4 py-3 text-sm font-extrabold hover:brightness-110"
                 >
                   Retar a {crearBotRanked(rangoActual, estado.rp).nombre}
                 </button>
               </TarjetaBento>
 
-              <TarjetaBento className="border-duo-line p-5 sm:p-6 dark:border-white/10" retardo={0.06}>
+              <TarjetaBento className="rounded-3xl border-2 shadow-[0_5px_0_var(--color-duo-line)] dark:shadow-[0_5px_0_rgba(0,0,0,0.35)] border-duo-line p-5 sm:p-6 dark:border-white/10" retardo={0.06}>
                 <div
                   className="absolute inset-x-0 top-0 h-1.5 bg-gradient-to-r from-[#8C4A26] via-claret-500 to-[#D9A075]"
                   aria-hidden="true"
@@ -924,7 +938,7 @@ export default function RankedPage() {
                     type="button"
                     onClick={() => void buscarRival()}
                     disabled={buscando || estadoRed !== "online"}
-                    className="boton-amigable inline-flex min-h-[46px] items-center justify-center rounded-xl border border-claret-700 bg-claret-700 px-4 py-3 text-sm font-semibold text-white hover:bg-claret-600 disabled:opacity-60"
+                    className="boton-amigable inline-flex min-h-[46px] items-center justify-center rounded-xl border-2 border-b-4 border-[#5C0A1B] bg-[#B81D38] text-white active:translate-y-0.5 active:border-b-2 px-4 py-3 text-sm font-extrabold hover:brightness-110 disabled:opacity-60"
                   >
                     Buscar rival
                   </button>
@@ -996,7 +1010,7 @@ export default function RankedPage() {
                       <button
                         type="button"
                         onClick={() => void abrirSala()}
-                        className="boton-tactil rounded-xl border border-claret-900 bg-claret-700 px-4 py-2 text-xs font-semibold text-white"
+                        className="boton-tactil rounded-xl border-2 border-b-4 border-[#5C0A1B] bg-[#B81D38] text-white active:translate-y-0.5 active:border-b-2 px-4 py-2 text-xs font-extrabold"
                       >
                         Crear sala
                       </button>
@@ -1094,7 +1108,7 @@ export default function RankedPage() {
               <button
                 type="button"
                 onClick={() => void buscarRival()}
-                className="rounded-xl border border-[#7C1428] bg-claret-700 px-4 py-2 text-xs font-bold text-white"
+                className="rounded-xl border-2 border-b-4 border-[#5C0A1B] bg-[#B81D38] text-white active:translate-y-0.5 active:border-b-2 px-4 py-2 text-xs font-extrabold"
               >
                 Buscar rival de la red
               </button>
@@ -1269,7 +1283,7 @@ export default function RankedPage() {
               <button
                 type="button"
                 onClick={() => void revancha()}
-                className="rounded-2xl border border-claret-800 bg-claret-700 px-5 py-2.5 text-xs font-bold text-white transition hover:brightness-110"
+                className="rounded-2xl border-2 border-b-4 border-[#5C0A1B] bg-[#B81D38] text-white active:translate-y-0.5 active:border-b-2 px-5 py-2.5 text-xs font-extrabold transition hover:brightness-110"
               >
                 Revancha
               </button>

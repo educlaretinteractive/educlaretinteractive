@@ -2,7 +2,8 @@
 
 import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
-import { Suspense, useRef, useState } from "react";
+import { Suspense, useEffect, useRef, useState } from "react";
+import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { supabase } from "@/lib/supabase";
 import { usePerfil } from "@/lib/usePerfil";
 import { useAlmacen } from "@/lib/almacen";
@@ -173,6 +174,7 @@ function Leccion({ seccion }: { seccion: SeccionExtendida }) {
   const [congelanteUsado, setCongelanteUsado] = useState(false);
   const [inventario, setInventario] = useInventario(perfil?.id);
   const finalizando = useRef(false);
+  const reducir = useReducedMotion();
 
   const ejercicio = ejercicios[indice];
   const terminado = finalizado || indice >= ejercicios.length;
@@ -403,6 +405,17 @@ function Leccion({ seccion }: { seccion: SeccionExtendida }) {
     Boolean(ejercicio) &&
     (ejercicio.tipo === "opcion_multiple" ||
       (ejercicio.tipo === "escuchar" && opciones.length > 0));
+  useEffect(() => {
+    if (!mostrarOpciones || resultado !== null || terminado || sinVidas) return;
+    function alTeclear(e: KeyboardEvent) {
+      if (e.metaKey || e.ctrlKey || e.altKey) return;
+      const n = Number(e.key);
+      if (n >= 1 && n <= 4 && opciones[n - 1] !== undefined) setRespuesta(opciones[n - 1]);
+      if (e.key === "Enter" && respuesta.trim().length > 0) comprobar();
+    }
+    window.addEventListener("keydown", alTeclear);
+    return () => window.removeEventListener("keydown", alTeclear);
+  });
   const mostrarInput =
     Boolean(ejercicio) &&
     (ejercicio.tipo === "escribir" ||
@@ -412,7 +425,7 @@ function Leccion({ seccion }: { seccion: SeccionExtendida }) {
     <div className="flex min-h-screen flex-col">
       <Header perfil={perfil} ocultarNavInferior />
 
-      <div className="border-b border-duo-line/80 bg-white/70 px-4 py-3 dark:border-white/10 dark:bg-[#0c0e15]/70">
+      <div className="border-b-2 border-duo-line bg-white/80 px-4 py-3 dark:border-white/10 dark:bg-[#0c0e15]/80">
         <div className="mx-auto flex max-w-3xl items-center gap-4">
           <Link
             href="/dashboard"
@@ -421,7 +434,7 @@ function Leccion({ seccion }: { seccion: SeccionExtendida }) {
           >
             <Icono nombre="x" />
           </Link>
-          <BarraProgreso valor={progreso} color="bg-duo-green" className="flex-1" />
+          <BarraProgreso valor={progreso} color="bg-[#16A34A]" className="flex-1" />
           <div className="flex shrink-0 items-center gap-0.5" aria-label={`${vidas} vidas restantes`}>
             {Array.from({ length: 5 }, (_, i) => (
               <Icono
@@ -545,10 +558,10 @@ function Leccion({ seccion }: { seccion: SeccionExtendida }) {
 
         {ejercicio && !terminado && !sinVidas && (
           <section>
-            <p className="mb-2 text-xs font-semibold text-duo-muted dark:text-[#A28E96]">
+            <p className="mb-3 text-xs font-extrabold text-duo-muted dark:text-[#A28E96]">
               Ejercicio {indice + 1} de {ejercicios.length} Â· {ETIQUETA_TIPO[ejercicio.tipo]}
             </p>
-            <h2 className="titulo-editorial text-xl leading-snug text-duo-ink dark:text-white sm:text-2xl">
+            <h2 className="titulo-editorial rounded-3xl border-2 border-duo-line bg-white p-6 text-xl leading-snug text-duo-ink shadow-[0_5px_0_var(--color-duo-line)] sm:p-8 sm:text-2xl dark:border-white/10 dark:bg-[#0E1119] dark:text-white dark:shadow-[0_5px_0_rgba(0,0,0,0.35)]">
               {ejercicio.enunciado}
             </h2>
             {ejercicio.contexto && (
@@ -577,23 +590,23 @@ function Leccion({ seccion }: { seccion: SeccionExtendida }) {
 
             {mostrarOpciones && (
               <div
-                className="mt-5 grid gap-2.5"
+                className="mt-6 grid gap-3"
                 role="radiogroup"
                 aria-label="Opciones de respuesta"
               >
                 {opciones.map((opcion, i) => {
                   const activa = respuesta === opcion;
                   let estilo =
-                    "border-duo-line bg-white text-duo-ink hover:border-duo-blue hover:bg-duo-blue/5 dark:border-white/10 dark:bg-[#0E1119] dark:text-white";
+                    "border-duo-line bg-white text-duo-ink hover:border-[#B81D38]/50 hover:bg-[#FDF2F4] active:translate-y-0.5 active:border-b-2 dark:border-white/10 dark:bg-[#0E1119] dark:text-white dark:hover:bg-white/5";
                   if (activa && resultado === null) {
-                    estilo = "border-duo-blue bg-duo-blue/10 text-duo-blue-dark dark:text-duo-blue";
+                    estilo = "border-[#B81D38] bg-[#FDF2F4] text-[#7A1026] dark:bg-[#B81D38]/15 dark:text-[#F0A3B0]";
                   }
                   if (activa && resultado === true) {
                     estilo =
-                      "border-duo-green bg-duo-green/15 text-duo-green-dark dark:text-duo-green";
+                      "border-[#16A34A] bg-[#ECFDF3] text-[#0B5A27] dark:bg-[#16A34A]/15 dark:text-[#86EFAC]";
                   }
                   if (activa && resultado === false) {
-                    estilo = "border-duo-red bg-duo-red/15 text-duo-red-dark dark:text-[#E38A98]";
+                    estilo = "border-[#B81D38] bg-[#FDF2F4] text-[#7A1026] dark:bg-[#B81D38]/15 dark:text-[#E38A98]";
                   }
 
                   return (
@@ -604,10 +617,10 @@ function Leccion({ seccion }: { seccion: SeccionExtendida }) {
                       aria-checked={activa}
                       disabled={resultado !== null}
                       onClick={() => setRespuesta(opcion)}
-                      className={`flex items-center gap-3 rounded-2xl border px-4 py-3.5 text-left text-sm font-bold transition disabled:cursor-default ${estilo}`}
+                      className={`flex items-center gap-3 rounded-2xl border-2 border-b-4 px-4 py-4 text-left text-sm font-extrabold transition disabled:cursor-default ${estilo}`}
                     >
-                      <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-md border border-current text-xs font-semibold opacity-70">
-                        {String.fromCharCode(65 + i)}
+                      <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg border-2 border-current text-xs font-extrabold opacity-70">
+                        {i + 1}
                       </span>
                       {opcion}
                     </button>
@@ -651,64 +664,97 @@ function Leccion({ seccion }: { seccion: SeccionExtendida }) {
               </div>
             )}
 
-            {resultado !== null && (
-              <div
-                role="status"
-                className={`animar-pop mt-4 flex items-start gap-3 rounded-2xl border-x-2 border-t-2 border-b-4 p-4 ${
-                  resultado
-                    ? "border-[#16A34A] bg-[#ECFDF3] text-[#0B5A27] dark:bg-[#16A34A]/15 dark:text-[#86EFAC]"
-                    : "border-[#B81D38] bg-[#FDF2F4] text-[#7A1026] dark:bg-duo-red/10 dark:text-[#E38A98]"
-                }`}
-              >
-                <Icono
-                  nombre={resultado ? "check" : "x"}
-                  className="mt-0.5 h-5 w-5 shrink-0"
-                />
-                <div className="min-w-0">
-                  <p className="text-sm font-bold">
-                    {resultado ? "Â¡Correcto!" : "Respuesta incorrecta Â· Pierdes 1 vida"}
-                  </p>
-                  {resultado ? (
-                    <p className="mt-0.5 text-xs font-semibold">Buen trabajo. Â¡ContinÃºa!</p>
-                  ) : (
-                    <>
-                      <p className="mt-0.5 text-xs font-semibold">
-                        Respuesta correcta: <span className="font-bold">{ejercicio.respuestaCorrecta}</span>
-                      </p>
-                      <p className="mt-1 text-xs font-semibold">{ejercicio.explicacion}</p>
-                    </>
-                  )}
-                </div>
-              </div>
-            )}
           </section>
         )}
       </main>
 
       {ejercicio && !terminado && !sinVidas && (
-        <div className="fixed inset-x-0 bottom-0 z-40 border-t-2 border-duo-line bg-[#FAF7F2]/95 px-4 py-3 dark:border-white/10 dark:bg-[#08090D]/95">
-          <div className="mx-auto flex max-w-3xl items-center justify-between gap-3">
-            <button
-              type="button"
-              onClick={() => router.push("/dashboard")}
-              className="text-xs font-bold text-duo-muted hover:text-duo-ink dark:hover:text-white"
-            >
-              Salir
-            </button>
-            {resultado === true ? (
-              <Boton onClick={siguiente}>
-                {indice + 1 < ejercicios.length ? "Continuar" : "Terminar"}
-              </Boton>
-            ) : resultado === false ? (
-              <Boton variante="rojo" onClick={siguiente}>
-                {indice + 1 < ejercicios.length ? "Continuar" : "Terminar"}
-              </Boton>
+        <div className="fixed inset-x-0 bottom-0 z-40">
+          <AnimatePresence mode="wait" initial={false}>
+            {resultado === null ? (
+              <motion.div
+                key="comprobar"
+                exit={reducir ? undefined : { opacity: 0 }}
+                className="border-t-2 border-duo-line bg-[#FAF7F2]/95 px-4 py-3 dark:border-white/10 dark:bg-[#08090D]/95"
+              >
+                <div className="mx-auto flex max-w-3xl items-center justify-between gap-3">
+                  <button
+                    type="button"
+                    onClick={() => router.push("/dashboard")}
+                    className="text-xs font-bold text-duo-muted hover:text-duo-ink dark:hover:text-white"
+                  >
+                    Salir
+                  </button>
+                  <button
+                    type="button"
+                    onClick={comprobar}
+                    disabled={respuesta.trim().length === 0}
+                    className="min-h-[48px] rounded-2xl border-2 border-b-4 border-[#C98E12] bg-[#F5B82E] px-8 text-sm font-extrabold text-[#3A0611] transition active:translate-y-0.5 active:border-b-2 disabled:cursor-not-allowed disabled:border-duo-line disabled:bg-duo-panel disabled:text-duo-muted dark:disabled:border-white/10 dark:disabled:bg-white/5"
+                  >
+                    Comprobar
+                  </button>
+                </div>
+              </motion.div>
             ) : (
-              <Boton onClick={comprobar} disabled={respuesta.trim().length === 0}>
-                Comprobar
-              </Boton>
+              <motion.div
+                key={resultado ? "ok" : "mal"}
+                role="status"
+                initial={reducir ? false : { y: 96, opacity: 0 }}
+                animate={{ y: 0, opacity: 1 }}
+                exit={reducir ? undefined : { y: 96, opacity: 0 }}
+                transition={reducir ? { duration: 0 } : { type: "spring", stiffness: 320, damping: 28 }}
+                className={`border-t-4 px-4 py-4 ${
+                  resultado
+                    ? "border-[#0F7A35] bg-[#ECFDF3] text-[#0B5A27] dark:bg-[#0B2A17] dark:text-[#86EFAC]"
+                    : "border-[#B81D38] bg-[#FDF2F4] text-[#7A1026] dark:bg-[#2A0B12] dark:text-[#F0A3B0]"
+                }`}
+              >
+                <div className="mx-auto flex max-w-3xl flex-wrap items-center justify-between gap-3">
+                  <div className="flex min-w-0 flex-1 items-start gap-3">
+                    <motion.span
+                      initial={reducir ? false : { scale: 0.4, rotate: resultado ? -20 : 0 }}
+                      animate={{ scale: 1, rotate: 0 }}
+                      transition={reducir ? { duration: 0 } : { type: "spring", stiffness: 380, damping: 14 }}
+                      className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl border-2 border-b-4 text-white ${
+                        resultado ? "border-[#0F7A35] bg-[#16A34A]" : "border-[#5C0A1B] bg-[#B81D38]"
+                      }`}
+                    >
+                      <Icono nombre={resultado ? "check" : "x"} className="h-6 w-6" />
+                    </motion.span>
+                    <div className="min-w-0">
+                      <p className="text-base font-extrabold">
+                        {resultado ? "¡Correcto!" : "Casi. Pierdes 1 vida"}
+                      </p>
+                      {resultado ? (
+                        <p className="mt-0.5 text-sm font-semibold">Buen trabajo, sigue así.</p>
+                      ) : (
+                        <>
+                          <p className="mt-0.5 text-sm font-semibold">
+                            Respuesta correcta: <span className="font-extrabold">{ejercicio.respuestaCorrecta}</span>
+                          </p>
+                          {ejercicio.explicacion && (
+                            <p className="mt-1 text-xs font-semibold">{ejercicio.explicacion}</p>
+                          )}
+                        </>
+                      )}
+                    </div>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={siguiente}
+                    autoFocus
+                    className={`min-h-[48px] rounded-2xl border-2 border-b-4 px-8 text-sm font-extrabold text-white transition active:translate-y-0.5 active:border-b-2 ${
+                      resultado
+                        ? "border-[#0F7A35] bg-[#16A34A]"
+                        : "border-[#5C0A1B] bg-[#B81D38]"
+                    }`}
+                  >
+                    {indice + 1 < ejercicios.length ? "Continuar" : "Terminar"}
+                  </button>
+                </div>
+              </motion.div>
             )}
-          </div>
+          </AnimatePresence>
         </div>
       )}
     </div>

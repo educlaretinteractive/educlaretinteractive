@@ -92,7 +92,7 @@ export default function ActivarPage() {
     <main className="min-h-screen bg-duo-panel px-4 py-8 text-duo-ink sm:px-6 lg:px-8 dark:bg-[#08090D] dark:text-[#F4EEF0]">
       <div className="mx-auto grid w-full max-w-6xl gap-5 lg:grid-cols-[0.85fr_1.15fr] lg:items-start">
         <section
-          className="relative overflow-hidden rounded-[1.75rem] border border-[#4C0C1C] p-6 text-white sm:p-8"
+          className="relative overflow-hidden rounded-[1.75rem] border-2 border-[#4C0C1C] shadow-[0_5px_0_#4C0C1C] p-6 text-white sm:p-8"
           style={{
             backgroundImage:
               "radial-gradient(circle at 8% 0%, rgba(180,43,67,0.34), transparent 40%), radial-gradient(circle at 92% 112%, rgba(217,160,117,0.14), transparent 44%), linear-gradient(125deg, #23030A 0%, #3A0611 48%, #5A0B1A 100%)",

@@ -32,9 +32,9 @@ function Dato({
     <div
       title={titulo}
       aria-label={`${titulo}: ${valor}`}
-      className={`flex shrink-0 items-center gap-1 whitespace-nowrap text-xs font-semibold sm:gap-1.5 sm:text-sm ${color}`}
+      className={`group flex shrink-0 cursor-default items-center gap-1.5 whitespace-nowrap rounded-xl border-2 border-duo-line bg-white px-2 py-1 text-xs font-extrabold shadow-[0_2px_0_0_var(--color-duo-line)] transition motion-safe:hover:-translate-y-0.5 motion-safe:hover:shadow-[0_3px_0_0_var(--color-duo-line)] sm:px-2.5 sm:text-sm dark:border-white/10 dark:bg-[#141824] dark:shadow-[0_2px_0_0_rgba(255,255,255,0.06)] ${color}`}
     >
-      <Icono nombre={icono} className="h-4 w-4 sm:h-[18px] sm:w-[18px]" />
+      <Icono nombre={icono} className="h-4 w-4 transition motion-safe:group-hover:scale-110 sm:h-[18px] sm:w-[18px]" />
       <span className="tabular-nums">{valor}</span>
     </div>
   );
@@ -60,7 +60,7 @@ function NavInferior({ esDocente }: { esDocente: boolean }) {
   return (
     <nav
       aria-label="Navegación principal"
-      className="nav-amigable fixed inset-x-0 bottom-0 z-30 border-t border-duo-line/80 bg-[#faf7f8]/95 pb-[env(safe-area-inset-bottom)] lg:hidden dark:border-white/10 dark:bg-[#0c0e15]/95"
+      className="nav-amigable fixed inset-x-0 bottom-0 z-30 border-t-2 border-duo-line bg-[#faf7f2]/95 pb-[env(safe-area-inset-bottom)] lg:hidden dark:border-white/10 dark:bg-[#0c0e15]/95"
     >
       <div
         className={`mx-auto grid max-w-lg ${esDocente ? "grid-cols-4" : "grid-cols-5"} items-stretch gap-0.5 px-1 py-1.5 sm:px-2`}
@@ -72,7 +72,7 @@ function NavInferior({ esDocente }: { esDocente: boolean }) {
               key={href}
               href={href}
               aria-current={activo ? "page" : undefined}
-              className={`relative flex min-w-0 flex-col items-center gap-1 rounded-lg px-0.5 py-1.5 text-xs font-semibold leading-none tracking-tight sm:px-2 ${
+              className={`relative flex min-w-0 flex-col items-center gap-1 rounded-xl px-0.5 py-1.5 transition active:scale-95 text-xs font-semibold leading-none tracking-tight sm:px-2 ${
                 activo
                   ? "text-claret-700 dark:text-[#E3B08A]"
                   : "text-duo-muted dark:text-[#A28E96]"
@@ -83,7 +83,7 @@ function NavInferior({ esDocente }: { esDocente: boolean }) {
               {activo && (
                 <IndicadorCompartido
                   id="ind-nav-inferior"
-                  className="absolute inset-x-3 -bottom-[3px] h-[2px] rounded-full"
+                  className="absolute inset-x-3 -bottom-[3px] h-[3px] rounded-full"
                 />
               )}
             </Link>
@@ -133,11 +133,11 @@ export default function Header({
   }
 
   const claseIcono =
-    "flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-duo-line/80 bg-white text-duo-muted transition hover:border-claret-300 hover:text-claret-700 sm:h-10 sm:w-10 dark:border-white/10 dark:bg-[#141824] dark:text-[#A28E96] dark:hover:border-[#D9A075]/40 dark:hover:text-[#E3B08A]";
+    "flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border-2 border-duo-line bg-white text-duo-muted shadow-[0_2px_0_0_var(--color-duo-line)] transition active:translate-y-0.5 active:shadow-none hover:border-claret-300 hover:text-claret-700 sm:h-10 sm:w-10 dark:border-white/10 dark:bg-[#141824] dark:text-[#A28E96] dark:hover:border-[#D9A075]/40 dark:hover:text-[#E3B08A]";
 
   return (
     <>
-      <header className="sticky top-0 z-30 border-b border-duo-line/80 bg-[#f8f5f6]/88 dark:border-white/10 dark:bg-[#08090d]/88">
+      <header className="sticky top-0 z-30 border-b-2 border-duo-line bg-[#faf7f2]/92 backdrop-blur dark:border-white/10 dark:bg-[#08090d]/88">
         <div className="mx-auto flex max-w-[1440px] items-center justify-between gap-3 px-4 py-2.5 sm:px-6 lg:px-8">
           <Link
             href="/dashboard"
@@ -164,10 +164,10 @@ export default function Header({
                     key={enlace.href}
                     href={enlace.href}
                     aria-current={activo ? "page" : undefined}
-                    className={`rounded-lg px-3 py-2 text-xs font-semibold transition ${
+                    className={`rounded-xl border-2 px-3.5 py-1.5 text-xs font-extrabold uppercase tracking-wide transition ${
                       activo
-                        ? "bg-claret-50 text-claret-700 dark:bg-white/5 dark:text-[#E3B08A]"
-                        : "text-duo-muted hover:bg-white/70 hover:text-duo-ink dark:text-[#A28E96] dark:hover:bg-white/5 dark:hover:text-white"
+                        ? "border-claret-200 bg-claret-50 text-claret-700 shadow-[0_2px_0_0_#e3b6c0] dark:border-[#D9A075]/30 dark:bg-white/5 dark:text-[#E3B08A] dark:shadow-none"
+                        : "border-transparent text-duo-muted hover:border-duo-line hover:bg-white hover:text-duo-ink dark:text-[#A28E96] dark:hover:border-white/10 dark:hover:bg-white/5 dark:hover:text-white"
                     }`}
                   >
                     {enlace.texto}
