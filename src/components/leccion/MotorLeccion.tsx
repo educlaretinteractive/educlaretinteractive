@@ -140,8 +140,13 @@ export function MotorLeccion({
     [total, perfil.id, seccion, setPerfil, completadasPrevias, etapaDesbloqueada, cambiarEtapa]
   );
 
+  // Cada ejercicio avanza una sola vez, aunque dos eventos lleguen en el mismo instante:
+  // así la sección nunca se registra dos veces (el componente se remonta al repetir).
+  const ultimoAvance = useRef(-1);
   const avanzar = useCallback(
     (aciertosAhora: number, saltadosAhora: number) => {
+      if (ultimoAvance.current === indice) return;
+      ultimoAvance.current = indice;
       const siguiente = indice + 1;
       setRespuesta("");
       setResultado(null);
@@ -202,7 +207,12 @@ export function MotorLeccion({
       const destino = e.target as HTMLElement | null;
       const escribiendo = destino?.tagName === "TEXTAREA" || destino?.tagName === "INPUT";
       if (e.key === "Enter" && !e.shiftKey) {
-        if (escribiendo && resultado === null) e.preventDefault();
+        // Enter sobre un botón o enlace ya lo activa el navegador (p. ej. «Continuar», que
+        // recibe el foco): repetir la acción aquí la ejecutaba dos veces. En una opción,
+        // Enter comprueba, así que se cancela el clic nativo que solo la volvería a elegir.
+        const control = destino?.closest("button, a");
+        if (control && control.getAttribute("role") !== "radio") return;
+        if (control || (escribiendo && resultado === null)) e.preventDefault();
         if (resultado === null) comprobar();
         else continuar();
         return;

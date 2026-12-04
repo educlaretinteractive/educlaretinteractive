@@ -58,6 +58,9 @@ function ModuloPorId({ id }: { id: string }) {
   const [seguidos, setSeguidos] = useState(0);
   const [buscandoNivel, setBuscandoNivel] = useState(false);
   const teclado = useRef<(e: KeyboardEvent) => void>(() => undefined);
+  // Barreras síncronas: el estado de React no cambia entre dos eventos del mismo instante.
+  const enviandoRef = useRef(false);
+  const avanceListo = useRef(false);
 
   const perfilId = perfil?.id;
   useEffect(() => {
@@ -80,11 +83,13 @@ function ModuloPorId({ id }: { id: string }) {
   const aciertos = marcas.filter(Boolean).length;
 
   async function comprobar() {
-    if (!ejercicio || eleccion === null || enviando || resultado) return;
+    if (!ejercicio || eleccion === null || enviando || resultado || enviandoRef.current) return;
+    enviandoRef.current = true;
     setEnviando(true);
     setError(null);
     try {
       const r = await registrarIntento(ejercicio.id, eleccion, !libre);
+      avanceListo.current = true;
       setResultado(r);
       setMarcas((m) => [...m, r.es_correcto]);
       setSeguidos((n) => (r.es_correcto ? n + 1 : 0));
@@ -104,11 +109,15 @@ function ModuloPorId({ id }: { id: string }) {
     } catch (err) {
       setError(err instanceof Error ? err.message : "No se pudo registrar tu respuesta.");
     } finally {
+      enviandoRef.current = false;
       setEnviando(false);
     }
   }
 
   function siguiente() {
+    // Una sola vez por respuesta comprobada: setIndice es acumulativo y un doble evento saltaba un ejercicio.
+    if (!avanceListo.current) return;
+    avanceListo.current = false;
     setEleccion(null);
     setResultado(null);
     setIndice((i) => i + 1);
@@ -127,6 +136,10 @@ function ModuloPorId({ id }: { id: string }) {
     teclado.current = (e: KeyboardEvent) => {
       if (e.metaKey || e.ctrlKey || e.altKey || !ejercicio) return;
       if (e.key === "Enter") {
+        // Enter sobre un botón o enlace lo activa el navegador; en una opción, Enter comprueba.
+        const control = (e.target as HTMLElement | null)?.closest("button, a");
+        if (control && control.getAttribute("role") !== "radio") return;
+        if (control) e.preventDefault();
         if (resultado) siguiente();
         else void comprobar();
         return;
