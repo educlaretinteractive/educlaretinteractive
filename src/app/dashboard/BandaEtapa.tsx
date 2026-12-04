@@ -5,7 +5,7 @@ import { PanelDesplegable } from "@/components/motion";
 import type { ConfiguracionEtapa, EstacionRuta } from "@/lib/rutaDuolingoClaret";
 import { Conmutador } from "./Conmutador";
 
-/** Franja oscura de etapa: numeral y título a la izquierda; vista y guía a la derecha. */
+/** Losa dorada: numeral gigante a la izquierda, controles de vista y guía a la derecha. */
 export function BandaEtapa({
   vistaEtapas,
   cfg,
@@ -29,12 +29,12 @@ export function BandaEtapa({
   const clave = vistaEtapas ? "etapas" : `etapa-${cfg.etapaNumero}`;
 
   return (
-    <header className="overflow-hidden rounded-3xl border-2 border-b-[6px] border-[#181214] bg-[#181214] text-white dark:border-white/10 dark:bg-[#12151F]">
-      <div className="grid items-end gap-6 p-6 sm:p-8 md:grid-cols-[minmax(0,1fr)_auto]">
+    <header className="overflow-hidden rounded-3xl border-2 border-b-[6px] border-[#C98E12] bg-[#F5B82E] text-[#3A0611] [background-image:linear-gradient(115deg,#FFD25E_0%,#F5B82E_55%,#EFA81A_100%)]">
+      <div className="grid items-end gap-6 p-6 sm:p-8 md:grid-cols-[minmax(0,1fr)_16rem]">
         <AnimatePresence mode="wait" initial={false}>
           <motion.div
             key={clave}
-            initial={{ opacity: 0, y: reducir ? 0 : 12 }}
+            initial={{ opacity: 0, y: reducir ? 0 : 14 }}
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: reducir ? 0 : -8 }}
             transition={{ duration: reducir ? 0 : 0.24 }}
@@ -42,11 +42,9 @@ export function BandaEtapa({
           >
             {vistaEtapas ? (
               <>
-                <p className="text-sm font-bold text-[#F5B82E]">De A1 a C1</p>
-                <h2 className="titulo-editorial mt-1 text-3xl leading-tight sm:text-4xl">
-                  Las 8 etapas
-                </h2>
-                <p className="mt-2 max-w-md text-sm font-semibold text-white/70">
+                <p className="text-sm font-extrabold text-[#5C0A1B]">De A1 a C1</p>
+                <h2 className="titulo-editorial mt-1 text-4xl leading-none sm:text-5xl">Las 8 etapas</h2>
+                <p className="mt-3 max-w-md text-base font-bold text-[#5C3B00]">
                   Abre una etapa o salta a la siguiente con el examen.
                 </p>
               </>
@@ -54,18 +52,18 @@ export function BandaEtapa({
               <div className="flex items-end gap-5">
                 <span
                   aria-hidden="true"
-                  className="titulo-editorial select-none text-7xl leading-[0.85] text-[#F5B82E] sm:text-8xl"
+                  className="titulo-editorial select-none text-8xl leading-[0.8] text-[#5C0A1B] sm:text-9xl"
                 >
                   {cfg.etapaNumero}
                 </span>
                 <div className="min-w-0 pb-1">
-                  <p className="text-sm font-bold text-white/70">
+                  <p className="text-sm font-extrabold text-[#5C0A1B]">
                     Etapa {cfg.etapaNumero} · {cfg.etiquetaNivel}
                   </p>
-                  <h2 className="titulo-editorial mt-1 text-2xl leading-tight sm:text-3xl">
+                  <h2 className="titulo-editorial mt-1 text-3xl leading-tight sm:text-4xl">
                     {cfg.etapaTitulo}
                   </h2>
-                  <p className="mt-1 text-sm font-bold tabular-nums text-white/70">
+                  <p className="mt-1 text-sm font-extrabold tabular-nums text-[#5C3B00]">
                     {hechas} de {total} estrellas
                   </p>
                 </div>
@@ -74,7 +72,7 @@ export function BandaEtapa({
           </motion.div>
         </AnimatePresence>
 
-        <div className="flex flex-col gap-3 md:items-end">
+        <div className="flex flex-col gap-3">
           <Conmutador
             id="vista-aprender"
             etiqueta="Elegir vista de aprendizaje"
@@ -84,17 +82,16 @@ export function BandaEtapa({
             ]}
             activa={vistaEtapas ? "etapas" : "camino"}
             onCambio={(v) => alCambiarVista(v === "etapas")}
-            className="w-full md:w-64"
           />
           {!vistaEtapas && estacion && (
             <motion.button
               type="button"
               onClick={alternarGuia}
-              whileTap={reducir ? undefined : { y: 2 }}
+              whileTap={reducir ? undefined : { y: 3 }}
               aria-expanded={mostrarGuia}
               aria-controls="guia-etapa"
               suppressHydrationWarning
-              className="min-h-[48px] w-full rounded-2xl border-2 border-b-4 border-[#C98E12] bg-[#F5B82E] px-6 text-sm font-extrabold text-[#3A0611] transition hover:bg-[#F7C24A] active:translate-y-0.5 active:border-b-2 md:w-64"
+              className="min-h-[48px] rounded-2xl border-2 border-b-4 border-black bg-[#181214] px-5 text-sm font-extrabold text-white transition hover:bg-[#2A2024] active:translate-y-0.5 active:border-b-2"
             >
               {mostrarGuia ? "Cerrar guía" : "Ver guía de la etapa"}
             </motion.button>
@@ -103,14 +100,14 @@ export function BandaEtapa({
       </div>
 
       <PanelDesplegable visible={mostrarGuia && !vistaEtapas && Boolean(estacion)} id="guia-etapa">
-        <ul className="grid gap-x-10 gap-y-4 border-t-2 border-white/15 p-6 sm:grid-cols-2 sm:p-8">
+        <ul className="grid gap-x-10 gap-y-4 border-t-2 border-[#C98E12] bg-[#FFF3CF] p-6 text-[#181214] sm:grid-cols-2 sm:p-8">
           {estacion?.vocabulario.map((item) => (
             <li key={item.ingles}>
               <p className="flex flex-wrap items-baseline justify-between gap-2">
                 <span className="text-base font-extrabold">{item.ingles}</span>
-                <span className="text-sm font-semibold text-white/70">{item.espanol}</span>
+                <span className="text-sm font-semibold text-[#5A4A50]">{item.espanol}</span>
               </p>
-              <p className="text-sm italic text-white/60">“{item.ejemplo}”</p>
+              <p className="text-sm italic text-[#6B5A55]">“{item.ejemplo}”</p>
             </li>
           ))}
         </ul>

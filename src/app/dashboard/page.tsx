@@ -162,7 +162,7 @@ export default function Dashboard() {
     return (
       <div
         suppressHydrationWarning
-        className="flex min-h-screen flex-col items-center justify-center gap-4 bg-duo-panel dark:bg-[#08090D]"
+        className="flex min-h-screen flex-col items-center justify-center gap-4 bg-duo-panel "
       >
         <MascotaClaret className="h-32 w-32" />
         <p className="micro-suave text-duo-muted">Cargando tu ruta…</p>
@@ -244,13 +244,13 @@ export default function Dashboard() {
   return (
     <div
       suppressHydrationWarning
-      className="min-h-screen pb-24 text-duo-ink lg:pb-0 dark:text-[#F4EEF0]"
+      className="min-h-screen pb-24 text-[#181214] lg:pb-0"
     >
       <Header perfil={perfil} />
 
       {urgentes.length > 0 && (
         <div role="alert" className="border-b border-[#8C4A26]/40 bg-[#D9A075]/15">
-          <div className="mx-auto flex max-w-[1440px] flex-wrap items-center gap-2 px-4 py-2.5 text-xs font-medium text-[#5A2A14] sm:px-6 lg:px-8 dark:text-[#E9C3A4]">
+          <div className="mx-auto flex max-w-[1440px] flex-wrap items-center gap-2 px-4 py-2.5 text-xs font-medium text-[#5A2A14] sm:px-6 lg:px-8 ">
             <Icono nombre="fuego" className="h-4 w-4 shrink-0" />
             <span className="micro-suave">Tarea próxima:</span>
             {urgentes.map((t, i) => (
@@ -290,7 +290,7 @@ export default function Dashboard() {
           alSaludar={saludarMascota}
         />
 
-        <div className="bg-[#FAF7F2] dark:bg-[#08090D]">
+        <div className="bg-[#FAF7F2]">
           <div className="mx-auto max-w-[1440px] px-4 py-8 sm:px-6 lg:px-8 lg:py-12">
             {error && (
               <p
@@ -366,11 +366,11 @@ export default function Dashboard() {
                       })}
                     </EntradaEscalonada>
                   ) : !estaEtapaDesbloqueada ? (
-                    <section className="rounded-3xl border-2 border-dashed border-[#CFC3B8] p-7 sm:p-9 dark:border-white/15">
-                      <h3 className="titulo-editorial max-w-lg text-2xl text-[#181214] sm:text-3xl dark:text-white">
+                    <section className="rounded-3xl border-2 border-dashed border-[#CFC3B8] p-7 sm:p-9 ">
+                      <h3 className="titulo-editorial max-w-lg text-2xl text-[#181214] sm:text-3xl ">
                         Esta etapa se abre al terminar la anterior
                       </h3>
-                      <p className="mt-2 max-w-md text-base font-semibold text-[#5A4A50] dark:text-[#A28E96]">
+                      <p className="mt-2 max-w-md text-base font-semibold text-[#5A4A50] ">
                         También puedes saltar hasta aquí aprobando el examen.
                       </p>
                       <Boton

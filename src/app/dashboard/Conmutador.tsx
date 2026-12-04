@@ -31,7 +31,7 @@ export function Conmutador({
       role="tablist"
       aria-label={etiqueta}
       suppressHydrationWarning
-      className={`sin-scrollbar flex gap-1.5 overflow-x-auto rounded-2xl border-2 border-b-4 border-duo-line bg-white p-1.5 dark:border-white/10 dark:bg-[#0E1119] ${className}`}
+      className={`sin-scrollbar flex gap-1.5 overflow-x-auto rounded-2xl border-2 border-b-4 border-duo-line bg-white p-1.5 ${className}`}
     >
       {opciones.map((op) => {
         const seleccionada = op.id === activa;
@@ -46,7 +46,7 @@ export function Conmutador({
             className={`relative flex min-h-[48px] min-w-[84px] flex-1 shrink-0 flex-col items-center justify-center rounded-xl px-3 py-1.5 text-sm font-extrabold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#B81D38] ${
               seleccionada
                 ? "text-white"
-                : "text-duo-muted hover:bg-[#FDF2F4] dark:text-[#A28E96] dark:hover:bg-white/5"
+                : "text-duo-muted hover:bg-[#FDF2F4] "
             }`}
           >
             {seleccionada && (
@@ -66,7 +66,7 @@ export function Conmutador({
                     ? "text-white/85"
                     : op.completa
                     ? "text-[#16A34A]"
-                    : "text-duo-muted dark:text-[#A28E96]"
+                    : "text-duo-muted "
                 }`}
               >
                 {op.detalle}

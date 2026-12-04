@@ -3,11 +3,7 @@
 import Link from "next/link";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { Icono, MascotaClaret } from "@/components/ui";
-import {
-  AnilloAnimado,
-  BarraAnimada,
-  ContadorAnimado,
-} from "@/components/motion";
+import { AnilloAnimado, BarraAnimada, ContadorAnimado } from "@/components/motion";
 import { obtenerActividadCamino } from "@/lib/actividadCamino";
 import type { SeccionExtendida } from "@/lib/contenidoExtendido";
 import type { Logro } from "@/lib/logros";
@@ -36,46 +32,38 @@ interface Props {
   alSaludar: () => void;
 }
 
-const BOTON_ORO =
-  "flex min-h-[56px] items-center justify-center gap-2 rounded-2xl border-2 border-b-4 border-[#C98E12] bg-[#F5B82E] px-7 text-base font-extrabold text-[#3A0611] transition hover:bg-[#F7C24A] active:translate-y-0.5 active:border-b-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white";
-
 /**
- * Hero editorial: la lección actual es el titular; a la derecha, un "libro de cuentas"
- * sin cajas (cifras separadas por filetes); abajo, la etapa como pista de 5 tramos.
+ * Puesta en escena: a la izquierda, la lección como titular sobre crema dorada;
+ * a la derecha, un póster granate cortado en diagonal con las cifras del jugador.
  */
 export function HeroDashboard(p: Props) {
   const reducir = useReducedMotion();
   const hayLeccion = Boolean(p.seccionActual) && p.etapaDesbloqueada;
   const actividad = p.seccionActual ? obtenerActividadCamino(p.seccionActual) : null;
-  const claveLeccion = hayLeccion ? p.seccionActual!.id : `etapa-${p.cfg.etapaNumero}`;
-  const entrada = { opacity: 0, y: reducir ? 0 : 14 };
-  const duracion = reducir ? 0 : 0.28;
+  const clave = hayLeccion ? p.seccionActual!.id : `etapa-${p.cfg.etapaNumero}`;
 
   return (
     <section
       aria-label="Tu próxima lección"
-      className="border-b-[6px] border-[#2E0510] bg-[#5C0A1B] text-white"
+      className="border-b-[6px] border-[#C98E12] bg-[#FFF3CF] [background-image:radial-gradient(circle_at_0%_0%,#FFE08A_0,transparent_46%)]"
     >
-      <div className="mx-auto grid max-w-[1440px] lg:grid-cols-[minmax(0,1fr)_380px]">
-        {/* Columna editorial */}
-        <div className="flex min-w-0 flex-col p-6 sm:p-9 lg:p-11">
-          <div className="flex items-center gap-4">
+      <div className="mx-auto grid max-w-[1440px] lg:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)]">
+        {/* Titular */}
+        <div className="flex min-w-0 flex-col px-5 py-8 sm:px-8 lg:py-14 lg:pl-10 lg:pr-20">
+          <div className="flex items-center gap-3">
             <motion.button
               type="button"
               onClick={p.alSaludar}
               aria-label="Saludar a la mascota"
-              whileHover={reducir ? undefined : { rotate: -6, y: -2 }}
+              whileHover={reducir ? undefined : { rotate: -8, y: -2 }}
               whileTap={reducir ? undefined : { scale: 0.92 }}
               suppressHydrationWarning
-              className="shrink-0"
+              className="grid h-14 w-14 shrink-0 place-items-center rounded-full border-2 border-b-4 border-[#C98E12] bg-[#F5B82E]"
             >
-              <MascotaClaret className={`h-14 w-14 ${p.mascotaAnimada ? "animar-pop" : ""}`} />
+              <MascotaClaret className={`h-10 w-10 ${p.mascotaAnimada ? "animar-pop" : ""}`} />
             </motion.button>
             <div className="min-w-0">
-              <p className="text-base font-bold text-white/85">
-                Hola, <span className="text-[#F5B82E]">{p.primerNombre}</span>. Etapa {p.cfg.etapaNumero},{" "}
-                {p.cfg.etiquetaNivel}.
-              </p>
+              <p className="titulo-editorial text-xl text-[#5C0A1B]">Hola, {p.primerNombre}</p>
               <AnimatePresence mode="wait" initial={false}>
                 <motion.p
                   key={p.frase}
@@ -83,7 +71,7 @@ export function HeroDashboard(p: Props) {
                   animate={{ opacity: 1, x: 0 }}
                   exit={{ opacity: 0 }}
                   transition={{ duration: reducir ? 0 : 0.2 }}
-                  className="text-sm font-semibold text-white/65"
+                  className="text-sm font-bold text-[#5A4A50]"
                 >
                   {p.frase}
                 </motion.p>
@@ -93,104 +81,98 @@ export function HeroDashboard(p: Props) {
 
           <AnimatePresence mode="wait" initial={false}>
             <motion.div
-              key={claveLeccion}
-              initial={entrada}
+              key={clave}
+              initial={{ opacity: 0, y: reducir ? 0 : 18 }}
               animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: reducir ? 0 : -8 }}
-              transition={{ duration: duracion, ease: [0.22, 1, 0.36, 1] }}
-              className="mt-10 min-w-0"
+              exit={{ opacity: 0, y: reducir ? 0 : -10 }}
+              transition={{ duration: reducir ? 0 : 0.3, ease: [0.22, 1, 0.36, 1] }}
+              className="mt-10 min-w-0 lg:mt-14"
             >
-              <p className="text-sm font-bold text-[#F5B82E]">
+              <p className="text-base font-extrabold text-oro-texto">
                 {hayLeccion
-                  ? `Estrella ${p.seccionActual!.numero} de ${p.totalEstrellas}`
-                  : "Elige por dónde seguir"}
+                  ? `Estrella ${p.seccionActual!.numero} de ${p.totalEstrellas} · ${actividad?.etiqueta}`
+                  : `Etapa ${p.cfg.etapaNumero} · ${p.cfg.etiquetaNivel}`}
               </p>
-              <h1 className="titulo-editorial mt-3 max-w-3xl text-4xl leading-[1.05] tracking-tight sm:text-5xl lg:text-6xl">
+              <h1 className="titulo-editorial mt-2 max-w-3xl text-5xl leading-[0.95] tracking-tight text-[#5C0A1B] sm:text-6xl lg:text-7xl">
                 {hayLeccion ? p.seccionActual!.tema : p.cfg.situacionPrincipal}
               </h1>
-              <p className="mt-4 max-w-xl text-base font-semibold leading-relaxed text-white/80">
+              <p className="mt-4 max-w-xl text-lg font-semibold leading-snug text-[#3A2E2C]">
                 {hayLeccion ? p.seccionActual!.habilidad : p.mensajeDelDia}
               </p>
-              {hayLeccion && (
-                <p className="mt-2 text-sm font-bold text-white/65">
-                  {actividad?.etiqueta} · <span className="text-[#F5B82E]">+{p.seccionActual!.xp} XP</span>
-                </p>
-              )}
             </motion.div>
           </AnimatePresence>
 
           <div className="mt-8 flex flex-wrap items-center gap-3">
             {hayLeccion ? (
-              <motion.div whileTap={reducir ? undefined : { y: 2 }} suppressHydrationWarning>
-                <Link href={`/seccion/${p.seccionActual!.id}`} className={BOTON_ORO}>
+              <motion.div whileTap={reducir ? undefined : { y: 3 }} suppressHydrationWarning>
+                <Link
+                  href={`/seccion/${p.seccionActual!.id}`}
+                  className="flex min-h-[60px] items-center gap-3 rounded-2xl border-2 border-b-[6px] border-[#5C0A1B] bg-[#B81D38] px-7 text-lg font-extrabold text-white transition hover:bg-[#C9223F] active:translate-y-1 active:border-b-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#181214]"
+                >
                   Continuar lección
-                  <Icono nombre="flecha" className="h-5 w-5" />
+                  <span className="rounded-lg bg-[#F5B82E] px-2 py-0.5 text-sm text-[#3A0611]">
+                    +{p.seccionActual!.xp} XP
+                  </span>
                 </Link>
               </motion.div>
-            ) : (
-              <motion.button
-                type="button"
-                onClick={p.alVerEtapas}
-                whileTap={reducir ? undefined : { y: 2 }}
-                suppressHydrationWarning
-                className={BOTON_ORO}
-              >
-                Ver las 8 etapas
-                <Icono nombre="flecha" className="h-5 w-5" />
-              </motion.button>
-            )}
-            {hayLeccion && (
-              <motion.button
-                type="button"
-                onClick={p.alVerEtapas}
-                whileTap={reducir ? undefined : { y: 2 }}
-                suppressHydrationWarning
-                className="min-h-[56px] rounded-2xl border-2 border-b-4 border-white/25 px-6 text-base font-extrabold text-white transition hover:bg-white/10 active:translate-y-0.5 active:border-b-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
-              >
-                Ver las 8 etapas
-              </motion.button>
-            )}
+            ) : null}
+            <motion.button
+              type="button"
+              onClick={p.alVerEtapas}
+              whileTap={reducir ? undefined : { y: 3 }}
+              suppressHydrationWarning
+              className={`min-h-[60px] rounded-2xl border-2 border-b-[6px] px-7 text-lg font-extrabold transition active:translate-y-1 active:border-b-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#181214] ${
+                hayLeccion
+                  ? "border-[#E3D8CC] bg-white text-[#5C0A1B] hover:bg-[#FFFBF0]"
+                  : "border-[#5C0A1B] bg-[#B81D38] text-white hover:bg-[#C9223F]"
+              }`}
+            >
+              Ver las 8 etapas
+            </motion.button>
           </div>
         </div>
 
-        {/* Libro de cuentas: cifras sin cajas, separadas por filetes */}
-        <div className="flex min-w-0 flex-col gap-6 border-t-2 border-white/15 bg-black/15 p-6 sm:p-9 lg:border-l-2 lg:border-t-0 lg:p-9">
-          <div className="flex items-center gap-4">
+        {/* Póster granate en diagonal */}
+        <div
+          className="relative flex min-w-0 flex-col justify-center gap-7 bg-[linear-gradient(160deg,#B81D38_0%,#7A1026_55%,#5C0A1B_100%)] px-6 py-9 text-white sm:px-9 lg:py-14 lg:pl-28 lg:pr-10 lg:[clip-path:polygon(14%_0,100%_0,100%_100%,0_100%)]"
+        >
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute -bottom-24 -left-10 h-72 w-72 rounded-full bg-[#F5B82E]/25 blur-3xl"
+          />
+          <div className="relative flex items-center gap-5">
             <AnilloAnimado valor={p.xpEnNivel} etiqueta={`Nv ${p.nivel}`} color="#F5B82E" />
             <div className="min-w-0">
-              <p className="text-2xl font-extrabold">Nivel {p.nivel}</p>
-              <p className="text-sm font-semibold text-white/75">
-                Faltan {100 - p.xpEnNivel} XP para el {p.nivel + 1}
+              <p className="titulo-editorial text-3xl leading-none">Nivel {p.nivel}</p>
+              <p className="mt-1 text-sm font-bold text-white/80">
+                {100 - p.xpEnNivel} XP para el nivel {p.nivel + 1}
               </p>
             </div>
           </div>
 
-          <dl className="divide-y-2 divide-white/12 border-y-2 border-white/12">
+          <dl className="relative grid grid-cols-3 divide-x-2 divide-white/20 border-y-2 border-white/20">
             {[
               { icono: "fuego" as const, valor: p.racha, texto: p.racha === 1 ? "día de racha" : "días de racha" },
-              { icono: "rayo" as const, valor: p.xpTotal, texto: "XP acumulados" },
+              { icono: "rayo" as const, valor: p.xpTotal, texto: "XP" },
               { icono: "diamante" as const, valor: p.diamanticos, texto: "diamanticos" },
             ].map((d) => (
-              <div key={d.texto} className="flex items-center gap-3 py-3">
-                <Icono nombre={d.icono} className="h-5 w-5 shrink-0 text-[#F5B82E]" />
-                <dd className="order-first min-w-[3.5rem] text-2xl font-extrabold tabular-nums">
+              <div key={d.texto} className="px-3 py-4 first:pl-0">
+                <Icono nombre={d.icono} className="h-5 w-5 text-[#F5B82E]" />
+                <dd className="mt-1 text-3xl font-extrabold tabular-nums leading-none text-[#F5B82E]">
                   <ContadorAnimado valor={d.valor} className="cifra-editorial" />
                 </dd>
-                <dt className="text-sm font-semibold text-white/70">{d.texto}</dt>
+                <dt className="mt-1 text-xs font-bold text-white/75">{d.texto}</dt>
               </div>
             ))}
           </dl>
 
-          <div>
-            <div className="flex items-center gap-2 text-sm font-bold">
-              <Icono
-                nombre={p.siguienteLogro?.icono ?? "medalla"}
-                className="h-4 w-4 shrink-0 text-[#F5B82E]"
-              />
+          <div className="relative">
+            <div className="flex items-center gap-2 text-sm font-extrabold">
+              <Icono nombre={p.siguienteLogro?.icono ?? "medalla"} className="h-4 w-4 shrink-0 text-[#F5B82E]" />
               <span className="min-w-0 flex-1 truncate">
                 {p.siguienteLogro?.nombre ?? "Todos los desafíos completados"}
               </span>
-              <span className="shrink-0 tabular-nums text-white/70">
+              <span className="shrink-0 tabular-nums text-white/80">
                 {p.siguienteLogro ? `${p.siguienteLogro.progreso}/${p.siguienteLogro.meta}` : "✓"}
               </span>
             </div>
@@ -203,48 +185,48 @@ export function HeroDashboard(p: Props) {
         </div>
       </div>
 
-      {/* Pista de la etapa: 5 tramos de 10 estrellas con marcador "aquí" compartido */}
-      <div className="border-t-2 border-white/15">
-        <div className="mx-auto max-w-[1440px] px-6 py-5 sm:px-9 lg:px-11">
-        <div className="flex flex-wrap items-baseline justify-between gap-x-4 text-sm font-bold">
-          <span className="text-white/85">{p.cfg.etapaTitulo}</span>
-          <span className="tabular-nums text-white/70">
-            {p.completadasEtapa} de {p.totalEstrellas} estrellas
-          </span>
-        </div>
-        <ol
-          role="progressbar"
-          aria-label="Progreso de la etapa"
-          aria-valuemin={0}
-          aria-valuemax={100}
-          aria-valuenow={p.porcentajeEtapa}
-          className="mt-3 grid grid-cols-5 gap-2"
-        >
-          {p.bloques.map((b, i) => (
-            <li key={i} className="relative">
-              <div className="h-3 overflow-hidden rounded-full bg-black/30">
-                <motion.div
-                  initial={{ width: reducir ? `${b.hechas * 10}%` : 0 }}
-                  animate={{ width: `${b.hechas * 10}%` }}
-                  transition={{ duration: reducir ? 0 : 0.6, delay: reducir ? 0 : i * 0.07 }}
-                  className={`h-full rounded-full ${b.hechas === 10 ? "bg-[#16A34A]" : "bg-[#F5B82E]"}`}
-                />
-              </div>
-              <p className="mt-1.5 flex items-center gap-1 text-xs font-bold tabular-nums text-white/65">
-                {i * 10 + 1}–{i * 10 + 10}
-                {i === p.bloqueActual && p.etapaDesbloqueada && (
-                  <motion.span
-                    layoutId="hero-aqui"
-                    transition={reducir ? { duration: 0 } : { type: "spring", stiffness: 380, damping: 30 }}
-                    className="text-[#F5B82E]"
-                  >
-                    ← aquí
-                  </motion.span>
-                )}
-              </p>
-            </li>
-          ))}
-        </ol>
+      {/* Pista de la etapa: 5 tramos con marcador compartido */}
+      <div className="border-t-2 border-[#181214]/10 bg-white/60">
+        <div className="mx-auto max-w-[1440px] px-5 py-5 sm:px-8 lg:px-10">
+          <div className="flex flex-wrap items-baseline justify-between gap-x-4 text-sm font-extrabold text-[#181214]">
+            <span>{p.cfg.etapaTitulo}</span>
+            <span className="tabular-nums text-[#5A4A50]">
+              {p.completadasEtapa} de {p.totalEstrellas} estrellas · {p.porcentajeEtapa}%
+            </span>
+          </div>
+          <ol
+            role="progressbar"
+            aria-label="Progreso de la etapa"
+            aria-valuemin={0}
+            aria-valuemax={100}
+            aria-valuenow={p.porcentajeEtapa}
+            className="mt-3 grid grid-cols-5 gap-2"
+          >
+            {p.bloques.map((b, i) => (
+              <li key={i}>
+                <div className="h-3.5 overflow-hidden rounded-full border-2 border-[#E3D8CC] bg-[#F6EBCB]">
+                  <motion.div
+                    initial={{ width: reducir ? `${b.hechas * 10}%` : 0 }}
+                    animate={{ width: `${b.hechas * 10}%` }}
+                    transition={{ duration: reducir ? 0 : 0.6, delay: reducir ? 0 : i * 0.07 }}
+                    className={`h-full rounded-full ${b.hechas === 10 ? "bg-[#16A34A]" : "bg-[#F5B82E]"}`}
+                  />
+                </div>
+                <p className="mt-1.5 flex items-center gap-1 text-xs font-bold tabular-nums text-[#5A4A50]">
+                  {i * 10 + 1}–{i * 10 + 10}
+                  {i === p.bloqueActual && p.etapaDesbloqueada && (
+                    <motion.span
+                      layoutId="hero-aqui"
+                      transition={reducir ? { duration: 0 } : { type: "spring", stiffness: 380, damping: 30 }}
+                      className="text-[#B81D38]"
+                    >
+                      ← aquí
+                    </motion.span>
+                  )}
+                </p>
+              </li>
+            ))}
+          </ol>
         </div>
       </div>
     </section>

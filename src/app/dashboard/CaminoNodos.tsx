@@ -9,6 +9,12 @@ import type { SeccionExtendida } from "@/lib/contenidoExtendido";
 
 /** Sendero serpenteante: centro → izquierda → derecha → centro, dentro del raíl. */
 const POSICIONES = [50, 26, 74, 50, 28, 72, 50, 26, 74, 50];
+/** Cada parte tiene su tinta: oro, granate y verde, de más suave a más viva. */
+const TINTAS = [
+  { fondo: "#FFE9A8", texto: "#5C3B00", marca: "#F5B82E" },
+  { fondo: "#F9D5DB", texto: "#5C0A1B", marca: "#B81D38" },
+  { fondo: "#CFF0DB", texto: "#0B5A27", marca: "#16A34A" },
+];
 const POR_GRUPO = 5;
 const GRUPOS = POSICIONES.length / POR_GRUPO;
 const ALTO_GRUPO = 44;
@@ -70,7 +76,7 @@ export function CaminoNodos({
           strokeLinecap="round"
           vectorEffect="non-scaling-stroke"
           strokeDasharray="2 10"
-          className="text-[#D9CFC4] dark:text-[#4A3C42]"
+          className="text-[#D9CFC4] "
         />
         {Array.from({ length: POSICIONES.length - 1 }, (_, i) => {
           const desde = secciones[i];
@@ -108,13 +114,18 @@ export function CaminoNodos({
                 animate={{ opacity: 1, x: 0 }}
                 transition={{ ...trans, delay: reducir ? 0 : g * 0.08 }}
                 suppressHydrationWarning
-                className="flex h-11 items-center gap-3 rounded-xl border-2 border-[#181214] bg-[#181214] px-4 text-white dark:border-white/10 dark:bg-[#1A1F2B]"
+                style={{
+                  backgroundColor: TINTAS[g % TINTAS.length].fondo,
+                  color: TINTAS[g % TINTAS.length].texto,
+                  borderLeftColor: TINTAS[g % TINTAS.length].marca,
+                }}
+                className="flex h-11 items-center gap-3 rounded-xl border-l-[10px] px-4"
               >
-                <Icono nombre={actividadGrupo.icono} className="h-4 w-4 shrink-0 text-[#F5B82E]" />
+                <Icono nombre={actividadGrupo.icono} className="h-4 w-4 shrink-0" />
                 <p className="min-w-0 flex-1 truncate text-sm font-extrabold">
                   Parte {g + 1} · {primera.tema}
                 </p>
-                <span className="shrink-0 text-xs font-bold tabular-nums text-white/70">
+                <span className="shrink-0 text-xs font-extrabold tabular-nums">
                   {grupo.filter(hecha).length}/{grupo.length}
                 </span>
               </motion.div>
@@ -138,7 +149,7 @@ export function CaminoNodos({
                         ? "border-[#0B5A27] bg-[#16A34A] text-white"
                         : actual
                         ? "border-[#C98E12] bg-[#F5B82E] text-[#181214] shadow-[0_0_0_7px_rgba(245,184,46,0.28)]"
-                        : "border-[#CFC3B8] bg-[#E9E0D6] text-[#8A7A74] dark:border-[#2A2230] dark:bg-[#1B1620] dark:text-[#A28E96]"
+                        : "border-[#CFC3B8] bg-[#E9E0D6] text-[#8A7A74] "
                     }`}
                   >
                     {completada ? (
@@ -169,7 +180,7 @@ export function CaminoNodos({
                       <motion.span
                         layoutId="foco-fila-camino"
                         transition={resorte}
-                        className="pointer-events-none absolute inset-y-2 left-32 right-0 rounded-2xl bg-[#F3E7D9] sm:left-44 dark:bg-white/[0.06]"
+                        className="pointer-events-none absolute inset-y-2 left-32 right-0 rounded-2xl border-2 border-dashed border-[#C98E12] bg-[#FFF3CF] sm:left-44 "
                       />
                     )}
                     <div className="relative flex h-full items-center">
@@ -216,7 +227,7 @@ export function CaminoNodos({
                               ? "text-[#16A34A]"
                               : actual
                               ? "text-[#B81D38]"
-                              : "text-duo-muted dark:text-[#A28E96]"
+                              : "text-duo-muted "
                           }`}
                         >
                           Estrella {s.numero}
@@ -225,16 +236,16 @@ export function CaminoNodos({
                         <span
                           title={`${s.tema} · ${s.habilidad}`}
                           className={`titulo-editorial mt-0.5 line-clamp-2 block text-lg leading-tight sm:text-xl ${
-                            desbloqueada ? "text-[#181214] dark:text-white" : "text-[#8A7A74] dark:text-[#A28E96]"
+                            desbloqueada ? "text-[#181214] " : "text-[#8A7A74] "
                           }`}
                         >
                           {s.tema}
                         </span>
-                        <span className="mt-0.5 line-clamp-1 block text-sm font-semibold text-duo-muted dark:text-[#A28E96]">
+                        <span className="mt-0.5 line-clamp-1 block text-sm font-semibold text-duo-muted ">
                           {s.habilidad}
                         </span>
-                        <span className="mt-1 block text-xs font-bold text-duo-muted dark:text-[#A28E96]">
-                          {act.etiqueta} · <span className="text-oro-texto dark:text-[#F5B82E]">+{s.xp} XP</span>
+                        <span className="mt-1 block text-xs font-bold text-duo-muted ">
+                          {act.etiqueta} · <span className="text-oro-texto ">+{s.xp} XP</span>
                         </span>
                       </button>
                     </div>
