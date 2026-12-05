@@ -1,5 +1,6 @@
 "use client";
 
+import { IconoUnidad } from "./IconosUnidad";
 import Link from "next/link";
 import { useEffect, useMemo, useRef, useState } from "react";
 import {
@@ -359,7 +360,7 @@ export function TramoEtapa({ etapa, mejores, leccionEnCurso, avatarId, alVerse }
 
           {filas.map((fila) =>
             fila.tipo === "unidad" ? (
-              <CabeceraUnidad key={`u-${fila.unidad.numero}`} unidad={fila.unidad} y={fila.y} />
+              <CabeceraUnidad key={`u-${fila.unidad.numero}`} unidad={fila.unidad} etapa={etapa.numero} y={fila.y} />
             ) : (
               <Nodo
                 key={fila.nodo.seccion.id}
@@ -382,16 +383,21 @@ export function TramoEtapa({ etapa, mejores, leccionEnCurso, avatarId, alVerse }
   );
 }
 
-function CabeceraUnidad({ unidad, y }: { unidad: UnidadCamino; y: number }) {
+function CabeceraUnidad({ unidad, etapa, y }: { unidad: UnidadCamino; etapa: number; y: number }) {
   const total = unidad.fin - unidad.inicio + 1;
   return (
     <div
       className="absolute inset-x-0 flex items-end justify-between gap-4 px-1"
       style={{ top: y, height: CABECERA_UNIDAD - 20 }}
     >
-      <div className="min-w-0">
-        <p className="rotulo text-tinta-tenue">Unidad {unidad.numero}</p>
-        <h3 className="ancho-90 mt-0.5 truncate text-[1.3rem] font-semibold">{unidad.tema}</h3>
+      <div className="flex min-w-0 items-end gap-3">
+        <span className="grid size-12 shrink-0 place-items-center rounded-2xl bg-(--e-claro) text-(--e-hondo)">
+          <IconoUnidad etapa={etapa} seccion={unidad.inicio} tamano={28} grosor={1.9} />
+        </span>
+        <div className="min-w-0">
+          <p className="rotulo text-tinta-tenue">Unidad {unidad.numero}</p>
+          <h3 className="ancho-90 mt-0.5 truncate text-[1.3rem] font-semibold">{unidad.tema}</h3>
+        </div>
       </div>
       <p className="numeros shrink-0 rounded-full bg-tarjeta px-3 py-1 text-[0.85rem] font-semibold shadow-plana">
         {unidad.hechas} de {total}
@@ -450,11 +456,11 @@ function Nodo({ fila, mejor, enCurso, abierta, alAlternar, avatarId }: PropsNodo
           aria-label={`Sección ${seccion.numero}: ${seccion.titulo}. ${TEXTO_ESTADO[estado]}`}
           className={unir("tactil grid place-items-center [--alto:5px]", forma, medida, tinta)}
         >
-          <Icono
-            nombre={estado === "bloqueada" ? "candado" : esJefe ? "corona" : actividad.icono}
-            tamano={esActual ? 34 : 28}
-            grosor={2.3}
-          />
+          {estado === "bloqueada" || esJefe ? (
+            <Icono nombre={estado === "bloqueada" ? "candado" : "corona"} tamano={esActual ? 34 : 28} grosor={2.3} />
+          ) : (
+            <IconoUnidad etapa={seccion.etapaNumero} seccion={seccion.numero} tamano={esActual ? 36 : 30} grosor={2} />
+          )}
         </button>
 
         {estado === "completada" && (
