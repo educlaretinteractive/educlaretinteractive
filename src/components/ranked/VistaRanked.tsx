@@ -3,6 +3,7 @@
 import { use, useEffect, useState, type FormEvent } from "react";
 import { browser } from "react-dom";
 import { motion, useReducedMotion } from "framer-motion";
+import { BarraDeslizante, CaeYFlota, Escalon, Gira, ItemAnimado, Pliega } from "./Animados";
 import { Aguila } from "../Aguila";
 import { Boton } from "../Boton";
 import { Cifra } from "../Cifra";
@@ -342,7 +343,7 @@ function HeroRango({
 }) {
   const reducir = useReducedMotion();
   return (
-    <section
+    <Pliega
       aria-labelledby="titulo-rango"
       style={estiloRango(rango)}
       className="relative overflow-hidden rounded-3xl bg-(--e) p-7 text-(--e-texto) sm:p-9"
@@ -395,9 +396,10 @@ function HeroRango({
         tamano={140}
         animo="feliz"
         decorativa
+        flotando
         className="absolute -bottom-4 -right-3 z-[1] hidden opacity-95 sm:block"
       />
-    </section>
+    </Pliega>
   );
 }
 
@@ -457,7 +459,7 @@ function Arena({ rango, rp, restantes, panel, alBuscar, alCrearSala, alUnirse, a
   const premio = rpContraBot(rp, rango, botElegido);
 
   return (
-    <section aria-labelledby="titulo-arena" className="relative overflow-hidden rounded-3xl bg-noche p-6 text-white sm:p-9 lg:self-start">
+    <Pliega aria-labelledby="titulo-arena" retraso={0.1} className="relative overflow-hidden rounded-3xl bg-noche p-6 text-white sm:p-9 lg:self-start">
       <div className="relative z-[2] flex flex-wrap items-center justify-between gap-4">
         <h2 id="titulo-arena" className="ancho-80 text-[clamp(1.76rem,2.64vw,2.4rem)] font-semibold leading-none">
           Arena
@@ -599,7 +601,7 @@ function Arena({ rango, rp, restantes, panel, alBuscar, alCrearSala, alUnirse, a
           </div>
         </div>
       )}
-    </section>
+    </Pliega>
   );
 }
 
@@ -632,7 +634,7 @@ function TarjetaTemporada({
   const dias = termina && reloj ? Math.max(0, Math.ceil((termina - reloj) / 86400000)) : null;
 
   return (
-    <section aria-labelledby="titulo-temporada" className="rounded-3xl bg-tarjeta p-6 shadow-plana sm:p-7">
+    <Pliega aria-labelledby="titulo-temporada" retraso={0.05} className="rounded-3xl bg-tarjeta p-6 shadow-plana sm:p-7">
       <div className="flex flex-wrap items-baseline justify-between gap-2">
         <h2 id="titulo-temporada" className="ancho-85 text-[1.25rem] font-semibold leading-tight">
           {t ? nombreTemporada(t.id) : "Temporada"}
@@ -655,12 +657,14 @@ function TarjetaTemporada({
         </div>
       )}
       <ol className="mt-5 space-y-2">
-        {RANGOS.map((r) => {
+        {RANGOS.map((r, i) => {
           const premio = PREMIOS_LIGA[r.nombre];
           const alcanzada = NOMBRES_LIGA.indexOf(r.nombre) <= NOMBRES_LIGA.indexOf(ligaMax);
           return (
-            <li
+            <ItemAnimado
               key={r.nombre}
+              tipo="voltea"
+              indice={i}
               style={estiloRango(r.nombre)}
               className={unir(
                 "flex items-center gap-3 rounded-2xl px-3 py-2.5",
@@ -674,11 +678,11 @@ function TarjetaTemporada({
               </span>
               <span className="min-w-0 flex-1 text-[0.85rem] leading-snug opacity-80">{premio.extra ?? ""}</span>
               {alcanzada && <Icono nombre="check" tamano={18} />}
-            </li>
+            </ItemAnimado>
           );
         })}
       </ol>
-    </section>
+    </Pliega>
   );
 }
 
@@ -691,7 +695,7 @@ function Ligas({ panel, rango }: { panel: PanelRanked | null | undefined; rango:
   const total = Object.values(ligas).reduce((s, n) => s + n, 0);
   const mayor = Math.max(1, ...Object.values(ligas));
   return (
-    <section aria-labelledby="titulo-ligas" className="rounded-3xl bg-tarjeta p-6 shadow-plana sm:p-7">
+    <Pliega aria-labelledby="titulo-ligas" retraso={0.05} className="rounded-3xl bg-tarjeta p-6 shadow-plana sm:p-7">
       <h2 id="titulo-ligas" className="ancho-85 text-[1.25rem] font-semibold leading-tight">
         Ligas {panel?.alcanceLigas === "grado" ? "de tu grado" : "del colegio"}
       </h2>
@@ -699,30 +703,31 @@ function Ligas({ panel, rango }: { panel: PanelRanked | null | undefined; rango:
         {panel === undefined ? "Cargando…" : `${total} ${total === 1 ? "estudiante" : "estudiantes"} con RP`}
       </p>
       <ol className="mt-5 space-y-3">
-        {[...RANGOS].reverse().map((r) => {
+        {[...RANGOS].reverse().map((r, i) => {
           const n = ligas[r.nombre] ?? 0;
           const mia = r.nombre === rango;
           return (
-            <li key={r.nombre} style={estiloRango(r.nombre)} className="grid grid-cols-[5.5rem_minmax(0,1fr)_auto] items-center gap-3">
+            <ItemAnimado key={r.nombre} indice={i} style={estiloRango(r.nombre)} className="grid grid-cols-[5.5rem_minmax(0,1fr)_auto] items-center gap-3">
               <span className="font-display font-semibold">
                 {r.nombre}
                 <span className="numeros block text-[0.78rem] font-bold text-tinta-tenue">desde {r.desde}</span>
               </span>
               <span className="relative h-7 overflow-hidden rounded-full bg-papel">
-                <span
+                <BarraDeslizante
+                  indice={i}
                   className={unir("absolute inset-y-0 left-0 rounded-full bg-(--e)", mia && "ring-2 ring-tinta ring-inset")}
-                  style={{ width: `${Math.max(n > 0 ? 6 : 0, (n / mayor) * 100)}%` }}
+                  ancho={`${Math.max(n > 0 ? 6 : 0, (n / mayor) * 100)}%`}
                 />
                 {mia && (
                   <span className="absolute inset-y-0 right-2 flex items-center text-[0.8rem] font-semibold">Tú</span>
                 )}
               </span>
               <span className="numeros w-8 text-right font-display font-semibold">{n}</span>
-            </li>
+            </ItemAnimado>
           );
         })}
       </ol>
-    </section>
+    </Pliega>
   );
 }
 
@@ -731,7 +736,7 @@ const FECHA_CORTA = new Intl.DateTimeFormat("es-CO", { day: "numeric", month: "s
 function Historial({ panel, alAbrir }: { panel: PanelRanked | null | undefined; alAbrir: (v: VistaDuelo) => void }) {
   const duelos = (panel?.historial ?? []).slice(0, 8);
   return (
-    <section aria-labelledby="titulo-historial" className="rounded-3xl bg-tarjeta p-6 shadow-plana sm:p-7">
+    <Pliega aria-labelledby="titulo-historial" retraso={0.05} className="rounded-3xl bg-tarjeta p-6 shadow-plana sm:p-7">
       <h2 id="titulo-historial" className="ancho-85 text-[1.25rem] font-semibold leading-tight">
         Tus últimos duelos
       </h2>
@@ -747,21 +752,22 @@ function Historial({ panel, alAbrir }: { panel: PanelRanked | null | undefined; 
         <p className="mt-3 text-tinta-suave">Aún no juegas duelos. Tu primer duelo aparece aquí.</p>
       ) : (
         <ul className="mt-4 space-y-2">
-          {duelos.map((d) => {
+          {duelos.map((d, i) => {
             const abierto = d.estado === "buscando" || d.estado === "jugando";
             const rival = d.modalidad === "bot" ? crearBotRanked(d.rival?.rango ?? "Bronce", 0).nombre : d.rival?.nombre ?? "Sin rival aún";
             const etiqueta = abierto ? "…" : d.ganador === "yo" ? "V" : d.ganador === "rival" ? "D" : "E";
             const contenido = (
               <>
-                <span
+                <Gira
+                  indice={i}
                   className={unir(
                     "grid size-9 shrink-0 place-items-center rounded-xl font-display font-semibold",
                     abierto ? "bg-sol-claro" : d.ganador === "yo" ? "bg-menta" : d.ganador === "rival" ? "bg-coral" : "bg-papel-hondo"
                   )}
-                  aria-label={abierto ? "En curso" : d.ganador === "yo" ? "Victoria" : d.ganador === "rival" ? "Derrota" : "Empate"}
+                  etiqueta={abierto ? "En curso" : d.ganador === "yo" ? "Victoria" : d.ganador === "rival" ? "Derrota" : "Empate"}
                 >
                   {etiqueta}
-                </span>
+                </Gira>
                 <span className="min-w-0 flex-1">
                   <span className="block truncate font-bold">{rival}</span>
                   <span className="numeros block text-[0.85rem] text-tinta-suave">
@@ -780,7 +786,7 @@ function Historial({ panel, alAbrir }: { panel: PanelRanked | null | undefined; 
               </>
             );
             return (
-              <li key={d.id}>
+              <ItemAnimado key={d.id} indice={i}>
                 {abierto ? (
                   <button type="button" onClick={() => alAbrir(d)} className="flex w-full items-center gap-3 rounded-xl bg-sol-claro/60 p-2.5 text-left hover:bg-sol-claro">
                     {contenido}
@@ -788,12 +794,12 @@ function Historial({ panel, alAbrir }: { panel: PanelRanked | null | undefined; 
                 ) : (
                   <div className="flex items-center gap-3 rounded-xl p-2.5">{contenido}</div>
                 )}
-              </li>
+              </ItemAnimado>
             );
           })}
         </ul>
       )}
-    </section>
+    </Pliega>
   );
 }
 
@@ -887,7 +893,9 @@ function TablaRanking({ sinSalon, sinGrado }: { sinSalon: boolean; sinGrado: boo
                 <li key={p.puesto} className="flex min-w-0 flex-col items-center text-center">
                   {f ? (
                     <>
-                      <Aguila personaje={f.avatar} tamano={p.avatar} animo={p.puesto === 1 ? "celebra" : "feliz"} decorativa />
+                      <CaeYFlota retraso={p.puesto === 1 ? 0.55 : 0.4} amplitud={p.puesto === 1 ? 8 : 5}>
+                        <Aguila personaje={f.avatar} tamano={p.avatar} animo={p.puesto === 1 ? "celebra" : "feliz"} decorativa />
+                      </CaeYFlota>
                       <span className={unir("mt-1 block max-w-full truncate font-display font-semibold", f.esYo && "text-cobalto")}>
                         {f.nombre}
                         {f.esYo ? " (tú)" : ""}
@@ -897,7 +905,8 @@ function TablaRanking({ sinSalon, sinGrado }: { sinSalon: boolean; sinGrado: boo
                   ) : (
                     <span className="mb-2 text-[0.9rem] text-tinta-tenue">Libre</span>
                   )}
-                  <span
+                  <Escalon
+                    retraso={p.puesto === 1 ? 0.25 : p.puesto === 2 ? 0 : 0.12}
                     className={unir(
                       "mt-2 grid w-full place-items-start justify-center rounded-t-xl pt-2 font-display text-[1.8rem] font-semibold tracking-[-0.03em]",
                       p.alto,
@@ -905,7 +914,7 @@ function TablaRanking({ sinSalon, sinGrado }: { sinSalon: boolean; sinGrado: boo
                     )}
                   >
                     <span className="relative z-[2]">{p.puesto}</span>
-                  </span>
+                  </Escalon>
                 </li>
               );
             })}
@@ -913,9 +922,10 @@ function TablaRanking({ sinSalon, sinGrado }: { sinSalon: boolean; sinGrado: boo
 
           {resto.length > 0 && (
             <ol className="mt-6 divide-y divide-linea overflow-hidden rounded-2xl bg-tarjeta shadow-plana" start={4}>
-              {resto.map((f) => (
-                <li
+              {resto.map((f, i) => (
+                <ItemAnimado
                   key={`${f.puesto}-${f.nombre}`}
+                  indice={i}
                   className={unir(
                     "flex items-center gap-3 px-3 py-2.5 sm:gap-4 sm:px-4",
                     f.esYo && "bg-cobalto-claro"
@@ -944,7 +954,7 @@ function TablaRanking({ sinSalon, sinGrado }: { sinSalon: boolean; sinGrado: boo
                     {f.xp.toLocaleString("es-CO")}
                     <span className="ml-1 text-[0.78rem] font-medium text-tinta-tenue">XP</span>
                   </span>
-                </li>
+                </ItemAnimado>
               ))}
             </ol>
           )}
