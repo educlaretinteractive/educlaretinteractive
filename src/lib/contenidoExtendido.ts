@@ -157,7 +157,7 @@ const BANCOS_ETAPA: readonly BancoEtapa[] = [
         vocabulario: [
           { ingles: "Good morning", espanol: "Buenos días", ejemplo: "Good morning, teacher!" },
           { ingles: "Good afternoon", espanol: "Buenas tardes", ejemplo: "Good afternoon, everyone." },
-          { ingles: "Good evening", espanol: "Buenas noches al llegar", ejemplo: "Good evening, Mr. Smith." },
+          { ingles: "Good evening", espanol: "Buenas noches (como saludo)", ejemplo: "Good evening, Mr. Smith." },
           { ingles: "Hello", espanol: "Hola", ejemplo: "Hello, my name is Ana." },
         ],
       },
