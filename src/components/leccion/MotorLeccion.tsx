@@ -369,12 +369,6 @@ export function MotorLeccion({
               <h1 className="ancho-90 mt-3 text-[clamp(1.52rem,2.58vw,1.98rem)] font-semibold leading-[1.02]">
                 {ejercicio.enunciado}
               </h1>
-              {ejercicio.pista && (
-                <p className="mt-4 inline-flex max-w-xl items-center gap-2 rounded-xl bg-sol-claro px-4 py-2.5 text-[0.98rem] font-medium text-tinta">
-                  <Icono nombre="sol" tamano={18} />
-                  Pista: {ejercicio.pista}
-                </p>
-              )}
               {ejercicio.contexto && (
                 <p className="mt-5 flex max-w-xl flex-wrap items-center gap-x-2 gap-y-1 text-[0.92rem] text-tinta-tenue">
                   <span className="rounded-md bg-tinta/[0.07] px-2 py-1 font-display text-[0.8rem] font-semibold text-tinta-suave">
