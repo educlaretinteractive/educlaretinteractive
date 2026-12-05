@@ -34,7 +34,7 @@ export const PERSONAJES_CLARET: PersonajeAvatar[] = [
   { id: "basica-azul", nombre: "Águila Azul", rangoRequerido: "Bronce", rpRequerido: 0, rasgo: "visor", cuerpo: "#1d4ed8", ala: "#1e40af", pluma: "#93c5fd", pico: "#facc15", acento: "#3b82f6" },
   { id: "basica-verde", nombre: "Águila Verde", rangoRequerido: "Bronce", rpRequerido: 0, rasgo: "clasica", cuerpo: "#15803d", ala: "#166534", pluma: "#86efac", pico: "#facc15", acento: "#22c55e" },
   { id: "rango-bronce-rojo", nombre: "Águila Bronce Carmesí", rangoRequerido: "Bronce", rpRequerido: 0, rasgo: "cresta-doble", cuerpo: "#9f1239", ala: "#881337", pluma: "#fda4af", pico: "#facc15", acento: "#e11d48" },
-  { id: "rango-plata", nombre: "Águila Plata", rangoRequerido: "Plata", rpRequerido: 150, rasgo: "visor", cuerpo: "#475569", ala: "#334155", pluma: "#e2e8f0", pico: "#facc15", acento: "#94a3b8" },
+  { id: "rango-plata", nombre: "Águila Plata", rangoRequerido: "Plata", rpRequerido: 150, rasgo: "visor", cuerpo: "#9aa3ae", ala: "#6b7683", pluma: "#f1f3f6", pico: "#facc15", acento: "#c9d0d8" },
   { id: "rango-oro", nombre: "Águila Oro", rangoRequerido: "Oro", rpRequerido: 350, rasgo: "aureola", cuerpo: "#b45309", ala: "#92400e", pluma: "#fde047", pico: "#facc15", acento: "#eab308" },
   { id: "rango-platino", nombre: "Águila Platino", rangoRequerido: "Platino", rpRequerido: 600, rasgo: "visor", cuerpo: "#0e7490", ala: "#155e75", pluma: "#a5f3fc", pico: "#fde047", acento: "#06b6d4" },
   { id: "rango-diamante", nombre: "Águila Diamante", rangoRequerido: "Diamante", rpRequerido: 900, rasgo: "aureola", cuerpo: "#3730a3", ala: "#312e81", pluma: "#c7d2fe", pico: "#facc15", acento: "#6366f1" },

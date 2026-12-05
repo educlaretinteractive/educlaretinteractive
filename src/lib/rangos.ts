@@ -42,9 +42,9 @@ export function progresoRango(rp: number): ProgresoRango {
 
 const TINTA_RANGO: Record<string, [string, string, string, string]> = {
   Bronce: ["var(--color-coral)", "var(--color-coral-hondo)", "var(--color-coral-claro)", "var(--color-tinta)"],
-  Plata: ["var(--color-turquesa)", "var(--color-turquesa-hondo)", "var(--color-turquesa-claro)", "var(--color-tinta)"],
+  Plata: ["#c4cbd4", "#7d8793", "#eceff3", "var(--color-tinta)"],
   Oro: ["var(--color-sol)", "var(--color-sol-hondo)", "var(--color-sol-claro)", "var(--color-tinta)"],
-  Platino: ["var(--color-menta)", "var(--color-menta-hondo)", "var(--color-menta-claro)", "var(--color-tinta)"],
+  Platino: ["var(--color-turquesa)", "var(--color-turquesa-hondo)", "var(--color-turquesa-claro)", "var(--color-tinta)"],
   Diamante: ["var(--color-uva)", "var(--color-uva-hondo)", "var(--color-uva-claro)", "#ffffff"],
 };
 

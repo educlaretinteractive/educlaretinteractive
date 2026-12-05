@@ -3,7 +3,7 @@
 import { use, useEffect, useState, type FormEvent } from "react";
 import { browser } from "react-dom";
 import { motion, useReducedMotion } from "framer-motion";
-import { BarraDeslizante, CaeYFlota, Escalon, Gira, ItemAnimado, Pliega } from "./Animados";
+import { CaeYFlota, Escalon, Gira, ItemAnimado, Pliega } from "./Animados";
 import { Aguila } from "../Aguila";
 import { Boton } from "../Boton";
 import { Cifra } from "../Cifra";
@@ -289,7 +289,7 @@ export function VistaRanked() {
             avance={avance}
             avatarId={avatarId}
           />
-          <TarjetaTemporada panel={panel} rpActual={estado.rp} reloj={reloj} alReclamar={() => void reclamar()} />
+          <TarjetaTemporada panel={panel} rpActual={estado.rp} rango={rango} reloj={reloj} alReclamar={() => void reclamar()} />
         </div>
 
         <Arena
@@ -308,7 +308,6 @@ export function VistaRanked() {
       <div className="mt-16 grid grid-cols-1 gap-10 lg:grid-cols-[minmax(0,1.25fr)_minmax(0,0.75fr)]">
         <TablaRanking sinSalon={!perfil.salon_id} sinGrado={perfil.grado == null} />
         <div className="flex flex-col gap-8">
-          <Ligas panel={panel} rango={rango} />
           <Historial panel={panel} alAbrir={(v) => setOnline(v)} />
         </div>
       </div>
@@ -620,11 +619,13 @@ function nombreTemporada(id: string): string {
 function TarjetaTemporada({
   panel,
   rpActual,
+  rango,
   reloj,
   alReclamar,
 }: {
   panel: PanelRanked | null | undefined;
   rpActual: number;
+  rango: string;
   reloj: number;
   alReclamar: () => void;
 }) {
@@ -637,14 +638,14 @@ function TarjetaTemporada({
     <Pliega aria-labelledby="titulo-temporada" retraso={0.05} className="rounded-3xl bg-tarjeta p-6 shadow-plana sm:p-7">
       <div className="flex flex-wrap items-baseline justify-between gap-2">
         <h2 id="titulo-temporada" className="ancho-85 text-[1.25rem] font-semibold leading-tight">
-          {t ? nombreTemporada(t.id) : "Temporada"}
+          {t ? `Ligas · ${nombreTemporada(t.id)}` : "Ligas"}
         </h2>
         {dias !== null && (
           <p className="numeros text-[0.88rem] font-medium text-tinta-tenue">{dias === 1 ? "Termina mañana" : `Quedan ${dias} días`}</p>
         )}
       </div>
       <p className="mt-1 text-[0.95rem] text-tinta-suave">
-        Al cerrar el mes recibes el premio de la liga más alta que alcanzaste.
+        Ganas RP en la Arena y subes de liga. Al cerrar el mes recibes los diamantes de la liga más alta que alcanzaste.
         {t ? ` Por ahora: ${ligaMax}.` : ""}
       </p>
       {t?.porReclamar && (
@@ -657,9 +658,11 @@ function TarjetaTemporada({
         </div>
       )}
       <ol className="mt-5 space-y-2">
-        {RANGOS.map((r, i) => {
+        {[...RANGOS].reverse().map((r, i) => {
           const premio = PREMIOS_LIGA[r.nombre];
           const alcanzada = NOMBRES_LIGA.indexOf(r.nombre) <= NOMBRES_LIGA.indexOf(ligaMax);
+          const actual = r.nombre === rango;
+          const n = panel?.ligas?.[r.nombre] ?? 0;
           return (
             <ItemAnimado
               key={r.nombre}
@@ -667,17 +670,29 @@ function TarjetaTemporada({
               indice={i}
               style={estiloRango(r.nombre)}
               className={unir(
-                "flex items-center gap-3 rounded-2xl px-3 py-2.5",
-                r.nombre === ligaMax ? "bg-(--e) text-(--e-texto)" : alcanzada ? "bg-(--e-claro)" : "bg-papel"
+                "rounded-2xl px-4 py-3",
+                actual ? "bg-(--e) text-(--e-texto) ring-2 ring-tinta/80" : alcanzada ? "bg-(--e-claro)" : "bg-papel"
               )}
             >
-              <span className="w-20 shrink-0 font-display font-semibold">{r.nombre}</span>
-              <span className="numeros inline-flex items-center gap-1 font-bold">
-                <Icono nombre="diamante" tamano={16} />
-                {premio.diamanticos}
-              </span>
-              <span className="min-w-0 flex-1 text-[0.85rem] leading-snug opacity-80">{premio.extra ?? ""}</span>
-              {alcanzada && <Icono nombre="check" tamano={18} />}
+              <div className="flex items-center gap-3">
+                <span className="grid size-8 shrink-0 place-items-center rounded-full bg-(--e) text-(--e-texto) ring-1 ring-tinta/15">
+                  {alcanzada ? <Icono nombre="check" tamano={16} /> : <Icono nombre="trofeo" tamano={15} />}
+                </span>
+                <span className="min-w-0 flex-1">
+                  <span className="block font-display font-semibold leading-tight">
+                    {r.nombre}
+                    {actual && <span className="ml-2 rounded-full bg-tinta px-2 py-0.5 align-middle text-[0.7rem] font-semibold text-white">Tu liga</span>}
+                  </span>
+                  <span className="numeros block text-[0.8rem] opacity-75">
+                    Desde {r.desde} RP · {n} {n === 1 ? "estudiante" : "estudiantes"}
+                  </span>
+                </span>
+                <span className="numeros inline-flex shrink-0 items-center gap-1 font-bold" title="Premio de temporada">
+                  <Icono nombre="diamante" tamano={16} />
+                  {premio.diamanticos}
+                </span>
+              </div>
+              {premio.extra && <p className="mt-1.5 pl-11 text-[0.82rem] leading-snug opacity-80">Además: {premio.extra}</p>}
             </ItemAnimado>
           );
         })}
@@ -689,47 +704,6 @@ function TarjetaTemporada({
 // ─────────────────────────────────────────────────────────────
 // Ligas y historial
 // ─────────────────────────────────────────────────────────────
-
-function Ligas({ panel, rango }: { panel: PanelRanked | null | undefined; rango: string }) {
-  const ligas = panel?.ligas ?? {};
-  const total = Object.values(ligas).reduce((s, n) => s + n, 0);
-  const mayor = Math.max(1, ...Object.values(ligas));
-  return (
-    <Pliega aria-labelledby="titulo-ligas" retraso={0.05} className="rounded-3xl bg-tarjeta p-6 shadow-plana sm:p-7">
-      <h2 id="titulo-ligas" className="ancho-85 text-[1.25rem] font-semibold leading-tight">
-        Ligas {panel?.alcanceLigas === "grado" ? "de tu grado" : "del colegio"}
-      </h2>
-      <p className="numeros mt-1 text-tinta-suave">
-        {panel === undefined ? "Cargando…" : `${total} ${total === 1 ? "estudiante" : "estudiantes"} con RP`}
-      </p>
-      <ol className="mt-5 space-y-3">
-        {[...RANGOS].reverse().map((r, i) => {
-          const n = ligas[r.nombre] ?? 0;
-          const mia = r.nombre === rango;
-          return (
-            <ItemAnimado key={r.nombre} indice={i} style={estiloRango(r.nombre)} className="grid grid-cols-[5.5rem_minmax(0,1fr)_auto] items-center gap-3">
-              <span className="font-display font-semibold">
-                {r.nombre}
-                <span className="numeros block text-[0.78rem] font-bold text-tinta-tenue">desde {r.desde}</span>
-              </span>
-              <span className="relative h-7 overflow-hidden rounded-full bg-papel">
-                <BarraDeslizante
-                  indice={i}
-                  className={unir("absolute inset-y-0 left-0 rounded-full bg-(--e)", mia && "ring-2 ring-tinta ring-inset")}
-                  ancho={`${Math.max(n > 0 ? 6 : 0, (n / mayor) * 100)}%`}
-                />
-                {mia && (
-                  <span className="absolute inset-y-0 right-2 flex items-center text-[0.8rem] font-semibold">Tú</span>
-                )}
-              </span>
-              <span className="numeros w-8 text-right font-display font-semibold">{n}</span>
-            </ItemAnimado>
-          );
-        })}
-      </ol>
-    </Pliega>
-  );
-}
 
 const FECHA_CORTA = new Intl.DateTimeFormat("es-CO", { day: "numeric", month: "short", timeZone: "America/Bogota" });
 
@@ -860,6 +834,7 @@ function TablaRanking({ sinSalon, sinGrado }: { sinSalon: boolean; sinGrado: boo
         <h2 id="titulo-tabla" className="ancho-85 text-[clamp(1.76rem,2.64vw,2.4rem)] font-semibold">
           Tabla de XP
         </h2>
+        <p className="w-full text-[0.9rem] text-tinta-suave">El XP sale de estudiar. Los RP salen de los duelos de la Arena.</p>
         <div className="flex flex-wrap gap-2">
           <Selector opciones={ALCANCES} valor={alcance} alCambiar={elegirAlcance} nombre="alcance" />
           <Selector opciones={PERIODOS} valor={periodo} alCambiar={elegirPeriodo} nombre="periodo" />
