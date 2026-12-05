@@ -11,6 +11,8 @@ export interface EjercicioExtendido {
   enunciado: string;
   contexto?: string;
   audioTexto?: string;
+  /** Ayuda visible mientras escribe (inicial y número de palabras, significado). */
+  pista?: string;
   respuestaCorrecta: string;
   opciones?: string[];
   explicacion: string;
@@ -1807,6 +1809,12 @@ function distractores(
   return mezclar([...new Set(candidatos)], prng).slice(0, cantidad);
 }
 
+/** «Empieza con G · 2 palabras»: ayuda sin regalar la respuesta. */
+function pistaDeEscritura(respuesta: string): string {
+  const palabras = respuesta.trim().split(/\s+/).length;
+  return `Empieza con «${respuesta.trim().charAt(0).toUpperCase()}» · ${palabras} ${palabras === 1 ? "palabra" : "palabras"}`;
+}
+
 function fraseConHueco(item: VocabularioItem): { frase: string; respuesta: string } | null {
   if (!item.ingles) return null;
   const inicio = item.ejemplo.toLowerCase().indexOf(item.ingles.toLowerCase());
@@ -1818,6 +1826,7 @@ function fraseConHueco(item: VocabularioItem): { frase: string; respuesta: strin
 }
 
 interface ArgumentosEjercicio {
+  pista?: string;
   id: string;
   tipo: TipoEjercicioExtendido;
   enunciado: string;
@@ -1839,6 +1848,7 @@ function crearEjercicio(args: ArgumentosEjercicio): EjercicioExtendido {
   };
   if (args.contexto !== undefined) ejercicio.contexto = args.contexto;
   if (args.audioTexto !== undefined) ejercicio.audioTexto = args.audioTexto;
+  if (args.pista !== undefined) ejercicio.pista = args.pista;
   if (args.opciones !== undefined) ejercicio.opciones = args.opciones;
   return ejercicio;
 }
@@ -1893,6 +1903,7 @@ function construirEjercicios(
         tipo: "escribir",
         enunciado: `Escribe en inglés: "${item.espanol}"`,
         contexto,
+        pista: pistaDeEscritura(item.ingles),
         respuestaCorrecta: item.ingles,
         explicacion: `"${item.ingles}" es la forma inglesa de decir "${item.espanol}" en este contexto.`,
       })
@@ -1915,6 +1926,7 @@ function construirEjercicios(
         tipo: "escribir",
         enunciado: `Completa la frase en inglés: "${hueco.frase}"`,
         contexto,
+        pista: `Significa «${item.espanol}». ${pistaDeEscritura(hueco.respuesta)}`,
         respuestaCorrecta: hueco.respuesta,
         explicacion: `La expresión "${hueco.respuesta}" completa la frase de forma natural.`,
       })
@@ -1929,6 +1941,7 @@ function construirEjercicios(
         tipo: "escribir",
         enunciado: `Escribe en inglés: "${item.espanol}"`,
         contexto,
+        pista: pistaDeEscritura(item.ingles),
         respuestaCorrecta: item.ingles,
         explicacion: `"${item.ingles}" significa "${item.espanol}".`,
       })
