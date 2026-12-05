@@ -40,7 +40,7 @@ import {
   useRelojInicial,
   type EstadoRankedPerfil,
 } from "@/lib/ranked";
-import { obtenerRanking, type AlcanceRanking, type FilaRanking, type PeriodoRanking } from "@/lib/resumen";
+import { obtenerRankingRP, type AlcanceRanking, type FilaRankingRP } from "@/lib/resumen";
 import { refrescarInventario } from "@/lib/tienda";
 import { unir } from "@/lib/tema";
 import { usePerfil } from "@/lib/usePerfil";
@@ -786,11 +786,6 @@ const ALCANCES: { valor: AlcanceRanking; etiqueta: string }[] = [
   { valor: "grado", etiqueta: "Mi grado" },
 ];
 
-const PERIODOS: { valor: PeriodoRanking; etiqueta: string }[] = [
-  { valor: "semana", etiqueta: "Esta semana" },
-  { valor: "total", etiqueta: "Siempre" },
-];
-
 /** Orden visual del podio: segundo, primero, tercero. */
 const PODIO = [
   { puesto: 2, alto: "h-28", fondo: "bg-turquesa", avatar: 72 },
@@ -798,20 +793,22 @@ const PODIO = [
   { puesto: 3, alto: "h-20", fondo: "bg-coral", avatar: 64 },
 ];
 
+/** Cuántos puestos se ven siempre; los que nadie ocupa salen como invitación. */
+const PUESTOS_VISIBLES = 8;
+
 function TablaRanking({ sinSalon, sinGrado }: { sinSalon: boolean; sinGrado: boolean }) {
   const [alcance, setAlcance] = useState<AlcanceRanking>("salon");
-  const [periodo, setPeriodo] = useState<PeriodoRanking>("semana");
-  const [filas, setFilas] = useState<FilaRanking[] | null | undefined>(undefined);
+  const [filas, setFilas] = useState<FilaRankingRP[] | null | undefined>(undefined);
 
   useEffect(() => {
     let activo = true;
-    void obtenerRanking(alcance, periodo).then((f) => {
+    void obtenerRankingRP(alcance).then((f) => {
       if (activo) setFilas(f);
     });
     return () => {
       activo = false;
     };
-  }, [alcance, periodo]);
+  }, [alcance]);
 
   function elegirAlcance(a: AlcanceRanking) {
     if (a === alcance) return;
@@ -819,26 +816,26 @@ function TablaRanking({ sinSalon, sinGrado }: { sinSalon: boolean; sinGrado: boo
     setAlcance(a);
   }
 
-  function elegirPeriodo(p: PeriodoRanking) {
-    if (p === periodo) return;
-    setFilas(undefined);
-    setPeriodo(p);
-  }
-
   const podio = (filas ?? []).filter((f) => f.puesto <= 3);
-  const resto = (filas ?? []).filter((f) => f.puesto > 3);
+  const resto = (filas ?? []).filter((f) => f.puesto > 3 && f.puesto <= PUESTOS_VISIBLES);
+  const fueraDelTop = (filas ?? []).find((f) => f.esYo && f.puesto > PUESTOS_VISIBLES);
+  const libres = Array.from({ length: Math.max(0, PUESTOS_VISIBLES - Math.max(3, ...(filas ?? []).map((f) => Math.min(f.puesto, PUESTOS_VISIBLES)))) }, (_, i) =>
+    Math.max(3, ...(filas ?? []).map((f) => Math.min(f.puesto, PUESTOS_VISIBLES))) + 1 + i
+  );
+  const sinGrupo = alcance === "salon" ? sinSalon : sinGrado;
 
   return (
     <section aria-labelledby="titulo-tabla">
       <div className="flex flex-wrap items-end justify-between gap-4">
-        <h2 id="titulo-tabla" className="ancho-85 text-[clamp(1.76rem,2.64vw,2.4rem)] font-semibold">
-          Tabla de XP
-        </h2>
-        <p className="w-full text-[0.9rem] text-tinta-suave">El XP sale de estudiar. Los RP salen de los duelos de la Arena.</p>
-        <div className="flex flex-wrap gap-2">
-          <Selector opciones={ALCANCES} valor={alcance} alCambiar={elegirAlcance} nombre="alcance" />
-          <Selector opciones={PERIODOS} valor={periodo} alCambiar={elegirPeriodo} nombre="periodo" />
+        <div>
+          <h2 id="titulo-tabla" className="ancho-85 text-[clamp(1.76rem,2.64vw,2.4rem)] font-semibold">
+            Los mejores en RP
+          </h2>
+          <p className="mt-1 text-[0.9rem] text-tinta-suave">
+            Quienes más RP han ganado en la Arena {alcance === "salon" ? "en tu salón" : "en tu grado"}.
+          </p>
         </div>
+        <Selector opciones={ALCANCES} valor={alcance} alCambiar={elegirAlcance} nombre="alcance" />
       </div>
 
       {filas === undefined ? (
@@ -849,16 +846,6 @@ function TablaRanking({ sinSalon, sinGrado }: { sinSalon: boolean; sinGrado: boo
         <p className="mt-6 font-medium text-error-hondo" role="alert">
           No pudimos cargar la tabla. Revisa la conexión y vuelve a intentarlo.
         </p>
-      ) : filas.length === 0 && (alcance === "salon" ? sinSalon : sinGrado) ? (
-        <p className="mt-6 max-w-md rounded-2xl bg-tarjeta px-5 py-4 shadow-plana">
-          Aún no tienes {alcance === "salon" ? "salón" : "grado"} asignado. Cuando tu docente te agregue, aquí ves la tabla de
-          tus compañeros.
-        </p>
-      ) : filas.length === 0 ? (
-        <p className="mt-6 max-w-md rounded-2xl bg-tarjeta px-5 py-4 shadow-plana">
-          Todavía nadie suma XP {periodo === "semana" ? "esta semana" : ""} en tu {alcance === "salon" ? "salón" : "grado"}.
-          Completa una sección y estrena la tabla.
-        </p>
       ) : (
         <>
           <ol className="mt-8 grid grid-cols-3 items-end gap-2 sm:gap-4" aria-label="Podio">
@@ -866,20 +853,21 @@ function TablaRanking({ sinSalon, sinGrado }: { sinSalon: boolean; sinGrado: boo
               const f = podio.find((x) => x.puesto === p.puesto);
               return (
                 <li key={p.puesto} className="flex min-w-0 flex-col items-center text-center">
-                  {f ? (
-                    <>
-                      <CaeYFlota retraso={p.puesto === 1 ? 0.55 : 0.4} amplitud={p.puesto === 1 ? 8 : 5}>
-                        <Aguila personaje={f.avatar} tamano={p.avatar} animo={p.puesto === 1 ? "celebra" : "feliz"} decorativa />
-                      </CaeYFlota>
-                      <span className={unir("mt-1 block max-w-full truncate font-display font-semibold", f.esYo && "text-cobalto")}>
-                        {f.nombre}
-                        {f.esYo ? " (tú)" : ""}
-                      </span>
-                      <span className="numeros text-[0.85rem] font-medium text-tinta-tenue">{f.xp.toLocaleString("es-CO")} XP</span>
-                    </>
-                  ) : (
-                    <span className="mb-2 text-[0.9rem] text-tinta-tenue">Libre</span>
-                  )}
+                  <CaeYFlota retraso={p.puesto === 1 ? 0.55 : 0.4} amplitud={f ? (p.puesto === 1 ? 8 : 5) : 2}>
+                    <Aguila
+                      personaje={f?.avatar ?? null}
+                      tamano={p.avatar}
+                      animo={f ? (p.puesto === 1 ? "celebra" : "feliz") : "atenta"}
+                      decorativa
+                      className={f ? undefined : "opacity-35 grayscale"}
+                    />
+                  </CaeYFlota>
+                  <span className={unir("mt-1 block max-w-full truncate font-display font-semibold", f?.esYo && "text-cobalto", !f && "text-tinta-tenue")}>
+                    {f ? `${f.nombre}${f.esYo ? " (tú)" : ""}` : "Puesto libre"}
+                  </span>
+                  <span className="numeros text-[0.85rem] font-medium text-tinta-tenue">
+                    {f ? `${f.rp.toLocaleString("es-CO")} RP` : "— RP"}
+                  </span>
                   <Escalon
                     retraso={p.puesto === 1 ? 0.25 : p.puesto === 2 ? 0 : 0.12}
                     className={unir(
@@ -895,47 +883,53 @@ function TablaRanking({ sinSalon, sinGrado }: { sinSalon: boolean; sinGrado: boo
             })}
           </ol>
 
-          {resto.length > 0 && (
-            <ol className="mt-6 divide-y divide-linea overflow-hidden rounded-2xl bg-tarjeta shadow-plana" start={4}>
-              {resto.map((f, i) => (
-                <ItemAnimado
-                  key={`${f.puesto}-${f.nombre}`}
-                  indice={i}
-                  className={unir(
-                    "flex items-center gap-3 px-3 py-2.5 sm:gap-4 sm:px-4",
-                    f.esYo && "bg-cobalto-claro"
-                  )}
-                >
-                  <span
-                    className={unir(
-                      "numeros w-7 shrink-0 text-center font-display font-semibold",
-                      f.esYo ? "text-cobalto-hondo" : "text-tinta-tenue"
-                    )}
-                  >
-                    {f.puesto}
-                  </span>
-                  <Aguila personaje={f.avatar} tamano={36} decorativa />
-                  <span className="min-w-0 flex-1">
-                    <span className="block truncate font-display font-semibold">
-                      {f.nombre}
-                      {f.esYo ? " (tú)" : ""}
-                    </span>
-                    <span className="numeros inline-flex items-center gap-1 text-[0.82rem] text-tinta-tenue">
-                      <Icono nombre="fuego" tamano={13} className="text-coral-hondo" />
-                      {f.racha} {f.racha === 1 ? "día" : "días"}
-                    </span>
-                  </span>
-                  <span className="numeros text-right font-display text-[1.05rem] font-semibold">
-                    {f.xp.toLocaleString("es-CO")}
-                    <span className="ml-1 text-[0.78rem] font-medium text-tinta-tenue">XP</span>
-                  </span>
+          <ol className="mt-6 divide-y divide-linea overflow-hidden rounded-2xl bg-tarjeta shadow-plana" start={4}>
+            {resto.map((f, i) => (
+              <FilaRP key={`${f.puesto}-${f.nombre}`} f={f} indice={i} />
+            ))}
+            {libres
+              .filter((puesto) => puesto > 3)
+              .map((puesto, i) => (
+                <ItemAnimado key={`libre-${puesto}`} indice={resto.length + i} className="flex items-center gap-3 px-3 py-2.5 opacity-60 sm:gap-4 sm:px-4">
+                  <span className="numeros w-7 shrink-0 text-center font-display font-semibold text-tinta-tenue">{puesto}</span>
+                  <Aguila personaje={null} tamano={36} decorativa className="opacity-40 grayscale" />
+                  <span className="min-w-0 flex-1 font-display font-semibold text-tinta-tenue">Puesto libre</span>
+                  <span className="numeros text-right font-display text-[1.05rem] font-semibold text-tinta-tenue">— RP</span>
                 </ItemAnimado>
               ))}
-            </ol>
+            {fueraDelTop && <FilaRP f={fueraDelTop} indice={PUESTOS_VISIBLES} />}
+          </ol>
+
+          {sinGrupo && (
+            <p className="mt-4 max-w-md text-[0.9rem] text-tinta-suave">
+              Aún no tienes {alcance === "salon" ? "salón" : "grado"} asignado. Cuando tu docente te agregue, aquí aparecen tus compañeros.
+            </p>
           )}
         </>
       )}
     </section>
+  );
+}
+
+function FilaRP({ f, indice }: { f: FilaRankingRP; indice: number }) {
+  return (
+    <ItemAnimado indice={indice} className={unir("flex items-center gap-3 px-3 py-2.5 sm:gap-4 sm:px-4", f.esYo && "bg-cobalto-claro")}>
+      <span className={unir("numeros w-7 shrink-0 text-center font-display font-semibold", f.esYo ? "text-cobalto-hondo" : "text-tinta-tenue")}>
+        {f.puesto}
+      </span>
+      <Aguila personaje={f.avatar} tamano={36} decorativa />
+      <span className="min-w-0 flex-1">
+        <span className="block truncate font-display font-semibold">
+          {f.nombre}
+          {f.esYo ? " (tú)" : ""}
+        </span>
+        <span className="text-[0.82rem] text-tinta-tenue">Liga {f.liga}</span>
+      </span>
+      <span className="numeros text-right font-display text-[1.05rem] font-semibold">
+        {f.rp.toLocaleString("es-CO")}
+        <span className="ml-1 text-[0.78rem] font-medium text-tinta-tenue">RP</span>
+      </span>
+    </ItemAnimado>
   );
 }
 

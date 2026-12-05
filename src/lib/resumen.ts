@@ -217,3 +217,26 @@ export async function obtenerRanking(
     esYo: fila.es_yo === true,
   }));
 }
+
+export interface FilaRankingRP {
+  puesto: number;
+  nombre: string;
+  rp: number;
+  avatar: string | null;
+  liga: string;
+  esYo: boolean;
+}
+
+/** Los diez con más RP del salón o del grado, más tú si quedas fuera. */
+export async function obtenerRankingRP(alcance: AlcanceRanking): Promise<FilaRankingRP[] | null> {
+  const { data, error } = await supabase.rpc("ranking_rp", { p_alcance: alcance });
+  if (error) return null;
+  return ((data ?? []) as Record<string, unknown>[]).map((fila) => ({
+    puesto: n(fila.puesto),
+    nombre: typeof fila.nombre === "string" ? fila.nombre : "Estudiante",
+    rp: n(fila.rp),
+    avatar: typeof fila.avatar === "string" ? fila.avatar : null,
+    liga: typeof fila.liga === "string" ? fila.liga : "Bronce",
+    esYo: fila.es_yo === true,
+  }));
+}
