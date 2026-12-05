@@ -1913,7 +1913,7 @@ function construirEjercicios(
       crearEjercicio({
         id: siguienteId(),
         tipo: "escribir",
-        enunciado: `Completa la frase en inglés: "${hueco.frase}"`,
+        enunciado: `Completa la frase en inglés: "${hueco.frase}" (el espacio es «${item.espanol}»)`,
         contexto,
         respuestaCorrecta: hueco.respuesta,
         explicacion: `La expresión "${hueco.respuesta}" completa la frase de forma natural.`,
