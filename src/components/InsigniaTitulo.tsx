@@ -37,7 +37,7 @@ export function InsigniaTitulo({ id, texto, tamano = "md", className }: PropsIns
     return (
       <span
         style={estiloRango(liga[1])}
-        className={unir(base, "rounded-md bg-(--e) text-(--e-texto) ring-2 ring-(--e-hondo) ring-offset-2 ring-offset-papel")}
+        className={unir(base, "rounded-md bg-(--e) text-(--e-texto) ring-2 ring-(--e-hondo) ring-offset-2 ring-offset-white")}
       >
         <svg width={lado} height={lado} viewBox="0 0 20 20" aria-hidden fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
           <path d="M6 3h8v5a4 4 0 0 1-8 0zM6 5H3v1a3 3 0 0 0 3 3M14 5h3v1a3 3 0 0 1-3 3M10 12v3M7 17h6" />
@@ -123,13 +123,13 @@ export function InsigniaTitulo({ id, texto, tamano = "md", className }: PropsIns
 
     case "titulo-pluma":
       return (
-        <span className={unir(base, "relative px-1 pb-2 font-sans italic text-uva-hondo")}>
+        <span className={unir(base, "relative rounded-lg bg-white px-3 pb-3 pt-2 font-sans italic text-uva-hondo shadow-plana")}>
           {texto}
           <svg
             aria-hidden
             viewBox="0 0 100 10"
             preserveAspectRatio="none"
-            className="absolute inset-x-0 bottom-0 h-[0.55em] w-full text-uva"
+            className="absolute inset-x-3 bottom-1.5 h-[0.5em] w-[calc(100%-1.5rem)] text-uva"
           >
             <path d="M2 7 C 25 1, 45 10, 70 4 S 95 3, 98 2" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" />
           </svg>
