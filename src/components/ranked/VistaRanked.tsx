@@ -437,36 +437,53 @@ function Arena({ rango, rp, restantes, panel, alBuscar, alCrearSala, alUnirse, a
     conectar(() => alUnirse(codigo));
   }
 
-  const pestana = (id: "online" | "bot", texto: string) => (
-    <button
-      type="button"
-      role="tab"
-      id={`arena-${id}`}
-      aria-selected={modo === id}
-      aria-controls={`panel-arena-${id}`}
-      onClick={() => setModo(id)}
-      className={unir(
-        "rounded-full px-3.5 py-1.5 font-display text-[0.9rem] font-medium transition-colors sm:px-4",
-        modo === id ? "bg-white text-tinta" : "text-white/70 hover:text-white"
-      )}
-    >
-      {texto}
-    </button>
-  );
+  const pestana = (id: "online" | "bot", icono: "grupo" | "rayo", texto: string, detalle: string) => {
+    const activo = modo === id;
+    return (
+      <button
+        type="button"
+        role="tab"
+        id={`arena-${id}`}
+        aria-selected={activo}
+        aria-controls={`panel-arena-${id}`}
+        onClick={() => setModo(id)}
+        className={unir(
+          "relative flex min-w-0 items-center gap-3 rounded-2xl p-3.5 text-left transition-colors sm:p-4",
+          activo ? "bg-white text-tinta shadow-plana" : "bg-white/[0.06] text-white ring-1 ring-inset ring-white/15 hover:bg-white/10"
+        )}
+      >
+        <span className={unir("grid size-11 shrink-0 place-items-center rounded-xl", activo ? "bg-sol" : "bg-white/10")}>
+          <Icono nombre={icono} tamano={22} />
+        </span>
+        <span className="min-w-0 flex-1">
+          <span className="block font-display text-[1.02rem] font-semibold leading-tight">{texto}</span>
+          <span className={unir("block text-[0.8rem] leading-snug", activo ? "text-tinta-suave" : "text-white/65")}>{detalle}</span>
+        </span>
+        <span
+          aria-hidden
+          className={unir(
+            "grid size-5 shrink-0 place-items-center rounded-full ring-2 ring-inset",
+            activo ? "bg-tinta text-white ring-tinta" : "ring-white/35"
+          )}
+        >
+          {activo && <Icono nombre="check" tamano={12} />}
+        </span>
+      </button>
+    );
+  };
 
   const elegido = crearBotRanked(botElegido, 0);
   const premio = rpContraBot(rp, rango, botElegido);
 
   return (
     <Pliega aria-labelledby="titulo-arena" retraso={0.1} className="relative overflow-hidden rounded-3xl bg-noche p-6 text-white sm:p-9 lg:self-start">
-      <div className="relative z-[2] flex flex-wrap items-center justify-between gap-4">
-        <h2 id="titulo-arena" className="ancho-80 text-[clamp(1.76rem,2.64vw,2.4rem)] font-semibold leading-none">
-          Arena
-        </h2>
-        <div role="tablist" aria-label="Tipo de duelo" className="flex rounded-full bg-white/[0.06] p-1 ring-1 ring-inset ring-white/10">
-          {pestana("online", "Contra estudiantes")}
-          {pestana("bot", "Contra Claret Bot")}
-        </div>
+      <h2 id="titulo-arena" className="ancho-80 relative z-[2] text-[clamp(1.76rem,2.64vw,2.4rem)] font-semibold leading-none">
+        Arena
+      </h2>
+      <p className="relative z-[2] mt-2 text-[0.95rem] text-white/70">¿Contra quién quieres jugar?</p>
+      <div role="tablist" aria-label="Tipo de duelo" className="relative z-[2] mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2">
+        {pestana("online", "grupo", "Jugador real", "Otro estudiante, en vivo o diferido")}
+        {pestana("bot", "rayo", "Claret Bot", "Práctica al instante, sin esperar")}
       </div>
 
       {modo === "online" ? (
