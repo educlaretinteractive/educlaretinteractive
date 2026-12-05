@@ -1,6 +1,6 @@
 "use client";
 
-import { use, useEffect, useMemo, useState, type ReactNode } from "react";
+import { use, type ReactNode } from "react";
 import { browser } from "react-dom";
 import Link from "next/link";
 import { EnlaceBoton } from "../Boton";
@@ -9,7 +9,6 @@ import { Icono } from "../Icono";
 import { COLOR_HABILIDAD, estiloHabilidad } from "./estiloHabilidad";
 import { obtenerSeccion } from "@/lib/contenidoExtendido";
 import { estrellasPorAciertos } from "@/lib/leccion";
-import { formatearLimite, listarModulos, tareasDeLaSemana } from "@/lib/modulos";
 import {
   INFO_HABILIDAD,
   itemPorId,
@@ -20,7 +19,6 @@ import {
 } from "@/lib/practicaHabilidades";
 import { useResumenEstudiante } from "@/lib/resumen";
 import { estiloEtapa, unir } from "@/lib/tema";
-import { ETIQUETA_DIFICULTAD, type Modulo } from "@/lib/types";
 import { usePerfil } from "@/lib/usePerfil";
 
 /** Las dos primeras ocupan media fila; las otras tres, un tercio. */
@@ -65,10 +63,6 @@ export function VistaPractica() {
       </ul>
 
       <Repaso secciones={resumen.secciones} practica={practica} cargando={cargandoPractica} />
-
-      <div className="mt-16">
-        <DelDocente />
-      </div>
     </div>
   );
 }
@@ -329,88 +323,5 @@ function Repaso({
         </div>
       </div>
     </section>
-  );
-}
-
-// ─────────────────────────────────────────────────────────────
-// Tareas y práctica libre del docente
-// ─────────────────────────────────────────────────────────────
-
-function DelDocente() {
-  const [modulos, setModulos] = useState<Modulo[] | null | undefined>(undefined);
-  const [ahora] = useState(() => new Date());
-
-  useEffect(() => {
-    let activo = true;
-    void listarModulos().then((lista) => {
-      if (activo) setModulos(lista);
-    });
-    return () => {
-      activo = false;
-    };
-  }, []);
-
-  const tareas = useMemo(
-    () => tareasDeLaSemana((modulos ?? []).filter((m) => m.tipo === "tarea_semanal"), ahora),
-    [modulos, ahora]
-  );
-
-  return (
-    <section aria-labelledby="titulo-docente" className="border-t border-tinta/10 pt-12">
-      <h2 id="titulo-docente" className="ancho-85 text-[clamp(1.44rem,1.8vw,1.84rem)] font-semibold">
-        De tu docente
-      </h2>
-      {modulos === undefined ? (
-        <p className="mt-4 text-tinta-suave" role="status">
-          Buscando tareas…
-        </p>
-      ) : modulos === null ? (
-        <p className="mt-4 font-medium text-error-hondo" role="alert">
-          No pudimos cargar las tareas. Revisa la conexión y vuelve a abrir la página.
-        </p>
-      ) : (
-        <div className="grid grid-cols-1 gap-x-10">
-          <div>
-            <h3 className="rotulo mt-6 text-tinta-tenue">Para esta semana</h3>
-            {tareas.length === 0 ? (
-              <p className="mt-2 text-tinta-suave">No hay tareas que venzan antes del viernes.</p>
-            ) : (
-              <ul className="mt-3 divide-y divide-linea overflow-hidden rounded-2xl bg-tarjeta shadow-plana">
-                {tareas.map((m) => (
-                  <FilaModulo key={m.id} modulo={m} tarea />
-                ))}
-              </ul>
-            )}
-          </div>
-        </div>
-      )}
-    </section>
-  );
-}
-
-function FilaModulo({ modulo, tarea = false }: { modulo: Modulo; tarea?: boolean }) {
-  return (
-    <li>
-      <Link
-        href={`/modulo/${modulo.id}`}
-        className="flex items-center gap-3.5 px-4 py-3 transition-colors hover:bg-papel/70"
-      >
-        <span
-          className={unir(
-            "grid size-9 shrink-0 place-items-center rounded-lg",
-            tarea ? "bg-uva-claro text-uva-hondo" : "bg-menta-claro text-menta-hondo"
-          )}
-        >
-          <Icono nombre={tarea ? "calendario" : "pluma"} tamano={17} />
-        </span>
-        <span className="min-w-0 flex-1">
-          <span className="block truncate font-display font-semibold">{modulo.titulo}</span>
-          <span className="block text-[0.85rem] text-tinta-tenue">
-            {modulo.tema_gramatical}, {ETIQUETA_DIFICULTAD[modulo.nivel_dificultad].toLowerCase()}
-            {tarea && modulo.fecha_limite ? `. Vence ${formatearLimite(modulo.fecha_limite)}` : ""}
-          </span>
-        </span>
-      </Link>
-    </li>
   );
 }
