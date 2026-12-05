@@ -1,12 +1,14 @@
 "use client";
 
 import { motion, useReducedMotion } from "framer-motion";
+import { useEffect } from "react";
 import { Aguila } from "../Aguila";
 import { Boton, EnlaceBoton } from "../Boton";
 import { Cifra } from "../Cifra";
 import { Icono } from "../Icono";
 import type { SeccionExtendida } from "@/lib/contenidoExtendido";
 import { estrellasPorAciertos, type ResultadoSeccion } from "@/lib/leccion";
+import { reproducirCompletado } from "@/lib/sonido";
 import { unir } from "@/lib/tema";
 
 const TINTAS_CONFETI = [
@@ -51,6 +53,9 @@ interface PropsPremio {
 export function PremioSeccion({ seccion, premio, aciertos, total, siguienteId, alRepetir }: PropsPremio) {
   const reducir = useReducedMotion();
   const estrellas = estrellasPorAciertos(aciertos, total);
+  useEffect(() => {
+    reproducirCompletado();
+  }, []);
   const mejor = premio.mejorAciertos !== null && premio.mejorAciertos > aciertos ? premio.mejorAciertos : null;
 
   return (

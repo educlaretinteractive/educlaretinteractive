@@ -9,7 +9,7 @@ import { decidirRespuestaBot, type BotRanked } from "@/lib/botRanked";
 import { useAjustesClaret } from "@/lib/configuracion";
 import type { PreguntaRanked } from "@/lib/preguntasRanked";
 import { ahoraMs } from "@/lib/ranked";
-import { reproducirAcierto, reproducirError } from "@/lib/sonido";
+import { reproducirAcierto, reproducirDerrota, reproducirEmpate, reproducirError, reproducirVictoria } from "@/lib/sonido";
 import { unir } from "@/lib/tema";
 
 export const SEGUNDOS_POR_PREGUNTA = 14;
@@ -147,6 +147,12 @@ export function DueloBot({ preguntas, bot, semilla, avatarId, rpGanar, rpPerder,
     setRestanteMs(LIMITE_MS);
     setBotListo(false);
   }
+
+  useEffect(() => {
+    if (desenlace === "victoria") reproducirVictoria();
+    else if (desenlace === "derrota") reproducirDerrota();
+    else if (desenlace === "empate") reproducirEmpate();
+  }, [desenlace]);
 
   if (desenlace) {
     const cambio = desenlace === "victoria" ? `+${rpGanar}` : desenlace === "derrota" ? `−${rpPerder}` : "±0";

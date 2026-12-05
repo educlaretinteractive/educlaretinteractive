@@ -1,3 +1,4 @@
+import { SonidosGlobales } from "@/components/SonidosGlobales";
 import type { Metadata, Viewport } from "next";
 import { Atkinson_Hyperlegible_Next, Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
@@ -44,7 +45,10 @@ export const viewport: Viewport = {
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html lang="es" className={`${display.variable} ${texto.variable} ${mono.variable}`}>
-      <body className="min-h-dvh overflow-x-clip">{children}</body>
+      <body className="min-h-dvh overflow-x-clip">
+        {children}
+        <SonidosGlobales />
+      </body>
     </html>
   );
 }

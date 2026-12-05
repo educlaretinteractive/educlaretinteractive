@@ -16,7 +16,7 @@ import {
 } from "@/lib/duelosRanked";
 import { obtenerPreguntasRanked } from "@/lib/preguntasRanked";
 import { ahoraMs } from "@/lib/ranked";
-import { reproducirAcierto, reproducirError } from "@/lib/sonido";
+import { reproducirAcierto, reproducirDerrota, reproducirEmpate, reproducirError, reproducirRival, reproducirVictoria } from "@/lib/sonido";
 import { unir } from "@/lib/tema";
 
 const LIMITE_MS = SEGUNDOS_POR_PREGUNTA * 1000;
@@ -72,6 +72,18 @@ export function DueloEnLinea({ inicial, avatarId, nombre, alAplicar, alSalir }: 
       if (delta !== null) alAplicar(delta, vista.ganador);
     });
   }, [terminado, vista.id, vista.ganador, vista.rpCambio, alAplicar]);
+
+  useEffect(() => {
+    if (!terminado) return;
+    if (vista.ganador === "yo") reproducirVictoria();
+    else if (vista.ganador === "rival") reproducirDerrota();
+    else reproducirEmpate();
+  }, [terminado, vista.ganador]);
+
+  const hayRival = Boolean(vista.rival);
+  useEffect(() => {
+    if (hayRival) reproducirRival();
+  }, [hayRival]);
 
   // Reloj de la pregunta.
   useEffect(() => {

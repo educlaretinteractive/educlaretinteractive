@@ -1,5 +1,6 @@
 "use client";
 
+import { reproducirCompra, reproducirEquipar } from "@/lib/sonido";
 import { use, useEffect, useRef, useState, type KeyboardEvent as EventoTecla, type ReactNode } from "react";
 import { browser } from "react-dom";
 import Link from "next/link";
@@ -93,6 +94,7 @@ export function VistaTienda() {
     setMensaje(null);
     try {
       reflejar(await comprarItem(item));
+      reproducirCompra();
       setMensaje({ tipo: "ok", texto: `Listo: ${item.nombre} quedó activado.` });
     } catch (err) {
       setMensaje({ tipo: "error", texto: err instanceof Error ? err.message : "No se pudo activar." });
@@ -117,6 +119,7 @@ export function VistaTienda() {
     try {
       reflejar(await comprarItem(item));
       if (item.skinId) cambiarAvatar(item.skinId);
+      reproducirCompra();
       setCompra({ item, etapa: "listo" });
     } catch (err) {
       setCompra({ item, etapa: "confirmar", error: err instanceof Error ? err.message : "No se pudo comprar." });
@@ -130,6 +133,7 @@ export function VistaTienda() {
     try {
       const yaPuesto = inventario.equipados[item.slot] === item.id;
       await equiparCosmetico(item.slot, yaPuesto && forzar !== "poner" ? null : item.id);
+      reproducirEquipar();
       if (probando === item.id) setProbando(null);
     } catch (err) {
       setMensaje({ tipo: "error", texto: err instanceof Error ? err.message : "No se pudo equipar." });

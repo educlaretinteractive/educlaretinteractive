@@ -1,5 +1,6 @@
 "use client";
 
+import { reproducirRecompensa } from "@/lib/sonido";
 import { use, useEffect, useState, type FormEvent } from "react";
 import { browser } from "react-dom";
 import { motion, useReducedMotion } from "framer-motion";
@@ -194,6 +195,7 @@ export function VistaRanked() {
   async function reclamar() {
     try {
       const premio = await reclamarTemporada();
+      if (premio.diamanticos > 0 || premio.items.length > 0) reproducirRecompensa();
       if (premio.diamanticos > 0) {
         setPerfil((p) => (p ? { ...p, diamanticos: p.diamanticos + premio.diamanticos } : p));
       }
