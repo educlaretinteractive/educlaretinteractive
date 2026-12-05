@@ -217,6 +217,7 @@ export async function obtenerPanel(): Promise<PanelRanked | null> {
 export interface PremioTemporada {
   temporadas: { temporada: string; liga: string }[];
   diamanticos: number;
+  congelantes: number;
   items: string[];
 }
 
@@ -230,17 +231,22 @@ export async function reclamarTemporada(): Promise<PremioTemporada> {
       return { temporada: txt(r.temporada), liga: txt(r.liga) };
     }),
     diamanticos: num(d.diamanticos),
+    congelantes: num(d.congelantes),
     items: (Array.isArray(d.items) ? d.items : []).filter((i): i is string => typeof i === "string"),
   };
 }
 
 /** Recompensas por la liga más alta alcanzada en la temporada (las mismas del servidor). */
-export const PREMIOS_LIGA: Record<string, { diamanticos: number; extra?: string }> = {
+export const PREMIOS_LIGA: Record<string, { diamanticos: number; congelantes?: number; extra?: string }> = {
   Bronce: { diamanticos: 5 },
-  Plata: { diamanticos: 15 },
-  Oro: { diamanticos: 30 },
-  Platino: { diamanticos: 50, extra: "Título «Élite de temporada»" },
-  Diamante: { diamanticos: 80, extra: "Marco de campeón y título «Diamante de temporada»" },
+  Plata: { diamanticos: 20 },
+  Oro: { diamanticos: 50, congelantes: 1, extra: "Título «Oro de temporada»" },
+  Platino: { diamanticos: 120, congelantes: 2, extra: "Títulos «Oro» y «Élite de temporada»" },
+  Diamante: {
+    diamanticos: 250,
+    congelantes: 3,
+    extra: "Marco de campeón y los títulos «Oro», «Élite» y «Diamante de temporada»",
+  },
 };
 
 // ─────────────────────────────────────────────────────────────

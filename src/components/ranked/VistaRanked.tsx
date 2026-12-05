@@ -196,15 +196,23 @@ export function VistaRanked() {
     try {
       const premio = await reclamarTemporada();
       if (premio.diamanticos > 0 || premio.items.length > 0) reproducirRecompensa();
-      if (premio.diamanticos > 0) {
-        setPerfil((p) => (p ? { ...p, diamanticos: p.diamanticos + premio.diamanticos } : p));
+      if (premio.diamanticos > 0 || premio.congelantes > 0) {
+        setPerfil((p) =>
+          p
+            ? {
+                ...p,
+                diamanticos: p.diamanticos + premio.diamanticos,
+                congelantes_racha: p.congelantes_racha + premio.congelantes,
+              }
+            : p
+        );
       }
       void refrescarInventario();
       setAviso({
         tipo: "ok",
         texto:
           premio.diamanticos > 0
-            ? `Recibiste ${premio.diamanticos} Diamanticos${premio.items.length > 0 ? " y premios nuevos para tu colección en la tienda" : ""}.`
+            ? `Recibiste ${premio.diamanticos} Diamanticos${premio.congelantes > 0 ? `, ${premio.congelantes} ${premio.congelantes === 1 ? "congelante" : "congelantes"} de racha` : ""}${premio.items.length > 0 ? " y premios nuevos para tu colección en la tienda" : ""}.`
             : "No había recompensas pendientes.",
       });
       recargarPanel();
@@ -711,7 +719,11 @@ function TarjetaTemporada({
                   {premio.diamanticos}
                 </span>
               </div>
-              {premio.extra && <p className="mt-1.5 pl-11 text-[0.82rem] leading-snug opacity-80">Además: {premio.extra}</p>}
+              {(premio.congelantes || premio.extra) && (
+                <p className="mt-1.5 pl-11 text-[0.82rem] leading-snug opacity-80">
+                  Además: {[premio.congelantes ? `${premio.congelantes} ${premio.congelantes === 1 ? "congelante" : "congelantes"} de racha` : null, premio.extra].filter(Boolean).join(" · ")}
+                </p>
+              )}
             </ItemAnimado>
           );
         })}

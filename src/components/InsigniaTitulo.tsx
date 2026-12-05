@@ -134,6 +134,16 @@ export function InsigniaTitulo({ id, texto, tamano = "md", className }: PropsIns
         </span>
       );
 
+    case "titulo-temporada-oro":
+      return (
+        <span className={unir(base, "rounded-md bg-sol-claro text-sol-hondo ring-2 ring-sol")}>
+          <svg width={lado} height={lado} viewBox="0 0 20 20" aria-hidden fill="none" stroke="var(--color-sol-hondo)" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+            <path d="M6 3h8v5a4 4 0 0 1-8 0zM6 5H3v1a3 3 0 0 0 3 3M14 5h3v1a3 3 0 0 1-3 3M10 12v3M7 17h6" />
+          </svg>
+          {texto}
+        </span>
+      );
+
     case "titulo-temporada-elite":
       return (
         <span className={unir(base, "rounded-md bg-noche text-turquesa-claro ring-2 ring-turquesa ring-offset-2 ring-offset-noche-hondo")}>

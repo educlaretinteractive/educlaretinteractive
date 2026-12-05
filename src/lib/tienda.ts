@@ -266,6 +266,17 @@ export const ITEMS_TIENDA: ItemTienda[] = [
 /** Recompensas de temporada en Ranked: no se venden, se ganan. */
 export const RECOMPENSAS_TEMPORADA: ItemTienda[] = [
   {
+    id: "titulo-temporada-oro",
+    nombre: "Oro de temporada",
+    descripcion: "Se gana al llegar a Oro en una temporada de Ranked.",
+    precio: 0,
+    categoria: "titulo",
+    icono: "trofeo",
+    slot: "titulo",
+    texto: "Oro de temporada",
+    rareza: "raro",
+  },
+  {
     id: "titulo-temporada-elite",
     nombre: "Élite de temporada",
     descripcion: "Se gana al llegar a Platino en una temporada de Ranked.",
