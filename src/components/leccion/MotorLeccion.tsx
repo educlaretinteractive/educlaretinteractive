@@ -370,7 +370,10 @@ export function MotorLeccion({
                 {ejercicio.enunciado}
               </h1>
               {ejercicio.contexto && (
-                <p className="mt-5 max-w-xl rounded-2xl bg-tarjeta px-5 py-4 text-[1.05rem] text-tinta-suave shadow-plana">
+                <p className="mt-5 flex max-w-xl flex-wrap items-center gap-x-2 gap-y-1 text-[0.92rem] text-tinta-tenue">
+                  <span className="rounded-md bg-tinta/[0.07] px-2 py-1 font-display text-[0.8rem] font-semibold text-tinta-suave">
+                    Tema de la sección
+                  </span>
                   {ejercicio.contexto}
                 </p>
               )}
