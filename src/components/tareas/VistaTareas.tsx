@@ -2,13 +2,16 @@
 
 import { use, useEffect, useState } from "react";
 import { browser } from "react-dom";
+import Link from "next/link";
+import { Aguila } from "../Aguila";
 import { EnlaceBoton } from "../Boton";
 import { PantallaCarga } from "../Cargando";
 import { Icono } from "../Icono";
 import { COLOR_HABILIDAD, estiloHabilidad } from "../practica/estiloHabilidad";
+import { BarraDeslizante, CaeYFlota, ItemAnimado, Pliega } from "../ranked/Animados";
 import { VistaTareasDocente } from "./VistaTareasDocente";
 import { esStaff } from "@/lib/acceso";
-import { INFO_HABILIDAD } from "@/lib/practicaHabilidades";
+import { HABILIDADES, INFO_HABILIDAD } from "@/lib/practicaHabilidades";
 import { useRelojInicial } from "@/lib/ranked";
 import {
   aciertosTarea,
@@ -66,14 +69,45 @@ function TareasEstudiante({ sinSalon }: { sinSalon: boolean }) {
   const vencidas = (tareas ?? []).filter((t) => !cumplida(t) && urgencia(t.fechaLimite, reloj) === "vencida");
   const cumplidas = (tareas ?? []).filter(cumplida);
 
+  const total = tareas?.length ?? 0;
+
   return (
-    <div className="mx-auto max-w-[64rem] px-4 pb-24 pt-8 sm:px-8 lg:pt-12">
-      <header>
-        <h1 className="ancho-80 text-[clamp(2.4rem,4.8vw,3.4rem)] font-semibold leading-[1.02]">Tareas</h1>
-        <p className="mt-3 max-w-xl text-[1.02rem] text-tinta-suave">
-          Las asigna tu docente con ejercicios de Práctica. Cada acierto cuenta para la meta y también para tu práctica.
-        </p>
-      </header>
+    <div className="mx-auto max-w-[64rem] px-4 pb-24 pt-6 sm:px-8 lg:pt-10">
+      <Pliega className="relative overflow-hidden rounded-3xl bg-coral p-6 text-tinta shadow-plana sm:p-9">
+        <span aria-hidden className="pointer-events-none absolute -right-10 -top-12 size-52 rounded-full bg-white/25" />
+        <span aria-hidden className="pointer-events-none absolute -bottom-16 right-24 size-40 rounded-full bg-coral-hondo/25" />
+        <div className="relative z-[1] max-w-md">
+          <h1 className="ancho-80 text-[clamp(2.4rem,4.8vw,3.4rem)] font-semibold leading-[1.02]">Tareas</h1>
+          <p className="mt-2 text-[1.02rem] font-medium">
+            {tareas === undefined
+              ? "Buscando lo que tu docente dejó."
+              : total === 0
+                ? "Tu docente aún no ha dejado nada. Es un buen momento para adelantar."
+                : pendientes.length === 0
+                  ? "Estás al día. Buen trabajo."
+                  : `Tienes ${pendientes.length} por entregar.`}
+          </p>
+          {total > 0 && (
+            <ul className="mt-5 flex gap-2.5">
+              {[
+                ["Por entregar", pendientes.length],
+                ["Cumplidas", cumplidas.length],
+                ["Vencidas", vencidas.length],
+              ].map(([etiqueta, n], i) => (
+                <ItemAnimado key={etiqueta} indice={i} tipo="voltea" className="min-w-0 flex-1 list-none rounded-2xl bg-white/70 px-3 py-2.5">
+                  <span className="block text-[0.78rem] font-medium">{etiqueta}</span>
+                  <span className="numeros block font-display text-[1.7rem] font-semibold leading-none">{n}</span>
+                </ItemAnimado>
+              ))}
+            </ul>
+          )}
+        </div>
+        <CaeYFlota className="absolute -bottom-3 right-2 z-[1] hidden sm:block" amplitud={7}>
+          <Aguila tamano={150} animo={total > 0 && pendientes.length === 0 ? "celebra" : "atenta"} decorativa />
+        </CaeYFlota>
+      </Pliega>
+
+      {reloj > 0 && <SemanaRiel tareas={tareas ?? []} reloj={reloj} />}
 
       {tareas === undefined ? (
         <p role="status" className="mt-10 text-tinta-suave">
@@ -84,17 +118,36 @@ function TareasEstudiante({ sinSalon }: { sinSalon: boolean }) {
           No pudimos cargar tus tareas. Revisa la conexión y recarga la página.
         </p>
       ) : tareas.length === 0 ? (
-        <div className="mt-10 max-w-xl rounded-2xl bg-tarjeta p-6 shadow-plana">
-          <p className="font-display text-xl font-semibold">No tienes tareas por ahora.</p>
-          <p className="mt-1 text-tinta-suave">
+        <Pliega retraso={0.1} className="mt-10">
+          <h2 className="font-display text-[1.25rem] font-semibold">Mientras llegan, calienta</h2>
+          <p className="mt-1 max-w-xl text-tinta-suave">
             {sinSalon
               ? "Aún no tienes salón asignado. Cuando tu docente te agregue, sus tareas aparecen aquí."
-              : "Cuando tu docente asigne una, aparece aquí con su fecha de entrega."}
+              : "Cuando tu docente asigne una, aparece aquí con su fecha de entrega."}{" "}
+            Cada ronda de práctica te deja listo para entregarlas.
           </p>
-          <EnlaceBoton href="/practica" tono="menta" className="mt-4" icono="libro">
+          <ul className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-3">
+            {HABILIDADES.slice(0, 3).map((h, i) => (
+              <ItemAnimado key={h} indice={i} className="list-none" style={estiloHabilidad(h)}>
+                <Link
+                  href={`/practica/${h}`}
+                  className="group flex items-center gap-3 rounded-2xl bg-(--h-claro) p-4 transition-transform hover:-translate-y-0.5"
+                >
+                  <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-tarjeta">
+                    <Icono nombre={COLOR_HABILIDAD[h].icono} tamano={20} />
+                  </span>
+                  <span className="min-w-0">
+                    <span className="block font-display font-semibold">{INFO_HABILIDAD[h].nombre}</span>
+                    <span className="block text-[0.82rem] text-tinta-suave">Una ronda de 10</span>
+                  </span>
+                </Link>
+              </ItemAnimado>
+            ))}
+          </ul>
+          <EnlaceBoton href="/practica" tono="menta" className="mt-5" icono="libro">
             Ir a Practicar
           </EnlaceBoton>
-        </div>
+        </Pliega>
       ) : (
         <div className="mt-10 flex flex-col gap-10">
           <Grupo titulo="Por entregar" vacio="Estás al día. No tienes tareas pendientes." tareas={pendientes} reloj={reloj} />
@@ -103,6 +156,47 @@ function TareasEstudiante({ sinSalon }: { sinSalon: boolean }) {
         </div>
       )}
     </div>
+  );
+}
+
+const DIAS_SEMANA = ["Lun", "Mar", "Mié", "Jue", "Vie"];
+
+/** Lunes a viernes de esta semana; cada día marca cuántas tareas vencen en él. */
+function SemanaRiel({ tareas, reloj }: { tareas: TareaEstudiante[]; reloj: number }) {
+  const hoy = new Date(reloj);
+  const lunes = new Date(hoy.getFullYear(), hoy.getMonth(), hoy.getDate() - ((hoy.getDay() + 6) % 7));
+  const dias = DIAS_SEMANA.map((nombre, i) => {
+    const d = new Date(lunes.getFullYear(), lunes.getMonth(), lunes.getDate() + i);
+    const vencen = tareas.filter((t) => new Date(t.fechaLimite).toDateString() === d.toDateString()).length;
+    return { nombre, numero: d.getDate(), vencen, esHoy: d.toDateString() === hoy.toDateString() };
+  });
+  return (
+    <section aria-label="Tu semana" className="mt-6">
+      <ul className="grid grid-cols-5 gap-2 sm:gap-3">
+        {dias.map((d, i) => (
+          <ItemAnimado
+            key={d.nombre}
+            indice={i}
+            tipo="voltea"
+            className={unir(
+              "list-none rounded-2xl px-1 py-3 text-center",
+              d.esHoy ? "bg-tinta text-tarjeta" : "bg-tarjeta shadow-plana"
+            )}
+          >
+            <span className="rotulo block">{d.nombre}</span>
+            <span className="numeros block font-display text-[1.5rem] font-semibold leading-tight">{d.numero}</span>
+            <span
+              className={unir(
+                "mx-auto mt-1 grid h-5 min-w-5 place-items-center rounded-full px-1.5 text-[0.72rem] font-semibold",
+                d.vencen > 0 ? "bg-coral text-tinta" : d.esHoy ? "bg-white/15" : "bg-papel text-tinta-tenue"
+              )}
+            >
+              {d.vencen > 0 ? d.vencen : "·"}
+            </span>
+          </ItemAnimado>
+        ))}
+      </ul>
+    </section>
   );
 }
 
@@ -116,8 +210,8 @@ function Grupo({ titulo, vacio, tareas, reloj }: { titulo: string; vacio?: strin
         <p className="mt-2 text-tinta-suave">{vacio}</p>
       ) : (
         <ul className="mt-3 flex flex-col gap-3">
-          {tareas.map((t) => (
-            <Boleto key={t.id} tarea={t} reloj={reloj} />
+          {tareas.map((t, i) => (
+            <Boleto key={t.id} tarea={t} reloj={reloj} indice={i} />
           ))}
         </ul>
       )}
@@ -126,7 +220,7 @@ function Grupo({ titulo, vacio, tareas, reloj }: { titulo: string; vacio?: strin
 }
 
 /** Una tarea como boleto: sello con la fecha a la izquierda, el resto a la derecha. */
-function Boleto({ tarea: t, reloj }: { tarea: TareaEstudiante; reloj: number }) {
+function Boleto({ tarea: t, reloj, indice }: { tarea: TareaEstudiante; reloj: number; indice: number }) {
   const aciertos = aciertosTarea(t);
   const cumplida = aciertos >= t.meta;
   const estado = urgencia(t.fechaLimite, reloj);
@@ -135,7 +229,10 @@ function Boleto({ tarea: t, reloj }: { tarea: TareaEstudiante; reloj: number }) 
   const accion = cumplida ? "Repasar" : empezada ? "Seguir" : "Resolver";
 
   return (
-    <li className="grid grid-cols-[4.75rem_minmax(0,1fr)] overflow-hidden rounded-2xl bg-tarjeta shadow-plana sm:grid-cols-[6rem_minmax(0,1fr)]">
+    <ItemAnimado
+      indice={indice}
+      className="grid list-none grid-cols-[4.75rem_minmax(0,1fr)] overflow-hidden rounded-2xl bg-tarjeta shadow-plana sm:grid-cols-[6rem_minmax(0,1fr)]"
+    >
       <div
         className={unir(
           "relative flex flex-col items-center justify-center border-r border-dashed border-tinta/10 px-2 py-4 text-center",
@@ -167,9 +264,10 @@ function Boleto({ tarea: t, reloj }: { tarea: TareaEstudiante; reloj: number }) 
           </ul>
           <div className="mt-3 flex items-center gap-3">
             <span className="h-1.5 flex-1 overflow-hidden rounded-full bg-papel-hondo/70" aria-hidden>
-              <span
+              <BarraDeslizante
                 className={unir("block h-full rounded-full", cumplida ? "bg-menta" : "bg-cobalto")}
-                style={{ width: `${Math.min(100, (aciertos / t.meta) * 100)}%` }}
+                ancho={`${Math.min(100, (aciertos / t.meta) * 100)}%`}
+                indice={indice}
               />
             </span>
             <span className="numeros shrink-0 text-[0.85rem] font-medium text-tinta-suave">
@@ -187,6 +285,6 @@ function Boleto({ tarea: t, reloj }: { tarea: TareaEstudiante; reloj: number }) 
           {accion}
         </EnlaceBoton>
       </div>
-    </li>
+    </ItemAnimado>
   );
 }
