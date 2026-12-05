@@ -292,6 +292,13 @@ export function AvatarVestido({ personaje, marco, fondo, tamano = 120, animo = "
       >
         {f?.escena && <EscenaFondo escena={f.escena} />}
       </span>
+      {f && (
+        <span
+          aria-hidden
+          className="absolute inset-0 rounded-full"
+          style={{ boxShadow: "inset 0 0 0 1px rgb(23 26 69 / 0.16), 0 0 0 2px rgb(255 255 255 / 0.4)" }}
+        />
+      )}
 
       {m?.resplandor && (
         <span aria-hidden className="absolute rounded-full" style={{ inset: -grosor, boxShadow: m.resplandor }} />
