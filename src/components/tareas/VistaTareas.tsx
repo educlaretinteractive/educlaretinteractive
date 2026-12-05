@@ -49,6 +49,8 @@ const SELLO: Record<Urgencia | "cumplida", string> = {
 function TareasEstudiante({ sinSalon }: { sinSalon: boolean }) {
   const reloj = useRelojInicial();
   const [tareas, setTareas] = useState<TareaEstudiante[] | null | undefined>(undefined);
+  const [semana, setSemana] = useState(0);
+  const [dia, setDia] = useState<string | null>(null);
 
   useEffect(() => {
     let activo = true;
@@ -70,6 +72,7 @@ function TareasEstudiante({ sinSalon }: { sinSalon: boolean }) {
   const cumplidas = (tareas ?? []).filter(cumplida);
 
   const total = tareas?.length ?? 0;
+  const delDia = dia ? (tareas ?? []).filter((t) => new Date(t.fechaLimite).toDateString() === dia) : [];
 
   return (
     <div className="mx-auto max-w-[64rem] px-4 pb-24 pt-6 sm:px-8 lg:pt-10">
@@ -107,7 +110,19 @@ function TareasEstudiante({ sinSalon }: { sinSalon: boolean }) {
         </CaeYFlota>
       </Pliega>
 
-      {reloj > 0 && <SemanaRiel tareas={tareas ?? []} reloj={reloj} />}
+      {reloj > 0 && (
+        <SemanaRiel
+          tareas={tareas ?? []}
+          reloj={reloj}
+          semana={semana}
+          dia={dia}
+          alMoverSemana={(n) => {
+            setSemana(n);
+            setDia(null);
+          }}
+          alElegirDia={setDia}
+        />
+      )}
 
       {tareas === undefined ? (
         <p role="status" className="mt-10 text-tinta-suave">
@@ -117,6 +132,18 @@ function TareasEstudiante({ sinSalon }: { sinSalon: boolean }) {
         <p role="alert" className="mt-10 font-medium text-error-hondo">
           No pudimos cargar tus tareas. Revisa la conexión y recarga la página.
         </p>
+      ) : dia ? (
+        <div className="mt-8">
+          <Grupo
+            titulo={`Vencen el ${new Intl.DateTimeFormat("es-CO", { weekday: "long", day: "numeric", month: "long" }).format(new Date(dia))}`}
+            vacio="Ese día no vencía ninguna tarea."
+            tareas={delDia}
+            reloj={reloj}
+          />
+          <button type="button" onClick={() => setDia(null)} className="mt-4 font-medium text-cobalto hover:underline">
+            Ver todas mis tareas
+          </button>
+        </div>
       ) : tareas.length === 0 ? (
         <Pliega retraso={0.1} className="mt-10">
           <h2 className="font-display text-[1.25rem] font-semibold">Mientras llegan, calienta</h2>
@@ -159,42 +186,96 @@ function TareasEstudiante({ sinSalon }: { sinSalon: boolean }) {
   );
 }
 
-const DIAS_SEMANA = ["Lun", "Mar", "Mié", "Jue", "Vie"];
+const DIAS_SEMANA = ["Lun", "Mar", "Mié", "Jue", "Vie", "Sáb", "Dom"];
+const RANGO_SEMANA = new Intl.DateTimeFormat("es-CO", { day: "numeric", month: "short" });
 
-/** Lunes a viernes de esta semana; cada día marca cuántas tareas vencen en él. */
-function SemanaRiel({ tareas, reloj }: { tareas: TareaEstudiante[]; reloj: number }) {
+/** Una semana de lunes a domingo; se puede ir atrás para revisar días pasados y elegir un día. */
+function SemanaRiel({
+  tareas,
+  reloj,
+  semana,
+  dia,
+  alMoverSemana,
+  alElegirDia,
+}: {
+  tareas: TareaEstudiante[];
+  reloj: number;
+  semana: number;
+  dia: string | null;
+  alMoverSemana: (n: number) => void;
+  alElegirDia: (d: string | null) => void;
+}) {
   const hoy = new Date(reloj);
-  const lunes = new Date(hoy.getFullYear(), hoy.getMonth(), hoy.getDate() - ((hoy.getDay() + 6) % 7));
+  const lunes = new Date(hoy.getFullYear(), hoy.getMonth(), hoy.getDate() - ((hoy.getDay() + 6) % 7) + semana * 7);
   const dias = DIAS_SEMANA.map((nombre, i) => {
     const d = new Date(lunes.getFullYear(), lunes.getMonth(), lunes.getDate() + i);
     const vencen = tareas.filter((t) => new Date(t.fechaLimite).toDateString() === d.toDateString()).length;
-    return { nombre, numero: d.getDate(), vencen, esHoy: d.toDateString() === hoy.toDateString() };
+    return { nombre, d, clave: d.toDateString(), numero: d.getDate(), vencen, esHoy: d.toDateString() === hoy.toDateString() };
   });
+  const domingo = dias[6].d;
   return (
     <section aria-label="Tu semana" className="mt-6">
-      <ul className="grid grid-cols-5 gap-2 sm:gap-3">
-        {dias.map((d, i) => (
-          <ItemAnimado
-            key={d.nombre}
-            indice={i}
-            tipo="voltea"
-            className={unir(
-              "list-none rounded-2xl px-1 py-3 text-center",
-              d.esHoy ? "bg-tinta text-tarjeta" : "bg-tarjeta shadow-plana"
-            )}
+      <div className="mb-2 flex items-center justify-between gap-2">
+        <div className="flex items-center gap-1">
+          <button
+            type="button"
+            onClick={() => alMoverSemana(semana - 1)}
+            aria-label="Semana anterior"
+            className="grid size-9 place-items-center rounded-full bg-tarjeta text-tinta shadow-plana transition-transform hover:-translate-x-0.5"
           >
-            <span className="rotulo block">{d.nombre}</span>
-            <span className="numeros block font-display text-[1.5rem] font-semibold leading-tight">{d.numero}</span>
-            <span
-              className={unir(
-                "mx-auto mt-1 grid h-5 min-w-5 place-items-center rounded-full px-1.5 text-[0.72rem] font-semibold",
-                d.vencen > 0 ? "bg-coral text-tinta" : d.esHoy ? "bg-white/15" : "bg-papel text-tinta-tenue"
-              )}
-            >
-              {d.vencen > 0 ? d.vencen : "·"}
-            </span>
-          </ItemAnimado>
-        ))}
+            <span aria-hidden className="font-display text-lg leading-none">‹</span>
+          </button>
+          <button
+            type="button"
+            onClick={() => alMoverSemana(semana + 1)}
+            aria-label="Semana siguiente"
+            className="grid size-9 place-items-center rounded-full bg-tarjeta text-tinta shadow-plana transition-transform hover:translate-x-0.5"
+          >
+            <span aria-hidden className="font-display text-lg leading-none">›</span>
+          </button>
+        </div>
+        <p className="numeros text-[0.92rem] font-medium text-tinta-suave" aria-live="polite">
+          {semana === 0 ? "Esta semana" : semana === -1 ? "Semana pasada" : semana === 1 ? "Próxima semana" : ""}
+          {semana >= -1 && semana <= 1 ? " · " : ""}
+          {RANGO_SEMANA.format(lunes)} – {RANGO_SEMANA.format(domingo)}
+        </p>
+        {semana !== 0 && (
+          <button type="button" onClick={() => alMoverSemana(0)} className="text-[0.9rem] font-medium text-cobalto hover:underline">
+            Hoy
+          </button>
+        )}
+      </div>
+      <ul className="grid grid-cols-7 gap-1.5 sm:gap-2.5">
+        {dias.map((d, i) => {
+          const elegido = dia === d.clave;
+          const pasado = d.d.getTime() < new Date(hoy.getFullYear(), hoy.getMonth(), hoy.getDate()).getTime();
+          return (
+            <ItemAnimado key={d.clave} indice={i} tipo="voltea" className="list-none">
+              <button
+                type="button"
+                aria-pressed={elegido}
+                aria-label={`${d.nombre} ${d.numero}: ${d.vencen === 0 ? "sin tareas" : `${d.vencen} ${d.vencen === 1 ? "tarea vence" : "tareas vencen"}`}`}
+                onClick={() => alElegirDia(elegido ? null : d.clave)}
+                className={unir(
+                  "w-full rounded-2xl px-0.5 py-2.5 text-center transition-transform hover:-translate-y-0.5 sm:py-3",
+                  elegido ? "bg-cobalto text-white" : d.esHoy ? "bg-tinta text-tarjeta" : "bg-tarjeta shadow-plana",
+                  pasado && !elegido && "opacity-80"
+                )}
+              >
+                <span className="rotulo block text-[0.62rem] sm:text-[0.7rem]">{d.nombre}</span>
+                <span className="numeros block font-display text-[1.2rem] font-semibold leading-tight sm:text-[1.5rem]">{d.numero}</span>
+                <span
+                  className={unir(
+                    "mx-auto mt-1 grid h-5 min-w-5 place-items-center rounded-full px-1 text-[0.72rem] font-semibold",
+                    d.vencen > 0 ? "bg-coral text-tinta" : elegido || d.esHoy ? "bg-white/15" : "bg-papel text-tinta-tenue"
+                  )}
+                >
+                  {d.vencen > 0 ? d.vencen : "·"}
+                </span>
+              </button>
+            </ItemAnimado>
+          );
+        })}
       </ul>
     </section>
   );
