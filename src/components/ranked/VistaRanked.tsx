@@ -60,7 +60,7 @@ interface DueloContraBot {
 /** Ganar a un bot más fuerte da más RP; perder contra uno más débil cuesta más. */
 function rpContraBot(rp: number, rangoJugador: string, rangoBot: string) {
   const diferencia = NOMBRES_LIGA.indexOf(rangoBot) - NOMBRES_LIGA.indexOf(rangoJugador);
-  const ganar = Math.max(5, Math.min(57, RP_VICTORIA + diferencia * 8));
+  const ganar = Math.max(4, Math.min(28, RP_VICTORIA + diferencia * 4));
   const factor = Math.min(1.6, Math.max(0.4, 1 - diferencia * 0.25));
   const perder = Math.min(rp, Math.round(rpDerrota(rp) * factor));
   return { ganar, perder };

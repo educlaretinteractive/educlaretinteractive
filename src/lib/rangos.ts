@@ -11,11 +11,11 @@ export const RANGOS = [
 ] as const;
 
 export const RP_PRESTIGIO = 900;
-export const RP_VICTORIA = 25;
+export const RP_VICTORIA = 12;
 
-/** RP que se pierden en una derrota: al menos 10, como mucho los que tienes. */
+/** RP que se pierden en una derrota: al menos 6, como mucho los que tienes. */
 export function rpDerrota(rp: number): number {
-  return Math.min(rp, Math.max(10, Math.round(rp * 0.08)));
+  return Math.min(rp, Math.max(6, Math.round(rp * 0.05)));
 }
 
 export interface ProgresoRango {
