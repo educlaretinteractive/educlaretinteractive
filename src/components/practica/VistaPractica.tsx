@@ -354,7 +354,6 @@ function DelDocente() {
     () => tareasDeLaSemana((modulos ?? []).filter((m) => m.tipo === "tarea_semanal"), ahora),
     [modulos, ahora]
   );
-  const libres = (modulos ?? []).filter((m) => m.tipo === "practica_libre");
 
   return (
     <section aria-labelledby="titulo-docente" className="border-t border-tinta/10 pt-12">
@@ -370,7 +369,7 @@ function DelDocente() {
           No pudimos cargar las tareas. Revisa la conexión y vuelve a abrir la página.
         </p>
       ) : (
-        <div className="grid grid-cols-1 gap-x-10 md:grid-cols-2">
+        <div className="grid grid-cols-1 gap-x-10">
           <div>
             <h3 className="rotulo mt-6 text-tinta-tenue">Para esta semana</h3>
             {tareas.length === 0 ? (
@@ -379,18 +378,6 @@ function DelDocente() {
               <ul className="mt-3 divide-y divide-linea overflow-hidden rounded-2xl bg-tarjeta shadow-plana">
                 {tareas.map((m) => (
                   <FilaModulo key={m.id} modulo={m} tarea />
-                ))}
-              </ul>
-            )}
-          </div>
-          <div>
-            <h3 className="rotulo mt-6 text-tinta-tenue">Práctica libre</h3>
-            {libres.length === 0 ? (
-              <p className="mt-2 text-tinta-suave">Tu docente aún no ha publicado ejercicios libres.</p>
-            ) : (
-              <ul className="mt-3 divide-y divide-linea overflow-hidden rounded-2xl bg-tarjeta shadow-plana">
-                {libres.map((m) => (
-                  <FilaModulo key={m.id} modulo={m} />
                 ))}
               </ul>
             )}
