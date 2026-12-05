@@ -12,6 +12,8 @@ export interface EjercicioExtendido {
   contexto?: string;
   audioTexto?: string;
   respuestaCorrecta: string;
+  /** Otras respuestas igual de válidas (p. ej. la frase completa en un hueco). */
+  alternativas?: string[];
   opciones?: string[];
   explicacion: string;
   saltable: boolean;
@@ -1818,6 +1820,7 @@ function fraseConHueco(item: VocabularioItem): { frase: string; respuesta: strin
 }
 
 interface ArgumentosEjercicio {
+  alternativas?: string[];
   id: string;
   tipo: TipoEjercicioExtendido;
   enunciado: string;
@@ -1839,6 +1842,7 @@ function crearEjercicio(args: ArgumentosEjercicio): EjercicioExtendido {
   };
   if (args.contexto !== undefined) ejercicio.contexto = args.contexto;
   if (args.audioTexto !== undefined) ejercicio.audioTexto = args.audioTexto;
+  if (args.alternativas !== undefined) ejercicio.alternativas = args.alternativas;
   if (args.opciones !== undefined) ejercicio.opciones = args.opciones;
   return ejercicio;
 }
@@ -1915,6 +1919,7 @@ function construirEjercicios(
         tipo: "escribir",
         enunciado: `Di «${item.espanol}» en inglés: "${hueco.frase}"`,
         contexto,
+        alternativas: [item.ejemplo],
         respuestaCorrecta: hueco.respuesta,
         explicacion: `La expresión "${hueco.respuesta}" completa la frase de forma natural.`,
       })
@@ -2232,5 +2237,6 @@ export function esRespuestaCorrecta(ejercicio: EjercicioExtendido, respuesta: st
   const dada = normalizarRespuesta(respuesta);
   if (!esperada || !dada) return false;
   if (dada === esperada) return true;
+  if (ejercicio.alternativas?.some((alt) => normalizarRespuesta(alt) === dada)) return true;
   return ejercicio.tipo === "hablar" && esTranscripcionCercana(dada, esperada);
 }
