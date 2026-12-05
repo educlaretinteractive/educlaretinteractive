@@ -8,7 +8,7 @@ import { Cifra } from "../Cifra";
 import { Icono } from "../Icono";
 import type { SeccionExtendida } from "@/lib/contenidoExtendido";
 import { estrellasPorAciertos, type ResultadoSeccion } from "@/lib/leccion";
-import { reproducirCompletado } from "@/lib/sonido";
+import { reproducirCompletado, reproducirNivel, reproducirRecompensa } from "@/lib/sonido";
 import { unir } from "@/lib/tema";
 
 const TINTAS_CONFETI = [
@@ -55,6 +55,22 @@ export function PremioSeccion({ seccion, premio, aciertos, total, siguienteId, a
   const estrellas = estrellasPorAciertos(aciertos, total);
   useEffect(() => {
     reproducirCompletado();
+    let nivelAntes: number | null = null;
+    try {
+      const guardado = window.localStorage.getItem("educlaret_ultimo_nivel");
+      nivelAntes = guardado ? Number(guardado) : null;
+      if (premio.nivel !== null) window.localStorage.setItem("educlaret_ultimo_nivel", String(premio.nivel));
+    } catch {
+      /* Almacenamiento bloqueado. */
+    }
+    const subio = premio.nivel !== null && nivelAntes !== null && premio.nivel > nivelAntes;
+    const espera = window.setTimeout(() => {
+      if (subio) reproducirNivel();
+      else if (premio.diamanticosGanados > 0) reproducirRecompensa();
+    }, 700);
+    return () => window.clearTimeout(espera);
+    // Suena una sola vez al mostrar el premio.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
   const mejor = premio.mejorAciertos !== null && premio.mejorAciertos > aciertos ? premio.mejorAciertos : null;
 

@@ -26,7 +26,7 @@ import {
 } from "@/lib/leccion";
 import { CLAVE_SECCIONES_COMPLETADAS, useEtapaDesbloqueada } from "@/lib/progreso";
 import { descartarLeccionEnCurso, guardarLeccionEnCurso, refrescarResumen } from "@/lib/resumen";
-import { reproducirAcierto, reproducirError } from "@/lib/sonido";
+import { reproducirAcierto, reproducirError, reproducirRacha } from "@/lib/sonido";
 import { unir } from "@/lib/tema";
 import { usePerfil } from "@/lib/usePerfil";
 import type { Perfil } from "@/lib/types";
@@ -167,6 +167,8 @@ export function MotorLeccion({
     [indice, total, finalizar, seccion.id, partida.semilla, vidas]
   );
 
+  const seguidas = useRef(0);
+
   const comprobar = useCallback(() => {
     if (!ejercicio || resultado !== null || !respuesta.trim() || fase !== "jugando") return;
     const correcto = esRespuestaCorrecta(ejercicio, respuesta);
@@ -174,9 +176,11 @@ export function MotorLeccion({
     setMarcas((m) => [...m, correcto ? "bien" : "mal"]);
     if (correcto) {
       setAciertos((a) => a + 1);
-      if (ajustes.sonido) reproducirAcierto();
+      seguidas.current += 1;
+      if (ajustes.sonido) (seguidas.current >= 3 ? () => reproducirRacha(seguidas.current - 3) : reproducirAcierto)();
     } else {
       setVidas((v) => v - 1);
+      seguidas.current = 0;
       if (ajustes.sonido) reproducirError();
     }
   }, [ejercicio, resultado, respuesta, fase, ajustes.sonido]);

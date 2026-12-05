@@ -7,7 +7,7 @@ import { Icono } from "../Icono";
 import { useAjustesClaret } from "@/lib/configuracion";
 import { crearReconocimiento, leerEnVozAlta, type ReconocimientoVoz } from "@/lib/leccion";
 import { corregir, type Correccion, type ItemPractica } from "@/lib/practicaHabilidades";
-import { reproducirAcierto, reproducirError } from "@/lib/sonido";
+import { reproducirAcierto, reproducirError, reproducirRacha } from "@/lib/sonido";
 import { unir } from "@/lib/tema";
 
 export interface ResultadoPractica {
@@ -59,14 +59,17 @@ export function MotorPractica({ items, alResponder, alTerminar, alSalir }: Props
     }
   }
 
+  const seguidas = useRef(0);
+
   function comprobar(valor: string) {
     if (!item || correccion || !valor.trim()) return;
     const c = corregir(item, valor);
     setRespuesta(valor);
     setCorreccion(c);
     setResultados((r) => [...r, { item, correcta: c.correcta, respuesta: valor }]);
+    seguidas.current = c.correcta ? seguidas.current + 1 : 0;
     if (ajustes.sonido) {
-      if (c.correcta) reproducirAcierto();
+      if (c.correcta) (seguidas.current >= 3 ? () => reproducirRacha(seguidas.current - 3) : reproducirAcierto)();
       else reproducirError();
     }
     alResponder(item, c.correcta);

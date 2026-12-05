@@ -4,6 +4,7 @@ import { useEffect } from "react";
 import { useAjustesClaret } from "@/lib/configuracion";
 import {
   fijarSonido,
+  reproducirAbrir,
   reproducirClic,
   reproducirInterruptor,
   reproducirNavegar,
@@ -43,6 +44,23 @@ export function SonidosGlobales() {
     }
     document.addEventListener("pointerdown", alTocar, { capture: true, passive: true });
     return () => document.removeEventListener("pointerdown", alTocar, { capture: true });
+  }, []);
+
+  // Ventanas y paneles: suena cuando aparece uno nuevo.
+  useEffect(() => {
+    const observador = new MutationObserver((cambios) => {
+      for (const c of cambios) {
+        for (const nodo of c.addedNodes) {
+          if (!(nodo instanceof Element)) continue;
+          if (nodo.matches('[role="dialog"], [aria-modal="true"]') || nodo.querySelector('[role="dialog"], [aria-modal="true"]')) {
+            reproducirAbrir();
+            return;
+          }
+        }
+      }
+    });
+    observador.observe(document.body, { childList: true, subtree: true });
+    return () => observador.disconnect();
   }, []);
 
   return null;

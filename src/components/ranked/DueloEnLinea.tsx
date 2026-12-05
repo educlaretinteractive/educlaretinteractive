@@ -16,7 +16,7 @@ import {
 } from "@/lib/duelosRanked";
 import { obtenerPreguntasRanked } from "@/lib/preguntasRanked";
 import { ahoraMs } from "@/lib/ranked";
-import { reproducirAcierto, reproducirDerrota, reproducirEmpate, reproducirError, reproducirRival, reproducirVictoria } from "@/lib/sonido";
+import { reproducirTic, reproducirAcierto, reproducirDerrota, reproducirEmpate, reproducirError, reproducirRival, reproducirVictoria } from "@/lib/sonido";
 import { unir } from "@/lib/tema";
 
 const LIMITE_MS = SEGUNDOS_POR_PREGUNTA * 1000;
@@ -104,6 +104,11 @@ export function DueloEnLinea({ inicial, avatarId, nombre, alAplicar, alSalir }: 
       .then(setVista)
       .catch((e: unknown) => setAviso(e instanceof Error ? e.message : "No se pudo enviar tu respuesta."));
   }
+
+  const segundosRestantes = Math.ceil(restanteMs / 1000);
+  useEffect(() => {
+    if (segundosRestantes >= 1 && segundosRestantes <= 3 && restanteMs < LIMITE_MS) reproducirTic();
+  }, [segundosRestantes, restanteMs]);
 
   const agotado = jugando && !respuesta && restanteMs <= 0;
   const resolverRef = useRef(resolver);

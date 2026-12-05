@@ -9,7 +9,7 @@ import { decidirRespuestaBot, type BotRanked } from "@/lib/botRanked";
 import { useAjustesClaret } from "@/lib/configuracion";
 import type { PreguntaRanked } from "@/lib/preguntasRanked";
 import { ahoraMs } from "@/lib/ranked";
-import { reproducirAcierto, reproducirDerrota, reproducirEmpate, reproducirError, reproducirVictoria } from "@/lib/sonido";
+import { reproducirTic, reproducirAcierto, reproducirDerrota, reproducirEmpate, reproducirError, reproducirVictoria } from "@/lib/sonido";
 import { unir } from "@/lib/tema";
 
 export const SEGUNDOS_POR_PREGUNTA = 14;
@@ -107,6 +107,11 @@ export function DueloBot({ preguntas, bot, semilla, avatarId, rpGanar, rpPerder,
   }, [pregunta, ronda, decision, desenlace]);
 
   // Se acabó el tiempo sin respuesta.
+  const segundosRestantes = Math.ceil(restanteMs / 1000);
+  useEffect(() => {
+    if (segundosRestantes >= 1 && segundosRestantes <= 3 && restanteMs < LIMITE_MS) reproducirTic();
+  }, [segundosRestantes, restanteMs]);
+
   const agotado = restanteMs <= 0 && !ronda;
   const resolverRef = useRef(resolver);
   useEffect(() => {
