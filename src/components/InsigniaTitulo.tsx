@@ -1,4 +1,5 @@
 import type { CSSProperties } from "react";
+import { estiloRango } from "@/lib/rangos";
 import { unir } from "@/lib/tema";
 
 export type TamanoInsignia = "sm" | "md" | "lg";
@@ -30,6 +31,21 @@ export function InsigniaTitulo({ id, texto, tamano = "md", className }: PropsIns
     ESCALA[tamano],
     className
   );
+
+  const liga = /^liga:(Bronce|Plata|Oro|Platino|Diamante):/.exec(id);
+  if (liga) {
+    return (
+      <span
+        style={estiloRango(liga[1])}
+        className={unir(base, "rounded-md bg-(--e) text-(--e-texto) ring-2 ring-(--e-hondo) ring-offset-2 ring-offset-papel")}
+      >
+        <svg width={lado} height={lado} viewBox="0 0 20 20" aria-hidden fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+          <path d="M6 3h8v5a4 4 0 0 1-8 0zM6 5H3v1a3 3 0 0 0 3 3M14 5h3v1a3 3 0 0 1-3 3M10 12v3M7 17h6" />
+        </svg>
+        {texto}
+      </span>
+    );
+  }
 
   const racha = /^racha-(\d+)$/.exec(id);
   if (racha) {

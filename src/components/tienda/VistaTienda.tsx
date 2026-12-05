@@ -21,6 +21,8 @@ import {
   TITULOS_RACHA,
   comprarItem,
   equiparCosmetico,
+  idTituloLiga,
+  nombreTemporada,
   obtenerItemTienda,
   poseeItem,
   rarezaItem,
@@ -347,6 +349,70 @@ export function VistaTienda() {
                 />
               ))}
             </ul>
+
+            {vitrina === "titulo" && (
+              <details className="group mt-6 rounded-2xl bg-tarjeta shadow-plana open:pb-2">
+                <summary className="flex cursor-pointer list-none items-center gap-3 rounded-2xl px-5 py-4 outline-offset-2">
+                  <Icono nombre="trofeo" tamano={22} className="text-sol-hondo" />
+                  <span className="min-w-0 flex-1">
+                    <span className="block font-display text-[1.1rem] font-semibold">Títulos de rango</span>
+                    <span className="block text-[0.88rem] text-tinta-suave">
+                      {inventario.titulosLiga.length > 0
+                        ? `Uno por cada temporada que cerraste: ${inventario.titulosLiga.length}`
+                        : "Aparecen al cerrar tu primera temporada de Ranked"}
+                    </span>
+                  </span>
+                  <Icono nombre="flecha-der" tamano={18} className="shrink-0 transition-transform group-open:rotate-90" />
+                </summary>
+                {inventario.titulosLiga.length === 0 ? (
+                  <p className="px-5 pb-4 text-[0.95rem] text-tinta-suave">
+                    Juega en la Arena: al terminar el mes y reclamar tu premio, tu liga más alta queda como título.
+                  </p>
+                ) : (
+                  <ul className="space-y-1 px-3 pb-2">
+                    {inventario.titulosLiga.map((t) => {
+                      const id = idTituloLiga(t.liga, t.temporada);
+                      const titulo = obtenerItemTienda(id);
+                      if (!titulo) return null;
+                      const puesto = inventario.equipados.titulo === id;
+                      return (
+                        <li
+                          key={id}
+                          className={unir(
+                            "flex flex-wrap items-center gap-x-4 gap-y-2 rounded-xl px-3 py-2.5",
+                            puesto ? "bg-menta-claro" : probando === id ? "bg-sol-claro" : "hover:bg-papel"
+                          )}
+                        >
+                          <span className="min-w-0 flex-1">
+                            <InsigniaTitulo id={id} texto={titulo.texto ?? titulo.nombre} tamano="md" />
+                            <span className="mt-1.5 block text-[0.82rem] text-tinta-suave">
+                              Temporada de {nombreTemporada(t.temporada)}
+                            </span>
+                          </span>
+                          <Boton
+                            tono="papel"
+                            tamano="sm"
+                            icono="ojo"
+                            onClick={() => setProbando((actual) => (actual === id ? null : id))}
+                          >
+                            {probando === id ? "Quitar prueba" : "Probar"}
+                          </Boton>
+                          <Boton
+                            tono={puesto ? "menta" : "tinta"}
+                            tamano="sm"
+                            icono={puesto ? "check" : undefined}
+                            onClick={() => void equipar(titulo)}
+                            disabled={pendiente === id}
+                          >
+                            {puesto ? "Puesto" : "Equipar"}
+                          </Boton>
+                        </li>
+                      );
+                    })}
+                  </ul>
+                )}
+              </details>
+            )}
           </div>
         </div>
       </section>

@@ -354,8 +354,39 @@ export const ETIQUETAS_RAREZA: Record<RarezaItem, string> = {
   legendario: "Legendario",
 };
 
+const MESES_CORTOS = ["ene", "feb", "mar", "abr", "may", "jun", "jul", "ago", "sep", "oct", "nov", "dic"];
+
+/** «2026-12» → «dic 2026». */
+export function nombreTemporada(temporada: string): string {
+  const [anio, mes] = temporada.split("-");
+  const nombre = MESES_CORTOS[Number(mes) - 1];
+  return nombre && anio ? `${nombre} ${anio}` : temporada;
+}
+
+export function idTituloLiga(liga: string, temporada: string): string {
+  return `liga:${liga}:${temporada}`;
+}
+
+/** Los títulos de liga no están en el catálogo: se arman con su id «liga:Liga:AAAA-MM». */
+function tituloDeLiga(id: string): ItemTienda | undefined {
+  const m = /^liga:(Bronce|Plata|Oro|Platino|Diamante):(\d{4}-\d{2})$/.exec(id);
+  if (!m) return undefined;
+  const [, liga, temporada] = m;
+  return {
+    id,
+    nombre: `${liga} · ${nombreTemporada(temporada)}`,
+    descripcion: `Tu liga más alta en la temporada de ${nombreTemporada(temporada)}.`,
+    precio: 0,
+    categoria: "titulo",
+    icono: "trofeo",
+    slot: "titulo",
+    texto: `${liga} · ${nombreTemporada(temporada)}`,
+  };
+}
+
 export function obtenerItemTienda(id: string | null | undefined): ItemTienda | undefined {
-  return id ? ITEM_POR_ID[id] : undefined;
+  if (!id) return undefined;
+  return ITEM_POR_ID[id] ?? tituloDeLiga(id);
 }
 
 export function esConsumible(item: ItemTienda): boolean {
@@ -379,6 +410,8 @@ export interface InventarioTienda {
   ganadosTotal: number;
   items: string[];
   equipados: Equipados;
+  /** Una entrada por temporada reclamada, de la más reciente a la más antigua. */
+  titulosLiga: { liga: string; temporada: string }[];
 }
 
 export const INVENTARIO_VACIO: InventarioTienda = {
@@ -387,6 +420,7 @@ export const INVENTARIO_VACIO: InventarioTienda = {
   ganadosTotal: 0,
   items: [],
   equipados: {},
+  titulosLiga: [],
 };
 
 function entero(valor: unknown): number {
@@ -416,6 +450,12 @@ export function parsearInventario(datos: unknown): InventarioTienda {
       fondo: texto(equipados.fondo),
       titulo: texto(equipados.titulo),
     },
+    titulosLiga: (Array.isArray(d.titulos_liga) ? d.titulos_liga : []).flatMap((x) => {
+      const r = (x ?? {}) as Record<string, unknown>;
+      return typeof r.liga === "string" && typeof r.temporada === "string"
+        ? [{ liga: r.liga, temporada: r.temporada }]
+        : [];
+    }),
   };
 }
 
