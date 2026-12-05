@@ -1917,7 +1917,7 @@ function construirEjercicios(
       crearEjercicio({
         id: siguienteId(),
         tipo: "escribir",
-        enunciado: `Completa el espacio: "${hueco.frase}"`,
+        enunciado: `Completa el espacio: "${hueco.frase}" (${item.espanol})`,
         contexto,
         alternativas: [item.ejemplo],
         respuestaCorrecta: hueco.respuesta,
