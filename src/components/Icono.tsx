@@ -21,6 +21,16 @@ const TRAZOS = {
   corazon: (
     <path d="M12 20s-7.6-4.6-7.6-10.2A4.2 4.2 0 0 1 12 7.3a4.2 4.2 0 0 1 7.6 2.5C19.6 15.4 12 20 12 20z" />
   ),
+  /** Mano que saluda: contorno cerrado con cuatro dedos, pulgar y dos ondas de movimiento. */
+  saludo: (
+    <>
+      <g transform="rotate(-12 12 14)">
+        <path d="M7.2 12.4V7.3a1.3 1.3 0 0 1 2.6 0V5.3a1.3 1.3 0 0 1 2.6 0V6.3a1.3 1.3 0 0 1 2.6 0V8.3a1.3 1.3 0 0 1 2.6 0V15c0 3.3-2.4 5.8-5.2 5.8-2.2 0-3.6-.9-4.7-2.4L4.6 14.7a1.3 1.3 0 0 1 2-1.6l.6.7z" />
+        <path d="M9.8 7.3V12M12.4 5.3V12M15 6.3V12" />
+      </g>
+      <path d="M2.6 9.6c-.4-1.9 0-3.6 1.2-5M21.4 3.2c1.3 1.2 1.9 2.9 1.6 4.8" />
+    </>
+  ),
   usuario: (
     <>
       <circle cx="12" cy="8" r="3.6" />

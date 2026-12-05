@@ -17,7 +17,7 @@ const ACTIVIDADES: Record<
   TipoActividadCamino,
   { etiqueta: string; icono: NombreIcono }
 > = {
-  saludo: { etiqueta: "Saludo", icono: "corazon" },
+  saludo: { etiqueta: "Saludo", icono: "saludo" },
   presentación: { etiqueta: "Presentación", icono: "usuario" },
   conversación: { etiqueta: "Conversación", icono: "ruta" },
   escucha: { etiqueta: "Escucha", icono: "volumen" },
