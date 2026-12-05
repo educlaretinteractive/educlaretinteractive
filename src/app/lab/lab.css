@@ -1,0 +1,172 @@
+/*
+ * Laboratorio de diseño (rama propuesta-diseno-lab). Todo vive bajo .lab y no
+ * toca los tokens de la aplicación real.
+ *
+ * Dirección: "El vuelo". El camino es un día entero visto desde arriba: del
+ * amanecer de la etapa 1 a la noche de la 8. Titulares en serif de peso normal
+ * y tracking cerrado (Vercel/Arc), texto pequeño y líneas del 9 % (Linear),
+ * botones-tecla con sombra sólida corta (Raycast/Duolingo) y una sola
+ * columna de lectura.
+ */
+.lab {
+  --l-papel: #f6f7fb;
+  --l-tinta: #0e1035;
+  --l-suave: #4a4d6e;
+  --l-tenue: #74779a;
+  --l-linea: rgba(14, 16, 53, 0.09);
+  --l-linea-fuerte: rgba(14, 16, 53, 0.16);
+  --l-sol: #ffc21a;
+  --l-sol-hondo: #d29700;
+  --l-cobalto: #3450f2;
+  --l-menta: #17b883;
+  --l-coral: #ff6b45;
+  --l-uva: #7550ee;
+  color: var(--l-tinta);
+  min-height: 100dvh;
+}
+
+.lab .l-display {
+  font-family: var(--fuente-serif), Georgia, "Times New Roman", serif;
+  font-weight: 400;
+  letter-spacing: -0.03em;
+  line-height: 0.98;
+}
+
+.lab .l-rotulo {
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--l-tenue);
+}
+
+.lab .l-numeros {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Superficies: un solo nivel, línea del 9 %, nada de cajas dentro de cajas. */
+.lab .l-panel {
+  background: #fff;
+  border-radius: 1.1rem;
+  box-shadow: 0 0 0 1px var(--l-linea);
+}
+.lab .l-fila + .l-fila {
+  border-top: 1px solid var(--l-linea);
+}
+
+/* Botones-tecla. */
+.lab .l-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  min-height: 2.5rem;
+  padding: 0 1.1rem;
+  border-radius: 0.7rem;
+  font-weight: 620;
+  font-size: 0.93rem;
+  line-height: 1;
+  white-space: nowrap;
+  cursor: pointer;
+  transition:
+    transform 0.16s cubic-bezier(0.2, 0.8, 0.2, 1),
+    box-shadow 0.16s cubic-bezier(0.2, 0.8, 0.2, 1),
+    background-color 0.16s;
+}
+.lab .l-btn:focus-visible,
+.lab .l-foco:focus-visible {
+  outline: 2px solid var(--l-cobalto);
+  outline-offset: 3px;
+}
+.lab .l-btn:hover {
+  transform: translateY(-1px);
+}
+.lab .l-btn:active {
+  transform: translateY(1px);
+}
+.lab .l-btn:disabled {
+  opacity: 0.45;
+  pointer-events: none;
+}
+.lab .l-btn-lg {
+  min-height: 3rem;
+  padding: 0 1.5rem;
+  font-size: 1rem;
+  border-radius: 0.85rem;
+}
+.lab .l-btn-sm {
+  min-height: 2.1rem;
+  padding: 0 0.85rem;
+  font-size: 0.85rem;
+  border-radius: 0.6rem;
+}
+.lab .l-btn-tinta {
+  background: var(--l-tinta);
+  color: #fff;
+  box-shadow:
+    0 2px 0 rgba(0, 0, 0, 0.45),
+    inset 0 1px 0 rgba(255, 255, 255, 0.14);
+}
+.lab .l-btn-tinta:active {
+  box-shadow: 0 0 0 rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.14);
+}
+.lab .l-btn-sol {
+  background: var(--l-sol);
+  color: var(--l-tinta);
+  box-shadow: 0 3px 0 var(--l-sol-hondo);
+}
+.lab .l-btn-sol:active {
+  box-shadow: 0 1px 0 var(--l-sol-hondo);
+}
+.lab .l-btn-papel {
+  background: #fff;
+  color: var(--l-tinta);
+  box-shadow:
+    0 0 0 1px var(--l-linea-fuerte),
+    0 2px 0 rgba(14, 16, 53, 0.1);
+}
+.lab .l-btn-papel:active {
+  box-shadow: 0 0 0 1px var(--l-linea-fuerte);
+}
+
+.lab .l-campo {
+  width: 100%;
+  border-radius: 0.7rem;
+  background: #fff;
+  padding: 0.7rem 0.85rem;
+  font-size: 0.95rem;
+  box-shadow: 0 0 0 1px var(--l-linea-fuerte);
+  transition: box-shadow 0.15s;
+}
+.lab .l-campo:focus {
+  outline: none;
+  box-shadow: 0 0 0 2px var(--l-cobalto);
+}
+
+@keyframes l-latido {
+  0% {
+    transform: scale(1);
+    opacity: 0.55;
+  }
+  100% {
+    transform: scale(1.55);
+    opacity: 0;
+  }
+}
+.lab .l-latido {
+  animation: l-latido 2.2s cubic-bezier(0.2, 0.6, 0.3, 1) infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .lab .l-btn {
+    transition: none;
+  }
+  .lab .l-btn:hover,
+  .lab .l-btn:active {
+    transform: none;
+  }
+  .lab .l-latido {
+    animation: none;
+    opacity: 0;
+  }
+}
