@@ -223,6 +223,12 @@ type VentanaConVoz = Window & {
   webkitSpeechRecognition?: ConstructorReconocimiento;
 };
 
+/** Normal a la velocidad elegida; lento, a la mitad, para que la diferencia se note en cualquier voz. */
+function velocidadLectura(base: number, lento: boolean): number {
+  if (!lento) return base;
+  return Math.max(0.4, Math.round(base * 0.5 * 100) / 100);
+}
+
 /**
  * Lee un texto en inglés con la velocidad y el acento de la configuración.
  * `velocidad` permite probar un valor antes de guardarlo. Devuelve false si el navegador no puede.
@@ -232,7 +238,7 @@ export function leerEnVozAlta(texto: string, lento = false, velocidad?: number):
   {
     const { velocidadVoz, acento } = ajustesActuales();
     const base = velocidad ?? velocidadVoz;
-    if (leerNativo(texto, acento, lento ? Math.max(0.5, base * 0.72) : base)) return true;
+    if (leerNativo(texto, acento, velocidadLectura(base, lento))) return true;
   }
   if (typeof SpeechSynthesisUtterance === "undefined" || !("speechSynthesis" in window)) {
     return false;
@@ -244,7 +250,7 @@ export function leerEnVozAlta(texto: string, lento = false, velocidad?: number):
     frase.lang = acento;
     const voz = window.speechSynthesis.getVoices().find((v) => v.lang.replace("_", "-") === acento);
     if (voz) frase.voice = voz;
-    frase.rate = lento ? Math.max(0.5, Math.round(base * 0.72 * 100) / 100) : base;
+    frase.rate = velocidadLectura(base, lento);
     window.speechSynthesis.cancel();
     window.speechSynthesis.speak(frase);
     return true;
