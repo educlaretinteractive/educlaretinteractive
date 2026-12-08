@@ -72,7 +72,7 @@ export default function Portada() {
           <Link href="/login" className="rounded-full px-4 py-2 font-display font-bold hover:bg-tinta/5">
             Entrar
           </Link>
-          <EnlaceBoton href="/login?modo=registro" tono="tinta" tamano="sm" className="hidden sm:inline-flex">
+          <EnlaceBoton href="/login?modo=registro" tono="tinta" tamano="sm" className="max-sm:hidden">
             Crear cuenta
           </EnlaceBoton>
         </nav>
