@@ -1,6 +1,7 @@
 "use client";
 
 import { detenerEscuchaNativa, escucharNativo, hayEscuchaNativa, leerNativo, leerNativoPorPalabras } from "./vozNativa";
+import { AUDIOS_GENERADOS, idAudio } from "./audiosGenerados";
 import { supabase } from "./supabase";
 import { ajustesActuales } from "./configuracion";
 import {
@@ -225,20 +226,30 @@ type VentanaConVoz = Window & {
 
 /** Cada lectura nueva invalida la anterior (corta la secuencia palabra por palabra). */
 let lecturaActual = 0;
+let audioActual: HTMLAudioElement | null = null;
 const PAUSA_LENTO_MS = 450;
 
-/**
- * Lee un texto en inglés con la velocidad y el acento de la configuración.
- * En modo lento lee palabra por palabra, con pausas, para oír cada pronunciación.
- * `velocidad` permite probar un valor antes de guardarlo. Devuelve false si el navegador no puede.
- */
-export function leerEnVozAlta(texto: string, lento = false, velocidad?: number): boolean {
-  if (typeof window === "undefined") return false;
-  const { velocidadVoz, acento } = ajustesActuales();
-  const base = velocidad ?? velocidadVoz;
-  const mia = ++lecturaActual;
-  const sigue = () => lecturaActual === mia;
-  const palabras = lento ? texto.split(/s+/).filter(Boolean) : [texto];
+/** Intenta reproducir el audio grabado de la frase. Devuelve false si no existe. */
+function reproducirArchivo(texto: string, lento: boolean, acento: string, base: number, alFallar: () => void): boolean {
+  const id = idAudio(texto);
+  if (!AUDIOS_GENERADOS.has(id)) return false;
+  try {
+    const audio = new Audio(`/audio/${acento}/${id}${lento ? "-lento" : ""}.mp3`);
+    audio.playbackRate = lento ? 1 : Math.min(1.3, Math.max(0.6, base / 0.9));
+    audioActual = audio;
+    const fallar = () => {
+      if (audioActual === audio) alFallar();
+    };
+    audio.onerror = fallar;
+    void audio.play().catch(fallar);
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+function leerConVozDelSistema(texto: string, lento: boolean, acento: string, base: number, sigue: () => boolean): boolean {
+  const palabras = lento ? texto.split(/\s+/).filter(Boolean) : [texto];
   const rate = lento ? Math.max(0.5, Math.round(base * 0.75 * 100) / 100) : base;
 
   if (lento) {
@@ -266,6 +277,32 @@ export function leerEnVozAlta(texto: string, lento = false, velocidad?: number):
   } catch {
     return false;
   }
+}
+
+/**
+ * Lee un texto en inglés. Usa el audio grabado de la frase (normal o lento, palabra por palabra)
+ * y, si no existe o falla, la voz del sistema. `velocidad` fuerza la voz del sistema para probar
+ * un valor antes de guardarlo. Devuelve false si no hay forma de reproducirlo.
+ */
+export function leerEnVozAlta(texto: string, lento = false, velocidad?: number): boolean {
+  if (typeof window === "undefined") return false;
+  const { velocidadVoz, acento } = ajustesActuales();
+  const base = velocidad ?? velocidadVoz;
+  const mia = ++lecturaActual;
+  const sigue = () => lecturaActual === mia;
+  audioActual?.pause();
+  audioActual = null;
+  try {
+    window.speechSynthesis?.cancel();
+  } catch {
+    /* sin síntesis de voz */
+  }
+  if (velocidad === undefined && reproducirArchivo(texto.trim(), lento, acento, base, () => {
+    leerConVozDelSistema(texto, lento, acento, base, sigue);
+  })) {
+    return true;
+  }
+  return leerConVozDelSistema(texto, lento, acento, base, sigue);
 }
 
 /** Crea un reconocedor de voz en inglés, o null si el navegador no lo admite. */
