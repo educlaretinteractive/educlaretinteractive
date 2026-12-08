@@ -1,5 +1,6 @@
 "use client";
 
+import { detenerEscuchaNativa, escucharNativo, hayEscuchaNativa, leerNativo } from "./vozNativa";
 import { supabase } from "./supabase";
 import { ajustesActuales } from "./configuracion";
 import {
@@ -228,6 +229,11 @@ type VentanaConVoz = Window & {
  */
 export function leerEnVozAlta(texto: string, lento = false, velocidad?: number): boolean {
   if (typeof window === "undefined") return false;
+  {
+    const { velocidadVoz, acento } = ajustesActuales();
+    const base = velocidad ?? velocidadVoz;
+    if (leerNativo(texto, acento, lento ? Math.max(0.5, base * 0.72) : base)) return true;
+  }
   if (typeof SpeechSynthesisUtterance === "undefined" || !("speechSynthesis" in window)) {
     return false;
   }
@@ -254,6 +260,7 @@ export function crearReconocimiento(
   alTerminar: () => void
 ): ReconocimientoVoz | null {
   if (typeof window === "undefined") return null;
+  if (hayEscuchaNativa()) return reconocimientoNativo(alEscuchar, alFallar, alTerminar);
   const ventana = window as VentanaConVoz;
   const Constructor = ventana.SpeechRecognition ?? ventana.webkitSpeechRecognition;
   if (!Constructor) return null;
@@ -268,4 +275,31 @@ export function crearReconocimiento(
   reconocimiento.onerror = alFallar;
   reconocimiento.onend = alTerminar;
   return reconocimiento;
+}
+
+/** Mismo contrato que el reconocedor del navegador, sobre el plugin nativo. */
+function reconocimientoNativo(
+  alEscuchar: (transcripcion: string) => void,
+  alFallar: () => void,
+  alTerminar: () => void
+): ReconocimientoVoz {
+  return {
+    lang: "en-US",
+    continuous: false,
+    interimResults: false,
+    onresult: null,
+    onerror: null,
+    onend: null,
+    start() {
+      escucharNativo(this.lang)
+        .then((texto) => {
+          if (texto) alEscuchar(texto);
+        })
+        .catch(alFallar)
+        .finally(alTerminar);
+    },
+    stop() {
+      detenerEscuchaNativa();
+    },
+  };
 }
