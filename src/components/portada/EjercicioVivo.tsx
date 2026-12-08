@@ -33,7 +33,7 @@ export function EjercicioVivo() {
     <div className="relative mx-auto w-full max-w-[33rem] pb-16 pl-6 pt-10 lg:mr-0">
       <div
         aria-hidden
-        className="grano absolute -right-3 bottom-24 left-0 top-0 -rotate-[5deg] rounded-3xl bg-sol shadow-alta"
+        className="grano absolute right-0 bottom-24 left-0 top-0 -rotate-[5deg] rounded-3xl bg-sol shadow-alta"
       >
         <span className="numeros ancho-60 absolute -top-4 right-7 font-display text-[10rem] font-semibold leading-none text-sol-hondo mix-blend-multiply">
           1

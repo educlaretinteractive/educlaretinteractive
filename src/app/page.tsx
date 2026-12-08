@@ -79,7 +79,7 @@ export default function Portada() {
       </header>
 
       <main>
-        <section className="mx-auto grid grid-cols-1 max-w-7xl gap-12 px-5 pb-24 pt-6 sm:px-10 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,0.85fr)] lg:items-center lg:gap-8 lg:pt-12">
+        <section className="mx-auto grid grid-cols-1 max-w-7xl gap-12 overflow-x-clip px-5 pb-24 pt-6 sm:px-10 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,0.85fr)] lg:items-center lg:gap-8 lg:pt-12">
           <div>
             <p className="font-display text-lg font-bold text-tinta-suave">
               Inglés para estudiantes del Colegio Claret de Cali

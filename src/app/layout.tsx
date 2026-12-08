@@ -44,7 +44,7 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="es" className={`${display.variable} ${texto.variable} ${mono.variable}`}>
+    <html lang="es" className={`overflow-x-clip ${display.variable} ${texto.variable} ${mono.variable}`}>
       <body className="min-h-dvh overflow-x-clip">
         {children}
         <SonidosGlobales />
