@@ -1,6 +1,6 @@
 "use client";
 
-import { detenerEscuchaNativa, escucharNativo, hayEscuchaNativa, leerNativo } from "./vozNativa";
+import { detenerEscuchaNativa, escucharNativo, hayEscuchaNativa, leerNativo, leerNativoPorPalabras } from "./vozNativa";
 import { supabase } from "./supabase";
 import { ajustesActuales } from "./configuracion";
 import {
@@ -223,36 +223,45 @@ type VentanaConVoz = Window & {
   webkitSpeechRecognition?: ConstructorReconocimiento;
 };
 
-/** Normal a la velocidad elegida; lento, a la mitad, para que la diferencia se note en cualquier voz. */
-function velocidadLectura(base: number, lento: boolean): number {
-  if (!lento) return base;
-  return Math.max(0.4, Math.round(base * 0.5 * 100) / 100);
-}
+/** Cada lectura nueva invalida la anterior (corta la secuencia palabra por palabra). */
+let lecturaActual = 0;
+const PAUSA_LENTO_MS = 450;
 
 /**
  * Lee un texto en inglés con la velocidad y el acento de la configuración.
+ * En modo lento lee palabra por palabra, con pausas, para oír cada pronunciación.
  * `velocidad` permite probar un valor antes de guardarlo. Devuelve false si el navegador no puede.
  */
 export function leerEnVozAlta(texto: string, lento = false, velocidad?: number): boolean {
   if (typeof window === "undefined") return false;
-  {
-    const { velocidadVoz, acento } = ajustesActuales();
-    const base = velocidad ?? velocidadVoz;
-    if (leerNativo(texto, acento, velocidadLectura(base, lento))) return true;
+  const { velocidadVoz, acento } = ajustesActuales();
+  const base = velocidad ?? velocidadVoz;
+  const mia = ++lecturaActual;
+  const sigue = () => lecturaActual === mia;
+  const palabras = lento ? texto.split(/s+/).filter(Boolean) : [texto];
+  const rate = lento ? Math.max(0.5, Math.round(base * 0.75 * 100) / 100) : base;
+
+  if (lento) {
+    if (leerNativoPorPalabras(palabras, acento, rate, PAUSA_LENTO_MS, sigue)) return true;
+  } else if (leerNativo(texto, acento, rate)) {
+    return true;
   }
   if (typeof SpeechSynthesisUtterance === "undefined" || !("speechSynthesis" in window)) {
     return false;
   }
   try {
-    const { velocidadVoz, acento } = ajustesActuales();
-    const base = velocidad ?? velocidadVoz;
-    const frase = new SpeechSynthesisUtterance(texto);
-    frase.lang = acento;
     const voz = window.speechSynthesis.getVoices().find((v) => v.lang.replace("_", "-") === acento);
-    if (voz) frase.voice = voz;
-    frase.rate = velocidadLectura(base, lento);
     window.speechSynthesis.cancel();
-    window.speechSynthesis.speak(frase);
+    const decir = (i: number) => {
+      if (!sigue() || i >= palabras.length) return;
+      const frase = new SpeechSynthesisUtterance(palabras[i]);
+      frase.lang = acento;
+      if (voz) frase.voice = voz;
+      frase.rate = rate;
+      if (lento) frase.onend = () => setTimeout(() => decir(i + 1), PAUSA_LENTO_MS);
+      window.speechSynthesis.speak(frase);
+    };
+    decir(0);
     return true;
   } catch {
     return false;

@@ -45,6 +45,27 @@ export function leerNativo(texto: string, idioma: string, velocidad: number): bo
   return true;
 }
 
+/** Lee palabra por palabra con una pausa entre cada una. `sigue` corta la secuencia si se pidió otra lectura. */
+export function leerNativoPorPalabras(
+  palabras: string[],
+  idioma: string,
+  velocidad: number,
+  pausaMs: number,
+  sigue: () => boolean
+): boolean {
+  const tts = plugin<PluginLectura>("TextToSpeech");
+  if (!tts) return false;
+  void (async () => {
+    await tts.stop().catch(() => undefined);
+    for (const palabra of palabras) {
+      if (!sigue()) return;
+      await tts.speak({ text: palabra, lang: idioma, rate: velocidad }).catch(() => undefined);
+      await new Promise((r) => setTimeout(r, pausaMs));
+    }
+  })();
+  return true;
+}
+
 export function hayEscuchaNativa(): boolean {
   return plugin<PluginEscucha>("SpeechRecognition") !== null;
 }
