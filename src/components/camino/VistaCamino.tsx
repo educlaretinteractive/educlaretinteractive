@@ -7,6 +7,7 @@ import { Aguila } from "../Aguila";
 import { EnlaceBoton } from "../Boton";
 import { PantallaCarga } from "../Cargando";
 import { Icono } from "../Icono";
+import { EnlaceJuegos } from "../Juegos";
 import { Bitacora } from "./Bitacora";
 import { CieloCamino } from "./CieloCamino";
 import { IndicadorMovil, RielEtapas } from "./RielEtapas";
@@ -153,6 +154,12 @@ export function VistaCamino() {
             <li className="numeros inline-flex items-center gap-1.5 rounded-full bg-tarjeta px-3 py-1.5 text-[0.9rem] font-semibold shadow-plana">
               <Icono nombre="diamante" tamano={16} className="text-turquesa-hondo" />
               {perfil.diamanticos}
+            </li>
+            <li>
+              <EnlaceJuegos className="inline-flex items-center gap-1.5 rounded-full bg-tinta px-3 py-1.5 text-[0.9rem] font-semibold text-white shadow-plana">
+                <Icono nombre="play" tamano={16} />
+                Juegos
+              </EnlaceJuegos>
             </li>
           </ul>
         </header>

@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { EnlaceJuegos } from "@/components/Juegos";
 import { Aguila } from "@/components/Aguila";
 import { EnlaceBoton } from "@/components/Boton";
 import { Icono, type NombreIcono } from "@/components/Icono";
@@ -69,6 +70,7 @@ export default function Portada() {
           <span className="ancho-75 font-display text-[1.7rem] font-semibold tracking-tight">EduClaret</span>
         </Link>
         <nav className="flex items-center gap-1 sm:gap-2" aria-label="Cuenta">
+          <EnlaceJuegos className="rounded-full px-4 py-2 font-display font-bold hover:bg-tinta/5">Juegos</EnlaceJuegos>
           <Link href="/login" className="rounded-full px-4 py-2 font-display font-bold hover:bg-tinta/5">
             Entrar
           </Link>

@@ -1,3 +1,4 @@
+import { RecibirJuegos } from "@/components/Juegos";
 import { SonidosGlobales } from "@/components/SonidosGlobales";
 import type { Metadata, Viewport } from "next";
 import { Atkinson_Hyperlegible_Next, Geist, Geist_Mono } from "next/font/google";
@@ -47,6 +48,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
     <html lang="es" className={`overflow-x-clip ${display.variable} ${texto.variable} ${mono.variable}`}>
       <body className="min-h-dvh overflow-x-clip">
         {children}
+        <RecibirJuegos />
         <SonidosGlobales />
       </body>
     </html>

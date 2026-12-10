@@ -87,6 +87,14 @@ export async function refrescarPerfil() {
 }
 
 if (typeof window !== "undefined") {
+  // Al volver a la pestaña (p. ej. desde el sitio de juegos, que gasta y gana diamanticos en la misma cuenta),
+  // el perfil se vuelve a leer para que el saldo esté al día.
+  let ultimaLectura = Date.now();
+  document.addEventListener("visibilitychange", () => {
+    if (document.visibilityState !== "visible" || Date.now() - ultimaLectura < 10000 || !estado.perfil) return;
+    ultimaLectura = Date.now();
+    void refrescarPerfil();
+  });
   supabase.auth.onAuthStateChange(() => {
     // Evita llamar a getSession() dentro del callback (puede bloquear el refresco de token).
     setTimeout(() => {

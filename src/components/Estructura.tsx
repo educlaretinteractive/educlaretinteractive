@@ -7,6 +7,7 @@ import { AnimatePresence, LayoutGroup, MotionConfig, motion, useReducedMotion } 
 import { Aguila } from "./Aguila";
 import { AvatarVestido } from "./AvatarVestido";
 import { Icono, type NombreIcono } from "./Icono";
+import { EnlaceJuegos } from "./Juegos";
 import { esStaff } from "@/lib/acceso";
 import { sincronizarPreferencias, useAjustesClaret } from "@/lib/configuracion";
 import { sincronizarSeccionesPendientes } from "@/lib/leccion";
@@ -144,6 +145,16 @@ export function Estructura({ children }: { children: ReactNode }) {
               <EnlaceLateral item={item} esActivo={activo(ruta, item.href)} resorte={resorte} />
             </li>
           ))}
+          {!staff && (
+            <li>
+              <EnlaceJuegos className="group relative flex h-10 items-center gap-3 rounded-lg px-2 text-[0.94rem] font-medium text-tinta-suave transition-colors hover:bg-tinta/[0.04] hover:text-tinta">
+                <span className="grid size-7 place-items-center rounded-md text-lima-hondo">
+                  <Icono nombre="play" tamano={19} grosor={2} />
+                </span>
+                Juegos
+              </EnlaceJuegos>
+            </li>
+          )}
         </ul>
 
         <div className="mt-auto flex flex-col gap-0.5 pt-6">
