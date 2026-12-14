@@ -1,0 +1,7 @@
+file 'C:/Users/Joan/educlaret-apps/audio/tmp/en-GB/w406.mp3'
+file 'C:/Users/Joan/educlaret-apps/audio/tmp/silencio.mp3'
+file 'C:/Users/Joan/educlaret-apps/audio/tmp/en-GB/w34.mp3'
+file 'C:/Users/Joan/educlaret-apps/audio/tmp/silencio.mp3'
+file 'C:/Users/Joan/educlaret-apps/audio/tmp/en-GB/w341.mp3'
+file 'C:/Users/Joan/educlaret-apps/audio/tmp/silencio.mp3'
+file 'C:/Users/Joan/educlaret-apps/audio/tmp/en-GB/w407.mp3'

@@ -54,6 +54,60 @@ export function quitarXpPendiente(usuarioId: string, seccionId: string): boolean
   return true;
 }
 
+// ─────────────────────────────────────────────────────────────
+// Cola de secciones terminadas sin conexión: se reintentan al volver.
+// ─────────────────────────────────────────────────────────────
+
+const PREFIJO_COLA = "educlaret_secciones_pendientes:";
+
+export interface SeccionPendiente {
+  aciertos: number;
+  total: number;
+  xp: number;
+}
+
+function claveCola(usuarioId: string): string {
+  return `${PREFIJO_COLA}${usuarioId}`;
+}
+
+export function leerColaPendiente(usuarioId: string): Record<string, SeccionPendiente> {
+  if (typeof window === "undefined" || !usuarioId) return {};
+  try {
+    const valor: unknown = JSON.parse(window.localStorage.getItem(claveCola(usuarioId)) ?? "{}");
+    if (!valor || typeof valor !== "object" || Array.isArray(valor)) return {};
+    const cola: Record<string, SeccionPendiente> = {};
+    for (const [id, datos] of Object.entries(valor as Record<string, unknown>)) {
+      const d = datos as Partial<SeccionPendiente> | null;
+      if (d && esXp(d.aciertos) && esXp(d.total) && esXp(d.xp) && d.total > 0) {
+        cola[id] = { aciertos: d.aciertos, total: d.total, xp: d.xp };
+      }
+    }
+    return cola;
+  } catch {
+    return {};
+  }
+}
+
+export function encolarSeccionPendiente(
+  usuarioId: string,
+  seccionId: string,
+  datos: SeccionPendiente
+): void {
+  if (typeof window === "undefined" || !usuarioId) return;
+  const cola = leerColaPendiente(usuarioId);
+  const previa = cola[seccionId];
+  cola[seccionId] = previa && previa.aciertos >= datos.aciertos ? previa : datos;
+  window.localStorage.setItem(claveCola(usuarioId), JSON.stringify(cola));
+}
+
+export function quitarDeColaPendiente(usuarioId: string, seccionId: string): void {
+  if (typeof window === "undefined" || !usuarioId) return;
+  const cola = leerColaPendiente(usuarioId);
+  if (!(seccionId in cola)) return;
+  delete cola[seccionId];
+  window.localStorage.setItem(claveCola(usuarioId), JSON.stringify(cola));
+}
+
 /** Perfil recién leído del servidor + XP local todavía no sincronizado. */
 export function perfilConXpPendiente<
   T extends { id: string; xp_total: number; nivel: number }

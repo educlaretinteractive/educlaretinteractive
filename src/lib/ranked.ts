@@ -27,10 +27,10 @@ export interface EstadoReglasRanked {
 }
 
 export const ESTADO_RANKED_INICIAL: EstadoRankedPerfil = {
-  rp: 175,
+  rp: 0,
   prestigio: 1,
-  victorias: 45,
-  derrotas: 2,
+  victorias: 0,
+  derrotas: 0,
 };
 
 export const VENTANA_BOT_MS = 15 * 60 * 1000;

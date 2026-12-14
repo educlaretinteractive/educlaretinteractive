@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">EduClaret</string>
+    <string name="title_activity_main">EduClaret</string>
+    <string name="package_name">app.educlaret.movil</string>
+    <string name="custom_url_scheme">app.educlaret.movil</string>
+</resources>

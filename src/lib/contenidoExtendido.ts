@@ -12,6 +12,8 @@ export interface EjercicioExtendido {
   contexto?: string;
   audioTexto?: string;
   respuestaCorrecta: string;
+  /** Otras respuestas igual de válidas (p. ej. la frase completa en un hueco). */
+  alternativas?: string[];
   opciones?: string[];
   explicacion: string;
   saltable: boolean;
@@ -120,7 +122,7 @@ const HABILIDADES_POR_TEMA: Record<string, string> = {
   "Dominio conversacional": "Conversation mastery",
 };
 
-type NivelIngles = "A1" | "A2" | "B1" | "B2" | "C1";
+export type NivelIngles = "A1" | "A2" | "B1" | "B2" | "C1";
 
 interface FamiliaBanco {
   tema: string;
@@ -128,7 +130,7 @@ interface FamiliaBanco {
   vocabulario: readonly VocabularioItem[];
 }
 
-interface PatronGramatica {
+export interface PatronGramatica {
   enunciado: string;
   opciones: readonly string[];
   respuestaCorrecta: string;
@@ -157,7 +159,7 @@ const BANCOS_ETAPA: readonly BancoEtapa[] = [
         vocabulario: [
           { ingles: "Good morning", espanol: "Buenos días", ejemplo: "Good morning, teacher!" },
           { ingles: "Good afternoon", espanol: "Buenas tardes", ejemplo: "Good afternoon, everyone." },
-          { ingles: "Good evening", espanol: "Buenas noches al llegar", ejemplo: "Good evening, Mr. Smith." },
+          { ingles: "Good evening", espanol: "Buenas noches (como saludo)", ejemplo: "Good evening, Mr. Smith." },
           { ingles: "Hello", espanol: "Hola", ejemplo: "Hello, my name is Ana." },
         ],
       },
@@ -1818,6 +1820,7 @@ function fraseConHueco(item: VocabularioItem): { frase: string; respuesta: strin
 }
 
 interface ArgumentosEjercicio {
+  alternativas?: string[];
   id: string;
   tipo: TipoEjercicioExtendido;
   enunciado: string;
@@ -1839,6 +1842,7 @@ function crearEjercicio(args: ArgumentosEjercicio): EjercicioExtendido {
   };
   if (args.contexto !== undefined) ejercicio.contexto = args.contexto;
   if (args.audioTexto !== undefined) ejercicio.audioTexto = args.audioTexto;
+  if (args.alternativas !== undefined) ejercicio.alternativas = args.alternativas;
   if (args.opciones !== undefined) ejercicio.opciones = args.opciones;
   return ejercicio;
 }
@@ -1913,8 +1917,9 @@ function construirEjercicios(
       crearEjercicio({
         id: siguienteId(),
         tipo: "escribir",
-        enunciado: `Completa la frase en inglés: "${hueco.frase}"`,
+        enunciado: `Completa el espacio: "${hueco.frase}" (${item.espanol})`,
         contexto,
+        alternativas: [item.ejemplo],
         respuestaCorrecta: hueco.respuesta,
         explicacion: `La expresión "${hueco.respuesta}" completa la frase de forma natural.`,
       })
@@ -2068,6 +2073,29 @@ function construirSeccion(etapaNumero: number, numero: number): SeccionExtendida
   };
 }
 
+export interface VocabularioPractica extends VocabularioItem {
+  tema: string;
+}
+
+export interface BancoPractica {
+  etapa: number;
+  nivelIngles: NivelIngles;
+  vocabulario: readonly VocabularioPractica[];
+  patrones: readonly PatronGramatica[];
+}
+
+/** Los bancos de cada etapa, de solo lectura, para la práctica por habilidades. */
+export function bancosPractica(): BancoPractica[] {
+  return BANCOS_ETAPA.map((banco, indice) => ({
+    etapa: indice + 1,
+    nivelIngles: banco.nivelIngles,
+    vocabulario: banco.familias.flatMap((familia) =>
+      familia.vocabulario.map((item) => ({ ...item, tema: familia.tema }))
+    ),
+    patrones: banco.patrones,
+  }));
+}
+
 const MEMORIA_ETAPAS = new Map<number, SeccionExtendida[]>();
 const MEMORIA_SECCIONES = new Map<string, SeccionExtendida>();
 
@@ -2209,5 +2237,6 @@ export function esRespuestaCorrecta(ejercicio: EjercicioExtendido, respuesta: st
   const dada = normalizarRespuesta(respuesta);
   if (!esperada || !dada) return false;
   if (dada === esperada) return true;
+  if (ejercicio.alternativas?.some((alt) => normalizarRespuesta(alt) === dada)) return true;
   return ejercicio.tipo === "hablar" && esTranscripcionCercana(dada, esperada);
 }

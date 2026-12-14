@@ -1,0 +1,47 @@
+{
+  "name": "educlaret-escritorio",
+  "productName": "EduClaret",
+  "version": "1.0.0",
+  "description": "EduClaret: inglés paso a paso para el colegio",
+  "main": "main.js",
+  "author": "EduClaret",
+  "private": true,
+  "scripts": {
+    "start": "electron .",
+    "dist": "electron-builder --win nsis portable"
+  },
+  "build": {
+    "appId": "app.educlaret.escritorio",
+    "productName": "EduClaret",
+    "directories": {
+      "output": "dist"
+    },
+    "files": [
+      "main.js",
+      "preload.js",
+      "recursos/**/*"
+    ],
+    "win": {
+      "icon": "recursos/icono.png",
+      "target": [
+        "nsis",
+        "portable"
+      ]
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "shortcutName": "EduClaret",
+      "artifactName": "EduClaret-Instalador-${version}.exe"
+    },
+    "portable": {
+      "artifactName": "EduClaret-Portable-${version}.exe"
+    }
+  },
+  "devDependencies": {
+    "electron": "^45.6.1",
+    "electron-builder": "^26.18.0",
+    "sharp": "^0.35.6"
+  }
+}

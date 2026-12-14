@@ -1,12 +1,11 @@
 "use client";
 
-import { useEffect } from "react";
-import type { NombreIcono } from "@/components/ui";
-import { useAlmacen } from "./almacen";
+import { useEffect, useSyncExternalStore } from "react";
+import type { NombreIcono } from "@/components/Icono";
+import { supabase } from "./supabase";
 
 export const NOMBRE_MONEDA = "Diamantico";
 export const NOMBRE_MONEDA_PLURAL = "Diamanticos";
-export const DIAMANTICOS_POR_ACIERTO = 2;
 export const DIAMANTICOS_POR_SECCION = 5;
 
 export type CategoriaItemTienda =
@@ -26,153 +25,109 @@ export interface ItemTienda {
   precio: number;
   categoria: CategoriaItemTienda;
   icono: NombreIcono;
-  /** Ilustración propia del artículo dentro de /public/tienda. */
-  imagen: string;
-  /** Id de skin en PERSONAJES_CLARET, cuando el item desbloquea un avatar. */
+  /** Id de skin en PERSONAJES_CLARET, cuando el artículo desbloquea un avatar. */
   skinId?: string;
-  /** Slot cosmético que se equipa, si aplica. */
+  /** Espacio cosmético que ocupa, si aplica. */
   slot?: SlotCosmetico;
-  /** Valor del cosmético (clases de Tailwind o texto del título). */
-  valor?: string;
+  /** Texto visible de los títulos. */
+  texto?: string;
   /** Los consumibles se pueden comprar varias veces. */
   consumible?: boolean;
+  /** Rareza fija para premios que no tienen precio. */
+  rareza?: RarezaItem;
 }
 
-export interface InventarioTienda {
-  /** Saldo gastable. El servidor guarda lo ganado; aquí se descuentan las compras. */
-  diamanticos: number;
-  /** Total ganado ya contabilizado en este dispositivo (espejo del servidor). */
-  ganados: number;
-  congelantes: number;
-  skins: string[];
-  marcos: string[];
-  fondos: string[];
-  titulos: string[];
-  recordatorioActivo: boolean;
-  equipadoMarco: string | null;
-  equipadoFondo: string | null;
-  equipadoTitulo: string | null;
-}
-
-export const INVENTARIO_INICIAL: InventarioTienda = {
-  diamanticos: 0,
-  ganados: 0,
-  congelantes: 0,
-  skins: [],
-  marcos: [],
-  fondos: [],
-  titulos: [],
-  recordatorioActivo: false,
-  equipadoMarco: null,
-  equipadoFondo: null,
-  equipadoTitulo: null,
-};
-
+/** Mismo catálogo que public.catalogo_tienda: el servidor decide precio y propiedad. */
 export const ITEMS_TIENDA: ItemTienda[] = [
   {
     id: "congelante-racha",
     nombre: "Congelante de racha",
     descripcion:
-      "Guarda un día de racha. Si falta un día sin estudiar, se gasta uno solo y tu racha sigue viva.",
+      "Guarda un día de racha. Si un día no estudias, se gasta uno solo y tu racha sigue viva.",
     precio: 25,
     categoria: "proteccion",
     icono: "nieve",
-    imagen: "/tienda/congelante-racha.svg",
     consumible: true,
   },
   {
     id: "recordatorio-racha",
     nombre: "Recordatorio de racha",
-    descripcion:
-      "Muestra tu meta diaria en el perfil. Es gratis y no cambia tus recompensas.",
+    descripcion: "Muestra tu meta diaria en el perfil. Es gratis y no cambia tus recompensas.",
     precio: 0,
     categoria: "utilidad",
-    icono: "corazon",
-    imagen: "/tienda/recordatorio-racha.svg",
+    icono: "campana",
   },
   {
     id: "skin-carmesi",
     nombre: "Águila Carmesí",
-    descripcion: "Skin de tienda con plumas rojo intenso y medalla dorada.",
+    descripcion: "Plumas rojo intenso y cresta doble.",
     precio: 80,
     categoria: "skin",
-    icono: "diamante",
-    imagen: "/tienda/skin-carmesi.svg",
+    icono: "pluma",
     skinId: "tienda-carmesi",
   },
   {
     id: "skin-esmeralda",
     nombre: "Águila Esmeralda",
-    descripcion: "Skin de tienda con alas verdes y cresta doble.",
+    descripcion: "Alas verdes y cresta doble.",
     precio: 80,
     categoria: "skin",
-    icono: "diamante",
-    imagen: "/tienda/skin-esmeralda.svg",
+    icono: "pluma",
     skinId: "tienda-esmeralda",
   },
   {
     id: "skin-zafiro",
     nombre: "Águila Zafiro",
-    descripcion: "Skin de tienda con visor azul y detalles plateados.",
+    descripcion: "Visor azul y pico plateado.",
     precio: 100,
     categoria: "skin",
-    icono: "diamante",
-    imagen: "/tienda/skin-zafiro.svg",
+    icono: "pluma",
     skinId: "tienda-zafiro",
   },
   {
     id: "skin-obsidiana",
     nombre: "Águila Obsidiana",
-    descripcion: "Skin de tienda oscura, con aureola y texto dorado.",
+    descripcion: "Plumaje oscuro con aureola dorada.",
     precio: 140,
     categoria: "skin",
-    icono: "diamante",
-    imagen: "/tienda/skin-obsidiana.svg",
+    icono: "pluma",
     skinId: "tienda-obsidiana",
   },
   {
     id: "marco-dorado",
     nombre: "Marco dorado",
-    descripcion: "Marco luminoso para tu avatar. Solo estética.",
+    descripcion: "Un aro dorado alrededor de tu águila. Solo estética.",
     precio: 40,
     categoria: "marco",
     icono: "marco",
-    imagen: "/tienda/marco-dorado.svg",
     slot: "marco",
-    valor: "ring-4 ring-duo-yellow shadow-[0_0_0_2px_rgba(255,255,255,0.65)]",
   },
   {
     id: "marco-claret",
     nombre: "Marco Claret",
-    descripcion: "Marco granate con borde claro. Solo estética.",
+    descripcion: "Aro ciruela con borde claro. Solo estética.",
     precio: 35,
     categoria: "marco",
     icono: "marco",
-    imagen: "/tienda/marco-claret.svg",
     slot: "marco",
-    valor: "ring-4 ring-claret-500",
   },
   {
     id: "fondo-atardecer",
     nombre: "Fondo atardecer",
-    descripcion: "Cambia el color de la cabecera de tu perfil. Solo estética.",
+    descripcion: "Cambia el cielo detrás de tu tarjeta de perfil. Solo estética.",
     precio: 50,
     categoria: "fondo",
     icono: "sol",
-    imagen: "/tienda/fondo-atardecer.svg",
     slot: "fondo",
-    valor: "from-claret-900 via-rose-900 to-amber-900",
   },
   {
     id: "fondo-bosque",
     nombre: "Fondo bosque",
-    descripcion: "Cabecera verde oscuro para tu perfil. Solo estética.",
+    descripcion: "Un cielo verde profundo para tu tarjeta de perfil. Solo estética.",
     precio: 50,
     categoria: "fondo",
-    icono: "ruta",
-    imagen: "/tienda/fondo-bosque.svg",
+    icono: "hoja",
     slot: "fondo",
-    valor: "from-emerald-950 via-slate-900 to-duo-green-dark",
   },
   {
     id: "titulo-constante",
@@ -181,30 +136,200 @@ export const ITEMS_TIENDA: ItemTienda[] = [
     precio: 30,
     categoria: "titulo",
     icono: "medalla",
-    imagen: "/tienda/titulo-constante.svg",
     slot: "titulo",
-    valor: "Aprendiz constante",
+    texto: "Aprendiz constante",
   },
   {
     id: "titulo-leyenda",
     nombre: "Título: Leyenda Claret",
-    descripcion: "Un título prestigioso para tu perfil. Solo estética.",
+    descripcion: "Un título de prestigio para tu perfil. Solo estética.",
     precio: 90,
     categoria: "titulo",
     icono: "corona",
-    imagen: "/tienda/titulo-leyenda.svg",
     slot: "titulo",
-    valor: "Leyenda Claret",
+    texto: "Leyenda Claret",
+  },
+  {
+    id: "marco-laurel",
+    nombre: "Corona de laurel",
+    descripcion: "Hojas de laurel trenzadas alrededor de tu águila.",
+    precio: 60,
+    categoria: "marco",
+    icono: "marco",
+    slot: "marco",
+  },
+  {
+    id: "marco-neon",
+    nombre: "Marco neón",
+    descripcion: "Un tubo de luz cobalto que brilla en rosa por fuera.",
+    precio: 75,
+    categoria: "marco",
+    icono: "marco",
+    slot: "marco",
+  },
+  {
+    id: "marco-cristal",
+    nombre: "Marco cristal",
+    descripcion: "Un aro tallado que cambia de color según la luz.",
+    precio: 120,
+    categoria: "marco",
+    icono: "marco",
+    slot: "marco",
+  },
+  {
+    id: "marco-estelar",
+    nombre: "Órbita estelar",
+    descripcion: "Tres estrellas giran despacio alrededor de tu águila.",
+    precio: 160,
+    categoria: "marco",
+    icono: "marco",
+    slot: "marco",
+  },
+  {
+    id: "fondo-cuaderno",
+    nombre: "Hoja de cuaderno",
+    descripcion: "Renglones azules y margen rojo, como tu cuaderno de inglés.",
+    precio: 35,
+    categoria: "fondo",
+    icono: "libro",
+    slot: "fondo",
+  },
+  {
+    id: "fondo-confeti",
+    nombre: "Confeti",
+    descripcion: "Papelitos de colores para celebrar cada sección.",
+    precio: 70,
+    categoria: "fondo",
+    icono: "estrella",
+    slot: "fondo",
+  },
+  {
+    id: "fondo-noche",
+    nombre: "Noche estrellada",
+    descripcion: "Luna creciente y un cielo índigo lleno de estrellas.",
+    precio: 95,
+    categoria: "fondo",
+    icono: "estrella",
+    slot: "fondo",
+  },
+  {
+    id: "fondo-aurora",
+    nombre: "Aurora",
+    descripcion: "Luces verdes, turquesa y violeta sobre un cielo profundo.",
+    precio: 130,
+    categoria: "fondo",
+    icono: "sol",
+    slot: "fondo",
+  },
+  {
+    id: "titulo-cazador",
+    nombre: "Título: Cazador de errores",
+    descripcion: "Para quien vuelve sobre lo que falló hasta dominarlo.",
+    precio: 40,
+    categoria: "titulo",
+    icono: "diana",
+    slot: "titulo",
+    texto: "Cazador de errores",
+  },
+  {
+    id: "titulo-oido",
+    nombre: "Título: Oído de águila",
+    descripcion: "Para quien entiende el inglés a la primera escucha.",
+    precio: 55,
+    categoria: "titulo",
+    icono: "volumen",
+    slot: "titulo",
+    texto: "Oído de águila",
+  },
+  {
+    id: "titulo-pluma",
+    nombre: "Título: Pluma veloz",
+    descripcion: "Para quien escribe en inglés sin miedo.",
+    precio: 70,
+    categoria: "titulo",
+    icono: "pluma",
+    slot: "titulo",
+    texto: "Pluma veloz",
+  },
+  {
+    id: "titulo-poliglota",
+    nombre: "Título: Políglota en camino",
+    descripcion: "Un sello de pasaporte para quien ya piensa en otro idioma.",
+    precio: 120,
+    categoria: "titulo",
+    icono: "ruta",
+    slot: "titulo",
+    texto: "Políglota en camino",
   },
 ];
 
-export const ITEM_POR_ID: Record<string, ItemTienda> = Object.fromEntries(
-  ITEMS_TIENDA.map((item) => [item.id, item])
+/** Recompensas de temporada en Ranked: no se venden, se ganan. */
+export const RECOMPENSAS_TEMPORADA: ItemTienda[] = [
+  {
+    id: "titulo-temporada-oro",
+    nombre: "Oro de temporada",
+    descripcion: "Se gana al llegar a Oro en una temporada de Ranked.",
+    precio: 0,
+    categoria: "titulo",
+    icono: "trofeo",
+    slot: "titulo",
+    texto: "Oro de temporada",
+    rareza: "raro",
+  },
+  {
+    id: "titulo-temporada-elite",
+    nombre: "Élite de temporada",
+    descripcion: "Se gana al llegar a Platino en una temporada de Ranked.",
+    precio: 0,
+    categoria: "titulo",
+    icono: "trofeo",
+    slot: "titulo",
+    texto: "Élite de temporada",
+    rareza: "epico",
+  },
+  {
+    id: "titulo-temporada-diamante",
+    nombre: "Diamante de temporada",
+    descripcion: "Se gana al llegar a Diamante en una temporada de Ranked.",
+    precio: 0,
+    categoria: "titulo",
+    icono: "diamante",
+    slot: "titulo",
+    texto: "Diamante de temporada",
+    rareza: "legendario",
+  },
+  {
+    id: "marco-campeon",
+    nombre: "Marco de campeón",
+    descripcion: "Oro macizo, laurel y corona. Solo para Diamante en Ranked.",
+    precio: 0,
+    categoria: "marco",
+    icono: "corona",
+    slot: "marco",
+    rareza: "legendario",
+  },
+];
+
+export interface TituloRacha extends ItemTienda {
+  diasRequeridos: number;
+}
+
+/** Se conceden solos al llegar a la racha indicada (lo hace mi_inventario). */
+export const TITULOS_RACHA: TituloRacha[] = [
+  { id: "racha-7", nombre: "Racha de una semana", descripcion: "7 días seguidos aprendiendo.", precio: 0, categoria: "titulo", icono: "fuego", slot: "titulo", texto: "Racha de una semana", diasRequeridos: 7 },
+  { id: "racha-14", nombre: "Racha de quincena", descripcion: "14 días seguidos aprendiendo.", precio: 0, categoria: "titulo", icono: "fuego", slot: "titulo", texto: "Racha de quincena", diasRequeridos: 14 },
+  { id: "racha-30", nombre: "Racha de mes", descripcion: "30 días seguidos aprendiendo.", precio: 0, categoria: "titulo", icono: "medalla", slot: "titulo", texto: "Racha de mes", diasRequeridos: 30 },
+  { id: "racha-60", nombre: "Racha de dos meses", descripcion: "60 días seguidos aprendiendo.", precio: 0, categoria: "titulo", icono: "medalla", slot: "titulo", texto: "Racha de dos meses", diasRequeridos: 60 },
+  { id: "racha-100", nombre: "Racha centenario", descripcion: "100 días seguidos aprendiendo.", precio: 0, categoria: "titulo", icono: "corona", slot: "titulo", texto: "Racha centenario", diasRequeridos: 100 },
+];
+
+const ITEM_POR_ID: Record<string, ItemTienda> = Object.fromEntries(
+  [...ITEMS_TIENDA, ...RECOMPENSAS_TEMPORADA, ...TITULOS_RACHA].map((item) => [item.id, item])
 );
 
 export const ETIQUETAS_CATEGORIA: Record<CategoriaItemTienda, string> = {
   proteccion: "Protege tu racha",
-  skin: "Skins exclusivas",
+  skin: "Skins",
   marco: "Marcos",
   fondo: "Fondos",
   titulo: "Títulos",
@@ -213,411 +338,240 @@ export const ETIQUETAS_CATEGORIA: Record<CategoriaItemTienda, string> = {
 
 export type RarezaItem = "comun" | "raro" | "epico" | "legendario";
 
-/** Rareza derivada del precio; sirve para dar jerarquía visual al inventario. */
+/** Rareza derivada del precio. */
 export function rarezaItem(item: ItemTienda): RarezaItem {
+  if (item.rareza) return item.rareza;
   if (item.precio >= 140) return "legendario";
   if (item.precio >= 90) return "epico";
   if (item.precio >= 40) return "raro";
   return "comun";
 }
 
-export const ETIQUETAS_RAREZA: Record<RarezaItem, { texto: string; clases: string }> = {
-  comun: {
-    texto: "Común",
-    clases: "bg-[#F4E9EC] text-duo-muted dark:bg-white/10/60 dark:text-[#EFE7EA]",
-  },
-  raro: {
-    texto: "Raro",
-    clases: "bg-sky-100 text-sky-700 dark:bg-sky-500/20 dark:text-sky-200",
-  },
-  epico: {
-    texto: "Épico",
-    clases: "bg-violet-100 text-violet-700 dark:bg-violet-500/20 dark:text-violet-200",
-  },
-  legendario: {
-    texto: "Legendario",
-    clases: "bg-amber-100 text-amber-800 dark:bg-amber-400/20 dark:text-amber-200",
-  },
+export const ETIQUETAS_RAREZA: Record<RarezaItem, string> = {
+  comun: "Común",
+  raro: "Raro",
+  epico: "Épico",
+  legendario: "Legendario",
 };
 
-/** Los poderes van arriba de la pestaña “Tienda y poderes”. */
-export const ITEMS_PODER: ItemTienda[] = ITEMS_TIENDA.filter(
-  (item) => item.categoria === "proteccion" || item.categoria === "utilidad"
-);
+const MESES_CORTOS = ["ene", "feb", "mar", "abr", "may", "jun", "jul", "ago", "sep", "oct", "nov", "dic"];
 
-export interface TituloRacha extends ItemTienda {
-  diasRequeridos: number;
+/** «2026-12» → «dic 2026». */
+export function nombreTemporada(temporada: string): string {
+  const [anio, mes] = temporada.split("-");
+  const nombre = MESES_CORTOS[Number(mes) - 1];
+  return nombre && anio ? `${nombre} ${anio}` : temporada;
 }
 
-/** Se conceden solos al llegar a la racha indicada; no se compran. */
-export const TITULOS_RACHA: TituloRacha[] = [
-  {
-    id: "racha-7",
-    nombre: "Racha de una semana",
-    descripcion: "7 días seguidos aprendiendo. Se equipa automáticamente.",
-    precio: 0,
-    categoria: "titulo",
-    icono: "fuego",
-    imagen: "/tienda/titulo-racha-7.svg",
-    slot: "titulo",
-    valor: "Racha de una semana",
-    diasRequeridos: 7,
-  },
-  {
-    id: "racha-14",
-    nombre: "Racha de quincena",
-    descripcion: "14 días seguidos aprendiendo. Se equipa automáticamente.",
-    precio: 0,
-    categoria: "titulo",
-    icono: "fuego",
-    imagen: "/tienda/titulo-racha-14.svg",
-    slot: "titulo",
-    valor: "Racha de quincena",
-    diasRequeridos: 14,
-  },
-  {
-    id: "racha-30",
-    nombre: "Racha de mes",
-    descripcion: "30 días seguidos aprendiendo. Se equipa automáticamente.",
-    precio: 0,
-    categoria: "titulo",
-    icono: "medalla",
-    imagen: "/tienda/titulo-racha-30.svg",
-    slot: "titulo",
-    valor: "Racha de mes",
-    diasRequeridos: 30,
-  },
-  {
-    id: "racha-60",
-    nombre: "Racha de dos meses",
-    descripcion: "60 días seguidos aprendiendo. Se equipa automáticamente.",
-    precio: 0,
-    categoria: "titulo",
-    icono: "medalla",
-    imagen: "/tienda/titulo-racha-60.svg",
-    slot: "titulo",
-    valor: "Racha de dos meses",
-    diasRequeridos: 60,
-  },
-  {
-    id: "racha-100",
-    nombre: "Racha centenario",
-    descripcion: "100 días seguidos aprendiendo. Se equipa automáticamente.",
-    precio: 0,
-    categoria: "titulo",
-    icono: "corona",
-    imagen: "/tienda/titulo-racha-100.svg",
-    slot: "titulo",
-    valor: "Racha centenario",
-    diasRequeridos: 100,
-  },
-];
+export function idTituloLiga(liga: string, temporada: string): string {
+  return `liga:${liga}:${temporada}`;
+}
 
-const TITULO_RACHA_POR_ID: Record<string, TituloRacha> = Object.fromEntries(
-  TITULOS_RACHA.map((titulo) => [titulo.id, titulo])
-);
+/** Los títulos de liga no están en el catálogo: se arman con su id «liga:Liga:AAAA-MM». */
+function tituloDeLiga(id: string): ItemTienda | undefined {
+  const m = /^liga:(Bronce|Plata|Oro|Platino|Diamante):(\d{4}-\d{2})$/.exec(id);
+  if (!m) return undefined;
+  const [, liga, temporada] = m;
+  return {
+    id,
+    nombre: `${liga} · ${nombreTemporada(temporada)}`,
+    descripcion: `Tu liga más alta en la temporada de ${nombreTemporada(temporada)}.`,
+    precio: 0,
+    categoria: "titulo",
+    icono: "trofeo",
+    slot: "titulo",
+    texto: `${liga} · ${nombreTemporada(temporada)}`,
+  };
+}
 
-export function obtenerItem(id: string): ItemTienda | undefined {
-  return ITEM_POR_ID[id];
+export function obtenerItemTienda(id: string | null | undefined): ItemTienda | undefined {
+  if (!id) return undefined;
+  return ITEM_POR_ID[id] ?? tituloDeLiga(id);
 }
 
 export function esConsumible(item: ItemTienda): boolean {
   return item.consumible === true;
 }
 
-function entero(valor: unknown, minimo = 0): number {
-  return typeof valor === "number" && Number.isFinite(valor)
-    ? Math.max(minimo, Math.round(valor))
-    : minimo;
+// ─────────────────────────────────────────────────────────────
+// Inventario: la fuente de verdad es Supabase (mi_inventario)
+// ─────────────────────────────────────────────────────────────
+
+export interface Equipados {
+  marco?: string;
+  fondo?: string;
+  titulo?: string;
 }
 
-function textos(valor: unknown): string[] {
-  if (!Array.isArray(valor)) return [];
-  const resultado = new Set<string>();
-  for (const entrada of valor) {
-    if (typeof entrada === "string" && entrada.length > 0 && entrada.length <= 64) {
-      resultado.add(entrada);
-    }
-  }
-  return [...resultado];
+export interface InventarioTienda {
+  diamanticos: number;
+  congelantes: number;
+  /** Todo lo ganado: saldo + lo gastado en compras. */
+  ganadosTotal: number;
+  items: string[];
+  equipados: Equipados;
+  /** Una entrada por temporada reclamada, de la más reciente a la más antigua. */
+  titulosLiga: { liga: string; temporada: string }[];
 }
 
-export function parsearInventario(raw: string): InventarioTienda {
-  const datos = JSON.parse(raw) as Partial<InventarioTienda>;
+export const INVENTARIO_VACIO: InventarioTienda = {
+  diamanticos: 0,
+  congelantes: 0,
+  ganadosTotal: 0,
+  items: [],
+  equipados: {},
+  titulosLiga: [],
+};
+
+function entero(valor: unknown): number {
+  return typeof valor === "number" && Number.isFinite(valor) ? Math.max(0, Math.round(valor)) : 0;
+}
+
+function texto(valor: unknown): string | undefined {
+  return typeof valor === "string" && valor.length > 0 && valor.length <= 64 ? valor : undefined;
+}
+
+export function parsearInventario(datos: unknown): InventarioTienda {
+  if (!datos || typeof datos !== "object") return INVENTARIO_VACIO;
+  const d = datos as Record<string, unknown>;
+  const equipados = (d.equipados && typeof d.equipados === "object" ? d.equipados : {}) as Record<
+    string,
+    unknown
+  >;
   return {
-    diamanticos: entero(datos.diamanticos),
-    ganados: entero(datos.ganados),
-    congelantes: entero(datos.congelantes),
-    skins: textos(datos.skins),
-    marcos: textos(datos.marcos),
-    fondos: textos(datos.fondos),
-    titulos: textos(datos.titulos),
-    recordatorioActivo: datos.recordatorioActivo === true,
-    equipadoMarco: typeof datos.equipadoMarco === "string" ? datos.equipadoMarco : null,
-    equipadoFondo: typeof datos.equipadoFondo === "string" ? datos.equipadoFondo : null,
-    equipadoTitulo: typeof datos.equipadoTitulo === "string" ? datos.equipadoTitulo : null,
+    diamanticos: entero(d.diamanticos),
+    congelantes: entero(d.congelantes),
+    ganadosTotal: entero(d.ganados_total),
+    items: Array.isArray(d.items)
+      ? d.items.filter((id): id is string => typeof id === "string")
+      : [],
+    equipados: {
+      marco: texto(equipados.marco),
+      fondo: texto(equipados.fondo),
+      titulo: texto(equipados.titulo),
+    },
+    titulosLiga: (Array.isArray(d.titulos_liga) ? d.titulos_liga : []).flatMap((x) => {
+      const r = (x ?? {}) as Record<string, unknown>;
+      return typeof r.liga === "string" && typeof r.temporada === "string"
+        ? [{ liga: r.liga, temporada: r.temporada }]
+        : [];
+    }),
   };
 }
 
-const PREFIJO_INVENTARIO = "educlaret_inventario:";
-
-export function claveInventario(usuarioId?: string): string {
-  return `${PREFIJO_INVENTARIO}${usuarioId ?? "invitado"}`;
+interface EstadoInventario {
+  inventario: InventarioTienda;
+  cargando: boolean;
+  error: string | null;
 }
+
+const ESTADO_INICIAL: EstadoInventario = { inventario: INVENTARIO_VACIO, cargando: true, error: null };
+let estado: EstadoInventario = ESTADO_INICIAL;
+const oyentes = new Set<() => void>();
+
+function poner(siguiente: EstadoInventario) {
+  estado = siguiente;
+  oyentes.forEach((cb) => cb());
+}
+
+/** Traduce el mensaje que lanza la RPC a algo que el estudiante entienda. */
+export function mensajeErrorTienda(error: unknown): string {
+  const mensaje =
+    error && typeof error === "object" && "message" in error
+      ? String((error as { message: unknown }).message)
+      : "";
+  if (/suficientes/i.test(mensaje)) return "Te faltan Diamanticos para este artículo.";
+  if (/ya tienes/i.test(mensaje)) return "Ya tienes este artículo.";
+  if (/no está a la venta/i.test(mensaje)) return "Ese artículo ya no está a la venta.";
+  if (/primero consigue/i.test(mensaje)) return "Primero consigue este artículo en la tienda.";
+  if (/autenticado/i.test(mensaje)) return "Tu sesión terminó. Vuelve a entrar.";
+  return "No se pudo completar. Revisa tu conexión e inténtalo de nuevo.";
+}
+
+export async function refrescarInventario(): Promise<InventarioTienda | null> {
+  const { data, error } = await supabase.rpc("mi_inventario");
+  if (error) {
+    poner({ ...estado, cargando: false, error: mensajeErrorTienda(error) });
+    return null;
+  }
+  const inventario = parsearInventario(data);
+  poner({ inventario, cargando: false, error: null });
+  return inventario;
+}
+
+let cargadoPara: string | null = null;
 
 export function useInventario(usuarioId?: string) {
-  return useAlmacen<InventarioTienda>(
-    claveInventario(usuarioId),
-    INVENTARIO_INICIAL,
-    parsearInventario
+  const actual = useSyncExternalStore(
+    (cb) => {
+      oyentes.add(cb);
+      return () => oyentes.delete(cb);
+    },
+    () => estado,
+    () => ESTADO_INICIAL
   );
+
+  useEffect(() => {
+    if (!usuarioId || cargadoPara === usuarioId) return;
+    cargadoPara = usuarioId;
+    void refrescarInventario();
+  }, [usuarioId]);
+
+  return { ...actual, refrescar: refrescarInventario };
 }
 
-/** Trae el total ganado del servidor y los títulos de racha sin deshacer compras. */
-export function useSincronizacionMoneda(
-  usuarioId: string | undefined,
-  totalServidor: number | undefined | null,
-  rachaDias?: number | null
-) {
-  const [inventario, setInventario] = useInventario(usuarioId);
-  useEffect(() => {
-    if (!usuarioId) return;
-    let siguiente = inventario;
-    if (typeof totalServidor === "number" && totalServidor > inventario.ganados) {
-      siguiente = sincronizarMoneda(siguiente, totalServidor);
-    }
-    if (typeof rachaDias === "number") {
-      siguiente = sincronizarTitulosRacha(siguiente, rachaDias);
-    }
-    if (siguiente !== inventario) setInventario(siguiente);
-  }, [usuarioId, totalServidor, rachaDias, inventario, setInventario]);
-  return [inventario, setInventario] as const;
+/** Compra en el servidor; lanza un Error con mensaje legible si no se puede. */
+export async function comprarItem(item: ItemTienda): Promise<InventarioTienda> {
+  const { data, error } = await supabase.rpc("comprar_item_tienda", { p_item_id: item.id });
+  if (error) throw new Error(mensajeErrorTienda(error));
+  const inventario = parsearInventario(data);
+  poner({ inventario, cargando: false, error: null });
+  return inventario;
+}
+
+export async function equiparCosmetico(
+  slot: SlotCosmetico,
+  itemId: string | null
+): Promise<InventarioTienda> {
+  const { data, error } = await supabase.rpc("equipar_cosmetico", {
+    p_slot: slot,
+    p_item_id: itemId,
+  });
+  if (error) throw new Error(mensajeErrorTienda(error));
+  const inventario = parsearInventario(data);
+  poner({ inventario, cargando: false, error: null });
+  return inventario;
 }
 
 export function poseeItem(inventario: InventarioTienda, item: ItemTienda): boolean {
   if (esConsumible(item)) return false;
-  if (item.categoria === "utilidad") return inventario.recordatorioActivo;
-  const lista =
-    item.categoria === "skin"
-      ? inventario.skins
-      : item.categoria === "marco"
-      ? inventario.marcos
-      : item.categoria === "fondo"
-      ? inventario.fondos
-      : inventario.titulos;
-  const id = item.categoria === "skin" ? item.skinId ?? item.id : item.id;
-  return lista.includes(id);
+  return inventario.items.includes(item.id);
 }
 
 export function puedeComprar(inventario: InventarioTienda, item: ItemTienda): boolean {
-  if (!esConsumible(item) && poseeItem(inventario, item)) return false;
+  if (poseeItem(inventario, item)) return false;
   return inventario.diamanticos >= item.precio;
 }
 
-/** Devuelve null cuando la compra no es válida; nunca modifica el inventario recibido. */
-export function comprarItem(
-  inventario: InventarioTienda,
-  item: ItemTienda
-): InventarioTienda | null {
-  if (!puedeComprar(inventario, item)) return null;
-  const base: InventarioTienda = {
-    ...inventario,
-    diamanticos: inventario.diamanticos - item.precio,
-  };
-  if (item.categoria === "proteccion") {
-    return { ...base, congelantes: inventario.congelantes + 1 };
-  }
-  if (item.categoria === "utilidad") {
-    return { ...base, recordatorioActivo: true };
-  }
-  if (item.categoria === "skin") {
-    return { ...base, skins: [...inventario.skins, item.skinId ?? item.id] };
-  }
-  if (item.categoria === "marco") {
-    return { ...base, marcos: [...inventario.marcos, item.id] };
-  }
-  if (item.categoria === "fondo") {
-    return { ...base, fondos: [...inventario.fondos, item.id] };
-  }
-  return { ...base, titulos: [...inventario.titulos, item.id] };
+/** Ids de PERSONAJES_CLARET que el estudiante compró. */
+export function skinsPoseidas(inventario: InventarioTienda): string[] {
+  return ITEMS_TIENDA.filter(
+    (item) => item.categoria === "skin" && item.skinId && inventario.items.includes(item.id)
+  ).map((item) => item.skinId as string);
 }
 
-export function equiparCosmetico(
-  inventario: InventarioTienda,
-  item: ItemTienda
-): InventarioTienda | null {
-  if (!item.slot || !poseeItem(inventario, item)) return null;
-  if (item.slot === "marco") return { ...inventario, equipadoMarco: item.id };
-  if (item.slot === "fondo") return { ...inventario, equipadoFondo: item.id };
-  return { ...inventario, equipadoTitulo: item.id };
-}
+const ORDEN_RAREZA: Record<RarezaItem, number> = { comun: 0, raro: 1, epico: 2, legendario: 3 };
 
-export function desequiparCosmetico(
-  inventario: InventarioTienda,
-  slot: SlotCosmetico
-): InventarioTienda {
-  if (slot === "marco") return { ...inventario, equipadoMarco: null };
-  if (slot === "fondo") return { ...inventario, equipadoFondo: null };
-  return { ...inventario, equipadoTitulo: null };
-}
-
-/** Busca tanto artículos de la tienda como títulos ganados por racha. */
-export function obtenerItemTienda(id: string): ItemTienda | undefined {
-  return ITEM_POR_ID[id] ?? TITULO_RACHA_POR_ID[id];
+/** Marcos, fondos o títulos que el estudiante ya tiene: comprados, de temporada o de racha. */
+export function cosmeticosPoseidos(inventario: InventarioTienda, slot: SlotCosmetico): ItemTienda[] {
+  return Object.values(ITEM_POR_ID)
+    .filter((item) => item.slot === slot && inventario.items.includes(item.id))
+    .sort((a, b) => ORDEN_RAREZA[rarezaItem(a)] - ORDEN_RAREZA[rarezaItem(b)] || a.nombre.localeCompare(b.nombre, "es"));
 }
 
 export function itemEquipado(
   inventario: InventarioTienda,
   slot: SlotCosmetico
 ): ItemTienda | undefined {
-  const id =
-    slot === "marco"
-      ? inventario.equipadoMarco
-      : slot === "fondo"
-      ? inventario.equipadoFondo
-      : inventario.equipadoTitulo;
-  return id ? obtenerItemTienda(id) : undefined;
-}
-
-/**
- * Otorga los títulos de racha que ya se alcanzaron y equipa el más alto.
- * Respeta un título comprado en la tienda: solo cambia cuando no hay título
- * o cuando el equipado era otro título de racha.
- */
-export function sincronizarTitulosRacha(
-  inventario: InventarioTienda,
-  rachaDias: number
-): InventarioTienda {
-  const racha = Math.max(0, Math.round(rachaDias));
-  const desbloqueados = TITULOS_RACHA.filter(
-    (titulo) => racha >= titulo.diasRequeridos
-  );
-  if (desbloqueados.length === 0) return inventario;
-
-  const nuevos = desbloqueados
-    .map((titulo) => titulo.id)
-    .filter((id) => !inventario.titulos.includes(id));
-  const actual = inventario.equipadoTitulo;
-  const esDeRacha = Boolean(actual && TITULO_RACHA_POR_ID[actual]);
-  const mejor = desbloqueados[desbloqueados.length - 1].id;
-  // Si ya elegiste un título de racha a mano, se respeta hasta que ganes otro.
-  if (nuevos.length === 0 && esDeRacha) return inventario;
-  const debeEquipar = (!actual || esDeRacha) && actual !== mejor;
-
-  if (nuevos.length === 0 && !debeEquipar) return inventario;
-  return {
-    ...inventario,
-    titulos: nuevos.length ? [...inventario.titulos, ...nuevos] : inventario.titulos,
-    equipadoTitulo: debeEquipar ? mejor : actual,
-  };
-}
-
-/**
- * El servidor guarda el total ganado; el cliente guarda lo que le queda después
- * de comprar. Solo sumamos la diferencia para no duplicar premios ni deshacer
- * compras al sincronizar.
- */
-export function sincronizarMoneda(
-  inventario: InventarioTienda,
-  totalServidor: number
-): InventarioTienda {
-  if (!Number.isFinite(totalServidor)) return inventario;
-  const total = Math.max(0, Math.round(totalServidor));
-  if (total <= inventario.ganados) return inventario;
-  return {
-    ...inventario,
-    diamanticos: inventario.diamanticos + (total - inventario.ganados),
-    ganados: total,
-  };
-}
-
-/** Tras una compra confirmada por el servidor, su saldo manda sobre el local. */
-export function aplicarCompraServidor(
-  inventario: InventarioTienda,
-  totalDiamanticos: number,
-  totalCongelantes: number
-): InventarioTienda {
-  return {
-    ...inventario,
-    diamanticos: Math.max(0, Math.round(totalDiamanticos)),
-    ganados: Math.max(0, Math.round(totalDiamanticos)),
-    congelantes: Math.max(0, Math.round(totalCongelantes)),
-  };
-}
-
-/** Ledger local: evita conceder dos veces la misma recompensa sin servidor. */
-const PREFIJO_DIAMANTICOS = "educlaret_diamanticos_ganados:";
-
-function claveDiamanticos(usuarioId: string): string {
-  return `${PREFIJO_DIAMANTICOS}${usuarioId}`;
-}
-
-type LedgerDiamanticos = Record<string, number>;
-
-function leerLedger(usuarioId: string): LedgerDiamanticos {
-  if (typeof window === "undefined") return {};
-  try {
-    const valor: unknown = JSON.parse(
-      window.localStorage.getItem(claveDiamanticos(usuarioId)) ?? "{}"
-    );
-    if (!valor || typeof valor !== "object" || Array.isArray(valor)) return {};
-    const resultado: LedgerDiamanticos = {};
-    for (const [clave, cantidad] of Object.entries(valor as Record<string, unknown>)) {
-      if (typeof cantidad === "number" && Number.isFinite(cantidad) && cantidad >= 0) {
-        resultado[clave] = Math.round(cantidad);
-      }
-    }
-    return resultado;
-  } catch {
-    return {};
-  }
-}
-
-function escribirLedger(usuarioId: string, ledger: LedgerDiamanticos): void {
-  if (typeof window === "undefined") return;
-  try {
-    window.localStorage.setItem(claveDiamanticos(usuarioId), JSON.stringify(ledger));
-  } catch {
-    // Almacenamiento lleno o bloqueado: la moneda simplemente no se apunta.
-  }
-}
-
-/** Devuelve true solo la primera vez que se concede esa referencia. */
-export function marcarDiamanticoPendiente(
-  usuarioId: string,
-  referencia: string,
-  cantidad: number
-): boolean {
-  const ledger = leerLedger(usuarioId);
-  if (Object.prototype.hasOwnProperty.call(ledger, referencia)) return false;
-  ledger[referencia] = Math.max(0, Math.round(cantidad));
-  escribirLedger(usuarioId, ledger);
-  return true;
-}
-
-export function quitarDiamanticoPendiente(usuarioId: string, referencia: string): void {
-  const ledger = leerLedger(usuarioId);
-  if (!Object.prototype.hasOwnProperty.call(ledger, referencia)) return;
-  delete ledger[referencia];
-  escribirLedger(usuarioId, ledger);
-}
-
-export function diamanticosPendientes(usuarioId: string): number {
-  return Object.values(leerLedger(usuarioId)).reduce((suma, cantidad) => suma + cantidad, 0);
-}
-
-/** Suma un premio local una sola vez (cuando la SQL aún no responde). */
-export function registrarDiamanticoLocal(
-  inventario: InventarioTienda,
-  usuarioId: string,
-  referencia: string,
-  cantidad: number
-): InventarioTienda | null {
-  const premio = Math.max(0, Math.round(cantidad));
-  if (premio === 0 || !marcarDiamanticoPendiente(usuarioId, referencia, premio)) return null;
-  return {
-    ...inventario,
-    diamanticos: inventario.diamanticos + premio,
-    ganados: inventario.ganados + premio,
-  };
+  return obtenerItemTienda(inventario.equipados[slot]);
 }

@@ -1,0 +1,108 @@
+/**
+ * Listas de contenido bloqueado para nombres de cuenta y reportes de soporte.
+ * Los textos se normalizan en moderacion.ts (sin tildes, leetspeak, letras repetidas).
+ */
+export const MODERATION_BLOCKLIST = {
+  // 1. Groserías e insultos en español (incluye modismos colombianos y latinoamericanos)
+  profanityEs: [
+    "gonorrea", "malparido", "malparida", "hijueputa", "hp", "hpta",
+    "cabron", "cabrona", "pendejo", "pendeja", "imbecil", "idiota",
+    "estupido", "estupida", "marica", "maricon", "maricona", "puta",
+    "puto", "pirobo", "piroba", "garbimba", "carechimba", "chimba",
+    "verga", "vergas", "vergazo", "pene", "vagina", "concha", "coño",
+    "culero", "culera", "culo", "ojete", "mamaguevo", "mamahuevo",
+    "guevon", "weon", "huevon", "pajero", "pajera", "masturbar",
+    "follar", "coger", "chingar", "chingada", "joder", "mierda",
+    "caca", "zorra", "perra", "bastardo", "bastarda", "tarado",
+    "tarada", "retrasado", "retrasada", "mongolico", "mongolica",
+    "sidoso", "sidosa", "cancerigeno", "suicidate", "matate",
+  ],
+
+  // 2. Groserías e insultos en inglés (evita burlar el filtro en otro idioma)
+  profanityEn: [
+    "fuck", "fucker", "fucking", "motherfucker", "shit", "bullshit",
+    "bitch", "bitches", "asshole", "bastard", "dick", "dickhead",
+    "cock", "pussy", "cunt", "whore", "slut", "nigger", "nigga",
+    "faggot", "fag", "retard", "retarded", "kys", "kill yourself",
+    "porn", "pornhub", "hentai", "xxx", "nude", "nudes", "sex",
+    "sexy", "boobs", "tits", "penis", "vagina", "cum", "jizz",
+    "blowjob", "handjob", "dildo", "anal", "rape", "rapist",
+  ],
+
+  // 3. Nombres de broma, albur y doble sentido
+  prankNames: [
+    "rosa melano", "rosamelano", "rosa meltrozo", "rosa melcacho",
+    "elver galarga", "elvergalarga", "elber galarga", "elver gomez",
+    "elba ginon", "elba zurita", "elba lazo", "elba calao",
+    "aquiles brinco", "aquiles bailo", "aquiles castro", "aquiles canto",
+    "benito camelo", "benito camelas", "benitocamelo",
+    "alma marcela", "alma marcela gozo", "alma madero", "alma maria rico",
+    "ana lisa melano", "analisa melano", "ana lisa", "ana tomia",
+    "alan brito", "alan brito delgado",
+    "armando casas", "armando bronca", "armando paredes", "armando esteban quito",
+    "esteban quito", "esteban dido",
+    "deborah melo", "debora melo", "debora testa", "debora dora",
+    "dolores delano", "dolores de cabeza", "dolores fuertes",
+    "elena nito", "elena nito del bosque",
+    "elsapato", "elsa pato", "elsa pito", "elsa capunta", "elsa brosura",
+    "jorge nitales", "jorgenitales",
+    "kepa sado", "kevin chuca",
+    "lali cuadora", "luz roja",
+    "marcia ana", "mario neta", "marta baco",
+    "mica ela", "monica galindo",
+    "omar iconson", "omar icon",
+    "paco ger", "paco mer", "pacojones",
+    "paty difusa", "perla negra",
+    "ramon cito", "roberto carlos",
+    "soila cerda", "soila vaca", "soila mesa",
+    "susana oria", "susana distancia",
+    "tomas turbado", "tomasturbado",
+    "zacarías flores", "zacarias flores del campo",
+    "zorraida", "lucho portillo", "inés tornudo", "cindy nero",
+    "penelope", "dixie normous", "mike hunt", "mike oxlong",
+    "ben dover", "hugh jass", "nick gurr", "moe lester",
+    "gabe itches", "anita dick", "jenna tolls", "barry mccockiner",
+  ],
+
+  // 4. Criminales, terroristas, dictadores y figuras de casos graves
+  criminalsAndExtremists: [
+    "epstein", "jeffrey epstein", "ghislaine maxwell", "maxwell",
+    "harvey weinstein", "weinstein", "diddy", "p diddy", "sean combs",
+    "r kelly", "bill cosby", "jared fogle", "larry nassar",
+    "jim jones", "charles manson", "manson",
+    "ted bundy", "bundy", "jeffrey dahmer", "dahmer", "john wayne gacy",
+    "richard ramirez", "zodiac killer", "unabomber", "ted kaczynski",
+    "anders breivik", "breivik", "brenton tarrant", "eric harris",
+    "dylan klebold", "columbine", "luis alfredo garavito", "garavito",
+    "pedro alonso lopez", "monstruo de los andes", "daniel camargo",
+    "hitler", "adolf hitler", "adolfo hitler", "mussolini", "stalin",
+    "pol pot", "mao zedong", "osama bin laden", "bin laden",
+    "isis", "al qaeda", "ku klux klan", "kkk", "nazi", "nazismo",
+    "gestapo", "auschwitz", "holocausto",
+    "pablo escobar", "escobar gaviria", "el chapo", "chapo guzman",
+    "joaquin guzman", "griselda blanco", "carlos lehder",
+    "rodriguez gacha", "el mexicano", "popeye", "jhon jairo velasquez",
+    "nemesio oseguera", "el mencho", "caro quintero", "cartel de medellin",
+    "cartel de cali", "cartel de sinaloa", "tren de aragua", "farc", "eln",
+  ],
+
+  // 5. Referencias externas no oficiales (famosos, videojuegos, ficción, marcas, roles)
+  nonOfficialReferences: [
+    "admin", "administrador", "moderator", "moderador", "soporte",
+    "support", "staff", "docente", "profesor", "rector", "coordinador",
+    "claret", "educlaret", "sistema", "system", "root", "superuser",
+    "bot", "oficial", "official", "test", "prueba", "usuario", "anonimo",
+    "goku", "vegeta", "naruto", "sasuke", "luffy", "pikachu", "ash ketchum",
+    "mario bros", "luigi", "sonic", "minecraft", "steve", "creeper",
+    "fortnite", "roblox", "valorant", "free fire", "brawl stars",
+    "spiderman", "batman", "superman", "iron man", "joker", "guason",
+    "thanos", "deadpool", "harry potter", "voldemort", "darth vader",
+    "messi", "lionel messi", "cristiano ronaldo", "neymar", "mbappe",
+    "lamine yamal", "james rodriguez", "shakira", "karol g", "feid",
+    "bad bunny", "anuel", "peso pluma", "taylor swift", "elon musk",
+    "donald trump", "trump", "joe biden", "gustavo petro", "petro",
+    "alvaro uribe", "uribe", "maduro", "nicolas maduro", "bukele",
+    "ibai", "auronplay", "rubius", "elrubius", "fernanfloo", "mrbeast",
+    "mr beast", "speed", "ishowspeed", "westcol", "coscu", "spreen",
+  ],
+} as const;

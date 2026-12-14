@@ -1,0 +1,57 @@
+[gd_scene load_steps=10 format=3 uid="uid://dwmain00001"]
+
+[ext_resource type="Script" path="res://scripts/Main.gd" id="1_main"]
+[ext_resource type="Script" path="res://scripts/TrackLoader.gd" id="2_track"]
+[ext_resource type="PackedScene" path="res://scenes/Kart.tscn" id="3_kart"]
+[ext_resource type="Script" path="res://scripts/ChaseCamera.gd" id="4_cam"]
+[ext_resource type="Script" path="res://scripts/Hud.gd" id="5_hud"]
+
+[sub_resource type="ProceduralSkyMaterial" id="SkyMat_main"]
+sky_top_color = Color(0.16, 0.36, 0.76, 1)
+sky_horizon_color = Color(0.52, 0.66, 0.84, 1)
+sky_curve = 0.08
+sky_energy_multiplier = 0.6
+ground_bottom_color = Color(0.25, 0.22, 0.18, 1)
+ground_horizon_color = Color(0.52, 0.62, 0.78, 1)
+ground_curve = 0.08
+sun_angle_max = 30.0
+
+[sub_resource type="Sky" id="Sky_main"]
+sky_material = SubResource("SkyMat_main")
+
+[sub_resource type="Environment" id="Environment_main"]
+background_mode = 2
+sky = SubResource("Sky_main")
+ambient_light_source = 3
+ambient_light_energy = 0.35
+reflected_light_source = 2
+tonemap_mode = 1
+fog_enabled = true
+fog_light_color = Color(0.58, 0.70, 0.87, 1)
+fog_density = 0.0009
+
+[node name="Main" type="Node3D"]
+script = ExtResource("1_main")
+
+[node name="Sun" type="DirectionalLight3D" parent="."]
+rotation = Vector3(-0.9, 0.6, 0)
+light_energy = 0.95
+shadow_enabled = true
+directional_shadow_mode = 1
+directional_shadow_max_distance = 180.0
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="."]
+environment = SubResource("Environment_main")
+
+[node name="TrackLoader" type="Node3D" parent="."]
+track_id = "theme002_run000"
+script = ExtResource("2_track")
+
+[node name="Kart" parent="." instance=ExtResource("3_kart")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 775.0, 56.0, 301.0)
+
+[node name="ChaseCamera" type="Node3D" parent="."]
+script = ExtResource("4_cam")
+
+[node name="HUD" type="CanvasLayer" parent="."]
+script = ExtResource("5_hud")

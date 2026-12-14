@@ -1,0 +1,3 @@
+file 'C:/Users/Joan/educlaret-apps/audio/tmp/en-US/w42.mp3'
+file 'C:/Users/Joan/educlaret-apps/audio/tmp/silencio.mp3'
+file 'C:/Users/Joan/educlaret-apps/audio/tmp/en-US/w293.mp3'

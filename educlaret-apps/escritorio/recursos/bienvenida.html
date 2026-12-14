@@ -1,0 +1,19 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>EduClaret</title>
+<style>
+  html,body{margin:0;height:100%;background:transparent;font-family:"Segoe UI",system-ui,sans-serif;overflow:hidden}
+  .tarjeta{position:absolute;inset:18px;border-radius:36px;background:#f6f6f8;box-shadow:0 18px 50px rgb(21 22 44/.25);display:grid;place-items:center;align-content:center;gap:18px;animation:entra .5s cubic-bezier(.2,.8,.3,1.2) both}
+  .cara{width:150px;height:150px;animation:salta 1.4s ease-in-out .5s infinite}
+  .pupilas{animation:parpadea 3.2s infinite;transform-origin:32px 32px}
+  h1{margin:0;font-size:30px;font-weight:700;color:#15162c;letter-spacing:-.02em}
+  .puntos{display:flex;gap:8px}
+  .puntos i{width:10px;height:10px;border-radius:50%;background:#3450f2;animation:punto 1s ease-in-out infinite}
+  .puntos i:nth-child(2){animation-delay:.15s;background:#ffc21a}.puntos i:nth-child(3){animation-delay:.3s;background:#ff6a3d}
+  @keyframes entra{from{opacity:0;transform:scale(.85)}}
+  @keyframes salta{0%,100%{transform:translateY(0) rotate(0)}30%{transform:translateY(-12px) rotate(-4deg)}60%{transform:translateY(0) rotate(3deg)}}
+  @keyframes parpadea{0%,92%,100%{transform:scaleY(1)}95%{transform:scaleY(.1)}}
+  @keyframes punto{0%,100%{transform:translateY(0);opacity:.5}50%{transform:translateY(-8px);opacity:1}}
+  @media (prefers-reduced-motion:reduce){*{animation:none!important}}
+</style></head>
+<body><div class="tarjeta" role="status" aria-label="Abriendo EduClaret"><svg class="cara" viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="15" fill="#2e4bff"/><path d="M29 10c1-6 7-9 14-7-4 2-6 5-6 9z" fill="#ffd21a" stroke="#171a45" stroke-width="2.4" stroke-linejoin="round"/><circle cx="32" cy="35" r="26" fill="#ffe14d" stroke="#171a45" stroke-width="3"/><circle cx="21.5" cy="31" r="8.5" fill="#fff" stroke="#171a45" stroke-width="2.4"/><circle cx="42.5" cy="31" r="8.5" fill="#fff" stroke="#171a45" stroke-width="2.4"/><g class="pupilas"><circle cx="23" cy="32" r="4.4" fill="#171a45"/><circle cx="41" cy="32" r="4.4" fill="#171a45"/></g><path d="M12 21q8-7 15-2M52 21q-8-7-15-2" fill="none" stroke="#171a45" stroke-width="3.2" stroke-linecap="round"/><path d="M21 42q11-8 22 0-1 9-11 17-10-8-11-17z" fill="#ff8a1f" stroke="#171a45" stroke-width="2.6" stroke-linejoin="round"/></svg><h1>EduClaret</h1><div class="puntos"><i></i><i></i><i></i></div></div></body></html>

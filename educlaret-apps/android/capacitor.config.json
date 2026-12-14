@@ -1,0 +1,27 @@
+{
+  "appId": "app.educlaret.movil",
+  "appName": "EduClaret",
+  "webDir": "www",
+  "server": {
+    "url": "https://educlaret.vercel.app",
+    "allowNavigation": ["educlaret.vercel.app", "*.supabase.co", "challenges.cloudflare.com"],
+    "errorPath": "sin-conexion.html",
+    "androidScheme": "https"
+  },
+  "android": {
+    "backgroundColor": "#f6f6f8",
+    "allowMixedContent": false,
+    "appendUserAgent": "EduClaretAndroid/1.0"
+  },
+  "plugins": {
+    "SplashScreen": {
+      "launchShowDuration": 1400,
+      "launchAutoHide": true,
+      "launchFadeOutDuration": 400,
+      "backgroundColor": "#2e4bff",
+      "showSpinner": false,
+      "androidScaleType": "CENTER_INSIDE"
+    },
+    "StatusBar": { "style": "LIGHT", "backgroundColor": "#f6f6f8", "overlaysWebView": false }
+  }
+}
