@@ -1,0 +1,98 @@
+[
+  {
+    "file": "skid_drift_dirt_loop.wav",
+    "dur": 2.0,
+    "peak": 0.89,
+    "rms": 0.2346
+  },
+  {
+    "file": "crash_light.wav",
+    "dur": 0.7,
+    "peak": 0.89,
+    "rms": 0.1667
+  },
+  {
+    "file": "crash_heavy.wav",
+    "dur": 1.5,
+    "peak": 0.89,
+    "rms": 0.2249
+  },
+  {
+    "file": "crash_smash.wav",
+    "dur": 1.0,
+    "peak": 0.89,
+    "rms": 0.1482
+  },
+  {
+    "file": "power_red_dash.wav",
+    "dur": 0.9,
+    "peak": 0.89,
+    "rms": 0.258
+  },
+  {
+    "file": "power_bomb_blast.wav",
+    "dur": 1.6,
+    "peak": 0.89,
+    "rms": 0.2271
+  },
+  {
+    "file": "power_stella_bubble.wav",
+    "dur": 1.0,
+    "peak": 0.89,
+    "rms": 0.2515
+  },
+  {
+    "file": "power_terence_colossus.wav",
+    "dur": 1.3,
+    "peak": 0.89,
+    "rms": 0.1803
+  },
+  {
+    "file": "power_blues_triple.wav",
+    "dur": 1.1,
+    "peak": 0.89,
+    "rms": 0.2481
+  },
+  {
+    "file": "power_kingpig_balloons.wav",
+    "dur": 1.4,
+    "peak": 0.89,
+    "rms": 0.1717
+  },
+  {
+    "file": "power_matilda_egg.wav",
+    "dur": 1.2,
+    "peak": 0.89,
+    "rms": 0.181
+  },
+  {
+    "file": "power_foreman_twister.wav",
+    "dur": 1.8,
+    "peak": 0.89,
+    "rms": 0.2481
+  },
+  {
+    "file": "power_bubbles_sphere.wav",
+    "dur": 1.2,
+    "peak": 0.89,
+    "rms": 0.2644
+  },
+  {
+    "file": "power_corporal_helmet.wav",
+    "dur": 1.0,
+    "peak": 0.89,
+    "rms": 0.1836
+  },
+  {
+    "file": "power_hal_whirl.wav",
+    "dur": 1.2,
+    "peak": 0.89,
+    "rms": 0.2386
+  },
+  {
+    "file": "power_chuck_lightning.wav",
+    "dur": 1.15,
+    "peak": 0.89,
+    "rms": 0.2088
+  }
+]

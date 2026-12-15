@@ -24,6 +24,7 @@ const POWER_NAMES := {
 	"sphere": "Esfera gigante",
 	"balloons": "Globos planeadores",
 	"helmet": "Escudo de casco",
+	"chronokinesis": "Salto crono",
 }
 
 var _ability: AbilityComponent = null

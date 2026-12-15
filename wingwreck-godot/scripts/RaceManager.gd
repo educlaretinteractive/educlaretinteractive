@@ -390,6 +390,8 @@ func wants_to_use(power: String, gap: float, dist: float, held: float, straight:
 			return gap > 10.0 or dist < 15.0 or held > 14.0
 		"lightning":
 			return straight and (gap > 10.0 or held > 14.0)
+		"chronokinesis":
+			return straight and (gap > 4.0 or held > 10.0)
 		"dash", "triple":
 			return gap > 6.0 or dist < 8.0 or held > 10.0
 	return false

@@ -9,6 +9,15 @@ const COLOSSUS_SCALE := 1.7
 const TWISTER_LIFE := 8.0 # el XML no fija cuanto dura el tornado en la pista
 const EGG_LIFE := 4.0 # segundos en el suelo antes de estallar solo
 const AI_ACCURACY := 0.6 # parte de los ataques rivales que van bien dirigidos
+# Terence/lighting: contacto leve (1,2 s como fallar la trivia) y tiron suave
+# de los flancos hacia el kart. Solo actua mientras dura el impulso.
+const STORM_TOUCH_RADIUS := 2.0
+const STORM_TOUCH_STUN := 1.2
+const STORM_PULL_RADIUS := 3.8
+const STORM_FLANK_RADIUS := 2.0
+const STORM_PULL_ACCEL := 5.0
+const STORM_FLANK_X := 2.05
+const STORM_FLANK_Z := 0.12
 
 ## EQUILIBRIO: impulso de cada poder como [velocidad extra sobre el tope, segundos].
 ## Sustituye a SpeedForce/BoostStrength del XML, que daban de 0,1 a 1 s de ventaja
@@ -27,6 +36,9 @@ const BOOST := {
 	"sphere": [0.40, 3.0],
 	"balloons": [0.30, 4.0],
 	"helmet": [0.40, 3.0],
+	# Crono-salto de Chuck: sin impulso continuo; el ahorro viene del salto
+	# hacia adelante por la spline (ver _warp_teleport), un uso por recarga.
+	"chronokinesis": [0.0, 0.0],
 }
 
 var kart
@@ -79,6 +91,8 @@ func activate(record: Dictionary) -> void:
 			_place_twister()
 		"whirl":
 			_throw_whirl()
+		"chronokinesis":
+			_warp_teleport(record)
 
 
 ## Fin de la carrera o cambio de kart: no queda nada en la pista.
@@ -186,6 +200,7 @@ func _physics_process(delta: float) -> void:
 	if left > 0.0:
 		left -= delta
 		_touch_rivals()
+		_storm_gravity(delta)
 		if left <= 0.0:
 			_end_state()
 	for i in range(hazards.size() - 1, -1, -1):
@@ -273,6 +288,49 @@ func _touch_rivals() -> void:
 				_strike(rival, _param(params, "SpinTime", 2.0), _sideways(rival) * 15.0, 2.0)
 
 
+## Terence/lightning: las nubecillas laterales tiran suave hacia el kart y el
+## contacto directo da un trompo leve de 1,2 s (como fallar la trivia). El
+## tiron es una aceleracion baja y continua: se nota y se puede contrarrestar
+## con la direccion, no arrastra solo. Si un Terence rival falla el ataque
+## (`missed`), esta zona tampoco acierta.
+func _storm_gravity(delta: float) -> void:
+	if power != "lightning" or missed:
+		return
+	var here: Vector3 = kart.global_position
+	var basis: Basis = kart.global_transform.basis
+	var right: Vector3 = basis.x
+	right.y = 0.0
+	if right.length() < 0.05:
+		return
+	right = right.normalized()
+	for rival in _rivals_near(here, STORM_PULL_RADIUS):
+		var rpos: Vector3 = rival.global_position
+		var to_rival := rpos - here
+		to_rival.y = 0.0
+		if to_rival.length() <= STORM_TOUCH_RADIUS:
+			_strike(rival, STORM_TOUCH_STUN, Vector3.ZERO, maxf(left, 0.05) + 0.1)
+			continue
+		var near_flank := false
+		for sx in [-STORM_FLANK_X, STORM_FLANK_X]:
+			var flank: Vector3 = here + right * sx + basis.z * STORM_FLANK_Z
+			flank.y = here.y
+			var flat_r := Vector2(rpos.x, rpos.z)
+			var flat_f := Vector2(flank.x, flank.z)
+			if flat_r.distance_to(flat_f) <= STORM_FLANK_RADIUS:
+				near_flank = true
+				break
+		if not near_flank:
+			continue
+		var inward := here - rpos
+		inward.y = 0.0
+		if inward.length() < 0.05 or not rival.has_method("apply_push"):
+			continue
+		# Empujoncito por paso: KartController integra `_push` con decaimiento,
+		# asi que esto tiende a ~1 m/s lateral, muy por debajo del empuje de
+		# colossus/casco y facil de compensar girando al lado contrario.
+		rival.apply_push(inward.normalized() * STORM_PULL_ACCEL * delta)
+
+
 # ------------------------------------------------------------------ en la pista
 
 func _explode(center: Vector3, radius: float, spin: float, force: float, wide: bool = false) -> void:
@@ -283,6 +341,47 @@ func _explode(center: Vector3, radius: float, spin: float, force: float, wide: b
 	for rival in _rivals_near(center, radius):
 		_hit.erase(rival.get_instance_id())
 		_strike(rival, spin, _away(center, rival.global_position) * force * 0.01, 0.3)
+
+
+## Crono-salto de Chuck: teletransporte hacia adelante por la spline a
+## `TeleportDistance` metros (extras del XML o 32 m por defecto). Conserva el
+## lateral (recortado al corredor en destino) y la velocidad; la salida la
+## spawnea effects.play y aqui va la llegada. Sin spline valida, salto recto.
+func _warp_teleport(record: Dictionary) -> void:
+	var dist := _param(record, "TeleportDistance", 32.0)
+	var from: Vector3 = kart.global_position
+	var dest := from
+	var pop_basis: Basis = kart.global_transform.basis
+	var moved := false
+	if kart.splines != null:
+		var p: Dictionary = kart.splines.project(from, kart._hint_curve, kart._hint_idx, false)
+		if not p.is_empty():
+			var curve := String(p.get("curve", kart._hint_curve))
+			var lat := clampf(float(p.get("lateral", 0.0)), -10.0, 10.0)
+			var q: Dictionary = kart.splines.point_at(curve, float(p.get("arc", 0.0)) + dist)
+			if not q.is_empty():
+				var pt: Vector3 = q["point"]
+				var right: Vector3 = q["right"]
+				var normal: Vector3 = q["normal"]
+				dest = pt + right * lat + normal * kart.REST_HEIGHT
+				# Portal de llegada perpendicular a la tangente en destino.
+				pop_basis = Basis(right, normal, -(q["tangent"] as Vector3)).orthonormalized()
+				kart._hint_curve = curve
+				moved = true
+				var q2: Dictionary = kart.splines.project(dest, curve, -1, false)
+				if not q2.is_empty():
+					kart._hint_idx = int(q2.get("idx", -1))
+					var lat2 := float(q2.get("lateral", 0.0))
+					var wlim := float(q2.get("width_right", 12.0)) if lat2 >= 0.0 else float(q2.get("width_left", 12.0))
+					var lim := maxf(1.5, wlim - 2.0)
+					if absf(lat2) > lim:
+						dest = pt + right * signf(lat2) * lim + normal * kart.REST_HEIGHT
+	if not moved:
+		var fwd: Vector3 = -kart.global_transform.basis.z
+		fwd.y = 0.0
+		dest = from + (fwd.normalized() * dist if fwd.length() > 0.01 else Vector3(0.0, 0.0, -dist))
+	kart.global_position = dest
+	effects.warp_arrival(dest, pop_basis)
 
 
 func _add_hazard(kind: String, node: Node3D, life: float, extra: Dictionary = {}) -> Dictionary:

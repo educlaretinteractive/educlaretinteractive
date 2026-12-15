@@ -38,7 +38,7 @@ const ROSTER := {
 	"char_001.xml": "dash", "char_002.xml": "blast", "char_003.xml": "bubble",
 	"char_004.xml": "colossus", "char_005.xml": "triple", "char_006.xml": "balloons",
 	"char_007.xml": "egg", "char_008.xml": "twister", "char_009.xml": "sphere",
-	"char_010.xml": "helmet", "char_011.xml": "whirl", "char_012.xml": "lightning",
+	"char_010.xml": "helmet", "char_011.xml": "whirl", "char_012.xml": "chronokinesis",
 }
 
 
