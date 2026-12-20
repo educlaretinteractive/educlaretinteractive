@@ -1,7 +1,8 @@
 import { RecibirJuegos } from "@/components/Juegos";
 import { SonidosGlobales } from "@/components/SonidosGlobales";
 import type { Metadata, Viewport } from "next";
-import { Atkinson_Hyperlegible_Next, Geist, Geist_Mono } from "next/font/google";`nimport "./globals.css";
+import { Atkinson_Hyperlegible_Next, Geist, Geist_Mono } from "next/font/google";
+import "./globals.css";
 
 // Titulares e interfaz: Geist, con tracking cerrado y pesos contenidos.
 const display = Geist({
@@ -48,7 +49,8 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       <body className="min-h-dvh overflow-x-clip">
         {children}
         <RecibirJuegos />
-        <SonidosGlobales />`n      </body>
+        <SonidosGlobales />
+      </body>
     </html>
   );
 }
