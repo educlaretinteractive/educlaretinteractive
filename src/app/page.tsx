@@ -3,246 +3,180 @@ import { EnlaceJuegos } from "@/components/Juegos";
 import { Aguila } from "@/components/Aguila";
 import { EnlaceBoton } from "@/components/Boton";
 import { Icono, type NombreIcono } from "@/components/Icono";
-import { CaminoPortada } from "@/components/portada/CaminoPortada";
 import { EjercicioVivo } from "@/components/portada/EjercicioVivo";
 import { VueloPortada } from "@/components/portada/VueloPortada";
-import { unir } from "@/lib/tema";
 
-interface Carta {
-  tono: string;
-  icono: NombreIcono;
-  consigna: string;
-  muestra: string;
-  detalle: string;
-  giro: string;
-}
+type Detalle = { icono: NombreIcono; titulo: string; texto: string; tono: string };
 
-const CARTAS: Carta[] = [
-  {
-    tono: "bg-cobalto text-white",
-    icono: "check",
-    consigna: "Elige la respuesta",
-    muestra: "Where is the library?",
-    detalle: "Lees una situación y eliges la frase que usarías.",
-    giro: "sm:-rotate-[7deg] sm:translate-y-6",
-  },
-  {
-    tono: "bg-menta text-tinta",
-    icono: "pluma",
-    consigna: "Escríbelo en inglés",
-    muestra: "I am twelve years old",
-    detalle: "Escribes la frase. Las mayúsculas y los signos no cuentan.",
-    giro: "sm:-rotate-[2deg]",
-  },
-  {
-    tono: "bg-rosa text-tinta",
-    icono: "volumen",
-    consigna: "Escucha y responde",
-    muestra: "Can I have a juice, please?",
-    detalle: "La oyes las veces que quieras, también más despacio.",
-    giro: "sm:rotate-[3deg] sm:translate-y-3",
-  },
-  {
-    tono: "bg-uva text-white",
-    icono: "microfono",
-    consigna: "Dilo en voz alta",
-    muestra: "Nice to meet you!",
-    detalle: "El navegador te escucha. Si no puedes hablar, la saltas.",
-    giro: "sm:rotate-[8deg] sm:translate-y-10",
-  },
+const HITOS: Detalle[] = [
+  { icono: "corazon", titulo: "Responde con cinco vidas", texto: "Cada sección te da cinco oportunidades de equivocarte. Si fallas, ves la opción correcta y una explicación para entender el error.", tono: "bg-rosa-claro text-rosa-hondo" },
+  { icono: "libro", titulo: "Refuerza lo que ya viste", texto: "Cada cinco secciones aparece un repaso. Así vuelves a las expresiones anteriores antes de pasar a contenido nuevo.", tono: "bg-menta-claro text-menta-hondo" },
+  { icono: "corona", titulo: "Cierra la unidad con una evaluación", texto: "Las etapas se organizan en cinco unidades de diez secciones. Al finalizar cada unidad, compruebas qué aprendiste.", tono: "bg-sol-claro text-sol-hondo" },
+  { icono: "saltar", titulo: "Avanza si ya dominas el tema", texto: "Desde la etapa 2 puedes presentar una prueba de salto adaptativa y desbloquear la siguiente etapa si la apruebas.", tono: "bg-cobalto-claro text-cobalto-hondo" },
 ];
 
-const AGUILAS = [
-  { id: "basica-amarilla", fondo: "bg-sol", tamano: 150, clase: "left-[2%] top-[18%]", animo: "feliz" },
-  { id: "rango-oro", fondo: "bg-rosa", tamano: 118, clase: "left-[30%] top-0", animo: "tranquila" },
-  { id: "tienda-esmeralda", fondo: "bg-menta", tamano: 170, clase: "left-[44%] top-[34%]", animo: "celebra" },
-  { id: "rango-diamante", fondo: "bg-cobalto-claro", tamano: 112, clase: "right-[2%] top-[6%]", animo: "atenta" },
-  { id: "basica-morada", fondo: "bg-turquesa", tamano: 104, clase: "left-[16%] bottom-0", animo: "tranquila" },
-] as const;
+const PRACTICA: Detalle[] = [
+  { icono: "reloj", titulo: "Retoma donde lo dejaste", texto: "Si sales en mitad de una sección, puedes regresar a la misma pregunta desde otro dispositivo.", tono: "bg-cobalto-claro text-cobalto-hondo" },
+  { icono: "volumen", titulo: "Escucha a tu ritmo", texto: "Puedes repetir las frases de audio cuantas veces necesites o escucharlas más despacio.", tono: "bg-menta-claro text-menta-hondo" },
+  { icono: "pluma", titulo: "Concéntrate en el idioma", texto: "En las respuestas escritas, las mayúsculas y los signos de puntuación no cuentan como errores.", tono: "bg-sol-claro text-sol-hondo" },
+  { icono: "microfono", titulo: "Practica también en silencio", texto: "Si no tienes micrófono o no puedes hablar en ese momento, puedes saltar la pregunta de voz.", tono: "bg-uva-claro text-uva-hondo" },
+];
 
 export default function Portada() {
   return (
     <>
-      <header className="mx-auto flex max-w-7xl items-center justify-between gap-4 px-5 py-5 sm:px-10">
-        <Link href="/" className="flex items-center gap-3" aria-label="EduClaret, inicio">
-          <span className="grid size-12 place-items-center rounded-2xl bg-sol shadow-plana">
-            <Aguila tamano={42} decorativa />
+      <header className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-x-3 gap-y-2 px-4 py-4 sm:px-10 sm:py-5">
+        <Link href="/" className="flex shrink-0 items-center gap-2.5" aria-label="EduClaret, inicio">
+          <span className="grid size-10 place-items-center rounded-xl bg-sol shadow-plana sm:size-12 sm:rounded-2xl">
+            <Aguila tamano={36} decorativa />
           </span>
-          <span className="ancho-75 font-display text-[1.7rem] font-semibold tracking-tight">EduClaret</span>
+          <span className="font-display text-xl font-semibold tracking-tight sm:text-[1.7rem]">EduClaret</span>
         </Link>
         <nav className="flex items-center gap-1 sm:gap-2" aria-label="Cuenta">
-          <EnlaceJuegos className="rounded-full px-4 py-2 font-display font-bold hover:bg-tinta/5">Juegos</EnlaceJuegos>
-          <Link href="/login" className="rounded-full px-4 py-2 font-display font-bold hover:bg-tinta/5">
-            Entrar
-          </Link>
-          <EnlaceBoton href="/login?modo=registro" tono="tinta" tamano="sm" className="max-sm:hidden">
-            Crear cuenta
-          </EnlaceBoton>
+          <EnlaceJuegos className="rounded-full px-2.5 py-2 font-display text-sm font-bold hover:bg-tinta/5 sm:px-4 sm:text-base">Juegos</EnlaceJuegos>
+          <Link href="/login" className="rounded-full px-2.5 py-2 font-display text-sm font-bold hover:bg-tinta/5 sm:px-4 sm:text-base">Entrar</Link>
+          <EnlaceBoton href="/login?modo=registro" tono="tinta" tamano="sm" className="max-sm:hidden">Crear cuenta</EnlaceBoton>
         </nav>
       </header>
 
       <main>
         <VueloPortada />
-        <section id="inicio-aprender" className="mx-auto grid grid-cols-1 max-w-7xl gap-12 overflow-x-clip px-5 pb-24 pt-6 sm:px-10 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,0.85fr)] lg:items-center lg:gap-8 lg:pt-12">
+
+        <section id="inicio-aprender" tabIndex={-1} aria-labelledby="titulo-prueba"
+          className="mx-auto grid max-w-7xl gap-12 px-5 pb-20 pt-14 outline-none sm:px-10 sm:pb-24 sm:pt-20 lg:grid-cols-[minmax(0,1fr)_minmax(0,0.92fr)] lg:items-center lg:gap-16">
           <div>
-            <p className="font-display text-lg font-bold text-tinta-suave">
-              Inglés para estudiantes del Colegio Claret de Cali
-            </p>
-            <h2 className="ancho-75 mt-3 max-w-[12ch] text-[clamp(2.64rem,5.04vw,5.18rem)] font-semibold leading-[1.02]">
-              Empiezas saludando. Terminas opinando en inglés.
+            <p className="font-display text-sm font-bold text-cobalto-hondo">Prueba sin registrarte</p>
+            <h2 id="titulo-prueba" className="mt-3 max-w-[15ch] font-display text-[clamp(2.6rem,5.2vw,4.8rem)] font-semibold leading-[1.02] tracking-tight">
+              Tu primera actividad está a un clic.
             </h2>
-            <p className="mt-6 max-w-[34rem] text-[1.2rem] text-tinta-suave">
-              Secciones cortas de 16 ejercicios para leer, escribir, escuchar y hablar. Ganas XP, cuidas tu racha y
-              subes con tu salón en el ranking del grado.
+            <p className="mt-5 max-w-[33rem] text-[1.13rem] leading-relaxed text-tinta-suave">
+              ¿Sabrías pedir un vaso de agua en inglés? Resuelve esta pregunta de ejemplo y descubre cómo recibes retroalimentación al responder.
+              No necesitas una cuenta para probarla.
             </p>
-            <div className="mt-8 flex flex-wrap gap-3">
-              <EnlaceBoton href="/login?modo=registro" tono="tinta" tamano="lg" icono="play">
-                Crear mi cuenta
-              </EnlaceBoton>
-              <EnlaceBoton href="/login" tono="papel" tamano="lg">
-                Ya tengo cuenta
-              </EnlaceBoton>
+            <div className="mt-7 flex flex-wrap gap-3">
+              <EnlaceBoton href="/login?modo=registro" tono="tinta" tamano="lg" icono="play">Crear mi cuenta</EnlaceBoton>
+              <EnlaceBoton href="/login" tono="papel" tamano="lg">Ya tengo cuenta</EnlaceBoton>
             </div>
             <p className="mt-4 max-w-md text-[0.98rem] text-tinta-tenue">
-              Con tu correo basta para registrarte. El código de salón es opcional.
+              Regístrate con tu correo. Si tu profesor te ha compartido un código de salón, puedes usarlo; también puedes empezar sin él.
             </p>
           </div>
           <EjercicioVivo />
         </section>
 
-        <section aria-labelledby="titulo-camino" className="relative bg-papel-hondo/70 py-24">
-          <div className="mx-auto grid grid-cols-1 max-w-7xl gap-12 px-5 sm:px-10 lg:grid-cols-[minmax(0,0.75fr)_minmax(0,1.25fr)]">
-            <div className="lg:sticky lg:top-16 lg:self-start">
-              <h2 id="titulo-camino" className="ancho-80 text-[clamp(2rem,3vw,2.4rem)] font-semibold">
-                Ocho etapas, del A1 al C1.
+        <section aria-labelledby="titulo-hitos" className="border-y border-linea bg-tarjeta py-20 sm:py-24">
+          <div className="mx-auto max-w-7xl px-5 sm:px-10">
+            <div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_minmax(0,0.75fr)] lg:items-end">
+              <h2 id="titulo-hitos" className="max-w-[18ch] font-display text-[clamp(2.1rem,4vw,3.5rem)] font-semibold leading-tight">
+                Cada sección es parte de un camino.
               </h2>
-              <p className="mt-4 max-w-md text-[1.1rem] text-tinta-suave">
-                Cada etapa tiene 50 secciones en cinco unidades. Avanzas en orden por un camino largo, y si ya dominas
-                una etapa, presentas la prueba de salto y pasas a la siguiente.
+              <p className="max-w-lg text-[1.1rem] text-tinta-suave">
+                No tienes que aprenderlo todo de una vez. El recorrido combina ejercicios, repasos y evaluaciones para consolidar lo que sabes antes de avanzar.
               </p>
-              <ul className="mt-6 space-y-3 text-[1.02rem]">
-                <li className="flex items-center gap-3">
-                  <span className="grid size-10 place-items-center rounded-xl bg-tarjeta shadow-plana">
-                    <Icono nombre="libro" tamano={20} />
-                  </span>
-                  Un repaso cada cinco secciones
-                </li>
-                <li className="flex items-center gap-3">
-                  <span className="grid size-10 place-items-center rounded-xl bg-tarjeta shadow-plana">
-                    <Icono nombre="corona" tamano={20} />
-                  </span>
-                  Una evaluación al cerrar cada unidad
-                </li>
-                <li className="flex items-center gap-3">
-                  <span className="grid size-10 place-items-center rounded-xl bg-tarjeta shadow-plana">
-                    <Icono nombre="saltar" tamano={20} />
-                  </span>
-                  Prueba de salto adaptativa desde la etapa 2
-                </li>
-              </ul>
             </div>
-            <CaminoPortada />
-          </div>
-        </section>
 
-        <section aria-labelledby="titulo-seccion" className="mx-auto max-w-7xl px-5 py-24 sm:px-10">
-          <div className="grid grid-cols-1 gap-14 lg:grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)] lg:items-center">
-            <div>
-              <h2 id="titulo-seccion" className="ancho-80 text-[clamp(1.92rem,2.88vw,2.4rem)] font-semibold">
-                Cuatro maneras de practicar en cada sección.
-              </h2>
-              <p className="mt-4 max-w-md text-[1.1rem] text-tinta-suave">
-                Tienes cinco vidas por sección. Cuando fallas, ves la respuesta correcta y por qué. Si te sales a mitad
-                de camino, sigues después en la misma pregunta, desde cualquier dispositivo.
-              </p>
-            </div>
-            <ul className="grid grid-cols-1 gap-4 sm:grid-cols-4 sm:gap-0">
-              {CARTAS.map((c, i) => (
-                <li
-                  key={c.consigna}
-                  className={unir(
-                    "grano relative flex flex-col rounded-[1.25rem] p-5 shadow-alta sm:min-h-[19rem]",
-                    c.tono,
-                    c.giro,
-                    i > 0 && "sm:-ml-6"
-                  )}
-                  style={{ zIndex: i + 1 }}
-                >
-                  <span className="relative z-[2] grid size-12 place-items-center rounded-2xl bg-white/25">
-                    <Icono nombre={c.icono} tamano={24} />
+            <ol className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+              {HITOS.map(({ icono, titulo, texto, tono }) => (
+                <li key={titulo} className="relative flex min-w-0 flex-col rounded-[1.4rem] border border-linea bg-papel p-5 sm:p-6">
+                  <span className={"grid size-12 place-items-center rounded-2xl " + tono}>
+                    <Icono nombre={icono} tamano={25} />
                   </span>
-                  <p className="relative z-[2] mt-4 font-display text-lg font-semibold leading-tight">{c.consigna}</p>
-                  <p lang="en" className="relative z-[2] mt-2 font-display text-[1.02rem] font-bold opacity-90">
-                    “{c.muestra}”
-                  </p>
-                  <p className="relative z-[2] mt-auto pt-4 text-[0.95rem] opacity-90">{c.detalle}</p>
+                  <h3 className="mt-5 font-display text-[1.35rem] font-semibold leading-tight">{titulo}</h3>
+                  <p className="mt-3 text-[0.98rem] leading-relaxed text-tinta-suave">{texto}</p>
                 </li>
               ))}
-            </ul>
+            </ol>
+            <div className="mt-7 flex flex-wrap items-center gap-3 rounded-2xl bg-sol-claro px-5 py-4 text-[0.98rem] text-tinta">
+              <Icono nombre="diana" tamano={22} />
+              <p><strong>Tu punto de partida:</strong> puedes hacer el camino completo desde el inicio o avanzar con las pruebas de salto cuando estés preparado.</p>
+            </div>
           </div>
         </section>
 
-        <section aria-labelledby="titulo-aguilas" className="overflow-hidden pb-28 pt-8">
-          <div className="mx-auto grid grid-cols-1 max-w-7xl items-center gap-10 px-5 sm:px-10 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,0.9fr)]">
-            <div className="relative order-last h-[21rem] sm:h-[24rem] lg:order-none">
-              {AGUILAS.map((a) => (
-                <span
-                  key={a.id}
-                  className={unir("absolute grid place-items-center rounded-full shadow-suave", a.fondo, a.clase)}
-                  style={{ width: a.tamano * 1.15, height: a.tamano * 1.15 }}
-                >
-                  <Aguila personaje={a.id} tamano={a.tamano} animo={a.animo} decorativa />
-                </span>
-              ))}
+        <section aria-labelledby="titulo-flexible" className="mx-auto grid max-w-7xl gap-12 px-5 py-20 sm:px-10 sm:py-24 lg:grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)] lg:items-center lg:gap-16">
+          <div>
+            <h2 id="titulo-flexible" className="max-w-[15ch] font-display text-[clamp(2.1rem,4vw,3.5rem)] font-semibold leading-tight">
+              Una práctica que encaja en tu día.
+            </h2>
+            <p className="mt-5 max-w-md text-[1.1rem] leading-relaxed text-tinta-suave">
+              En casa, en el colegio o durante un descanso, aprovecha el tiempo que tengas. No necesitas empezar de cero cada vez que abres EduClaret.
+            </p>
+            <div className="mt-8 flex items-center gap-4 rounded-2xl bg-uva-claro px-5 py-4">
+              <Aguila personaje="basica-morada" tamano={76} animo="feliz" decorativa />
+              <p className="text-[1.02rem] font-semibold leading-snug">Aprender a tu ritmo también significa poder equivocarte y volver a intentarlo.</p>
             </div>
+          </div>
+          <div className="grid gap-3 sm:grid-cols-2">
+            {PRACTICA.map(({ icono, titulo, texto, tono }) => (
+              <article key={titulo} className="min-w-0 rounded-[1.3rem] bg-tarjeta p-5 shadow-plana sm:p-6">
+                <span className={"grid size-10 place-items-center rounded-xl " + tono}><Icono nombre={icono} tamano={22} /></span>
+                <h3 className="mt-4 font-display text-[1.2rem] font-semibold">{titulo}</h3>
+                <p className="mt-2 text-[0.99rem] leading-relaxed text-tinta-suave">{texto}</p>
+              </article>
+            ))}
+          </div>
+        </section>
+
+        <section aria-labelledby="titulo-salon" className="mx-auto max-w-7xl px-5 pb-20 sm:px-10 sm:pb-24">
+          <div className="grid gap-7 overflow-hidden rounded-[2rem] border border-linea bg-tarjeta p-6 sm:p-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,0.8fr)] lg:items-center">
             <div>
-              <h2 id="titulo-aguilas" className="ancho-80 text-[clamp(1.92rem,2.88vw,2.4rem)] font-semibold">
-                Un águila que te acompaña y se viste a tu gusto.
+              <h2 id="titulo-salon" className="max-w-[20ch] font-display text-[clamp(1.9rem,3.3vw,2.8rem)] font-semibold">
+                Conecta el aprendizaje con tu salón.
               </h2>
-              <p className="mt-4 max-w-md text-[1.1rem] text-tinta-suave">
-                Con los diamanticos que ganas compras congelantes para salvar tu racha y águilas nuevas. Otras solo se
-                consiguen subiendo de rango en los duelos contra tus compañeros.
+              <p className="mt-4 max-w-lg text-[1.08rem] leading-relaxed text-tinta-suave">
+                Si tu docente te entrega un código de acceso, puedes participar con tu grupo. Si todavía no lo tienes,
+                el registro sigue estando disponible: el código es opcional.
               </p>
+              <EnlaceBoton href="/login?modo=registro" tono="tinta" tamano="lg" className="mt-6">Empezar con mi cuenta</EnlaceBoton>
+            </div>
+            <div className="flex items-center gap-4 rounded-2xl bg-menta-claro p-5 sm:gap-6 sm:p-8">
+              <div className="grid size-16 shrink-0 place-items-center rounded-2xl bg-menta text-tinta sm:size-20">
+                <Icono nombre="grupo" tamano={35} />
+              </div>
+              <div>
+                <h3 className="font-display text-xl font-semibold">Tu docente comparte el código.</h3>
+                <p className="mt-2 text-[1.02rem] text-tinta-suave">Úsalo al registrarte para vincular tu aprendizaje con tu grupo.</p>
+              </div>
             </div>
           </div>
         </section>
 
-        <section aria-labelledby="titulo-docentes" className="rounded-t-[3rem] bg-tinta text-white">
-          <div className="mx-auto grid grid-cols-1 max-w-7xl gap-12 px-5 py-20 sm:px-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
+        <section aria-labelledby="titulo-docentes" className="rounded-t-[2rem] bg-tinta text-white sm:rounded-t-[3rem]">
+          <div className="mx-auto grid max-w-7xl gap-12 px-5 py-16 sm:px-10 sm:py-20 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] lg:items-start">
             <div>
-              <h2 id="titulo-docentes" className="ancho-80 text-[clamp(1.84rem,2.76vw,2.4rem)] font-semibold">
-                Para docentes: tu salón en una sola pantalla.
+              <p className="font-display text-sm font-bold text-sol">Para docentes</p>
+              <h2 id="titulo-docentes" className="mt-3 max-w-[16ch] font-display text-[clamp(2rem,4vw,3.4rem)] font-semibold leading-tight">
+                Acompaña a tu grupo dentro y fuera del aula.
               </h2>
-              <EnlaceBoton href="/login" tono="sol" tamano="lg" className="mt-8">
-                Entrar como docente
-              </EnlaceBoton>
+              <p className="mt-5 max-w-md text-[1.08rem] text-white/75">
+                El panel de EduClaret reúne las herramientas para organizar la práctica, gestionar el acceso y consultar el avance de tus estudiantes.
+              </p>
+              <EnlaceBoton href="/login" tono="sol" tamano="lg" className="mt-7">Entrar como docente</EnlaceBoton>
             </div>
-            <ul className="space-y-6 text-[1.08rem]">
-              {(
-                [
-                  ["marco", "Generas los códigos de acceso de cada salón y los revocas cuando haga falta."],
-                  ["calendario", "Publicas tareas para la semana y ejercicios de práctica libre."],
-                  ["grupo", "Ves quién practicó, cuántos aciertos lleva y cómo va su racha."],
-                ] as const
-              ).map(([icono, texto]) => (
-                <li key={icono} className="flex gap-4">
-                  <span className="grid size-12 shrink-0 place-items-center rounded-2xl bg-white/10 text-sol">
+            <ul className="space-y-3">
+              {([
+                ["marco", "Gestiona el acceso", "Genera los códigos de cada salón y revócalos cuando haga falta."],
+                ["calendario", "Organiza las actividades", "Publica tareas semanales y ejercicios de práctica libre."],
+                ["grupo", "Sigue el progreso", "Consulta quién practicó, los aciertos y cómo va su racha."],
+              ] as const).map(([icono, titulo, texto]) => (
+                <li key={titulo} className="flex gap-4 rounded-2xl bg-white/7 p-5 ring-1 ring-white/10">
+                  <span className="grid size-12 shrink-0 place-items-center rounded-xl bg-white/10 text-sol">
                     <Icono nombre={icono} tamano={24} />
                   </span>
-                  <span className="pt-2.5 text-white/85">{texto}</span>
+                  <div>
+                    <h3 className="font-display text-xl font-semibold">{titulo}</h3>
+                    <p className="mt-1 leading-relaxed text-white/75">{texto}</p>
+                  </div>
                 </li>
               ))}
             </ul>
           </div>
           <footer className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-4 border-t border-white/10 px-5 py-8 text-[0.95rem] text-white/70 sm:px-10">
             <p>EduClaret Interactive, Colegio Claret de Cali.</p>
-            <nav className="flex gap-5" aria-label="Enlaces del pie">
-              <Link href="/terminos" className="hover:text-white">
-                Términos y datos personales
-              </Link>
-              <Link href="/login" className="hover:text-white">
-                Entrar
-              </Link>
+            <nav className="flex flex-wrap gap-5" aria-label="Enlaces del pie">
+              <Link href="/terminos" className="hover:text-white">Términos y datos personales</Link>
+              <Link href="/login" className="hover:text-white">Entrar</Link>
+              <Link href="#presentacion" className="hover:text-white">Ver presentación</Link>
             </nav>
           </footer>
         </section>
