@@ -10,10 +10,10 @@ const MOMENTOS = [
   { titulo: "Llegó tu momento.", detalle: "Gana XP, diamanticos y nuevos logros mientras aprendes." },
 ] as const;
 
-// 120 fotogramas (12 fps), empaquetados en 10 hojas WebP de 4 × 3.
-const ANCHO = 768;
-const ALTO = 432;
-const POR_HOJA = 12;
+// 120 fotogramas a 720p (12 fps), empaquetados en 20 hojas WebP de 3 × 2.
+const ANCHO = 1280;
+const ALTO = 720;
+const POR_HOJA = 6;
 const TOTAL = 120;
 
 export function VueloPortada() {
@@ -66,7 +66,7 @@ export function VueloPortada() {
         fallos.set(numero, (fallos.get(numero) ?? 0) + 1);
         solicitar();
       };
-      imagen.src = `/portada/fotogramas/flight-${String(numero + 1).padStart(2, "0")}.webp${fallos.has(numero) ? "?retry=1" : ""}`;
+      imagen.src = `/portada/fotogramas-hd/flight-${String(numero + 1).padStart(2, "0")}.webp${fallos.has(numero) ? "?retry=1" : ""}`;
     };
 
     const disponible = (imagen: HTMLImageElement | undefined): imagen is HTMLImageElement =>
@@ -93,6 +93,13 @@ export function VueloPortada() {
       cargar(hoja - 1);
       cargar(hoja + 2);
 
+      for (const [numero, previa] of hojas) {
+        if (numero < hoja - 1 || numero > hoja + 2) {
+          previa.onload = null;
+          previa.onerror = null;
+          hojas.delete(numero);
+        }
+      }
       const fotograma = objetivo;
       const imagen = hojas.get(hoja);
       if (!disponible(imagen)) {
@@ -102,17 +109,10 @@ export function VueloPortada() {
 
       if (mostrado !== fotograma) {
         const celda = fotograma % POR_HOJA;
-        contexto.drawImage(imagen, (celda % 4) * ANCHO, Math.floor(celda / 4) * ALTO, ANCHO, ALTO, 0, 0, ANCHO, ALTO);
+        contexto.drawImage(imagen, (celda % 3) * ANCHO, Math.floor(celda / 3) * ALTO, ANCHO, ALTO, 0, 0, ANCHO, ALTO);
         canvas.style.opacity = "1";
         canvas.dataset.fotograma = String(fotograma);
         mostrado = fotograma;
-      }
-      for (const [numero, previa] of hojas) {
-        if (numero < hoja - 1 || numero > hoja + 2) {
-          previa.onload = null;
-          previa.onerror = null;
-          hojas.delete(numero);
-        }
       }
     };
 
@@ -155,7 +155,7 @@ export function VueloPortada() {
       >
         <div
           className="relative aspect-video w-full overflow-hidden bg-[#23345e] bg-cover bg-center sm:absolute sm:inset-0 sm:aspect-auto sm:h-full"
-          style={{ backgroundImage: "url('/portada/welcome-flight.webp')" }}
+          style={{ backgroundImage: "url('/portada/welcome-hd.webp')" }}
         >
           {!estatico && (
             <canvas
