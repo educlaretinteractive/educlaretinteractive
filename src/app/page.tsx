@@ -5,6 +5,7 @@ import { EnlaceBoton } from "@/components/Boton";
 import { Icono, type NombreIcono } from "@/components/Icono";
 import { CaminoPortada } from "@/components/portada/CaminoPortada";
 import { EjercicioVivo } from "@/components/portada/EjercicioVivo";
+import { VueloPortada } from "@/components/portada/VueloPortada";
 import { unir } from "@/lib/tema";
 
 interface Carta {
@@ -81,14 +82,15 @@ export default function Portada() {
       </header>
 
       <main>
-        <section className="mx-auto grid grid-cols-1 max-w-7xl gap-12 overflow-x-clip px-5 pb-24 pt-6 sm:px-10 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,0.85fr)] lg:items-center lg:gap-8 lg:pt-12">
+        <VueloPortada />
+        <section id="inicio-aprender" className="mx-auto grid grid-cols-1 max-w-7xl gap-12 overflow-x-clip px-5 pb-24 pt-6 sm:px-10 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,0.85fr)] lg:items-center lg:gap-8 lg:pt-12">
           <div>
             <p className="font-display text-lg font-bold text-tinta-suave">
               Inglés para estudiantes del Colegio Claret de Cali
             </p>
-            <h1 className="ancho-75 mt-3 max-w-[12ch] text-[clamp(2.64rem,5.04vw,5.18rem)] font-semibold leading-[1.02]">
+            <h2 className="ancho-75 mt-3 max-w-[12ch] text-[clamp(2.64rem,5.04vw,5.18rem)] font-semibold leading-[1.02]">
               Empiezas saludando. Terminas opinando en inglés.
-            </h1>
+            </h2>
             <p className="mt-6 max-w-[34rem] text-[1.2rem] text-tinta-suave">
               Secciones cortas de 16 ejercicios para leer, escribir, escuchar y hablar. Ganas XP, cuidas tu racha y
               subes con tu salón en el ranking del grado.
