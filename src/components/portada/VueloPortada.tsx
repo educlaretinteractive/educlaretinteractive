@@ -1,206 +1,200 @@
 "use client";
 
-import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
+import { Icono } from "../Icono";
 
-const MOMENTOS = [
-  { titulo: "Tu inglés despega.", detalle: "Empieza tu viaje con EduClaret." },
-  { titulo: "Aprende a tu ritmo.", detalle: "Practica leyendo, escribiendo, escuchando y hablando." },
-  { titulo: "Cada reto te lleva más lejos.", detalle: "Avanza por ocho etapas, desde A1 hasta C1." },
-  { titulo: "Llegó tu momento.", detalle: "Gana XP, diamanticos y nuevos logros mientras aprendes." },
-] as const;
+const DURACION = 25;
+type Estado = "pausado" | "reproduciendo" | "terminado" | "error";
 
-// 120 fotogramas a 720p (12 fps), empaquetados en 20 hojas WebP de 3 × 2.
-const ANCHO = 1280;
-const ALTO = 720;
-const POR_HOJA = 6;
-const TOTAL = 120;
+function movimientoReducido() {
+  return window.matchMedia("(prefers-reduced-motion: reduce)").matches ||
+    document.documentElement.dataset.movimiento === "reducido";
+}
 
+/** La presentación se reproduce a su ritmo. La página sigue siendo navegable desde el primer momento. */
 export function VueloPortada() {
+  const video = useRef<HTMLVideoElement>(null);
   const seccion = useRef<HTMLElement>(null);
-  const escenario = useRef<HTMLDivElement>(null);
-  const lienzo = useRef<HTMLCanvasElement>(null);
-  const barra = useRef<HTMLDivElement>(null);
-  const [momento, setMomento] = useState(0);
-  const [reducido, setReducido] = useState(false);
-  const [eleccion, setEleccion] = useState<boolean | null>(null);
+  const avanceAutomatico = useRef(true);
+  const [estado, setEstado] = useState<Estado>("pausado");
+  const [transcurrido, setTranscurrido] = useState(0);
 
   useEffect(() => {
+    const medio = video.current;
+    const area = seccion.current;
+    if (!medio || !area) return;
+    medio.muted = true;
+    medio.defaultMuted = true;
+
+    // Si se abrió un ancla o el navegador restauró el desplazamiento, no interrumpimos.
+    const desdeInicio = window.scrollY < 48 && !window.location.hash;
+    avanceAutomatico.current = desdeInicio && !movimientoReducido();
+
+    const registrarDesplazamiento = () => {
+      if (window.scrollY > 48) avanceAutomatico.current = false;
+    };
+    window.addEventListener("scroll", registrarDesplazamiento, { passive: true });
+
     const preferencia = window.matchMedia("(prefers-reduced-motion: reduce)");
-    const sincronizar = () =>
-      setReducido(preferencia.matches || document.documentElement.dataset.movimiento === "reducido");
-    sincronizar();
-    preferencia.addEventListener?.("change", sincronizar);
-    const observador = new MutationObserver(sincronizar);
-    observador.observe(document.documentElement, { attributes: true, attributeFilter: ["data-movimiento"] });
+    const comprobarPreferencia = () => {
+      if (movimientoReducido()) {
+        avanceAutomatico.current = false;
+        medio.pause();
+      }
+    };
+    preferencia.addEventListener?.("change", comprobarPreferencia);
+    const cambios = new MutationObserver(comprobarPreferencia);
+    cambios.observe(document.documentElement, {
+      attributes: true, attributeFilter: ["data-movimiento"],
+    });
+
+    // No dependemos de autoplay HTML: comprobamos primero la preferencia de movimiento.
+    // En algunos navegadores play() puede ser rechazado; el botón sigue disponible.
+    if (desdeInicio && !movimientoReducido()) void medio.play().catch(() => {});
+
+    const visibilidad = new IntersectionObserver(([entrada]) => {
+      if (!entrada.isIntersecting) {
+        avanceAutomatico.current = false;
+        medio.pause();
+      }
+    }, { threshold: 0.1 });
+    visibilidad.observe(area);
+
+    const alOcultar = () => {
+      if (document.hidden) {
+        avanceAutomatico.current = false;
+        medio.pause();
+      }
+    };
+    document.addEventListener("visibilitychange", alOcultar);
+
     return () => {
-      preferencia.removeEventListener?.("change", sincronizar);
-      observador.disconnect();
+      window.removeEventListener("scroll", registrarDesplazamiento);
+      preferencia.removeEventListener?.("change", comprobarPreferencia);
+      cambios.disconnect();
+      visibilidad.disconnect();
+      document.removeEventListener("visibilitychange", alOcultar);
     };
   }, []);
 
-  const estatico = eleccion === null ? reducido : !eleccion;
+  function irAlContenido() {
+    const destino = document.getElementById("inicio-aprender");
+    if (!destino) return;
+    const top = destino.getBoundingClientRect().top + window.scrollY - 16;
+    window.scrollTo({ top: Math.max(0, top), behavior: movimientoReducido() ? "auto" : "smooth" });
+  }
 
-  useEffect(() => {
-    const area = seccion.current;
-    const marco = escenario.current;
-    const canvas = lienzo.current;
-    const contexto = canvas?.getContext("2d");
-    if (!area || !marco || !canvas || !contexto || estatico) return;
-
-    let raf = 0;
-    let activo = true;
-    let ultimoMomento = -1;
-    let mostrado = -1;
-    const hojas = new Map<number, HTMLImageElement>();
-    const fallos = new Map<number, number>();
-
-    const cargar = (numero: number) => {
-      if (numero < 0 || numero >= TOTAL / POR_HOJA || hojas.has(numero) || (fallos.get(numero) ?? 0) >= 2) return;
-      const imagen = new Image();
-      imagen.decoding = "async";
-      hojas.set(numero, imagen);
-      imagen.onload = () => solicitar();
-      imagen.onerror = () => {
-        if (hojas.get(numero) === imagen) hojas.delete(numero);
-        fallos.set(numero, (fallos.get(numero) ?? 0) + 1);
-        solicitar();
-      };
-      imagen.src = `/portada/fotogramas-hd/flight-${String(numero + 1).padStart(2, "0")}.webp${fallos.has(numero) ? "?retry=1" : ""}`;
-    };
-
-    const disponible = (imagen: HTMLImageElement | undefined): imagen is HTMLImageElement =>
-      !!imagen?.complete && imagen.naturalWidth > 0;
-
-    const actualizar = () => {
-      raf = 0;
-      if (!activo) return;
-      const rect = area.getBoundingClientRect();
-      const recorrido = Math.max(1, area.offsetHeight - marco.offsetHeight);
-      const progreso = Math.max(0, Math.min(1, -rect.top / recorrido));
-      if (barra.current) barra.current.style.transform = `scaleX(${progreso})`;
-      const indice = progreso < 0.23 ? 0 : progreso < 0.55 ? 1 : progreso < 0.78 ? 2 : 3;
-      if (indice !== ultimoMomento) {
-        ultimoMomento = indice;
-        setMomento(indice);
-      }
-
-      const objetivo = Math.round(progreso * (TOTAL - 1));
-      const hoja = Math.floor(objetivo / POR_HOJA);
-      // Solo precargamos las hojas cercanas, para evitar un gran consumo de memoria en móviles.
-      cargar(hoja);
-      cargar(hoja + 1);
-      cargar(hoja - 1);
-      cargar(hoja + 2);
-
-      for (const [numero, previa] of hojas) {
-        if (numero < hoja - 1 || numero > hoja + 2) {
-          previa.onload = null;
-          previa.onerror = null;
-          hojas.delete(numero);
-        }
-      }
-      const fotograma = objetivo;
-      const imagen = hojas.get(hoja);
-      if (!disponible(imagen)) {
-        // Si se desplaza muy rápido, conservamos la última imagen hasta que llegue la hoja correcta.
-        return;
-      }
-
-      if (mostrado !== fotograma) {
-        const celda = fotograma % POR_HOJA;
-        contexto.drawImage(imagen, (celda % 3) * ANCHO, Math.floor(celda / 3) * ALTO, ANCHO, ALTO, 0, 0, ANCHO, ALTO);
-        canvas.style.opacity = "1";
-        canvas.dataset.fotograma = String(fotograma);
-        mostrado = fotograma;
-      }
-    };
-
-    function solicitar() {
-      if (activo && !raf) raf = window.requestAnimationFrame(actualizar);
+  function terminar() {
+    setEstado("terminado");
+    setTranscurrido(DURACION);
+    const area = seccion.current?.getBoundingClientRect();
+    // Solo avanzamos si la persona sigue viendo la presentación, en la parte superior.
+    if (avanceAutomatico.current && !document.hidden && !document.fullscreenElement &&
+        !movimientoReducido() && window.scrollY < 48 && area && area.bottom > 0) {
+      avanceAutomatico.current = false;
+      irAlContenido();
     }
+  }
 
-    window.addEventListener("scroll", solicitar, { passive: true });
-    document.addEventListener("scroll", solicitar, { passive: true, capture: true });
-    window.addEventListener("resize", solicitar);
-    window.visualViewport?.addEventListener("resize", solicitar);
-    solicitar();
+  function alternar() {
+    const medio = video.current;
+    if (!medio) return;
+    if (!medio.paused && !medio.ended) {
+      medio.pause();
+      return;
+    }
+    if (medio.ended) {
+      // Repetir es voluntario; no volvemos a desplazar automáticamente.
+      avanceAutomatico.current = false;
+      medio.currentTime = 0;
+    }
+    if (estado === "error") medio.load();
+    medio.muted = true;
+    void medio.play().catch(() => setEstado("pausado"));
+  }
 
-    return () => {
-      activo = false;
-      window.removeEventListener("scroll", solicitar);
-      document.removeEventListener("scroll", solicitar, true);
-      window.removeEventListener("resize", solicitar);
-      window.visualViewport?.removeEventListener("resize", solicitar);
-      if (raf) window.cancelAnimationFrame(raf);
-      for (const imagen of hojas.values()) {
-        imagen.onload = null;
-        imagen.onerror = null;
-      }
-      hojas.clear();
-    };
-  }, [estatico]);
+  async function pantallaCompleta() {
+    const medio = video.current as (HTMLVideoElement & { webkitEnterFullscreen?: () => void }) | null;
+    if (!medio) return;
+    avanceAutomatico.current = false;
+    try {
+      if (medio.requestFullscreen) await medio.requestFullscreen();
+      else if (medio.webkitEnterFullscreen) medio.webkitEnterFullscreen();
+      else medio.controls = true;
+    } catch {
+      medio.controls = true;
+    }
+  }
 
-  const actual = MOMENTOS[estatico ? 0 : momento];
+  const minutos = "0:" + String(Math.floor(transcurrido)).padStart(2, "0");
+  const etiqueta = estado === "reproduciendo" ? "Pausar"
+    : estado === "terminado" ? "Volver a ver"
+    : estado === "error" ? "Reintentar" : "Reproducir";
 
   return (
-    <section
-      ref={seccion}
-      aria-labelledby="titulo-vuelo"
-      className={`relative bg-[#070c23] text-white ${estatico ? "h-auto" : `h-[260svh] sm:h-[300svh] ${eleccion === null ? "motion-reduce:h-auto" : ""}`}`}
-    >
-      <div
-        ref={escenario}
-        className={`isolate flex min-h-[100svh] flex-col justify-center overflow-hidden bg-[#070c23] sm:justify-end ${estatico ? "relative" : `sticky top-0 ${eleccion === null ? "motion-reduce:relative" : ""}`}`}
-      >
-        <div
-          className="relative aspect-video w-full overflow-hidden bg-[#23345e] bg-cover bg-center sm:absolute sm:inset-0 sm:aspect-auto sm:h-full"
-          style={{ backgroundImage: "url('/portada/welcome-hd.webp')" }}
-        >
-          {!estatico && (
-            <canvas
-              ref={lienzo}
-              width={ANCHO}
-              height={ALTO}
-              aria-hidden="true"
-              className="absolute inset-0 h-full w-full object-cover"
-              style={{ opacity: 0 }}
-            />
+    <section ref={seccion} id="presentacion" aria-labelledby="titulo-presentacion"
+      className="mx-auto max-w-[100rem] px-3 pb-9 sm:px-8 sm:pb-12">
+      <h1 id="titulo-presentacion" className="sr-only">EduClaret: aprende inglés con situaciones de tu día a día.</h1>
+      <p id="descripcion-presentacion" className="sr-only">
+        Video de bienvenida de 25 segundos, sin audio. Muestra la plataforma de inglés, una actividad de ejemplo,
+        las etapas, el progreso y la mascota. Puedes pausarlo o continuar directamente al contenido de la página.
+      </p>
+      <div className="mx-auto w-full" style={{ maxWidth: "min(100%, max(40rem, calc((100svh - 9.5rem) * 1.77778)))" }}>
+        <div className="relative aspect-video overflow-hidden rounded-[1.25rem] bg-papel shadow-alta ring-1 ring-tinta/8 sm:rounded-[1.7rem]">
+          <video
+            ref={video}
+            width={1920}
+            height={1080}
+            muted
+            playsInline
+            preload="metadata"
+            poster="/portada/educlaret-intro-v3.webp"
+            aria-label="Presentación animada de EduClaret"
+            aria-describedby="descripcion-presentacion"
+            className="block h-full w-full object-contain"
+            onPlay={() => setEstado("reproduciendo")}
+            onPause={() => { if (!video.current?.ended) setEstado("pausado"); }}
+            onEnded={terminar}
+            onTimeUpdate={() => setTranscurrido(Math.min(DURACION, video.current?.currentTime ?? 0))}
+            onError={() => setEstado("error")}
+          >
+            <source src="/portada/educlaret-intro-v3.mp4" type="video/mp4" />
+            Tu navegador no reproduce este video. El contenido de EduClaret está disponible debajo.
+          </video>
+          {(estado === "pausado" || estado === "error" || estado === "terminado") && (
+            <button type="button" onClick={alternar}
+              aria-label={etiqueta + " presentación"}
+              className="absolute bottom-3 right-3 grid size-12 place-items-center rounded-full bg-tinta/90 text-white shadow-suave transition-colors hover:bg-tinta sm:bottom-5 sm:right-5 sm:size-14">
+              <Icono nombre={estado === "terminado" || estado === "error" ? "recargar" : "play"} tamano={25} grosor={2.5} />
+            </button>
           )}
-          <div className="pointer-events-none absolute inset-0 bg-linear-to-t from-[#070c23]/35 via-transparent to-transparent sm:bg-linear-to-tr sm:from-[#070c23]/95 sm:via-[#070c23]/20 sm:to-transparent" />
         </div>
-
-        <div className="relative z-10 mx-auto w-full max-w-7xl px-6 pb-10 pt-7 sm:px-12 sm:pb-32 sm:pt-24">
-          <h1 id="titulo-vuelo" className="sr-only">Tu inglés despega con EduClaret.</h1>
-          <div aria-hidden="true" className="min-h-[9rem] max-w-2xl sm:min-h-[12rem]">
-            <p className="text-xs font-bold tracking-[0.22em] text-[#ffc21a] uppercase">EduClaret</p>
-            <p className="mt-3 max-w-[16ch] font-display text-[clamp(2.25rem,5.3vw,5.2rem)] font-semibold leading-[1.04] tracking-[-0.04em] text-white drop-shadow-md">
-              {actual.titulo}
-            </p>
-            <p className="mt-3 max-w-md text-base text-white/90 sm:text-lg">{actual.detalle}</p>
-          </div>
-          <div className="mt-5 flex flex-wrap items-center gap-3 sm:mt-7">
-            <Link href="/login?modo=registro" className="rounded-full bg-[#ffc21a] px-6 py-3 font-display font-bold text-[#15162c] transition-colors hover:bg-[#ffd969]">
-              Crear mi cuenta
-            </Link>
-            <Link href="#inicio-aprender" className="rounded-full border border-white/65 bg-[#070c23]/35 px-6 py-3 font-display font-bold text-white transition-colors hover:bg-white/15">
-              Explorar EduClaret
-            </Link>
-          </div>
-          <div className="mt-5 flex flex-wrap items-center gap-x-5 gap-y-3">
-            {!estatico && (
-            <div className="flex w-[14rem] items-center gap-3" aria-hidden="true">
-              <span className="text-xs font-semibold text-white/85">Desliza para volar</span>
-              <div className="h-1.5 flex-1 overflow-hidden rounded-full bg-white/30">
-                <div ref={barra} className="h-full w-full origin-left rounded-full bg-[#ffc21a]" style={{ transform: "scaleX(0)" }} />
-              </div>
+        <div className="mt-4 flex flex-wrap items-center justify-between gap-x-4 gap-y-3">
+          <div className="flex min-w-0 flex-1 items-center gap-3">
+            <button type="button" onClick={alternar}
+              className="flex shrink-0 items-center gap-2 rounded-full border border-tinta/12 bg-tarjeta px-3 py-2 font-display text-sm font-semibold hover:bg-papel-hondo">
+              {estado === "reproduciendo" ? (
+                <span aria-hidden className="flex gap-1"><span className="h-3.5 w-1 rounded-sm bg-current" /><span className="h-3.5 w-1 rounded-sm bg-current" /></span>
+              ) : <Icono nombre={estado === "terminado" || estado === "error" ? "recargar" : "play"} tamano={16} />}
+              {etiqueta}
+            </button>
+            <div className="hidden items-center gap-2 sm:flex">
+              <span className="font-mono text-xs text-tinta-tenue tabular-nums">{minutos} / 0:25</span>
+              <progress aria-label="Progreso de la presentación" className="h-1.5 w-20 accent-cobalto lg:w-32" max={DURACION} value={transcurrido} />
             </div>
-            )}
-            <button type="button" onClick={() => setEleccion(estatico)} className="rounded-full border border-white/60 bg-[#070c23]/70 px-4 py-2 text-xs font-semibold text-white hover:bg-white/20">
-              {estatico ? "Activar animación" : "Pausar animación"}
+            <button type="button" onClick={() => void pantallaCompleta()} className="rounded-lg p-2 text-tinta-suave hover:bg-tinta/5"
+              aria-label="Ver presentación en pantalla completa" title="Pantalla completa">
+              <Icono nombre="marco" tamano={20} />
             </button>
           </div>
+          <a href="#inicio-aprender"
+            onClick={() => { avanceAutomatico.current = false; video.current?.pause(); }}
+            className="flex shrink-0 items-center gap-2 rounded-full bg-tinta px-4 py-2.5 font-display text-sm font-semibold text-white hover:bg-cobalto-hondo sm:px-5">
+            {estado === "terminado" ? "Explorar EduClaret" : "Ir a la página"}
+            <span aria-hidden className="rotate-90"><Icono nombre="flecha-der" tamano={17} /></span>
+          </a>
         </div>
+        {estado === "error" && <p role="status" className="mt-3 text-sm text-tinta-suave">No se pudo reproducir el video. Puedes continuar con la página o volver a intentarlo.</p>}
       </div>
     </section>
   );

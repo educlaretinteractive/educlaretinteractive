@@ -7,11 +7,11 @@ import { Boton, EnlaceBoton } from "../Boton";
 import { Icono } from "../Icono";
 import { unir } from "@/lib/tema";
 
-const ENUNCIADO = "Llegas al salón a las 7 a.m. ¿Cómo saludas a tu profesora?";
-const OPCIONES = ["Good night, teacher!", "Good morning, teacher!", "See you later, teacher!"] as const;
+const ENUNCIADO = "Estás en la cafetería. ¿Cómo pides agua de forma educada?";
+const OPCIONES = ["Give me water now.", "Can I have some water, please?", "Where water is?"] as const;
 const CORRECTA = OPCIONES[1];
 
-/** Un ejercicio real de la etapa 1, jugable sin cuenta, en la portada. */
+/** Demostración de una pregunta de nivel A1, jugable sin cuenta, distinta del video. */
 export function EjercicioVivo() {
   const reducir = useReducedMotion();
   const [elegida, setElegida] = useState<string | null>(null);
@@ -146,10 +146,10 @@ export function EjercicioVivo() {
                 className={unir("rounded-2xl px-4 py-3", resultado ? "bg-menta-claro" : "bg-error-claro")}
               >
                 <p className="font-display text-lg font-semibold">
-                  {resultado ? "¡Así se dice!" : "Casi. Por la mañana se dice good morning."}
+                  {resultado ? "¡Así se dice!" : "Casi. Usa can I have… please? para hacer una petición."}
                 </p>
                 <p className="mt-0.5 text-[0.98rem] text-tinta-suave">
-                  Good night es para despedirse en la noche, antes de dormir.
+                  Can I have… please? significa «¿Me puedes dar…, por favor?» y suena educado.
                 </p>
                 <div className="mt-3 flex flex-wrap items-center gap-3">
                   {resultado ? (
