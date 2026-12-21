@@ -1,4 +1,5 @@
 // The approved films have exactly 600 frames each, at 24 fps.
+export type EstadoSonido = "activo" | "bloqueado" | "silenciado";
 export type FormatoPortada = "desktop" | "mobile";
 const FPS = 24;
 const CUADRO = 1 / FPS;
@@ -15,6 +16,8 @@ export function crearReproductor(
   alMostrar: (tiempo: number) => void,
   alCargar: () => void,
   alError: () => void,
+  alSonido: (estado: EstadoSonido) => void,
+  sonidoInicial = true,
 ) {
   let objetivo = 0;
   let enPantalla = false;
@@ -29,8 +32,14 @@ export function crearReproductor(
   let ultimoMostrado = -1;
   let primerObjetivo = true;
 
-  medio.muted = true;
+  let sonidoDeseado = sonidoInicial;
+  let bloqueado = false;
+  let intento = 0;
   medio.defaultMuted = true;
+  medio.muted = !sonidoDeseado;
+  medio.volume = .72;
+  medio.preservesPitch = true;
+  alSonido(sonidoDeseado ? "bloqueado" : "silenciado");
   medio.playsInline = true;
   medio.preload = "auto";
 
@@ -69,6 +78,30 @@ export function crearReproductor(
     if (!medio.paused) medio.pause();
   }
 
+  function play() {
+    const token = ++intento;
+    reproduciendoPendiente = true;
+    void medio.play().then(() => {
+      if (eliminado || token !== intento) return;
+      alSonido(!sonidoDeseado ? "silenciado" : medio.muted ? "bloqueado" : "activo");
+    }).catch(error => {
+      if (eliminado || token !== intento || error?.name === "AbortError") return;
+      if (sonidoDeseado && !medio.muted) {
+        // Autoplay with sound is restricted on many browsers. Keep motion running.
+        bloqueado = true;
+        medio.muted = true;
+        alSonido("bloqueado");
+        if (enPantalla && !document.hidden) play();
+      } else {
+        reproduccionPermitida = false;
+      }
+    }).finally(() => {
+      if (eliminado || token !== intento) return;
+      reproduciendoPendiente = false;
+      pedir();
+    });
+  }
+
   function actualizar() {
     raf = 0;
     if (eliminado) return;
@@ -105,16 +138,7 @@ export function crearReproductor(
       }
       const velocidad = Math.max(.35, Math.min(2.2, diferencia * 2.25 + .28));
       if (Math.abs(medio.playbackRate - velocidad) > .08) medio.playbackRate = velocidad;
-      if (medio.paused && !reproduciendoPendiente) {
-        reproduciendoPendiente = true;
-        void medio.play().catch(error => {
-          if (error instanceof DOMException && error.name === "AbortError") return;
-          reproduccionPermitida = false;
-        }).finally(() => {
-          reproduciendoPendiente = false;
-          pedir();
-        });
-      }
+      if (medio.paused && !reproduciendoPendiente) play();
       // Native playback presents the actual consecutive motion frames.
       pedir();
       return;
@@ -151,10 +175,27 @@ export function crearReproductor(
   medio.addEventListener("error", error);
   medio.addEventListener("ended", pedir);
   observar();
-  medio.src = formato === "mobile" ? "/portada/educlaret-scroll-vertical.mp4" : "/portada/educlaret-scroll-v3.mp4";
+  medio.src = formato === "mobile" ? "/portada/educlaret-scroll-sonoro-vertical.mp4" : "/portada/educlaret-scroll-sonoro.mp4";
   medio.load();
 
   return {
+    habilitarSonido() {
+      if (eliminado) return;
+      sonidoDeseado = true;
+      bloqueado = false;
+      reproduccionPermitida = true;
+      medio.muted = false;
+      // Call play synchronously from a trusted gesture; pause again at the scroll target.
+      play();
+    },
+    silenciar() {
+      sonidoDeseado = false;
+      medio.muted = true;
+      alSonido("silenciado");
+    },
+    necesitaSonido() {
+      return sonidoDeseado && (bloqueado || medio.muted || !reproduciendoPendiente && medio.paused);
+    },
     irA(tiempo: number, visible: boolean, estatico: boolean, inmediata = false) {
       objetivo = Math.max(0, Math.min(DURACION_REAL, tiempo));
       enPantalla = visible;
