@@ -2,22 +2,34 @@
 
 import { use, useCallback, useMemo, useState } from "react";
 import { browser } from "react-dom";
-import Link from "next/link";
 import { motion, useReducedMotion } from "framer-motion";
 import { Aguila } from "../Aguila";
+import { EnlaceBoton } from "../Boton";
 import { PantallaCarga } from "../Cargando";
+import { Icono } from "../Icono";
+import { EnlaceJuegos } from "../Juegos";
 import { Bitacora } from "./Bitacora";
+import { CieloCamino } from "./CieloCamino";
+import { IndicadorMovil, RielEtapas } from "./RielEtapas";
 import { TramoEtapa } from "./TramoEtapa";
 import { construirCamino, etapaEnFoco } from "@/lib/camino";
 import { useAjustesClaret } from "@/lib/configuracion";
 import { obtenerSeccion } from "@/lib/contenidoExtendido";
 import { sincronizarSeccionesPendientes } from "@/lib/leccion";
+import { mensajeMotivacional } from "@/lib/motivacion";
 import { useAvatarId, useEtapaDesbloqueada } from "@/lib/progreso";
 import { rachaVigente } from "@/lib/racha";
 import { ahoraMs } from "@/lib/ranked";
 import { refrescarResumen, useResumenEstudiante } from "@/lib/resumen";
+import { estiloEtapa, tintaEtapa } from "@/lib/tema";
 import { useSeccionesCompletadas } from "@/lib/useCompletadas";
 import { refrescarPerfil, usePerfil } from "@/lib/usePerfil";
+
+function saludoPorHora(hora: number) {
+  if (hora < 12) return "Buenos días";
+  if (hora < 19) return "Buenas tardes";
+  return "Buenas noches";
+}
 
 export function VistaCamino() {
   use(browser("La sesión y el progreso del estudiante viven en el navegador."));
@@ -27,83 +39,163 @@ export function VistaCamino() {
   const [avatarId] = useAvatarId();
   const [ajustes] = useAjustesClaret();
   const { completadas, pendientes, hayLocales } = useSeccionesCompletadas(perfil?.id, resumen.secciones);
-  const reducir = useReducedMotion() || ajustes.movimiento === "reducido";
-  const [seleccion, setSeleccion] = useState<number | null>(null);
-  const [verActividad, setVerActividad] = useState(false);
+  const reducir = useReducedMotion();
+  const [vista, setVista] = useState({ etapa: 0, unidad: 1 });
   const [, setVersionCola] = useState(0);
-  const camino = useMemo(() => construirCamino(completadas, etapaDesbloqueada, resumen.secciones), [completadas, etapaDesbloqueada, resumen.secciones]);
+
+  const camino = useMemo(
+    () => construirCamino(completadas, etapaDesbloqueada, resumen.secciones),
+    [completadas, etapaDesbloqueada, resumen.secciones]
+  );
+
+  const alVerse = useCallback((etapa: number, unidad: number) => {
+    setVista((v) => (v.etapa === etapa && v.unidad === unidad ? v : { etapa, unidad }));
+  }, []);
+
   const reintentar = useCallback(() => {
     if (!perfil) return;
     void sincronizarSeccionesPendientes(perfil.id).then(() => {
       void refrescarResumen();
       void refrescarPerfil();
-      setVersionCola(v => v + 1);
+      setVersionCola((v) => v + 1);
     });
   }, [perfil]);
-  const sinEvento = useCallback(() => {}, []);
-  if (cargando || !perfil || (cargandoResumen && !hayLocales)) return <PantallaCarga />;
 
-  const foco = etapaEnFoco(camino);
-  const enCurso = resumen.leccionEnCurso;
-  const siguiente = (enCurso ? obtenerSeccion(enCurso.seccionId) : undefined) ?? foco.actual;
-  const etapa = camino.find(e => e.numero === (seleccion ?? siguiente?.etapaNumero)) ?? foco;
-  const nombre = perfil.nombre_completo.trim().split(/\s+/)[0] || "estudiante";
-  const racha = rachaVigente(perfil, ahoraMs());
-  const etapaSiguiente = siguiente?.etapaNumero ?? foco.numero;
-  const meta = Math.max(1, resumen.metaDiariaXp);
-  const metaHoy = Math.min(100, resumen.xpHoy / meta * 100);
-
-  function elegirEtapa(numero: number) {
-    setSeleccion(numero);
-    // El selector sigue visible; no se manda al estudiante al pie de otro camino.
-    window.requestAnimationFrame(()=>document.getElementById("inicio-camino")?.scrollIntoView({ block:"start", behavior: reducir?"auto":"smooth" }));
+  if (cargando || !perfil || (cargandoResumen && !hayLocales)) {
+    return <PantallaCarga />;
   }
 
+  const racha = rachaVigente(perfil, ahoraMs());
+  const foco = etapaEnFoco(camino);
+  const etapaActiva = vista.etapa || foco.numero;
+  const enCurso = resumen.leccionEnCurso;
+  const seccionEnCurso = enCurso ? obtenerSeccion(enCurso.seccionId) : undefined;
+  const siguiente = seccionEnCurso ?? foco.actual;
+  const etapaSiguiente = siguiente?.etapaNumero ?? foco.numero;
+  const nombre = perfil.nombre_completo.trim().split(/\s+/)[0] || "estudiante";
+  const ahora = new Date();
+  const titular = seccionEnCurso
+    ? "Tu lección te está esperando."
+    : foco.numero === 1 && foco.completadas === 0
+      ? "Empieza hoy tu camino en inglés."
+      : `Vas por la etapa ${foco.numero}.`;
+
   return (
-    <main className="mx-auto max-w-[54rem] px-4 pb-16 pt-6 sm:px-8 lg:pt-9">
-      <motion.header initial={reducir?false:{opacity:0,y:8}} animate={{opacity:1,y:0}} transition={{duration:reducir?0:.35}}
-        className="relative overflow-hidden rounded-[1.75rem] bg-white p-4 sm:p-6 edu-panel">
-        <div className="flex items-center gap-4 sm:gap-7">
-          <div className="min-w-0 flex-1">
-            <h1 className="text-[clamp(1.8rem,4vw,2.65rem)] font-semibold !tracking-[-.04em]">¡Hola, {nombre}!</h1>
-            <p className="mt-1 text-base text-tinta-suave">{siguiente?"¿Seguimos aprendiendo?":"¡Completaste tu camino!"}</p>
-          </div>
-          <Aguila personaje={avatarId} tamano={112} animo="feliz" flotando={!reducir} decorativa className="h-auto w-16 shrink-0 sm:w-24" />
-        </div>
-        {siguiente ? <div className="mt-3 flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between sm:gap-4">
-            <div className="min-w-0"><p className="text-sm font-semibold text-cobalto-hondo">{enCurso?"Tu lección en curso":"Tu próxima lección"}</p><p className="mt-1 font-display text-lg font-semibold text-tinta sm:text-xl">{siguiente.titulo}</p></div>
-            <Link href={`/seccion/${siguiente.id}`} className="edu-primary mt-1 flex min-h-13 w-full shrink-0 items-center justify-center rounded-xl bg-cobalto-hondo px-5 py-3 text-center text-base font-bold text-white sm:mt-0 sm:w-auto">{enCurso?"Continuar lección":"Empezar lección"}</Link>
-          </div> : <Link href="/practica" className="edu-primary mt-5 inline-flex min-h-12 items-center rounded-xl bg-cobalto-hondo px-5 font-semibold text-white">Practicar inglés</Link>}
-      </motion.header>
+    <div className="relative">
+      <motion.div
+        aria-hidden
+        className="pointer-events-none fixed inset-0 -z-10"
+        initial={false}
+        animate={{ backgroundColor: tintaEtapa(etapaActiva).claro }}
+        transition={{ duration: reducir ? 0 : 0.9, ease: "easeOut" }}
+      />
+      <CieloCamino etapa={etapaActiva} />
 
-      <div className="mb-3 mt-2 flex items-center justify-between gap-3 px-1">
-        <div className="min-w-0 flex-1"><p className="text-sm font-medium text-tinta-suave">{resumen.xpHoy>=meta?"¡Meta del día cumplida!":"Tu meta de hoy"}</p><div aria-hidden className="mt-2 h-2 max-w-80 overflow-hidden rounded-full bg-[#e5e7ee]"><span className="block h-full rounded-full bg-menta transition-[width] duration-500" style={{width:`${metaHoy}%`}}/></div></div>
-        <button type="button" onClick={()=>setVerActividad(v=>!v)} aria-expanded={verActividad} aria-controls="actividad-camino" className="min-h-12 shrink-0 rounded-xl px-3 text-sm font-semibold text-cobalto-hondo underline-offset-4 hover:underline">{verActividad?"Ocultar progreso":"Ver mi progreso"}</button>
+      <div className="relative z-[1] mx-auto grid grid-cols-1 max-w-[92rem] gap-x-10 gap-y-10 px-4 pb-24 pt-6 sm:px-8 lg:grid-cols-[3.25rem_minmax(0,1fr)_minmax(19rem,22rem)] lg:pt-10 xl:gap-x-16">
+        <div className="hidden lg:col-start-1 lg:row-span-2 lg:row-start-1 lg:block">
+          <RielEtapas camino={camino} activa={etapaActiva} unidad={vista.unidad} />
+        </div>
+
+        <header className="relative lg:col-start-2 lg:row-start-1" style={estiloEtapa(etapaSiguiente)}>
+          <p className="font-display text-[1.05rem] font-medium text-tinta-suave">
+            {saludoPorHora(ahora.getHours())}, {nombre}.
+          </p>
+          <h1 className="ancho-80 mt-1 max-w-[13ch] text-[clamp(2.32rem,4.44vw,3.4rem)] font-semibold leading-[1.02]">
+            {titular}
+          </h1>
+          {ajustes.mensajes && (
+            <p className="mt-3 max-w-[34rem] text-[1.02rem] text-tinta-suave">
+              {mensajeMotivacional(perfil.xp_total + ahora.getDate())}
+            </p>
+          )}
+
+          {siguiente && (
+            <div className="relative mt-8 flex flex-col sm:flex-row sm:items-end">
+              <div className="relative z-[1] flex-1 rounded-3xl bg-(--e) p-6 text-(--e-texto) shadow-suave sm:p-8">
+                <p className="numeros rotulo relative z-[2] opacity-75">
+                  {enCurso
+                    ? `Pregunta ${enCurso.indice + 1} de 16, con ${enCurso.vidas} vidas`
+                    : `Sección ${siguiente.numero} de la etapa ${siguiente.etapaNumero}`}
+                </p>
+                <h2 className="ancho-85 relative z-[2] mt-1 text-[clamp(1.4rem,2.16vw,2rem)] font-semibold">
+                  {siguiente.titulo}
+                </h2>
+                <p className="relative z-[2] mt-1 opacity-85">{siguiente.tema}</p>
+                <EnlaceBoton
+                  href={`/seccion/${siguiente.id}`}
+                  tono="tinta"
+                  tamano="lg"
+                  icono="play"
+                  className="relative z-[2] mt-6"
+                >
+                  {enCurso ? "Seguir donde ibas" : "Empezar ahora"}
+                </EnlaceBoton>
+              </div>
+              <Aguila
+                personaje={avatarId}
+                tamano={168}
+                flotando
+                animo="feliz"
+                decorativa
+                className="relative z-[2] -mt-20 self-end sm:-mb-8 sm:-ml-16 sm:mt-0"
+              />
+            </div>
+          )}
+
+          <ul className="mt-6 flex flex-wrap gap-2 lg:hidden" aria-label="Hoy">
+            <li className="numeros inline-flex items-center gap-1.5 rounded-full bg-tarjeta px-3 py-1.5 text-[0.9rem] font-semibold shadow-plana">
+              <Icono nombre="diana" tamano={16} className="text-sol-hondo" />
+              {resumen.xpHoy}/{resumen.metaDiariaXp} XP hoy
+            </li>
+            <li className="numeros inline-flex items-center gap-1.5 rounded-full bg-tarjeta px-3 py-1.5 text-[0.9rem] font-semibold shadow-plana">
+              <Icono nombre="fuego" tamano={16} className="text-coral-hondo" />
+              {racha} {racha === 1 ? "día" : "días"}
+            </li>
+            <li className="numeros inline-flex items-center gap-1.5 rounded-full bg-tarjeta px-3 py-1.5 text-[0.9rem] font-semibold shadow-plana">
+              <Icono nombre="diamante" tamano={16} className="text-turquesa-hondo" />
+              {perfil.diamanticos}
+            </li>
+            <li>
+              <EnlaceJuegos className="inline-flex items-center gap-1.5 rounded-full bg-tinta px-3 py-1.5 text-[0.9rem] font-semibold text-white shadow-plana">
+                <Icono nombre="play" tamano={16} />
+                Juegos
+              </EnlaceJuegos>
+            </li>
+          </ul>
+        </header>
+
+        <aside aria-label="Bitácora" className="order-last lg:order-none lg:col-start-3 lg:row-span-2 lg:row-start-1">
+          <div className="lg:sticky lg:top-8 lg:max-h-[calc(100dvh-4rem)] lg:overflow-y-auto lg:pb-6 lg:[scrollbar-width:none]">
+            <Bitacora
+              perfil={perfil}
+              racha={racha}
+              resumen={resumen}
+              pendientes={pendientes.length}
+              alReintentar={reintentar}
+            />
+          </div>
+        </aside>
+
+        <div className="lg:col-start-2 lg:row-start-2">
+          <IndicadorMovil camino={camino} activa={etapaActiva} unidad={vista.unidad} />
+          {camino.map((etapa) => (
+            <TramoEtapa
+              key={etapa.numero}
+              etapa={etapa}
+              mejores={resumen.secciones}
+              leccionEnCurso={enCurso}
+              avatarId={avatarId}
+              alVerse={alVerse}
+            />
+          ))}
+          <div className="mt-16 flex items-end gap-4 border-t border-tinta/10 pt-8">
+            <Aguila personaje={avatarId} tamano={92} animo="celebra" decorativa />
+            <p className="pb-2 font-display text-lg font-medium text-tinta-suave">
+              Aquí termina el camino: ocho etapas, 400 secciones, del primer saludo a los matices del inglés.
+            </p>
+          </div>
+        </div>
       </div>
-      {verActividad&&<div id="actividad-camino" className="mb-5"><Bitacora perfil={perfil} racha={racha} resumen={resumen} pendientes={pendientes.length} alReintentar={reintentar}/></div>}
-      {!verActividad&&pendientes.length>0&&<div role="status" className="mb-4 rounded-xl bg-sol-claro p-3 text-sm">Hay progreso guardado sin conexión. <button onClick={reintentar} className="ml-1 min-h-10 font-bold underline">Reintentar sincronización</button></div>}
-
-      <section id="inicio-camino" aria-label="Camino de aprendizaje" className="relative scroll-mt-20">
-        <div id="cambio-etapa" className="sticky top-[3.7rem] z-20 scroll-mt-[4.25rem] rounded-2xl bg-white/95 p-3 shadow-plana backdrop-blur-md sm:p-4">
-          <label htmlFor="etapa-camino" className="block text-sm font-semibold text-tinta-suave">Elige tu etapa</label>
-          <div className="mt-1.5 flex flex-wrap items-center gap-2">
-            <select id="etapa-camino" value={etapa.numero} onChange={e=>elegirEtapa(Number(e.target.value))} className="min-h-12 min-w-0 flex-1 cursor-pointer rounded-xl border border-[#c7cbdc] bg-white px-3 py-2 text-base font-semibold text-tinta">
-              {camino.map(e=><option key={e.numero} value={e.numero}>Etapa {e.numero} — {e.titulo}{e.numero===etapaSiguiente?" (actual)":!e.accesible?" (cerrada)":""}</option>)}
-            </select>
-            {etapa.numero!==etapaSiguiente&&<button type="button" onClick={()=>elegirEtapa(etapaSiguiente)} className="min-h-12 rounded-xl bg-cobalto-claro px-3 py-2 text-sm font-semibold text-cobalto-hondo">Volver a mi etapa</button>}
-          </div>
-          {siguiente&&etapa.numero===etapaSiguiente&&<button type="button" onClick={()=>{
-            const nodo=document.getElementById(`nodo-${siguiente.id}`);
-            nodo?.scrollIntoView({block:"center",behavior:reducir?"auto":"smooth"});
-            nodo?.querySelector<HTMLButtonElement>("button")?.focus({preventScroll:true});
-          }} className="mt-1 min-h-10 rounded-lg px-1 text-sm font-semibold text-cobalto-hondo underline-offset-4 hover:underline">Ir a mi lección en el camino ↓</button>}
-        </div>
-        <TramoEtapa key={etapa.numero} etapa={etapa} mejores={resumen.secciones} leccionEnCurso={enCurso} avatarId={avatarId} alVerse={sinEvento}/>
-        <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl bg-white p-4 shadow-plana">
-          <button type="button" disabled={etapa.numero===1} onClick={()=>elegirEtapa(etapa.numero-1)} className="min-h-12 rounded-xl border border-linea px-4 font-semibold text-cobalto-hondo disabled:opacity-40">Etapa anterior</button>
-          {etapa.numero<camino.length&&<button type="button" onClick={()=>elegirEtapa(etapa.numero+1)} className="min-h-12 rounded-xl bg-cobalto-hondo px-4 font-semibold text-white">Siguiente etapa</button>}
-        </div>
-      </section>
-    </main>
+    </div>
   );
 }

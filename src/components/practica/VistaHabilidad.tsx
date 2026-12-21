@@ -9,7 +9,7 @@ import { Boton, EnlaceBoton } from "../Boton";
 import { PantallaCarga } from "../Cargando";
 import { Icono } from "../Icono";
 import { MotorPractica, type ResultadoPractica } from "./MotorPractica";
-import { estiloHabilidad } from "./estiloHabilidad";
+import { COLOR_HABILIDAD, estiloHabilidad } from "./estiloHabilidad";
 import { useAjustesClaret } from "@/lib/configuracion";
 import { nuevaSemilla } from "@/lib/leccion";
 import {
@@ -19,6 +19,7 @@ import {
   armarRepaso,
   armarRonda,
   esHabilidad,
+  itemsDelNivel,
   nivelDeEtapa,
   registrarRespuestaPractica,
   totalDelBanco,
@@ -27,6 +28,7 @@ import {
   type ItemPractica,
 } from "@/lib/practicaHabilidades";
 import { useResumenEstudiante } from "@/lib/resumen";
+import { unir } from "@/lib/tema";
 import { usePerfil } from "@/lib/usePerfil";
 
 type Fase = "inicio" | "jugando" | "final";
@@ -234,34 +236,91 @@ export function VistaHabilidad() {
 
   const h = habilidad as Habilidad;
   const info = INFO_HABILIDAD[h];
+  const color = COLOR_HABILIDAD[h];
   const stats = resumen.habilidades[h];
   const totalBanco = totalDelBanco(h);
   const bloqueadoPorAudio = necesitaAudio && !ajustes.audio;
 
   return (
-    <div className="mx-auto max-w-[86rem] px-4 pb-10 pt-6 sm:px-7 lg:px-9 lg:pt-8" style={estilo}>
+    <div className="mx-auto max-w-[80rem] px-4 pb-24 pt-8 sm:px-8 lg:pt-12" style={estilo}>
       <Link href="/practica" className="inline-flex items-center gap-1.5 font-bold text-tinta-suave hover:text-tinta">
         <Icono nombre="flecha-izq" tamano={18} />
         Práctica
       </Link>
 
-      <header className="edu-panel relative mt-4 overflow-hidden rounded-[1.75rem] bg-(--h-claro) p-6 text-tinta sm:p-8">
+      <header className="relative mt-4 overflow-hidden rounded-3xl bg-(--h) p-7 text-(--h-texto) sm:p-10">
+        <Icono
+          nombre={color.icono}
+          tamano={260}
+          grosor={1.1}
+          className="pointer-events-none absolute -right-8 -top-10 opacity-25"
+        />
         <div className="relative z-[2] grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,1fr)_auto] lg:items-end">
           <div>
             <h1 className="ancho-80 text-[clamp(2.24rem,4.2vw,3.1rem)] font-semibold leading-[1.02]">{info.nombre}</h1>
             <p className="mt-3 max-w-lg text-[1.12rem] opacity-90">{info.descripcion}</p>
           </div>
-
+          <dl className="numeros grid grid-cols-3 gap-3 text-center">
+            <div className="rounded-2xl bg-white/20 px-4 py-3">
+              <dt className="text-[0.85rem] font-bold opacity-85">Respondidas</dt>
+              <dd className="font-display text-2xl font-semibold">{stats?.respondidas ?? 0}</dd>
+            </div>
+            <div className="rounded-2xl bg-white/20 px-4 py-3">
+              <dt className="text-[0.85rem] font-bold opacity-85">Aciertos</dt>
+              <dd className="font-display text-2xl font-semibold">
+                {stats && stats.respondidas > 0 ? `${Math.round((stats.correctas / stats.respondidas) * 100)}%` : "—"}
+              </dd>
+            </div>
+            <div className="rounded-2xl bg-white/20 px-4 py-3">
+              <dt className="text-[0.85rem] font-bold opacity-85">Dominados</dt>
+              <dd className="font-display text-2xl font-semibold">
+                {stats?.dominados ?? 0}
+                <span className="text-[0.95rem] opacity-80">/{totalBanco}</span>
+              </dd>
+            </div>
+          </dl>
         </div>
       </header>
 
-      <section aria-labelledby="titulo-niveles" className="edu-panel mt-5 rounded-3xl bg-white p-5 sm:p-7">
-        <h2 id="titulo-niveles" className="text-2xl font-semibold">Prepárate para practicar</h2>
-        <p className="mt-2 text-base text-tinta-suave">Harás {PREGUNTAS_POR_RONDA} ejercicios. Ya elegimos un nivel para ti, pero puedes cambiarlo.</p>
-        <label htmlFor="nivel-practica" className="mt-4 block text-base font-semibold">Nivel de práctica</label>
-        <select id="nivel-practica" value={nivel} onChange={e=>setNivelElegido(Number(e.target.value))} className="mt-2 min-h-13 w-full max-w-lg rounded-xl border border-[#c7cbdc] bg-white px-3 py-2 text-base font-semibold">
-          {NIVELES.map(n=><option key={n.numero} value={n.numero}>{n.nombre} · {n.etiqueta}{n.numero===nivelSugerido?" (recomendado)":""}</option>)}
-        </select>
+      <section aria-labelledby="titulo-niveles" className="mt-10">
+        <h2 id="titulo-niveles" className="text-[1.7rem] font-semibold">
+          Elige tu nivel
+        </h2>
+        <p className="mt-1 text-tinta-suave">
+          Cada ronda trae {PREGUNTAS_POR_RONDA} ejercicios, de lo más sencillo a lo más exigente.
+        </p>
+        <div role="radiogroup" aria-label="Nivel" className="mt-5 grid grid-cols-1 gap-3 sm:grid-cols-3 lg:grid-cols-5">
+          {NIVELES.map((n) => {
+            const activo = n.numero === nivel;
+            const cantidad = itemsDelNivel(h, n.numero).length;
+            return (
+              <button
+                key={n.numero}
+                type="button"
+                role="radio"
+                aria-checked={activo}
+                onClick={() => setNivelElegido(n.numero)}
+                className={unir(
+                  "tactil flex flex-col items-start rounded-2xl p-4 text-left [--alto:4px]",
+                  activo ? "bg-tinta text-white [--hondo:var(--color-noche-hondo)]" : "bg-tarjeta"
+                )}
+              >
+                <span className="flex w-full items-center justify-between">
+                  <span className="ancho-75 font-display text-[2rem] font-semibold leading-none">{n.etiqueta}</span>
+                  {n.numero === nivelSugerido && (
+                    <span className={unir("rounded-full px-2 py-0.5 text-[0.75rem] font-bold", activo ? "bg-sol text-tinta" : "bg-(--h-claro)")}>
+                      Tu nivel
+                    </span>
+                  )}
+                </span>
+                <span className="mt-2 font-display font-bold">Nivel {n.numero}</span>
+                <span className={unir("text-[0.9rem]", activo ? "text-white/75" : "text-tinta-suave")}>
+                  {n.nombre}, {cantidad} ejercicios
+                </span>
+              </button>
+            );
+          })}
+        </div>
       </section>
 
       {bloqueadoPorAudio ? (
@@ -273,37 +332,17 @@ export function VistaHabilidad() {
           </EnlaceBoton>
         </div>
       ) : (
-        <div className="mt-4 flex flex-wrap items-center gap-4">
+        <div className="mt-8 flex flex-wrap items-center gap-4">
           <Boton tono="tinta" tamano="lg" icono="play" onClick={() => empezar()}>
-            Empezar a practicar
+            Empezar ronda de nivel {nivel}
           </Boton>
-
+          {pendientesIds.length > 0 && (
+            <p className="font-bold text-tinta-suave">
+              Incluye hasta 3 de los {pendientesIds.length} que fallaste antes.
+            </p>
+          )}
         </div>
       )}
-      <details className="edu-panel mt-6 rounded-2xl bg-white p-4 sm:p-5">
-        <summary className="cursor-pointer text-base font-semibold text-cobalto-hondo">Ver mi avance</summary>
-                  <dl className="numeros mt-4 grid grid-cols-3 gap-2 text-center">
-            <div className="rounded-2xl bg-white/75 px-3 py-3">
-              <dt className="text-[0.85rem] font-bold opacity-85">Respondidas</dt>
-              <dd className="font-display text-2xl font-semibold">{stats?.respondidas ?? 0}</dd>
-            </div>
-            <div className="rounded-2xl bg-white/75 px-3 py-3">
-              <dt className="text-[0.85rem] font-bold opacity-85">Aciertos</dt>
-              <dd className="font-display text-2xl font-semibold">
-                {stats && stats.respondidas > 0 ? `${Math.round((stats.correctas / stats.respondidas) * 100)}%` : "—"}
-              </dd>
-            </div>
-            <div className="rounded-2xl bg-white/75 px-3 py-3">
-              <dt className="text-[0.85rem] font-bold opacity-85">Dominados</dt>
-              <dd className="font-display text-2xl font-semibold">
-                {stats?.dominados ?? 0}
-                <span className="text-[0.95rem] opacity-80">/{totalBanco}</span>
-              </dd>
-            </div>
-          </dl>
-      </details>
     </div>
   );
 }
-
-

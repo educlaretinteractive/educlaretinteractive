@@ -273,7 +273,7 @@ export function VistaRanked() {
   }
 
   return (
-    <div className="mx-auto max-w-[90rem] px-4 pb-10 pt-6 sm:px-7 lg:px-9 lg:pt-8">
+    <div className="mx-auto max-w-[88rem] px-4 pb-24 pt-8 sm:px-8 lg:pt-12">
       {aviso && (
         <p
           role={aviso.tipo === "ok" ? "status" : "alert"}
@@ -286,7 +286,7 @@ export function VistaRanked() {
         </p>
       )}
 
-      <div className="grid grid-cols-1 gap-5 xl:grid-cols-[minmax(0,0.85fr)_minmax(0,1.15fr)] xl:gap-6">
+      <div className="grid grid-cols-1 gap-8 lg:grid-cols-[minmax(0,0.85fr)_minmax(0,1.15fr)] lg:gap-10">
         <div className="flex flex-col gap-8">
           <HeroRango
             rango={rango}
@@ -315,7 +315,7 @@ export function VistaRanked() {
         />
       </div>
 
-      <div className="mt-6 grid grid-cols-1 gap-6 xl:grid-cols-[minmax(0,1.25fr)_minmax(0,0.75fr)]">
+      <div className="mt-16 grid grid-cols-1 gap-10 lg:grid-cols-[minmax(0,1.25fr)_minmax(0,0.75fr)]">
         <TablaRanking sinSalon={!perfil.salon_id} sinGrado={perfil.grado == null} />
         <div className="flex flex-col gap-8">
           <Historial panel={panel} alAbrir={(v) => setOnline(v)} />
@@ -998,4 +998,3 @@ function Selector<T extends string>({
     </div>
   );
 }
-

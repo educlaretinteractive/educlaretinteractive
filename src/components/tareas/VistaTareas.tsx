@@ -75,10 +75,10 @@ function TareasEstudiante({ sinSalon }: { sinSalon: boolean }) {
   const delDia = dia ? (tareas ?? []).filter((t) => new Date(t.fechaLimite).toDateString() === dia) : [];
 
   return (
-    <div className="mx-auto max-w-[86rem] px-4 pb-10 pt-6 sm:px-7 lg:px-9 lg:pt-8">
-      <Pliega className="edu-panel relative overflow-hidden rounded-[1.75rem] bg-white p-6 text-tinta sm:p-8">
-        <span aria-hidden className="pointer-events-none absolute -right-10 -top-12 size-52 rounded-full bg-coral-claro/80" />
-        <span aria-hidden className="pointer-events-none absolute -bottom-16 right-24 size-40 rounded-full bg-sol-claro" />
+    <div className="mx-auto max-w-[64rem] px-4 pb-24 pt-6 sm:px-8 lg:pt-10">
+      <Pliega className="relative overflow-hidden rounded-3xl bg-coral p-6 text-tinta shadow-plana sm:p-9">
+        <span aria-hidden className="pointer-events-none absolute -right-10 -top-12 size-52 rounded-full bg-white/25" />
+        <span aria-hidden className="pointer-events-none absolute -bottom-16 right-24 size-40 rounded-full bg-coral-hondo/25" />
         <div className="relative z-[1] max-w-md">
           <h1 className="ancho-80 text-[clamp(2.4rem,4.8vw,3.4rem)] font-semibold leading-[1.02]">Tareas</h1>
           <p className="mt-2 text-[1.02rem] font-medium">
@@ -97,7 +97,7 @@ function TareasEstudiante({ sinSalon }: { sinSalon: boolean }) {
                 ["Cumplidas", cumplidas.length],
                 ["Vencidas", vencidas.length],
               ].map(([etiqueta, n], i) => (
-                <ItemAnimado key={etiqueta} indice={i} tipo="voltea" className="min-w-0 flex-1 list-none rounded-2xl border border-linea bg-papel px-3 py-3">
+                <ItemAnimado key={etiqueta} indice={i} tipo="voltea" className="min-w-0 flex-1 list-none rounded-2xl bg-white/70 px-3 py-2.5">
                   <span className="block text-[0.78rem] font-medium">{etiqueta}</span>
                   <span className="numeros block font-display text-[1.7rem] font-semibold leading-none">{n}</span>
                 </ItemAnimado>
@@ -145,7 +145,7 @@ function TareasEstudiante({ sinSalon }: { sinSalon: boolean }) {
           </button>
         </div>
       ) : tareas.length === 0 ? (
-        <Pliega retraso={0.1} className="edu-panel mt-6 rounded-3xl bg-white p-5 sm:p-7">
+        <Pliega retraso={0.1} className="mt-10">
           <h2 className="font-display text-[1.25rem] font-semibold">Mientras llegan, calienta</h2>
           <p className="mt-1 max-w-xl text-tinta-suave">
             {sinSalon
@@ -176,7 +176,7 @@ function TareasEstudiante({ sinSalon }: { sinSalon: boolean }) {
           </EnlaceBoton>
         </Pliega>
       ) : (
-        <div className="mt-6 flex flex-col gap-5">
+        <div className="mt-10 flex flex-col gap-10">
           <Grupo titulo="Por entregar" vacio="Estás al día. No tienes tareas pendientes." tareas={pendientes} reloj={reloj} />
           {vencidas.length > 0 && <Grupo titulo="Vencidas" tareas={vencidas} reloj={reloj} />}
           {cumplidas.length > 0 && <Grupo titulo="Cumplidas" tareas={cumplidas} reloj={reloj} />}
@@ -214,7 +214,7 @@ function SemanaRiel({
   });
   const domingo = dias[6].d;
   return (
-    <section aria-label="Tu semana" className="edu-panel mt-6 rounded-3xl bg-white p-4 sm:p-6">
+    <section aria-label="Tu semana" className="mt-6">
       <div className="mb-2 flex items-center justify-between gap-2">
         <div className="flex items-center gap-1">
           <button
@@ -283,7 +283,7 @@ function SemanaRiel({
 
 function Grupo({ titulo, vacio, tareas, reloj }: { titulo: string; vacio?: string; tareas: TareaEstudiante[]; reloj: number }) {
   return (
-    <section aria-labelledby={`grupo-${titulo}`} className="edu-panel rounded-3xl bg-white p-4 sm:p-6">
+    <section aria-labelledby={`grupo-${titulo}`}>
       <h2 id={`grupo-${titulo}`} className="flex items-baseline gap-2 font-display text-[1.25rem] font-semibold">
         {titulo} <span className="numeros text-[0.95rem] font-medium text-tinta-tenue">{tareas.length}</span>
       </h2>
@@ -369,4 +369,3 @@ function Boleto({ tarea: t, reloj, indice }: { tarea: TareaEstudiante; reloj: nu
     </ItemAnimado>
   );
 }
-

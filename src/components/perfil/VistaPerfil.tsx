@@ -128,8 +128,8 @@ export function VistaPerfil() {
   }
 
   return (
-    <div className="mx-auto max-w-[90rem] px-4 pb-10 pt-6 sm:px-7 lg:px-9 lg:pt-8">
-      <header className="edu-panel relative grid grid-cols-1 items-center gap-6 rounded-[1.75rem] bg-white p-6 md:grid-cols-[auto_minmax(0,1fr)] md:gap-9 sm:p-8">
+    <div className="mx-auto max-w-[88rem] px-4 pb-24 pt-8 sm:px-8 lg:pt-12">
+      <header className="relative grid grid-cols-1 gap-8 md:grid-cols-[auto_minmax(0,1fr)] md:items-end md:gap-12">
         <motion.div
           initial={reducir ? false : { y: 16, opacity: 0 }}
           animate={{ y: 0, opacity: 1 }}
@@ -174,7 +174,7 @@ export function VistaPerfil() {
       </header>
 
       {!staff && (
-        <dl className="edu-panel relative mt-5 grid grid-cols-2 overflow-hidden rounded-2xl bg-tarjeta sm:grid-cols-4">
+        <dl className="relative mt-10 grid grid-cols-2 overflow-hidden rounded-2xl bg-tarjeta shadow-plana sm:grid-cols-4">
           <Dato etiqueta="XP total" valor={perfil.xp_total} icono="rayo" tinta="text-sol-hondo" />
           <Dato etiqueta="Días de racha" valor={rachaVigente(perfil, ahoraMs())} icono="fuego" tinta="text-coral-hondo" />
           <Dato etiqueta="Diamanticos" valor={inventario.diamanticos} icono="diamante" tinta="text-rosa" />
@@ -188,8 +188,8 @@ export function VistaPerfil() {
         </p>
       )}
 
-      <div className="mt-6 grid grid-cols-1 gap-6 xl:grid-cols-[minmax(0,1.3fr)_minmax(0,0.7fr)] xl:items-start">
-        <div className="grid min-w-0 gap-5">
+      <div className="mt-14 grid grid-cols-1 gap-14 lg:grid-cols-[minmax(0,1.3fr)_minmax(0,0.7fr)] lg:items-start lg:gap-12">
+        <div className="grid gap-16">
           <SelectorAguila
             avatarId={avatarId}
             rp={estado.rp}
@@ -203,7 +203,7 @@ export function VistaPerfil() {
           {!staff && <SeccionLogros logros={logros} />}
         </div>
 
-        <aside className="grid min-w-0 gap-5" aria-label="Metas, duelos, salón y ajustes">
+        <aside className="grid gap-8" aria-label="Metas, duelos, salón y ajustes">
           {!staff && <MetaDiaria hoy={resumen.xpHoy} meta={resumen.metaDiariaXp} />}
           {!staff && <TarjetaDuelos estado={estado} alSubir={subirPrestigio} />}
           {!staff && <TarjetaSalon salon={salon} error={errorSalon} />}
@@ -257,7 +257,7 @@ function SelectorAguila({
   alElegir: (id: string) => void;
 }) {
   return (
-    <section aria-labelledby="titulo-aguila" className="edu-panel rounded-3xl bg-white p-4 sm:p-6">
+    <section aria-labelledby="titulo-aguila">
       <h2 id="titulo-aguila" className="ancho-85 text-[clamp(1.52rem,2.16vw,2.24rem)] font-semibold">
         Tu águila
       </h2>
@@ -370,7 +370,7 @@ function SeccionVestuario({ avatarId, inventario }: { avatarId: string; inventar
   }
 
   return (
-    <section aria-labelledby="titulo-vestuario" className="edu-panel rounded-3xl bg-white p-4 sm:p-6">
+    <section aria-labelledby="titulo-vestuario">
       <h2 id="titulo-vestuario" className="ancho-85 text-[clamp(1.52rem,2.16vw,2.24rem)] font-semibold">
         Marco, fondo y título
       </h2>
@@ -559,7 +559,7 @@ function SeccionLogros({ logros }: { logros: Logro[] }) {
   const { completados, total } = resumenLogros(logros);
   const ordenados = [...logros].sort((a, b) => Number(b.completado) - Number(a.completado));
   return (
-    <section aria-labelledby="titulo-logros" className="edu-panel rounded-3xl bg-white p-4 sm:p-6">
+    <section aria-labelledby="titulo-logros">
       <div className="flex flex-wrap items-end justify-between gap-x-6 gap-y-2">
         <h2 id="titulo-logros" className="ancho-85 text-[clamp(1.52rem,2.16vw,2.24rem)] font-semibold">
           Logros
@@ -839,4 +839,3 @@ function AccesoConfiguracion() {
     </section>
   );
 }
-

@@ -18,11 +18,10 @@ interface PropsBitacora {
   resumen: ResumenEstudiante;
   pendientes: number;
   alReintentar: () => void;
-  compacto?: boolean;
 }
 
 /** Columna de bitácora: meta del día, racha, semana, ranking y tareas. */
-export function Bitacora({ perfil, racha, resumen, pendientes, alReintentar, compacto = false }: PropsBitacora) {
+export function Bitacora({ perfil, racha, resumen, pendientes, alReintentar }: PropsBitacora) {
   const [ranking, setRanking] = useState<FilaRanking[] | null>(null);
   const [tareas, setTareas] = useState<Modulo[]>([]);
 
@@ -61,10 +60,10 @@ export function Bitacora({ perfil, racha, resumen, pendientes, alReintentar, com
         </div>
       )}
 
-      <div className="edu-panel divide-y divide-linea rounded-3xl bg-tarjeta">
-        {compacto ? <section className="p-5"><div className="flex items-center justify-between gap-3"><h2 className="text-base font-semibold">Actividad semanal</h2><Link href="/perfil#meta" className="text-xs font-semibold text-cobalto-hondo hover:underline">Cambiar meta</Link></div>{perfil.congelantes_racha > 0 && <p className="mt-2 flex items-center gap-1.5 text-xs text-tinta-suave"><Icono nombre="nieve" tamano={15} className="text-turquesa-hondo"/>{perfil.congelantes_racha} protección de racha</p>}</section> : <MetaDelDia resumen={resumen} />}
+      <div className="divide-y divide-linea rounded-3xl bg-tarjeta shadow-plana">
+        <MetaDelDia resumen={resumen} />
 
-        {!compacto && <dl className="grid grid-cols-2">
+        <dl className="grid grid-cols-2">
           <div className="border-r border-linea p-5">
             <dt className="flex items-center gap-1.5 text-[0.85rem] font-medium text-tinta-suave">
               <Icono nombre="fuego" tamano={16} className="text-coral-hondo" />
@@ -108,7 +107,7 @@ export function Bitacora({ perfil, racha, resumen, pendientes, alReintentar, com
               {100 - (perfil.xp_total % 100)} XP para el {perfil.nivel + 1}
             </p>
           </div>
-        </dl>}
+        </dl>
 
         <Semana resumen={resumen} />
 
@@ -298,4 +297,3 @@ function MiniRanking({ filas }: { filas: FilaRanking[] | null }) {
     </section>
   );
 }
-
