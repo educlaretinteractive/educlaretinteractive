@@ -37,7 +37,7 @@ export function crearReproductor(
   let cambio: { medio: HTMLVideoElement; tiempo: number; buscado: boolean } | null = null;
   const observadores = new Map<HTMLVideoElement, number>();
   const medios = [ida, vuelta];
-  const ruta = formato === "mobile" ? "sonoro-vertical" : "sonoro";
+  const ruta = formato === "mobile" ? "efectos-vertical" : "efectos";
   for (const m of medios) {
     m.defaultMuted = true;
     m.muted = true;
