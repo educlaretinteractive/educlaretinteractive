@@ -8,6 +8,8 @@ import { EnlaceBoton } from "../Boton";
 import { PantallaCarga } from "../Cargando";
 import { Icono } from "../Icono";
 import { EnlaceJuegos } from "../Juegos";
+import { Cuaderno } from "./Cuaderno";
+import { Diagnostico } from "./Diagnostico";
 import { TutorialInicio } from "./TutorialInicio";
 import { Bitacora } from "./Bitacora";
 import { CieloCamino } from "./CieloCamino";
@@ -150,6 +152,9 @@ export function VistaCamino() {
             <p className="text-sm text-tinta-suave">Tu mejor resultado fue {temaRepaso.mejor} de {temaRepaso.total}. Puedes reforzarlo antes de continuar.</p>
             <EnlaceBoton href={`/seccion/${repaso.id}`} tono="papel" tamano="sm" className="mt-3">Repasar tema</EnlaceBoton>
           </section>}
+          <div className="mt-4 flex flex-wrap gap-3"><EnlaceBoton href="/tareas" tono="papel" tamano="sm">Mis tareas</EnlaceBoton><a href="#cuaderno" className="rounded-xl bg-tarjeta px-4 py-2 font-semibold shadow-plana">Repasar mis errores</a></div>
+          <Cuaderno usuarioId={perfil.id} />
+          <Diagnostico />
           <TutorialInicio usuarioId={perfil.id} />
           <a href={`#etapa-${etapaSiguiente}`} className="mt-4 inline-block underline text-sm font-semibold">Ir a mi etapa en el camino</a>
           <ul className="mt-6 flex flex-wrap gap-2 lg:hidden" aria-label="Hoy">

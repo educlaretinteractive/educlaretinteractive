@@ -28,6 +28,7 @@ import {
   type ResultadoSeccion,
 } from "@/lib/leccion";
 import { CLAVE_SECCIONES_COMPLETADAS, useEtapaDesbloqueada } from "@/lib/progreso";
+import { registrarRespuestaCamino, sincronizarRespuestas } from "@/lib/cuaderno";
 import { omitidosGuardados } from "@/lib/calidadLeccion";
 import { descartarLeccionEnCurso, guardarLeccionEnCurso, limpiarLeccionTerminada, prepararFinLeccion, refrescarResumen, useEstadoGuardado } from "@/lib/resumen";
 import { reproducirAcierto, reproducirError, reproducirRacha } from "@/lib/sonido";
@@ -123,6 +124,7 @@ export function MotorLeccion({
   }, [ejercicio, fase, ajustes.audio]);
 
   useEffect(() => () => reconocimiento.current?.stop(), []);
+  useEffect(()=>{const sync=()=>void sincronizarRespuestas(perfil.id);window.addEventListener("online",sync);return()=>window.removeEventListener("online",sync);},[perfil.id]);
 
   const finalizar = useCallback(
     async (aciertosFinal: number, saltadosFinal: number) => {
@@ -194,6 +196,7 @@ export function MotorLeccion({
     if (!ejercicio || resultado !== null || !respuesta.trim() || fase !== "jugando" || ultimaCorreccion.current === indice) return;
     ultimaCorreccion.current = indice;
     const correcto = esRespuestaCorrecta(ejercicio, respuesta);
+    void registrarRespuestaCamino({usuario_id:perfil.id,seccion_id:seccion.id,semilla:partida.semilla,posicion:indice,ejercicio,resultado:correcto?"correcta":"incorrecta",respuesta:correcto||ejercicio.tipo==="hablar"?null:respuesta.slice(0,1000)}).catch(()=>{});
     void guardarLeccionEnCurso({ seccionId: seccion.id, semilla: partida.semilla, indice: indice + 1,
       aciertos: aciertos + Number(correcto), vidas: vidas - Number(!correcto) });
     setResultado(correcto);
@@ -207,7 +210,7 @@ export function MotorLeccion({
       seguidas.current = 0;
       if (ajustes.sonido) reproducirError();
     }
-  }, [ejercicio, resultado, respuesta, fase, ajustes.sonido, seccion.id, partida.semilla, indice, aciertos, vidas]);
+  }, [ejercicio, resultado, respuesta, fase, ajustes.sonido, seccion.id, partida.semilla, indice, aciertos, vidas, perfil.id]);
 
   const continuar = useCallback(() => {
     if (resultado === null) return;
@@ -223,11 +226,12 @@ export function MotorLeccion({
     if (resultado !== null || fase !== "jugando" || ultimaCorreccion.current === indice) return;
     ultimaCorreccion.current = indice;
     reconocimiento.current?.stop();
+    if(ejercicio)void registrarRespuestaCamino({usuario_id:perfil.id,seccion_id:seccion.id,semilla:partida.semilla,posicion:indice,ejercicio,resultado:"omitida",respuesta:null}).catch(()=>{});
     setMarcas((m) => [...m, "salto"]);
     setSaltados((s) => s + 1);
     void guardarLeccionEnCurso({ seccionId: seccion.id, semilla: partida.semilla, indice: indice + 1, aciertos, vidas });
     avanzar(aciertos, saltados + 1);
-  }, [resultado, fase, avanzar, aciertos, saltados, vidas, indice, partida.semilla, seccion.id]);
+  }, [resultado, fase, avanzar, aciertos, saltados, vidas, indice, partida.semilla, seccion.id, ejercicio, perfil.id]);
 
   // Teclado: 1-4 eligen opción, Enter comprueba o continúa.
   const teclado = useRef<(e: KeyboardEvent) => void>(() => undefined);
@@ -319,6 +323,7 @@ export function MotorLeccion({
             <Boton tono="papel" tamano="lg" onClick={() => router.push("/dashboard")}>
               Volver al camino
             </Boton>
+            <Boton tono="papel" tamano="lg" onClick={() => router.push("/dashboard#cuaderno")}>Repasar mis errores sin perder vidas</Boton>
           </div>
         </div>
       </main>

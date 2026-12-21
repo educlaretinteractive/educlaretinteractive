@@ -39,6 +39,14 @@ try {
     assert.ok(v.validarBanco(e.slice(0,15)));
     assert.ok(v.validarBanco([{...e[0],respuestaCorrecta:""},...e.slice(1)]));
   });
+  await test('acepta traducciones equivalentes sin confundir significados',()=>{
+    const e=respuestaCorrecta=>({tipo:'escribir',formato:'traduccion',respuestaCorrecta});
+    assert.ok(c.esRespuestaCorrecta(e('Hello'),'Hi'));
+    assert.ok(c.esRespuestaCorrecta(e('Thank you'),'Thanks'));
+    assert.ok(c.esRespuestaCorrecta(e('She is tired'),"She's tired"));
+    assert.ok(!c.esRespuestaCorrecta(e('Good evening'),'Good night'));
+    assert.ok(!c.esRespuestaCorrecta(e('I am ready'),'She is ready'));
+  });
   await test('reconstruye omitidos y admite una letra duplicada sin aceptar otra palabra', () => {
     assert.equal(q.omitidosGuardados(10,6,3),2);
     assert.equal(q.omitidosGuardados(4,3,4),0);

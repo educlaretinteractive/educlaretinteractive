@@ -66,6 +66,7 @@ export function CrearTarea({ alCrear }: { alCrear: (titulo: string) => void }) {
   const [busqueda, setBusqueda] = useState("");
   const [paginas, setPaginas] = useState(1);
   const [lote, setLote] = useState(10);
+  const [dificultadRapida,setDificultadRapida]=useState("todas");
   const [seleccion, setSeleccion] = useState<RefEjercicio[]>([]);
 
   // Paso 2: destino
@@ -143,6 +144,18 @@ export function CrearTarea({ alCrear }: { alCrear: (titulo: string) => void }) {
       .sort((a, b) => a.dificultad - b.dificultad)
       .map((i) => ({ habilidad: i.habilidad, item: i.id }));
     setSeleccion((s) => [...s, ...nuevos]);
+  }
+
+  function generarMixta() {
+    const candidatos=HABILIDADES.map(h=>itemsDelNivel(h,nivel).filter(i=>coincide(i,filtro)&&!elegidos.has(claveEjercicio({habilidad:i.habilidad,item:i.id}))&&(dificultadRapida==="todas"||i.dificultad===Number(dificultadRapida))));
+    for(const lista of candidatos) for(let i=lista.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[lista[i],lista[j]]=[lista[j],lista[i]];}
+    const nuevos:RefEjercicio[]=[];
+    while(nuevos.length<Math.min(lote,libres)&&candidatos.some(l=>l.length)){
+      for(const lista of candidatos){const item=lista.pop();if(item&&nuevos.length<Math.min(lote,libres))nuevos.push({habilidad:item.habilidad,item:item.id});}
+    }
+    if(!nuevos.length){setAviso({ok:false,texto:"No hay ejercicios disponibles con esos filtros."});return;}
+    setSeleccion(s=>[...s,...nuevos]);
+    if(!titulo.trim())setTitulo(filtro?"Refuerzo: "+busqueda.trim():"Práctica mixta "+NIVELES[nivel-1].etiqueta);
   }
 
   function quitarDeEsteBanco() {
@@ -323,6 +336,12 @@ export function CrearTarea({ alCrear }: { alCrear: (titulo: string) => void }) {
             </div>
           </div>
 
+          <div className="mt-4 rounded-2xl bg-papel p-4">
+            <h3 className="font-semibold">Selección automática equilibrada</h3>
+            <p className="mt-1 text-sm text-tinta-suave">Usa el nivel, la cantidad y la búsqueda que elegiste. Mezcla las cinco habilidades disponibles.</p>
+            <label className="mt-3 block">Dificultad<select className={CAMPO} value={dificultadRapida} onChange={e=>setDificultadRapida(e.target.value)}><option value="todas">Todas</option><option value="1">Básica</option><option value="2">Intermedia</option><option value="3">Avanzada</option></select></label>
+            <Boton type="button" tono="tinta" tamano="sm" className="mt-3" disabled={libres===0} onClick={generarMixta}>Añadir selección mixta</Boton>
+          </div>
           <div className="mt-4 flex flex-wrap items-baseline justify-between gap-2 text-[0.95rem]">
             <p className="numeros text-tinta-suave" aria-live="polite">
               {visibles.length} ejercicios en {INFO_HABILIDAD[habilidad].nombre} {NIVELES[nivel - 1].etiqueta}
@@ -685,3 +704,4 @@ function Dato({ termino, children }: { termino: string; children: ReactNode }) {
     </div>
   );
 }
+

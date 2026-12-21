@@ -3242,6 +3242,8 @@ const EXPANSIONES_CONTRACCIONES: Record<string, string> = {
   "i'd": "i would",
   "i've": "i have",
   "i'll": "i will",
+  "he'll": "he will",
+  "she'll": "she will",
   "you're": "you are",
   "you'd": "you would",
   "you've": "you have",
@@ -3325,12 +3327,16 @@ export function esRespuestaCorrecta(ejercicio: EjercicioExtendido, respuesta: st
   if (!esperada || !dada) return false;
   if (dada === esperada) return true;
   if (ejercicio.formato === "traduccion" || ejercicio.formato === "completar_traduccion" || ejercicio.formato === "dictado") {
-    const expandir = (t: string) => t.replace(/\b(i'm|you're|we're|they're|isn't|aren't|don't|doesn't|didn't|can't|won't|wouldn't)\b/g, palabra => EXPANSIONES_CONTRACCIONES[palabra] ?? palabra);
+    const expandir = (t: string) => t.replace(/\b(i'm|you're|we're|they're|he's|she's|it's|i've|we've|they've|you've|i'll|you'll|we'll|they'll|he'll|she'll|isn't|aren't|wasn't|weren't|don't|doesn't|didn't|can't|won't|wouldn't|haven't|hasn't|hadn't|couldn't|shouldn't)\b/g, palabra => EXPANSIONES_CONTRACCIONES[palabra] ?? palabra);
     if (expandir(dada) === expandir(esperada)) return true;
   }
   if (ejercicio.alternativas?.some((alt) => normalizarRespuesta(alt) === dada)) return true;
   if (ejercicio.formato === "traduccion" || ejercicio.formato === "traduccion_oral") {
     const equivalencias = [
+      ["hello", "hi"],
+      ["thank you", "thanks"],
+      ["goodbye", "bye"],
+      ["you are welcome", "you're welcome"],
       ["i am fine, thank you", "i'm fine, thanks", "i am fine, thanks"],
       ["can i have some water", "could i have some water"],
       ["i am going to sleep", "i'm going to bed", "i am going to bed"],

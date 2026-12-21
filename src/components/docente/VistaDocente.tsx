@@ -6,6 +6,7 @@ import { motion, useReducedMotion } from "framer-motion";
 import { Aguila } from "../Aguila";
 import { PantallaCarga } from "../Cargando";
 import { Icono, type NombreIcono } from "../Icono";
+import { PanelAprendizaje } from "./PanelAprendizaje";
 import { PanelCurso } from "./PanelCurso";
 import { PanelTemas } from "./PanelTemas";
 import { PanelModulos } from "./PanelModulos";
@@ -15,9 +16,10 @@ import { useAvatarId } from "@/lib/progreso";
 import { unir } from "@/lib/tema";
 import { usePerfil } from "@/lib/usePerfil";
 
-type Pestana = "salones" | "modulos" | "participacion" | "curso";
+type Pestana = "resumen" | "salones" | "modulos" | "participacion" | "curso";
 
 const PESTANAS: { id: Pestana; nombre: string; icono: NombreIcono; tinta: string }[] = [
+  { id: "resumen", nombre: "Aprendizaje", icono: "pizarra", tinta: "bg-sol text-tinta" },
   { id: "salones", nombre: "Salones y códigos", icono: "grupo", tinta: "bg-cobalto text-white" },
   { id: "modulos", nombre: "Módulos", icono: "libro", tinta: "bg-uva text-white" },
   { id: "curso", nombre: "Editar curso", icono: "libro", tinta: "bg-uva text-white" },
@@ -29,7 +31,7 @@ export function VistaDocente() {
   const reducir = useReducedMotion();
   const { perfil, cargando } = usePerfil(["docente", "admin"]);
   const [avatarId] = useAvatarId();
-  const [pestana, setPestana] = useState<Pestana>("salones");
+  const [pestana, setPestana] = useState<Pestana>("resumen");
   const botones = useRef<(HTMLButtonElement | null)[]>([]);
 
   if (cargando || !perfil) return <PantallaCarga texto="Abriendo el panel" />;
@@ -121,6 +123,7 @@ export function VistaDocente() {
         tabIndex={0}
         className="mt-10 outline-none"
       >
+        {pestana === "resumen" && <PanelAprendizaje />}
         {pestana === "salones" && <PanelSalones esAdmin={esAdmin} />}
         {pestana === "modulos" && <PanelModulos />}
         {pestana === "curso" && esAdmin && <PanelCurso />}

@@ -1,0 +1,41 @@
+"use client";
+import {useEffect,useMemo,useState} from "react";
+import {supabase} from "@/lib/supabase";
+import {obtenerSeccion} from "@/lib/contenidoExtendido";
+import {Boton,EnlaceBoton} from "../Boton";
+type Resultado={total:number;aciertos:number};
+type Tema=Resultado&{id:string};
+type Fila={codigo:string;salon:string;xp:number;ultima:string|null;secciones:number;camino:Resultado;modulos:Resultado;practica:Resultado;tareas:Resultado;temas:Tema[];habilidades:Tema[]};
+const fuentes=["camino","modulos","practica","tareas"] as const;
+const etiquetas={camino:"Camino",modulos:"Módulos",practica:"Práctica",tareas:"Tareas"};
+const habilidad:Record<string,string>={listening:"Escucha",reading:"Lectura",writing:"Escritura",speaking:"Expresión oral",gramatica:"Gramática"};
+function porcentaje(n:Resultado){return n.total?Math.round(100*n.aciertos/n.total):null;}
+function Barra({n,nombre}:{n:Resultado;nombre:string}){
+ const pct=porcentaje(n);
+ return <div className="py-2"><div className="flex justify-between gap-3"><span className="font-semibold">{nombre}</span><span className="font-semibold tabular-nums">{pct===null?"Sin datos":pct+"%"}</span></div>{pct!==null&&<><div className="mt-2 h-2 rounded-full bg-papel-hondo" aria-hidden><div className={"h-2 rounded-full "+(pct<60?"bg-coral":pct<80?"bg-sol":"bg-menta")} style={{width:Math.max(0,Math.min(100,pct))+"%"}}/></div><p className="mt-1 text-xs text-tinta-suave">{n.aciertos} de {n.total}{n.total<10?" · Muestra pequeña":""}</p></>}</div>;
+}
+export function PanelAprendizaje(){
+ const [filas,setFilas]=useState<Fila[]>([]);const [salon,setSalon]=useState("");const [seleccion,setSeleccion]=useState<string|null>(null);const [busqueda,setBusqueda]=useState("");const [cargando,setCargando]=useState(true);const [error,setError]=useState(false);const [version,setVersion]=useState(0);
+ useEffect(()=>{let vivo=true;void supabase.rpc("resumen_integrado_docente").then(({data,error})=>{if(vivo){setError(Boolean(error));setFilas(error?[]:((data??[]) as Fila[]));setCargando(false);}},()=>{if(vivo){setError(true);setCargando(false);}});return()=>{vivo=false;};},[version]);
+ const salones=[...new Set(filas.map(f=>f.salon))].sort();
+ const vistas=useMemo(()=>filas.filter(f=>(!salon||f.salon===salon)),[filas,salon]);
+ const totales=fuentes.map(k=>({k,total:vistas.reduce((s,f)=>s+Number(f[k].total),0),aciertos:vistas.reduce((s,f)=>s+Number(f[k].aciertos),0)}));
+ const sinActividad=vistas.filter(f=>fuentes.every(k=>!f[k].total)&&!f.temas.length).length;
+ const elegida=vistas.find(f=>f.codigo===seleccion);
+ const agrupados=useMemo(()=>{const m=new Map<string,Resultado>();for(const f of vistas)for(const t of f.temas){const nombre=obtenerSeccion(t.id)?.tema??t.id;const r=m.get(nombre)??{total:0,aciertos:0};r.total+=Number(t.total);r.aciertos+=Number(t.aciertos);m.set(nombre,r);}return [...m.entries()].sort((a,b)=>(porcentaje(a[1])??100)-(porcentaje(b[1])??100));},[vistas]);
+ return <section className="space-y-5" aria-labelledby="resumen-aprendizaje">
+  <div className="flex flex-wrap justify-between items-center gap-3"><h2 id="resumen-aprendizaje" className="font-display text-2xl font-semibold">Resumen de aprendizaje</h2><Boton tono="papel" disabled={cargando} onClick={()=>{setCargando(true);setVersion(v=>v+1);}}>Actualizar</Boton></div>
+  {cargando?<p role="status">Cargando resultados…</p>:error?<p role="alert">No se pudieron obtener los resultados. Pulsa Actualizar.</p>:<>
+  <label className="block font-semibold">Salón<select value={salon} onChange={e=>{setSalon(e.target.value);setSeleccion(null);}} className="block w-full max-w-sm mt-1 rounded-xl border border-linea p-3 bg-tarjeta"><option value="">Todos mis salones</option>{salones.map(s=><option key={s}>{s}</option>)}</select></label>
+  <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
+   {[["Estudiantes",vistas.length],["Secciones completadas",vistas.reduce((s,f)=>s+Number(f.secciones),0)],["Sin actividad registrada",sinActividad]].map(([titulo,cantidad])=><div key={titulo} className="rounded-2xl bg-tarjeta p-4 shadow-plana"><p className="text-sm text-tinta-suave">{titulo}</p><p className="font-display text-3xl font-semibold">{cantidad}</p></div>)}
+  </div>
+  <div className="rounded-3xl bg-tarjeta p-5 shadow-plana"><h3 className="text-xl font-semibold">Rendimiento por actividad</h3><p className="text-sm text-tinta-suave">Resultados acumulados, separados por fuente. No son calificaciones: Camino mide el primer intento completado; Práctica incluye reintentos; Tareas mide ejercicios respondidos.</p>{totales.map(t=><Barra key={t.k} n={t} nombre={etiquetas[t.k]}/>)}</div>
+  {agrupados.length>0&&<div className="rounded-3xl bg-tarjeta p-5 shadow-plana"><h3 className="text-xl font-semibold">Conceptos que necesitan práctica</h3><p className="text-sm text-tinta-suave">Incluye preguntas del camino registradas incluso si no se completó la lección.</p>{agrupados.slice(0,8).map(([k,n])=><Barra key={k} nombre={k} n={n}/>)}<EnlaceBoton href="/tareas" tono="papel">Preparar una tarea</EnlaceBoton></div>}
+  <div className="rounded-3xl bg-tarjeta p-5 shadow-plana"><h3 className="text-xl font-semibold">Ficha de estudiante</h3><p className="text-sm text-tinta-suave">Elige el código de un estudiante para consultar sus resultados sin mostrar datos personales.</p><label className="block mt-3">Buscar por código<input className="block w-full rounded-xl border border-linea bg-papel p-3 mt-1" value={busqueda} onChange={e=>setBusqueda(e.target.value)} placeholder="Código de estudiante"/></label>
+   {!vistas.length?<p className="mt-3">No hay estudiantes asignados en esta selección.</p>:<ul className="max-h-64 overflow-y-auto divide-y divide-linea mt-3">{vistas.filter(f=>f.codigo?.toLowerCase().includes(busqueda.toLowerCase())).map(f=><li key={f.codigo}><button type="button" aria-pressed={seleccion===f.codigo} className="text-left w-full min-h-12 px-2 py-2 hover:bg-papel" onClick={()=>setSeleccion(f.codigo)}><strong>{f.codigo}</strong> · {f.salon}<span className="block text-sm text-tinta-suave">{f.secciones} secciones completadas</span></button></li>)}</ul>}
+   {elegida&&<div className="mt-4 rounded-2xl bg-papel p-4"><h4 className="font-semibold text-lg">{elegida.codigo}</h4><p className="text-sm">Última actividad de perfil: {elegida.ultima??"Sin registro"} · {elegida.secciones} secciones · {elegida.xp} XP</p>{fuentes.map(k=><Barra key={k} nombre={etiquetas[k]} n={elegida[k]}/>)}{elegida.habilidades.length>0&&<><h4 className="font-semibold mt-4">Habilidades practicadas</h4>{elegida.habilidades.map(h=><Barra key={h.id} nombre={habilidad[h.id]??h.id} n={h}/>)}</>}{elegida.temas.length>0&&<><h4 className="font-semibold mt-4">Preguntas del camino</h4>{elegida.temas.map(t=><Barra key={t.id} nombre={obtenerSeccion(t.id)?.titulo??t.id} n={t}/>)}</>}</div>}
+  </div>
+  </>}
+ </section>;
+}

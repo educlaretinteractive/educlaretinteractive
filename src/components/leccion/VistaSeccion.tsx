@@ -8,6 +8,7 @@ import { Aguila } from "../Aguila";
 import { Boton, EnlaceBoton } from "../Boton";
 import { PantallaCarga } from "../Cargando";
 import { Icono } from "../Icono";
+import { GuiaTema } from "./GuiaTema";
 import { MotorLeccion, type PartidaInicial } from "./MotorLeccion";
 import { desgloseEjercicios, obtenerActividadCamino } from "@/lib/actividadCamino";
 import { construirCamino, tituloCorto } from "@/lib/camino";
@@ -170,6 +171,7 @@ function Entrada({ seccion, etapaTitulo, completada, mejor, enCurso, avatarId, a
             </li>
           </ul>
 
+          {!enCurso&&<GuiaTema seccion={seccion}/>}
           <details className="mt-6 rounded-2xl bg-tarjeta p-5 shadow-plana" open={!completada && !enCurso}>
             <summary className="cursor-pointer font-display text-lg font-semibold">Vocabulario y ejemplos</summary>
             <ul className="mt-3 divide-y divide-tinta/10">
