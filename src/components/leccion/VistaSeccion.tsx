@@ -13,7 +13,7 @@ import { desgloseEjercicios, obtenerActividadCamino } from "@/lib/actividadCamin
 import { construirCamino, tituloCorto } from "@/lib/camino";
 import { obtenerSeccion, obtenerSecciones, type SeccionExtendida } from "@/lib/contenidoExtendido";
 import { estrellasPorAciertos, leerEnVozAlta, nuevaSemilla, VIDAS_LECCION } from "@/lib/leccion";
-import { useAvatarId, useEtapaDesbloqueada } from "@/lib/progreso";
+import { useEtapaDesbloqueada } from "@/lib/progreso";
 import { descartarLeccionEnCurso, useResumenEstudiante } from "@/lib/resumen";
 import { estiloEtapa, unir } from "@/lib/tema";
 import { useSeccionesCompletadas } from "@/lib/useCompletadas";
@@ -34,7 +34,6 @@ function SeccionPorId({ id }: { id: string }) {
   const { perfil, cargando } = usePerfil("estudiante");
   const { resumen, cargando: cargandoResumen } = useResumenEstudiante(perfil?.id);
   const [etapaDesbloqueada] = useEtapaDesbloqueada();
-  const [avatarId] = useAvatarId();
   const { completadas, hayLocales } = useSeccionesCompletadas(perfil?.id, resumen.secciones);
   const [partida, setPartida] = useState<PartidaInicial | null>(null);
   const [intento, setIntento] = useState(0);
@@ -79,7 +78,6 @@ function SeccionPorId({ id }: { id: string }) {
           completada={nodo.estado === "completada"}
           mejor={resumen.secciones[seccion.id]}
           enCurso={resumen.leccionEnCurso?.seccionId === seccion.id ? resumen.leccionEnCurso : null}
-          avatarId={avatarId}
           alEmpezar={empezar}
         />
       )}
@@ -93,11 +91,10 @@ interface PropsEntrada {
   completada: boolean;
   mejor: { mejor: number; total: number; intentos: number } | undefined;
   enCurso: { semilla: number; indice: number; aciertos: number; vidas: number } | null;
-  avatarId: string;
   alEmpezar: (desde?: PartidaInicial) => void;
 }
 
-function Entrada({ seccion, etapaTitulo, completada, mejor, enCurso, avatarId, alEmpezar }: PropsEntrada) {
+function Entrada({ seccion, etapaTitulo, completada, mejor, enCurso, alEmpezar }: PropsEntrada) {
   const actividad = obtenerActividadCamino(seccion);
   const desglose = desgloseEjercicios(seccion);
   const estrellas = mejor ? estrellasPorAciertos(mejor.mejor, mejor.total) : 0;
@@ -120,61 +117,26 @@ function Entrada({ seccion, etapaTitulo, completada, mejor, enCurso, avatarId, a
       <div className="mt-4 grid grid-cols-1 items-start gap-5 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,0.9fr)] lg:gap-6">
         <section className="edu-panel rounded-[1.75rem] bg-white p-5 sm:p-8">
           <div className="relative">
-            <span
-              aria-hidden
-              className="numeros ancho-60 pointer-events-none relative mb-4 inline-grid size-12 place-items-center rounded-xl bg-(--e-claro) font-display text-2xl font-bold text-(--e-hondo)"
-            >
-              {seccion.numero}
-            </span>
             <div className="relative">
               <p className="numeros font-display text-lg font-bold text-tinta-suave">
-                Etapa {seccion.etapaNumero}, {etapaTitulo}
+                Lección {seccion.numero} · Etapa {seccion.etapaNumero}
               </p>
               <h1 className="ancho-85 mt-1 text-[clamp(2.08rem,3.72vw,2.85rem)] font-semibold">{seccion.titulo}</h1>
               <p className="mt-3 max-w-xl text-lg text-tinta-suave">{seccion.tema}</p>
             </div>
           </div>
 
-          <ul className="mt-6 flex flex-wrap gap-2 text-[0.95rem] font-bold">
-            <li className="inline-flex items-center gap-1.5 rounded-full bg-(--e) px-3 py-1.5 text-(--e-texto)">
-              <Icono nombre={actividad.icono} tamano={17} />
-              {actividad.etiqueta}
-            </li>
-            <li className="rounded-full bg-tarjeta px-3 py-1.5 shadow-plana">{seccion.habilidad}</li>
-            <li className="rounded-full bg-tarjeta px-3 py-1.5 shadow-plana">Nivel {seccion.nivelIngles}</li>
-            <li className="numeros inline-flex items-center gap-1.5 rounded-full bg-sol px-3 py-1.5">
-              <Icono nombre="rayo" tamano={17} />
-              {seccion.xp} XP
-            </li>
-          </ul>
-
-          <div className="mt-8">
-            <h2 className="text-xl font-semibold">Qué vas a hacer</h2>
-            <ul className="mt-3 flex flex-wrap gap-x-6 gap-y-2">
-              {desglose.map((d) => (
-                <li key={d.tipo} className="numeros flex items-center gap-2 text-[1.05rem]">
-                  <span className="grid size-9 place-items-center rounded-xl bg-tarjeta shadow-plana">
-                    <Icono nombre={d.icono} tamano={19} />
-                  </span>
-                  <span>
-                    <strong className="font-display">{d.cantidad}</strong> para {d.etiqueta.toLowerCase()}
-                  </span>
-                </li>
-              ))}
-            </ul>
-            <p className="mt-3 text-[0.98rem] text-tinta-suave">
-              Tienes {VIDAS_LECCION} vidas. Las actividades de escuchar y hablar se pueden saltar sin penalización.
-            </p>
-          </div>
-
+          <p className="mt-5 rounded-xl bg-papel px-4 py-3 text-base text-tinta-suave">
+            Tendrás {desglose.reduce((s,d)=>s+d.cantidad,0)} ejercicios y {VIDAS_LECCION} vidas. Puedes saltar los ejercicios de audio sin perder vidas.
+          </p>
+          <details className="mt-3 rounded-xl px-1 py-2 text-sm text-tinta-suave">
+            <summary className="min-h-10 cursor-pointer font-semibold text-cobalto-hondo">Más información sobre la lección</summary>
+            <p className="mt-2">{etapaTitulo} · {actividad.etiqueta} · {seccion.nivelIngles} · {seccion.xp} XP</p>
+            <ul className="mt-2 space-y-1">{desglose.map(d=><li key={d.tipo}>{d.cantidad} para {d.etiqueta.toLowerCase()}</li>)}</ul>
+          </details>
           {mejor && (
             <p className="numeros mt-6 inline-flex items-center gap-2 rounded-2xl bg-tarjeta px-4 py-3 font-bold shadow-plana">
-              <span className="flex text-sol-hondo" aria-label={`${estrellas} de 3 estrellas`}>
-                {[0, 1, 2].map((i) => (
-                  <Icono key={i} nombre="estrella" tamano={20} relleno={i < estrellas} grosor={1.8} />
-                ))}
-              </span>
-              Tu mejor resultado: {mejor.mejor} de {mejor.total}
+              Tu mejor resultado: {mejor.mejor} de {mejor.total} · {estrellas}/3 estrellas
             </p>
           )}
 
@@ -211,15 +173,8 @@ function Entrada({ seccion, etapaTitulo, completada, mejor, enCurso, avatarId, a
         </section>
 
         <aside aria-labelledby="titulo-vocabulario" className="relative lg:pt-10">
-          <Aguila
-            personaje={avatarId}
-            tamano={120}
-            animo="atenta"
-            decorativa
-            className="absolute -top-16 right-4 z-[2] hidden sm:block lg:-top-6"
-          />
           <div className="edu-panel relative rounded-3xl bg-tarjeta p-6 sm:p-8">
-            <h2 id="titulo-vocabulario" className="pr-28 text-2xl font-semibold">
+            <h2 id="titulo-vocabulario" className="text-2xl font-semibold">
               Palabras que vas a usar
             </h2>
             <p className="mt-1 text-[0.98rem] text-tinta-suave">Toca el altavoz para oír cómo suenan.</p>
@@ -307,4 +262,5 @@ function SeccionInexistente() {
     </main>
   );
 }
+
 
