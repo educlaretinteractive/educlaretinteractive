@@ -2,24 +2,24 @@ import Link from "next/link";
 import { EnlaceJuegos } from "@/components/Juegos";
 import { Aguila } from "@/components/Aguila";
 import { EnlaceBoton } from "@/components/Boton";
-import { Icono, type NombreIcono } from "@/components/Icono";
+import { MiniProducto, type EscenaProducto } from "@/components/GraficosProducto";
 import { EjercicioVivo } from "@/components/portada/EjercicioVivo";
 import { VueloPortada } from "@/components/portada/VueloPortada";
 
-type Detalle = { icono: NombreIcono; titulo: string; texto: string; tono: string };
+type Detalle = { escena: EscenaProducto; titulo: string; texto: string };
 
 const HITOS: Detalle[] = [
-  { icono: "corazon", titulo: "Responde con cinco vidas", texto: "Cada sección te da cinco oportunidades de equivocarte. Si fallas, ves la opción correcta y una explicación para entender el error.", tono: "bg-rosa-claro text-rosa-hondo" },
-  { icono: "libro", titulo: "Refuerza lo que ya viste", texto: "Cada cinco secciones aparece un repaso. Así vuelves a las expresiones anteriores antes de pasar a contenido nuevo.", tono: "bg-menta-claro text-menta-hondo" },
-  { icono: "corona", titulo: "Cierra la unidad con una evaluación", texto: "Las etapas se organizan en cinco unidades de diez secciones. Al finalizar cada unidad, compruebas qué aprendiste.", tono: "bg-sol-claro text-sol-hondo" },
-  { icono: "saltar", titulo: "Avanza si ya dominas el tema", texto: "Desde la etapa 2 puedes presentar una prueba de salto adaptativa y desbloquear la siguiente etapa si la apruebas.", tono: "bg-cobalto-claro text-cobalto-hondo" },
+  { escena: "vidas", titulo: "Responde con cinco vidas", texto: "Cada sección te da cinco oportunidades de equivocarte. Si fallas, ves la opción correcta y una explicación para entender el error." },
+  { escena: "repaso", titulo: "Refuerza lo que ya viste", texto: "Cada cinco secciones aparece un repaso. Así vuelves a las expresiones anteriores antes de pasar a contenido nuevo." },
+  { escena: "evaluacion", titulo: "Cierra la unidad con una evaluación", texto: "Las etapas se organizan en cinco unidades de diez secciones. Al finalizar cada unidad, compruebas qué aprendiste." },
+  { escena: "salto", titulo: "Avanza si ya dominas el tema", texto: "Desde la etapa 2 puedes presentar una prueba de salto adaptativa y desbloquear la siguiente etapa si la apruebas." },
 ];
 
 const PRACTICA: Detalle[] = [
-  { icono: "reloj", titulo: "Retoma donde lo dejaste", texto: "Si sales en mitad de una sección, puedes regresar a la misma pregunta desde otro dispositivo.", tono: "bg-cobalto-claro text-cobalto-hondo" },
-  { icono: "volumen", titulo: "Escucha a tu ritmo", texto: "Puedes repetir las frases de audio cuantas veces necesites o escucharlas más despacio.", tono: "bg-menta-claro text-menta-hondo" },
-  { icono: "pluma", titulo: "Concéntrate en el idioma", texto: "En las respuestas escritas, las mayúsculas y los signos de puntuación no cuentan como errores.", tono: "bg-sol-claro text-sol-hondo" },
-  { icono: "microfono", titulo: "Practica también en silencio", texto: "Si no tienes micrófono o no puedes hablar en ese momento, puedes saltar la pregunta de voz.", tono: "bg-uva-claro text-uva-hondo" },
+  { escena: "retomar", titulo: "Retoma donde lo dejaste", texto: "Si sales en mitad de una sección, puedes regresar a la misma pregunta desde otro dispositivo." },
+  { escena: "escuchar", titulo: "Escucha a tu ritmo", texto: "Puedes repetir las frases de audio cuantas veces necesites o escucharlas más despacio." },
+  { escena: "escribir", titulo: "Concéntrate en el idioma", texto: "En las respuestas escritas, las mayúsculas y los signos de puntuación no cuentan como errores." },
+  { escena: "hablar", titulo: "Practica también en silencio", texto: "Si no tienes micrófono o no puedes hablar en ese momento, puedes saltar la pregunta de voz." },
 ];
 
 export default function Portada() {
@@ -53,7 +53,7 @@ export default function Portada() {
               No necesitas una cuenta para probarla.
             </p>
             <div className="mt-7 flex flex-wrap gap-3">
-              <EnlaceBoton href="/login?modo=registro" tono="tinta" tamano="lg" icono="play">Crear mi cuenta</EnlaceBoton>
+              <EnlaceBoton href="/login?modo=registro" tono="tinta" tamano="lg">Crear mi cuenta</EnlaceBoton>
               <EnlaceBoton href="/login" tono="papel" tamano="lg">Ya tengo cuenta</EnlaceBoton>
             </div>
             <p className="mt-4 max-w-md text-[0.98rem] text-tinta-tenue">
@@ -75,18 +75,15 @@ export default function Portada() {
             </div>
 
             <ol className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-              {HITOS.map(({ icono, titulo, texto, tono }) => (
+              {HITOS.map(({ escena, titulo, texto }) => (
                 <li key={titulo} className="relative flex min-w-0 flex-col rounded-[1.4rem] border border-linea bg-papel p-5 sm:p-6">
-                  <span className={"grid size-12 place-items-center rounded-2xl " + tono}>
-                    <Icono nombre={icono} tamano={25} />
-                  </span>
+                  <MiniProducto escena={escena} />
                   <h3 className="mt-5 font-display text-[1.35rem] font-semibold leading-tight">{titulo}</h3>
                   <p className="mt-3 text-[0.98rem] leading-relaxed text-tinta-suave">{texto}</p>
                 </li>
               ))}
             </ol>
             <div className="mt-7 flex flex-wrap items-center gap-3 rounded-2xl bg-sol-claro px-5 py-4 text-[0.98rem] text-tinta">
-              <Icono nombre="diana" tamano={22} />
               <p><strong>Tu punto de partida:</strong> puedes hacer el camino completo desde el inicio o avanzar con las pruebas de salto cuando estés preparado.</p>
             </div>
           </div>
@@ -106,9 +103,9 @@ export default function Portada() {
             </div>
           </div>
           <div className="grid gap-3 sm:grid-cols-2">
-            {PRACTICA.map(({ icono, titulo, texto, tono }) => (
+            {PRACTICA.map(({ escena, titulo, texto }) => (
               <article key={titulo} className="min-w-0 rounded-[1.3rem] bg-tarjeta p-5 shadow-plana sm:p-6">
-                <span className={"grid size-10 place-items-center rounded-xl " + tono}><Icono nombre={icono} tamano={22} /></span>
+                <MiniProducto escena={escena} />
                 <h3 className="mt-4 font-display text-[1.2rem] font-semibold">{titulo}</h3>
                 <p className="mt-2 text-[0.99rem] leading-relaxed text-tinta-suave">{texto}</p>
               </article>
@@ -128,10 +125,8 @@ export default function Portada() {
               </p>
               <EnlaceBoton href="/login?modo=registro" tono="tinta" tamano="lg" className="mt-6">Empezar con mi cuenta</EnlaceBoton>
             </div>
-            <div className="flex items-center gap-4 rounded-2xl bg-menta-claro p-5 sm:gap-6 sm:p-8">
-              <div className="grid size-16 shrink-0 place-items-center rounded-2xl bg-menta text-tinta sm:size-20">
-                <Icono nombre="grupo" tamano={35} />
-              </div>
+            <div className="grid gap-4 rounded-2xl bg-menta-claro p-5 sm:p-8">
+              <MiniProducto escena="salon" />
               <div>
                 <h3 className="font-display text-xl font-semibold">Tu docente comparte el código.</h3>
                 <p className="mt-2 text-[1.02rem] text-tinta-suave">Úsalo al registrarte para vincular tu aprendizaje con tu grupo.</p>
@@ -154,14 +149,12 @@ export default function Portada() {
             </div>
             <ul className="space-y-3">
               {([
-                ["marco", "Gestiona el acceso", "Genera los códigos de cada salón y revócalos cuando haga falta."],
-                ["calendario", "Organiza las actividades", "Publica tareas semanales y ejercicios de práctica libre."],
-                ["grupo", "Sigue el progreso", "Consulta quién practicó, los aciertos y cómo va su racha."],
-              ] as const).map(([icono, titulo, texto]) => (
-                <li key={titulo} className="flex gap-4 rounded-2xl bg-white/7 p-5 ring-1 ring-white/10">
-                  <span className="grid size-12 shrink-0 place-items-center rounded-xl bg-white/10 text-sol">
-                    <Icono nombre={icono} tamano={24} />
-                  </span>
+                ["acceso", "Gestiona el acceso", "Genera los códigos de cada salón y revócalos cuando haga falta."],
+                ["tareas", "Organiza las actividades", "Publica tareas semanales y ejercicios de práctica libre."],
+                ["progreso", "Sigue el progreso", "Consulta quién practicó, los aciertos y cómo va su racha."],
+              ] as const).map(([escena, titulo, texto]) => (
+                <li key={titulo} className="grid items-center gap-4 rounded-2xl bg-white/7 p-5 ring-1 ring-white/10 sm:grid-cols-[minmax(0,0.85fr)_minmax(0,1fr)]">
+                  <MiniProducto escena={escena} />
                   <div>
                     <h3 className="font-display text-xl font-semibold">{titulo}</h3>
                     <p className="mt-1 leading-relaxed text-white/75">{texto}</p>

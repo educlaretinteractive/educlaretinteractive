@@ -144,16 +144,16 @@ export function VistaCamino() {
 
           <ul className="mt-6 flex flex-wrap gap-2 lg:hidden" aria-label="Hoy">
             <li className="numeros inline-flex items-center gap-1.5 rounded-full bg-tarjeta px-3 py-1.5 text-[0.9rem] font-semibold shadow-plana">
-              <Icono nombre="diana" tamano={16} className="text-sol-hondo" />
+              <span aria-hidden className="h-1.5 w-8 overflow-hidden rounded-full bg-sol-claro"><span className="block h-full rounded-full bg-sol" style={{width: Math.min(100, 100 * resumen.xpHoy / Math.max(1, resumen.metaDiariaXp)) + "%"}} /></span>
               {resumen.xpHoy}/{resumen.metaDiariaXp} XP hoy
             </li>
             <li className="numeros inline-flex items-center gap-1.5 rounded-full bg-tarjeta px-3 py-1.5 text-[0.9rem] font-semibold shadow-plana">
               <Icono nombre="fuego" tamano={16} className="text-coral-hondo" />
-              {racha} {racha === 1 ? "día" : "días"}
+              Racha: {racha} {racha === 1 ? "día" : "días"}
             </li>
             <li className="numeros inline-flex items-center gap-1.5 rounded-full bg-tarjeta px-3 py-1.5 text-[0.9rem] font-semibold shadow-plana">
               <Icono nombre="diamante" tamano={16} className="text-turquesa-hondo" />
-              {perfil.diamanticos}
+              {perfil.diamanticos} diamanticos
             </li>
             <li>
               <EnlaceJuegos className="inline-flex items-center gap-1.5 rounded-full bg-tinta px-3 py-1.5 text-[0.9rem] font-semibold text-white shadow-plana">

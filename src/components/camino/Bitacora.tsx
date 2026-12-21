@@ -171,7 +171,7 @@ function MetaDelDia({ resumen }: { resumen: ResumenEstudiante }) {
             {cumplida ? (
               <Icono nombre="check" tamano={28} grosor={2.6} className="text-sol-hondo" />
             ) : (
-              <Icono nombre="diana" tamano={24} grosor={2} className="text-sol-hondo" />
+              <span aria-hidden className="numeros font-display text-[0.95rem] font-bold text-sol-hondo">{Math.round(fraccion * 100)}%</span>
             )}
           </div>
         </div>

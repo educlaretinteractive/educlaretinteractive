@@ -5,6 +5,7 @@ import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { Aguila } from "../Aguila";
 import { Boton, EnlaceBoton } from "../Boton";
 import { Icono } from "../Icono";
+import { VidasLeccion } from "../GraficosProducto";
 import { unir } from "@/lib/tema";
 
 const ENUNCIADO = "Estás en la cafetería. ¿Cómo pides agua de forma educada?";
@@ -64,9 +65,7 @@ export function EjercicioVivo() {
               />
             ))}
           </ol>
-          <span className="numeros flex items-center gap-1 font-display font-semibold text-error" aria-label="5 vidas">
-            <Icono nombre="corazon" tamano={20} relleno grosor={1.8} />5
-          </span>
+          <VidasLeccion vidas={resultado === false ? 4 : 5} tamano={15} mostrarNumero={false} />
         </div>
 
         <p className="mt-6 font-display font-bold text-tinta-suave">Elige la respuesta</p>

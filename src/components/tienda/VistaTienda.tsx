@@ -11,6 +11,7 @@ import { Boton } from "../Boton";
 import { Cifra } from "../Cifra";
 import { PantallaCarga } from "../Cargando";
 import { Icono } from "../Icono";
+import { MiniProducto } from "../GraficosProducto";
 import { InsigniaTitulo } from "../InsigniaTitulo";
 import { useAvatarId } from "@/lib/progreso";
 import {
@@ -230,21 +231,18 @@ export function VistaTienda() {
           aria-labelledby="titulo-congelante"
           className="relative mt-12 grid grid-cols-1 gap-6 overflow-hidden rounded-3xl bg-turquesa-claro p-7 sm:p-9 lg:grid-cols-[minmax(0,1fr)_auto] lg:items-center"
         >
-          <Icono
-            nombre="nieve"
-            tamano={300}
-            grosor={1.2}
-            className="pointer-events-none absolute -right-10 -top-14 text-turquesa opacity-20"
-          />
-          <div className="relative">
+                    <div className="relative">
             <h2 id="titulo-congelante" className="ancho-85 text-[clamp(1.6rem,2.64vw,2.4rem)] font-semibold">
               {congelante.nombre}
             </h2>
             <p className="mt-2 max-w-lg text-tinta-suave">{congelante.descripcion}</p>
           </div>
-          <div className="relative flex flex-wrap items-center gap-4">
-            <p className="numeros font-display font-medium text-tinta-suave">Tienes {inventario.congelantes}</p>
-            {botonDe(congelante)}
+          <div className="relative grid gap-3 sm:min-w-60">
+            <MiniProducto escena="congelante" />
+            <div className="flex flex-wrap items-center gap-4">
+              <p className="numeros font-display font-medium text-tinta-suave">Tienes {inventario.congelantes}</p>
+              {botonDe(congelante)}
+            </div>
           </div>
         </section>
       )}

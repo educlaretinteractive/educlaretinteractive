@@ -6,6 +6,7 @@ import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { Aguila } from "../Aguila";
 import { Boton } from "../Boton";
 import { Icono } from "../Icono";
+import { VidasLeccion } from "../GraficosProducto";
 import { PremioSeccion } from "./PremioSeccion";
 import { OrdenarPalabras, RelacionarPares } from "./ActividadesInteractivas";
 import { escribirAlmacen } from "@/lib/almacen";
@@ -327,7 +328,7 @@ export function MotorLeccion({
     <div className="flex min-h-dvh flex-col">
       {/* Barra superior: salir, progreso de 16 marcas y vidas */}
       <header className="sticky top-0 z-30 bg-(--e-claro)/90 backdrop-blur-sm">
-        <div className="mx-auto flex max-w-6xl items-center gap-4 px-4 py-4 sm:px-8">
+        <div className="mx-auto flex max-w-6xl items-center gap-2 px-3 py-4 sm:gap-4 sm:px-8">
           <button
             type="button"
             onClick={() => setConfirmarSalida(true)}
@@ -358,13 +359,7 @@ export function MotorLeccion({
               );
             })}
           </ol>
-          <p
-            className="numeros flex shrink-0 items-center gap-1 font-display text-lg font-semibold text-error"
-            aria-label={`${vidas} vidas`}
-          >
-            <Icono nombre="corazon" tamano={24} relleno grosor={1.8} />
-            {vidas}
-          </p>
+          <VidasLeccion vidas={vidas} />
         </div>
       </header>
 

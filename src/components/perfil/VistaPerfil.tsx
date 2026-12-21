@@ -661,7 +661,7 @@ function MetaDiaria({ hoy, meta }: { hoy: number; meta: number }) {
           </p>
         </div>
         <span className="grid size-10 shrink-0 place-items-center rounded-full bg-sol-claro text-sol-hondo">
-          <Icono nombre={cumplida ? "check" : "diana"} tamano={22} />
+          {cumplida ? <Icono nombre="check" tamano={22} /> : <span aria-hidden className="numeros text-[0.78rem] font-bold">{Math.min(100, Math.round(hoy / Math.max(1, meta) * 100))}%</span>}
         </span>
       </div>
       <fieldset className="relative z-[2] mt-5" disabled={guardando}>

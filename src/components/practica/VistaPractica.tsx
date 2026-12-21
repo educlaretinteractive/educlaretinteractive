@@ -158,21 +158,17 @@ function ArteHabilidad({ habilidad }: { habilidad: Habilidad }) {
       break;
     case "reading":
       arte = (
-        <svg viewBox="0 0 110 72" className="h-16 w-28" aria-hidden>
-          {[0, 1, 2, 3, 4].map((n) => (
-            <rect key={n} x="4" y={6 + n * 13} width={n === 4 ? 56 : 100} height="6" rx="3" fill="var(--color-tinta)" opacity="0.8" />
-          ))}
-          <rect x="30" y="16" width="38" height="12" rx="3" fill="var(--color-tarjeta)" opacity="0.9" />
-          <rect x="34" y="19" width="30" height="6" rx="3" fill="var(--color-tinta)" />
-        </svg>
+        <span aria-hidden className="block w-32 rounded-xl bg-white p-3 text-[0.85rem] font-semibold leading-snug text-tinta shadow-plana">
+          <span className="rounded bg-sol-claro px-1">Hi there</span>,<br/>welcome to class!
+        </span>
       );
       break;
     case "writing":
       arte = (
-        <svg viewBox="0 0 120 70" className="h-16 w-28" aria-hidden>
-          <path d="M6 48c14-26 24-26 26-8s12 18 22-6 20-20 24 2 14 12 24-10" fill="none" stroke="var(--color-tinta)" strokeWidth="5" strokeLinecap="round" />
-          <path d="M6 62h104" stroke="var(--color-tinta)" strokeWidth="3" strokeDasharray="6 6" strokeLinecap="round" opacity="0.6" />
-        </svg>
+        <span aria-hidden className="block w-32 rounded-xl bg-white p-3 text-tinta shadow-plana">
+          <span className="block text-[0.68rem] font-semibold text-tinta-tenue">Tu respuesta</span>
+          <span className="mt-1 block rounded-lg bg-papel px-2 py-1.5 text-[0.92rem] font-semibold">Good night<span className="text-cobalto">|</span></span>
+        </span>
       );
       break;
     case "gramatica":
