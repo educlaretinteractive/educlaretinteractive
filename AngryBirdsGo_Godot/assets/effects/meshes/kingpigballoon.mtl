@@ -1,0 +1,5 @@
+newmtl BP_IBL~Core#0
+Kd 0.58431375 0.58431375 0.58431375
+Ks 0.8980392 0.8980392 0.8980392
+map_Kd KingPigBalloon_IBL.png
+

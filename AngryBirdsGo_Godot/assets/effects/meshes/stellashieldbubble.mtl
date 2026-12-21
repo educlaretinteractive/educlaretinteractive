@@ -1,0 +1,5 @@
+newmtl MP_DiffIBL#0
+Kd 1 1 1
+Ks 0.8980392 0.8980392 0.8980392
+map_Kd Orange_bird_d.png
+

@@ -1,0 +1,5 @@
+newmtl BP_ASD_Boost~Speedlines#0
+Kd 0.5882353 0.5882353 0.5882353
+Ks 0 0 0
+map_Kd vfx_SpeedWindStrip_v2.png
+

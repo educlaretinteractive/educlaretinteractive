@@ -1,0 +1,70 @@
+[gd_scene load_steps=8 format=3]
+
+[ext_resource type="Script" path="res://scripts/main.gd" id="1_main"]
+[ext_resource type="Script" path="res://scripts/test_track.gd" id="2_track"]
+[ext_resource type="Script" path="res://scripts/chase_camera.gd" id="3_cam"]
+[ext_resource type="Script" path="res://scripts/hud.gd" id="4_hud"]
+[ext_resource type="PackedScene" path="res://scenes/kart.tscn" id="5_kart"]
+
+[sub_resource type="ProceduralSkyMaterial" id="SkyMat"]
+sky_top_color = Color(0.18, 0.45, 0.9, 1)
+sky_horizon_color = Color(0.75, 0.85, 1, 1)
+sky_curve = 0.12
+ground_bottom_color = Color(0.2, 0.35, 0.2, 1)
+ground_horizon_color = Color(0.75, 0.85, 1, 1)
+ground_curve = 0.02
+sun_angle_max = 25.0
+sun_curve = 0.08
+
+[sub_resource type="Sky" id="Sky"]
+sky_material = SubResource("SkyMat")
+
+[sub_resource type="Environment" id="Env"]
+background_mode = 2
+sky = SubResource("Sky")
+ambient_light_source = 2
+ambient_light_color = Color(0.5, 0.6, 0.9, 1)
+ambient_light_energy = 0.3
+reflected_light_source = 2
+tonemap_mode = 2
+tonemap_exposure = 0.85
+glow_enabled = true
+glow_intensity = 0.35
+glow_strength = 1.0
+glow_bloom = 0.0
+glow_blend_mode = 1
+glow_hdr_threshold = 1.05
+glow_hdr_scale = 2.0
+
+[node name="Main" type="Node3D"]
+script = ExtResource("1_main")
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="."]
+environment = SubResource("Env")
+
+[node name="Sun" type="DirectionalLight3D" parent="."]
+rotation = Vector3(-0.959931, -0.610865, 0)
+light_color = Color(1, 0.86, 0.64, 1)
+light_energy = 0.95
+shadow_enabled = true
+directional_shadow_max_distance = 120.0
+directional_shadow_blend_splits = true
+shadow_blur = 1.2
+
+[node name="TestTrack" type="Node3D" parent="."]
+script = ExtResource("2_track")
+
+[node name="Kart" parent="." instance=ExtResource("5_kart")]
+transform = Transform3D(0.873, 0, 0.488, 0, 1, 0, -0.488, 0, 0.873, -8, 2.2, 14)
+
+[node name="ChaseCamera" type="Node3D" parent="."]
+script = ExtResource("3_cam")
+
+[node name="Camera3D" type="Camera3D" parent="ChaseCamera"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3, 9)
+current = true
+fov = 70.0
+far = 2000.0
+
+[node name="HUD" type="CanvasLayer" parent="."]
+script = ExtResource("4_hud")

@@ -1,0 +1,44 @@
+MODELOS DE KARTS (35, versión de serie; los 5 niveles usan el mismo modelo por ahora)
+Convertidos con Blender: ruedas separadas WheelF0/F1/R0/R1, marcador Seat sobre el techo, escala al tamaño del kart.
+Karts anteriores guardados en _originales/karts_propios_anteriores (fuera del juego).
+Licencias: 'Free Low Poly Vehicles Pack' (Rgsdev) es CC0. Los demás paquetes: licencia NO_ENCONTRADO_EN_ARCHIVOS (revisar en su página de origen antes de publicar).
+
+Reemplazo 19/12/2026: 8 karts (SSKM, MMKR, CRUN, CSTR, BBRN, HGDR, BBQK, TTKR) usan ahora coches de los packs descargados.
+Fuentes nuevas (CC-BY-4.0): asset_of_low-poly_cars_part_2.glb (Qualix_studio), koenigsegg_agera_rs.glb y the_bad_guys_car.glb (ProbablyNotG).
+Reemplazo 19/12/2026 (2): BBUG (Beach Buggy) usa ahora vehicle_-_gmc_syclone.glb (Thcyrax, CC-BY-4.0).
+Reemplazo 20/12/2026: 16 karts (CRUN, BBQK, SSCP, BBRN, CSTR, STYG, SCSR, BRLR, CWGN, MMBL, SHSL, SOUT, TTKR, PTNK, KKYK, PNXS) con modelos de modelNew.blend; los súper quedan solo en los 5 Legendary.
+SSKM (Seedway): asset_of_low-poly_cars_part_2.glb - audi (Qualix_studio, CC-BY-4.0)
+MMKR (Seedway): asset_of_low-poly_cars_part_2.glb - mustang_2 blanco (Qualix_studio, CC-BY-4.0)
+DRLR (Seedway): ultimate_low-poly_car_pack_3.glb #2
+STYG (Seedway): modelNew.blend - E_green_sedan (ARCADE Ultimate Vehicles Pack, licencia por revisar)
+PTNK (Seedway): modelNew.blend - E_olive_sedan coupé clásico (ARCADE Ultimate Vehicles Pack, licencia por revisar)
+BGBM (Seedway): Rgsdev Muscle
+IBLT (Seedway): ultimate_low-poly_car_pack_3.glb #0
+CRUN (RockyRoad): modelNew.blend - E_blue_hatch (ARCADE Ultimate Vehicles Pack, licencia por revisar)
+BBUG (RockyRoad): vehicle_-_gmc_syclone.glb (Thcyrax, CC-BY-4.0)
+CSTR (RockyRoad): modelNew.blend - P_orange_r0c2 pickup (ARCADE Ultimate Vehicles Pack, licencia por revisar)
+BBRN (RockyRoad): modelNew.blend - V_blue minivan (ARCADE Ultimate Vehicles Pack, licencia por revisar)
+PBOX (RockyRoad): Rgsdev Monster Truck
+RSNT (RockyRoad): ultimate_low-poly_car_pack.glb #6
+PNXS (RockyRoad): koenigsegg_agera_rs.glb (ProbablyNotG, CC-BY-4.0)
+HGDR (Air): asset_of_low-poly_cars_part_2.glb - Mazda (Qualix_studio, CC-BY-4.0)
+SCSR (Air): modelNew.blend - P_red_r2c1 pickup (ARCADE Ultimate Vehicles Pack, licencia por revisar)
+WWND (Air): ultimate_low-poly_car_pack.glb #4
+BRLR (Air): modelNew.blend - P_tan_vintage pickup clasica (ARCADE Ultimate Vehicles Pack, licencia por revisar)
+TTMP (Air): ultimate_low-poly_car_pack_2.glb #2
+KKYK (Air): modelNew.blend - E_yellow_SUVvan Hummer (ARCADE Ultimate Vehicles Pack, licencia por revisar)
+AGTR (Air): ultimate_low-poly_car_pack.glb #2
+BBQK (Stunt): modelNew.blend - E_lightblue_sedan (ARCADE Ultimate Vehicles Pack, licencia por revisar)
+CWGN (Stunt): modelNew.blend - T_flatbed_brown camion caja (ARCADE Ultimate Vehicles Pack, licencia por revisar)
+MMBL (Stunt): modelNew.blend - V_green furgoneta (ARCADE Ultimate Vehicles Pack, licencia por revisar)
+PBKR (Stunt): Rgsdev Ambulance
+HGRD (Stunt): Rgsdev Police Sports
+RRCR (Stunt): ultimate_low-poly_car_pack_3.glb #4
+TTSH (Stunt): ultimate_low-poly_car_pack_2.glb #4
+SSCP (SubZero): modelNew.blend - P_red_small oldtimer (ARCADE Ultimate Vehicles Pack, licencia por revisar)
+TBAR (SubZero): Rgsdev Truck
+SOUT (SubZero): modelNew.blend - P_blue_offroad pickup levantada (ARCADE Ultimate Vehicles Pack, licencia por revisar)
+SHSL (SubZero): modelNew.blend - E_blue_sedan (ARCADE Ultimate Vehicles Pack, licencia por revisar)
+TTKR (SubZero): modelNew.blend - T_firetruck bomberos (ARCADE Ultimate Vehicles Pack, licencia por revisar)
+ARLR (SubZero): ultimate_low-poly_car_pack.glb #8
+BCNT (SubZero): ultimate_low-poly_car_pack_2.glb #8

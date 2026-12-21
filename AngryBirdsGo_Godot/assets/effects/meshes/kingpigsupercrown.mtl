@@ -1,0 +1,9 @@
+newmtl MP_DiffIBL~crown#0
+Kd 0.58431375 0.58431375 0.58431375
+Ks 0.8980392 0.8980392 0.8980392
+map_Kd vfx_SuperCrown_dif.png
+
+newmtl MP_AlphaBlend~crown#1
+Kd 0.58431375 0.58431375 0.58431375
+Ks 0.8980392 0.8980392 0.8980392
+

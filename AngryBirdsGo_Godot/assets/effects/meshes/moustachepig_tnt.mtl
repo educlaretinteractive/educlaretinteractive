@@ -1,0 +1,5 @@
+newmtl MP_AlphaBlend#0
+Kd 0.5882353 0.5882353 0.5882353
+Ks 0.41960785 0.41960785 0.41960785
+map_Kd vfx_TNT_dif.png
+

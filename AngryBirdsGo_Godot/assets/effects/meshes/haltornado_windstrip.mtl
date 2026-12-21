@@ -1,0 +1,5 @@
+newmtl MP_preMultiAlpha#0
+Kd 0.58431375 0.58431375 0.58431375
+Ks 0 0 0
+map_Kd vfx_cloud_dif.png
+

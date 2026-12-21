@@ -1,0 +1,12 @@
+{
+  "version": 1,
+  "tracks": [
+    {
+      "id": "cornisa-custom",
+      "visual": "cornisa-custom_track.glb",
+      "collision": "cornisa-custom_track_col.glb",
+      "verify": "verify.json",
+      "verifyHash": "f5a86ac8aa6ae980cc4e06b7d2bfdecff2936573a5afe4e683d30daba996703e"
+    }
+  ]
+}

@@ -1,0 +1,5 @@
+newmtl MP_Additive#0
+Kd 1 0.8901961 0.5137255
+Ks 0 0 0
+map_Kd vfx_Crown_IBL.png
+

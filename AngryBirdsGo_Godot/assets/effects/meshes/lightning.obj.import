@@ -1,0 +1,25 @@
+[remap]
+
+importer="wavefront_obj"
+importer_version=1
+type="Mesh"
+uid="uid://61mbjdsg3wbo"
+path="res://.godot/imported/lightning.obj-8712a35d174e5ce369d3e8425b98cd5c.mesh"
+
+[deps]
+
+files=["res://.godot/imported/lightning.obj-8712a35d174e5ce369d3e8425b98cd5c.mesh"]
+
+source_file="res://assets/effects/meshes/lightning.obj"
+dest_files=["res://.godot/imported/lightning.obj-8712a35d174e5ce369d3e8425b98cd5c.mesh", "res://.godot/imported/lightning.obj-8712a35d174e5ce369d3e8425b98cd5c.mesh"]
+
+[params]
+
+generate_tangents=true
+generate_lods=true
+generate_shadow_mesh=true
+generate_lightmap_uv2=false
+generate_lightmap_uv2_texel_size=0.2
+scale_mesh=Vector3(1, 1, 1)
+offset_mesh=Vector3(0, 0, 0)
+force_disable_mesh_compression=false

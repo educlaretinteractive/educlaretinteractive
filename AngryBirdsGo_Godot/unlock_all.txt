@@ -1,0 +1,1 @@
+Mientras exista este archivo, todos los niveles estan desbloqueados. Borralo para volver a la normalidad.

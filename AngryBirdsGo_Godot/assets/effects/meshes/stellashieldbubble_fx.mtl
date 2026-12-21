@@ -1,0 +1,10 @@
+newmtl BP_IBL_DepthOff~bubble#0
+Kd 0.58431375 0.58431375 0.58431375
+Ks 0.8980392 0.8980392 0.8980392
+map_Kd vfx_Bubble_IBL.png
+
+newmtl StellaShield#1
+Kd 0.5882353 0.5882353 0.5882353
+Ks 0 0 0
+map_Kd vfx_StellaShield.png
+

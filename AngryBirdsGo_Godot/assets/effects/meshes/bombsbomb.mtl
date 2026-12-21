@@ -1,0 +1,5 @@
+newmtl MP_DiffIBL~BombsBomb#0
+Kd 0.58431375 0.58431375 0.58431375
+Ks 0.8980392 0.8980392 0.8980392
+map_Kd Bomb_dif.png
+
