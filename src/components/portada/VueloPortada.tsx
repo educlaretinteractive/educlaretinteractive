@@ -64,7 +64,7 @@ export function VueloPortada({ children }: { children: ReactNode }) {
     let sentidoRueda = 0;
     let ruedaConsumida = false;
     let recorridoRueda = 0;
-    let tacto: { x: number; y: number; capturado: boolean; consumido: boolean } | null = null;
+    let tacto: { x: number; y: number; capturado: boolean; recorrido: number } | null = null;
     let formatoActual: FormatoPortada | undefined;
     let visor: ReturnType<typeof crearReproductor> | undefined;
     const formato = window.matchMedia("(max-aspect-ratio: 6/7)");
@@ -119,12 +119,14 @@ export function VueloPortada({ children }: { children: ReactNode }) {
       if (proximo >= 0 && proximo <= ultimo && proximo !== paso) reproducir(proximo);
     }
 
-    function movimiento(dir: number) {
+    function movimiento(dir: number, cantidad = 1) {
       if (!puedeCapturar(dir)) return false;
-      // One queued deliberate gesture at most, never a queue of wheel packets.
+      const destino = Math.min(ultimo, Math.max(0, paso + dir * cantidad));
+      // One queued deliberate gesture at most. Touch may request several stops
+      // as a single uninterrupted native playback range.
       if (ocupado) {
-        if (paso + dir >= 0 && paso + dir <= ultimo) cola = dir;
-      } else reproducir(paso + dir);
+        if (destino !== paso) cola = destino - paso;
+      } else if (destino !== paso) reproducir(destino);
       return true;
     }
 
@@ -163,7 +165,7 @@ export function VueloPortada({ children }: { children: ReactNode }) {
     function tocar(evento: TouchEvent) {
       if (evento.touches.length !== 1 || !enPortada() || error) { tacto = null; return; }
       const t = evento.touches[0];
-      tacto = { x: t.clientX, y: t.clientY, capturado: false, consumido: false };
+      tacto = { x: t.clientX, y: t.clientY, capturado: false, recorrido: 0 };
     }
     function deslizar(evento: TouchEvent) {
       if (!tacto || evento.touches.length !== 1) { tacto = null; return; }
@@ -172,20 +174,32 @@ export function VueloPortada({ children }: { children: ReactNode }) {
       const dx = Math.abs(tacto.x - t.clientX);
       if (tacto.capturado) {
         if (evento.cancelable) evento.preventDefault();
-        if (!tacto.consumido && Math.abs(dy) >= 12) tacto.consumido = movimiento(Math.sign(dy));
+        tacto.recorrido = dy;
         return;
       }
       if (Math.abs(dy) < 3 || Math.abs(dy) < dx) return;
       const dir = Math.sign(dy);
-      if (!puedeCapturar(dir)) { tacto = null; return; }
-      if (!evento.cancelable) { tacto = null; return; }
+      if (!puedeCapturar(dir) || !evento.cancelable) { tacto = null; return; }
       evento.preventDefault();
       tacto.capturado = true;
-      if (Math.abs(dy) >= 12) tacto.consumido = movimiento(dir);
+      tacto.recorrido = dy;
     }
     function finTacto(evento: TouchEvent) {
-      if (tacto?.consumido && evento.isTrusted && sonidoDeseado.current && visor?.necesitaSonido()) visor.habilitarSonido();
+      const gesto = tacto;
       tacto = null;
+      if (evento.type !== "touchend" || !gesto?.capturado) return;
+      const final = evento.changedTouches[0];
+      const dy = final ? gesto.y - final.clientY : gesto.recorrido;
+      const distancia = Math.abs(dy);
+      if (distancia < 12) return;
+      // Compare the completed swipe to viewport height. A finger gesture
+      // advances substantially farther than a single mouse-wheel burst.
+      // Intermediate chapter stops are traversed using native video playback,
+      // not skipped or sought to individually.
+      const cantidad = distancia >= Math.max(185, alto * .25) ? 4 :
+        distancia >= Math.max(75, alto * .10) ? 3 : 2;
+      if (evento.isTrusted && sonidoDeseado.current && visor?.necesitaSonido()) visor.habilitarSonido();
+      movimiento(Math.sign(dy), cantidad);
     }
     function tecla(evento: KeyboardEvent) {
       if (evento.ctrlKey || evento.metaKey || evento.altKey || evento.defaultPrevented) return;
@@ -319,7 +333,7 @@ export function VueloPortada({ children }: { children: ReactNode }) {
       <div ref={escena} className="relative z-10 flex w-full flex-col overflow-hidden"
         style={{ height: "100vh", background: FONDOS[escenaActual.tono] }}>
         <h1 id="titulo-presentacion" className="sr-only">EduClaret: aprende inglés con situaciones de tu día a día.</h1>
-        <p className="sr-only">Presentación interactiva. Desliza una vez hacia abajo para reproducir el siguiente tramo de la presentación, o hacia arriba para retroceder. Cada gesto reproduce una animación continua. Si prefieres evitar el movimiento, puedes saltar al contenido en cualquier momento.</p>
+        <p className="sr-only">Presentación interactiva. Desliza una vez hacia abajo para reproducir el siguiente tramo de la presentación, o hacia arriba para retroceder. Cada gesto reproduce una animación continua; en pantalla táctil, un deslizamiento largo reproduce varias partes seguidas. Si prefieres evitar el movimiento, puedes saltar al contenido en cualquier momento.</p>
         <div className="pointer-events-none absolute inset-x-0 top-0 z-20 text-tinta">{children}</div>
 
         <div className="pointer-events-none absolute inset-x-0 bottom-[4.2rem] top-[4.3rem] grid place-items-center sm:bottom-[3.6rem] sm:top-[4.5rem]"
