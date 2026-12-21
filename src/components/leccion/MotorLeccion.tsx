@@ -337,7 +337,7 @@ export function MotorLeccion({
           >
             <Icono nombre="x" tamano={24} grosor={2.6} />
           </button>
-          <ol className="flex flex-1 gap-1" aria-label={`Pregunta ${indice + 1} de ${total}`}>
+          <ol className="flex min-w-0 flex-1 gap-0.5 sm:gap-1" aria-label={`Pregunta ${indice + 1} de ${total}`}>
             {ejercicios.map((ej, i) => {
               const marca = marcas[i];
               return (

@@ -48,7 +48,7 @@ export function EjercicioVivo() {
         className="relative rounded-3xl bg-tarjeta p-6 shadow-alta sm:p-8"
       >
         <div className="flex items-center gap-3">
-          <ol className="flex flex-1 gap-1" aria-label="Pregunta 1 de 16">
+          <ol className="flex min-w-0 flex-1 gap-0.5 sm:gap-1" aria-label="Pregunta 1 de 16">
             {Array.from({ length: 16 }, (_, i) => (
               <li
                 key={i}
@@ -65,7 +65,7 @@ export function EjercicioVivo() {
               />
             ))}
           </ol>
-          <VidasLeccion vidas={resultado === false ? 4 : 5} tamano={15} mostrarNumero={false} />
+          <VidasLeccion vidas={resultado === false ? 4 : 5} tamano={17} mostrarNumero={false} />
         </div>
 
         <p className="mt-6 font-display font-bold text-tinta-suave">Elige la respuesta</p>

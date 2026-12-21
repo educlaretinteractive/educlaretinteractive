@@ -77,7 +77,7 @@ export default function Portada() {
             <ol className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
               {HITOS.map(({ escena, titulo, texto }) => (
                 <li key={titulo} className="relative flex min-w-0 flex-col rounded-[1.4rem] border border-linea bg-papel p-5 sm:p-6">
-                  <MiniProducto escena={escena} />
+                  <MiniProducto escena={escena} className="h-36" />
                   <h3 className="mt-5 font-display text-[1.35rem] font-semibold leading-tight">{titulo}</h3>
                   <p className="mt-3 text-[0.98rem] leading-relaxed text-tinta-suave">{texto}</p>
                 </li>
@@ -105,7 +105,7 @@ export default function Portada() {
           <div className="grid gap-3 sm:grid-cols-2">
             {PRACTICA.map(({ escena, titulo, texto }) => (
               <article key={titulo} className="min-w-0 rounded-[1.3rem] bg-tarjeta p-5 shadow-plana sm:p-6">
-                <MiniProducto escena={escena} />
+                <MiniProducto escena={escena} className="h-32" />
                 <h3 className="mt-4 font-display text-[1.2rem] font-semibold">{titulo}</h3>
                 <p className="mt-2 text-[0.99rem] leading-relaxed text-tinta-suave">{texto}</p>
               </article>
