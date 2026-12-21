@@ -1,3 +1,4 @@
+import { CONTEXTOS, IMAGENES_VOCABULARIO } from "./contextosLeccion";
 import type { VocabularioItem } from "./rutaDuolingoClaret";
 
 export const TOTAL_SECCIONES_POR_ETAPA = 50;
@@ -17,6 +18,11 @@ export interface EjercicioExtendido {
   opciones?: string[];
   explicacion: string;
   saltable: boolean;
+  formato?: "traduccion" | "completar_traduccion" | "ordenar" | "ordenar_traduccion" | "leer_contexto" | "elegir_hueco" | "significado" | "pronunciar" | "dictado" | "transcripcion" | "significado_audio" | "traduccion_oral" | "pares" | "imagen";
+  fichas?: string[];
+  pares?: { ingles: string; espanol: string }[];
+  imagenes?: Record<string, string>;
+  destacado?: string;
 }
 
 export interface SeccionExtendida {
@@ -2981,7 +2987,126 @@ function construirEjercicios(
   return ejercicios;
 }
 
-function construirSeccion(etapaNumero: number, numero: number): SeccionExtendida {
+/** New versions intentionally vary the activity, not just the order of options. */
+export const SEMILLA_LECCION_V2 = 2147483648;
+
+function construirEjerciciosVariados(
+  seccion: Pick<SeccionExtendida, "id" | "numero" | "tema" | "titulo" | "etapaNumero" | "vocabulario">,
+  prng: () => number
+): EjercicioExtendido[] {
+  const banco = BANCOS_ETAPA[seccion.etapaNumero - 1];
+  const familia = banco.familias[Math.floor((seccion.numero - 1) / 5)];
+  // Keep the objective of the current section; neighboring vocabulary is for review only.
+  const propios = familia.vocabulario;
+  const items = mezclar(propios, prng);
+  const contexto = `${seccion.tema} · ${seccion.titulo}`;
+  const salida: EjercicioExtendido[] = [];
+  const usados = new Set<string>();
+  const id = () => `${seccion.id}-ej${String(salida.length + 1).padStart(2, "0")}`;
+  const agregar = (e: Omit<EjercicioExtendido, "id" | "contexto" | "saltable">) => {
+    const clave = normalizarRespuesta(e.enunciado + " " + (e.audioTexto ?? "") + " " + e.respuestaCorrecta);
+    if (usados.has(clave)) return false;
+    usados.add(clave);
+    salida.push({ ...e, id: id(), contexto, saltable: e.tipo === "escuchar" || e.tipo === "hablar" });
+    return true;
+  };
+  const significado = (v: VocabularioItem) => `«${v.ingles}» significa «${v.espanol}». Ejemplo: ${v.ejemplo}`;
+  const opciones = (correcta: string, otras: readonly string[]) =>
+    mezclar([correcta, ...distractores(correcta, otras, 3, prng)], prng);
+  const ingles = propios.map(v => v.ingles);
+  const espanol = propios.map(v => v.espanol);
+  const oraciones = propios.filter(v => v.ejemplo.trim().split(/\s+/).length >= 3 && !v.ejemplo.includes("—"));
+  const frases = oraciones.length ? mezclar(oraciones, prng) : items;
+  const huecos = items.map(item => ({ item, hueco: fraseConHueco(item) }))
+    .filter((x): x is { item: VocabularioItem; hueco: { frase: string; respuesta: string } } =>
+      Boolean(x.hueco && x.hueco.frase.replace(/_+/g, "").trim().length > 2));
+  const corpus = CONTEXTOS[seccion.tema] ?? [];
+  const c = corpus[(seccion.numero - 1) % Math.max(1, corpus.length)];
+  const orden = seccion.numero % 5;
+  const fichas = (texto: string, extras = false) => {
+    const palabras = texto.trim().split(/\s+/);
+    const trozos = [...palabras];
+    if (extras) {
+      const reserva = ["yesterday", "never", "under", "beautiful", "slowly", "tomorrow", "where", "because"]
+        .filter(w => !palabras.some(p => claveComparacion(p) === w));
+      trozos.push(...mezclar(reserva, prng).slice(0, 4));
+    }
+    let mezcla = mezclar(trozos, prng);
+    if (mezcla.join(" ") === texto) mezcla = [...mezcla.slice(1), mezcla[0]];
+    return mezcla;
+  };
+  const traduccion = items[0];
+  agregar({ tipo: "escribir", formato: "traduccion", enunciado: `¿Cómo se dice «${traduccion.espanol}» en inglés?`, respuestaCorrecta: traduccion.ingles, explicacion: significado(traduccion) });
+  if (c) {
+    const inicio = c[1].toLowerCase().indexOf(c[2].toLowerCase());
+    const frase = c[1].slice(0, inicio) + "______" + c[1].slice(inicio + c[2].length);
+    agregar({ tipo: "escribir", formato: "completar_traduccion", enunciado: `${frase}\n${c[0]}`, respuestaCorrecta: c[2], alternativas: [c[1]], explicacion: `La frase completa es «${c[1]}».` });
+    agregar({ tipo: "escribir", formato: "ordenar_traduccion", enunciado: c[0], fichas: fichas(c[1], orden !== 0), respuestaCorrecta: c[1], explicacion: `«${c[1]}» significa «${c[0]}».` });
+  }
+  const ordenar = frases[0];
+  agregar({ tipo: "escribir", formato: "ordenar", enunciado: "Organiza las palabras para formar una oración.", fichas: fichas(ordenar.ejemplo), respuestaCorrecta: ordenar.ejemplo, explicacion: `El orden correcto es «${ordenar.ejemplo}».` });
+  const leer = items[1 % items.length];
+  agregar({ tipo: "opcion_multiple", formato: "leer_contexto", enunciado: leer.ejemplo.toLowerCase().includes(leer.ingles.toLowerCase()) ? leer.ejemplo : `${leer.ejemplo}\n¿Qué significa «${leer.ingles}»?`, destacado: leer.ingles,
+    respuestaCorrecta: leer.espanol, opciones: opciones(leer.espanol, espanol), explicacion: significado(leer) });
+  const h = huecos.find(x => x.item !== leer) ?? huecos[0];
+  if (h) agregar({ tipo: "opcion_multiple", formato: "elegir_hueco", enunciado: `${h.hueco.frase}\nBusca la expresión que significa «${h.item.espanol}».`, respuestaCorrecta: h.hueco.respuesta, opciones: opciones(h.hueco.respuesta, ingles), explicacion: `La frase completa es «${h.item.ejemplo}».` });
+  const significadoItem = items[2 % items.length];
+  agregar({ tipo: "opcion_multiple", formato: "significado", enunciado: `¿Cuál es el significado de «${significadoItem.ingles}»?`, respuestaCorrecta: significadoItem.espanol, opciones: opciones(significadoItem.espanol, espanol), explicacion: significado(significadoItem) });
+  const oral = frases[1 % frases.length];
+  agregar({ tipo: "hablar", formato: "pronunciar", enunciado: oral.ejemplo, respuestaCorrecta: oral.ejemplo, explicacion: significado(oral) });
+  const dictado = frases[2 % frases.length];
+  agregar({ tipo: "escuchar", formato: "dictado", enunciado: "Escribe toda la oración que escuches.", audioTexto: dictado.ejemplo, respuestaCorrecta: dictado.ejemplo, explicacion: `Has oído «${dictado.ejemplo}».` });
+  const oir = frases[3 % frases.length];
+  agregar({ tipo: "escuchar", formato: "transcripcion", enunciado: "¿Qué oración escuchaste?", audioTexto: oir.ejemplo, respuestaCorrecta: oir.ejemplo, opciones: opciones(oir.ejemplo, frases.map(i => i.ejemplo)), explicacion: `Has oído «${oir.ejemplo}».` });
+  const oirSignificado = items[3 % items.length];
+  agregar({ tipo: "escuchar", formato: "significado_audio", enunciado: "Escucha y selecciona la traducción.", audioTexto: oirSignificado.ingles, respuestaCorrecta: oirSignificado.espanol, opciones: opciones(oirSignificado.espanol, espanol), explicacion: significado(oirSignificado) });
+  const oralTraduccion = items[4 % items.length];
+  agregar({ tipo: "hablar", formato: "traduccion_oral", enunciado: `Di en inglés: «${oralTraduccion.espanol}»`, respuestaCorrecta: oralTraduccion.ingles, explicacion: significado(oralTraduccion) });
+  const pares = items.filter((v,i,a) => a.findIndex(x => normalizarRespuesta(x.espanol) === normalizarRespuesta(v.espanol)) === i).slice(0,4)
+    .map(v => ({ ingles: v.ingles, espanol: v.espanol }));
+  if (pares.length >= 3) {
+    agregar({ tipo: "opcion_multiple", formato: "pares", enunciado: "Relaciona cada expresión con su significado.", pares,
+      respuestaCorrecta: pares.map(p => `${p.ingles} — ${p.espanol}`).join("; "), explicacion: "Cada pareja relaciona una expresión en inglés con su significado en español." });
+  }
+  const visuales = items.filter(v => IMAGENES_VOCABULARIO[claveComparacion(v.ingles)]);
+  if (visuales.length >= 3) {
+    const v = visuales[0];
+    const op = opciones(v.ingles, visuales.filter(x => IMAGENES_VOCABULARIO[claveComparacion(x.ingles)] !== IMAGENES_VOCABULARIO[claveComparacion(v.ingles)]).map(x=>x.ingles));
+    if (op.length >= 3) {
+      if (orden % 2 === 0) agregar({ tipo: "opcion_multiple", formato: "imagen", enunciado: `¿Qué imagen y palabra corresponden a «${v.espanol}»?`, respuestaCorrecta:v.ingles, opciones:op,
+        imagenes: Object.fromEntries(op.map(o=>[o,IMAGENES_VOCABULARIO[claveComparacion(o)]])), explicacion:significado(v) });
+      else agregar({ tipo: "opcion_multiple", formato: "significado", enunciado: `${IMAGENES_VOCABULARIO[claveComparacion(v.ingles)]}  ${v.ingles}\nElige su significado en español.`, respuestaCorrecta:v.espanol,
+        opciones:opciones(v.espanol, visuales.map(x=>x.espanol)), explicacion:significado(v) });
+    }
+  }
+  if (c && salida.length < EJERCICIOS_POR_SECCION) {
+    const otras = [...corpus, ...banco.familias.flatMap(f => CONTEXTOS[f.tema] ?? [])]
+      .map(x => x[0]).filter(x => normalizarRespuesta(x) !== normalizarRespuesta(c[0]));
+    agregar({ tipo: "opcion_multiple", formato: "significado", enunciado: `¿Cuál es la traducción de «${c[1]}»?`,
+      respuestaCorrecta: c[0], opciones: opciones(c[0], otras), explicacion: `«${c[1]}» significa «${c[0]}».` });
+  }
+  if (c) agregar({ tipo: "hablar", formato: "traduccion_oral", enunciado: `Di en inglés: «${c[0]}»`, respuestaCorrecta: c[1], explicacion: `Una forma natural es «${c[1]}».` });
+  // Fill to exactly 16, using different examples and different demands.
+  for (const v of items) {
+    if (salida.length >= EJERCICIOS_POR_SECCION) break;
+    agregar({ tipo: "opcion_multiple", formato: "significado", enunciado: `Lee «${v.ejemplo}». ¿Qué quiere decir «${v.ingles}»?`, respuestaCorrecta: v.espanol, opciones: opciones(v.espanol, espanol), explicacion: significado(v) });
+  }
+  for (const v of frases) {
+    if (salida.length >= EJERCICIOS_POR_SECCION) break;
+    agregar({ tipo: "escuchar", formato: "dictado", enunciado: "Escucha y escribe la frase completa.", audioTexto: v.ejemplo, respuestaCorrecta: v.ejemplo, explicacion: significado(v) });
+  }
+  return salida.slice(0, EJERCICIOS_POR_SECCION);
+}
+
+export function ejerciciosDeIntento(seccion: SeccionExtendida, semilla: number): EjercicioExtendido[] {
+  if (semilla < SEMILLA_LECCION_V2 && esIdSeccionValido(seccion.id)) {
+    // Saved lessons keep precisely the original list and shuffle.
+    return construirSeccion(seccion.etapaNumero, seccion.numero, true).ejercicios;
+  }
+  return construirEjerciciosVariados(seccion, crearPrng((semilla ^ (seccion.etapaNumero * 100003 + seccion.numero * 7919)) >>> 0));
+}
+
+function construirSeccion(etapaNumero: number, numero: number, anteriorVersion = false): SeccionExtendida {
   const banco = BANCOS_ETAPA[etapaNumero - 1];
   const prng = crearPrng(etapaNumero * 100003 + numero * 7919);
   const familiaIndice = Math.floor((numero - 1) / 5);
@@ -2995,7 +3120,7 @@ function construirSeccion(etapaNumero: number, numero: number): SeccionExtendida
     prng
   );
   const titulo = familia.titulos[(numero - 1) % 5];
-  return {
+  const seccion: SeccionExtendida = {
     id: `e${etapaNumero}-s${String(numero).padStart(2, "0")}`,
     etapaNumero,
     numero,
@@ -3005,7 +3130,7 @@ function construirSeccion(etapaNumero: number, numero: number): SeccionExtendida
     nivelIngles: banco.nivelIngles,
     xp: XP_BASE[banco.nivelIngles] + ((numero - 1) % 5) * 2,
     vocabulario,
-    ejercicios: construirEjercicios(
+    ejercicios: anteriorVersion ? construirEjercicios(
       etapaNumero,
       numero,
       titulo,
@@ -3013,8 +3138,10 @@ function construirSeccion(etapaNumero: number, numero: number): SeccionExtendida
       banco,
       vocabulario,
       prng
-    ),
+    ) : [],
   };
+  if (!anteriorVersion) seccion.ejercicios = construirEjerciciosVariados(seccion, prng);
+  return seccion;
 }
 
 export interface VocabularioPractica extends VocabularioItem {
@@ -3181,6 +3308,10 @@ export function esRespuestaCorrecta(ejercicio: EjercicioExtendido, respuesta: st
   const dada = normalizarRespuesta(respuesta);
   if (!esperada || !dada) return false;
   if (dada === esperada) return true;
+  if (ejercicio.formato === "traduccion" || ejercicio.formato === "completar_traduccion" || ejercicio.formato === "dictado") {
+    const expandir = (t: string) => t.replace(/\b(i'm|you're|we're|they're|isn't|aren't|don't|doesn't|didn't|can't|won't|wouldn't)\b/g, palabra => EXPANSIONES_CONTRACCIONES[palabra] ?? palabra);
+    if (expandir(dada) === expandir(esperada)) return true;
+  }
   if (ejercicio.alternativas?.some((alt) => normalizarRespuesta(alt) === dada)) return true;
   return ejercicio.tipo === "hablar" && esTranscripcionCercana(dada, esperada);
 }

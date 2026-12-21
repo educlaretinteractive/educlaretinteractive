@@ -12,7 +12,7 @@ import { MotorLeccion, type PartidaInicial } from "./MotorLeccion";
 import { desgloseEjercicios, obtenerActividadCamino } from "@/lib/actividadCamino";
 import { construirCamino, tituloCorto } from "@/lib/camino";
 import { obtenerSeccion, obtenerSecciones, type SeccionExtendida } from "@/lib/contenidoExtendido";
-import { estrellasPorAciertos, leerEnVozAlta, nuevaSemilla, VIDAS_LECCION } from "@/lib/leccion";
+import { estrellasPorAciertos, leerEnVozAlta, nuevaSemillaLeccion, VIDAS_LECCION } from "@/lib/leccion";
 import { useAvatarId, useEtapaDesbloqueada } from "@/lib/progreso";
 import { descartarLeccionEnCurso, useResumenEstudiante } from "@/lib/resumen";
 import { estiloEtapa, unir } from "@/lib/tema";
@@ -53,7 +53,7 @@ function SeccionPorId({ id }: { id: string }) {
 
   function empezar(desde?: PartidaInicial) {
     if (!desde && resumen.leccionEnCurso) void descartarLeccionEnCurso();
-    setPartida(desde ?? { semilla: nuevaSemilla(), indice: 0, aciertos: 0, vidas: VIDAS_LECCION });
+    setPartida(desde ?? { semilla: nuevaSemillaLeccion(), indice: 0, aciertos: 0, vidas: VIDAS_LECCION });
     setIntento((n) => n + 1);
     window.scrollTo({ top: 0 });
   }
