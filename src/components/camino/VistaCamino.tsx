@@ -8,6 +8,7 @@ import { EnlaceBoton } from "../Boton";
 import { PantallaCarga } from "../Cargando";
 import { Icono } from "../Icono";
 import { EnlaceJuegos } from "../Juegos";
+import { TutorialInicio } from "./TutorialInicio";
 import { Bitacora } from "./Bitacora";
 import { CieloCamino } from "./CieloCamino";
 import { IndicadorMovil, RielEtapas } from "./RielEtapas";
@@ -149,6 +150,7 @@ export function VistaCamino() {
             <p className="text-sm text-tinta-suave">Tu mejor resultado fue {temaRepaso.mejor} de {temaRepaso.total}. Puedes reforzarlo antes de continuar.</p>
             <EnlaceBoton href={`/seccion/${repaso.id}`} tono="papel" tamano="sm" className="mt-3">Repasar tema</EnlaceBoton>
           </section>}
+          <TutorialInicio usuarioId={perfil.id} />
           <a href={`#etapa-${etapaSiguiente}`} className="mt-4 inline-block underline text-sm font-semibold">Ir a mi etapa en el camino</a>
           <ul className="mt-6 flex flex-wrap gap-2 lg:hidden" aria-label="Hoy">
             <li className="numeros inline-flex items-center gap-1.5 rounded-full bg-tarjeta px-3 py-1.5 text-[0.9rem] font-semibold shadow-plana">

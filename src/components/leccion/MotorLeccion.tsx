@@ -40,6 +40,7 @@ export interface PartidaInicial {
   indice: number;
   aciertos: number;
   vidas: number;
+  bancoPublicado?: EjercicioExtendido[];
 }
 
 type Marca = "bien" | "mal" | "salto" | "previa";
@@ -95,7 +96,7 @@ export function MotorLeccion({
   const [ajustes] = useAjustesClaret();
   const [etapaDesbloqueada, cambiarEtapa] = useEtapaDesbloqueada();
 
-  const ejercicios = useMemo(() => prepararIntento(seccion, partida.semilla), [seccion, partida.semilla]);
+  const ejercicios = useMemo(() => prepararIntento(seccion, partida.semilla, partida.bancoPublicado), [seccion, partida.semilla, partida.bancoPublicado]);
   const [indice, setIndice] = useState(() => Math.min(partida.indice, ejercicios.length));
   const [aciertos, setAciertos] = useState(partida.aciertos);
   const [vidas, setVidas] = useState(partida.vidas);

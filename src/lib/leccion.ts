@@ -47,9 +47,9 @@ export function mezclar<T>(elementos: readonly T[], prng: () => number): T[] {
 }
 
 /** Mezcla ejercicios y opciones en cada intento para evitar aprenderlos de memoria. */
-export function prepararIntento(seccion: SeccionExtendida, semilla: number): EjercicioExtendido[] {
+export function prepararIntento(seccion: SeccionExtendida, semilla: number, bancoPublicado?: EjercicioExtendido[]): EjercicioExtendido[] {
   const prng = crearPrng(semilla);
-  const lista = mezclar(esIdSeccionValido(seccion.id) ? ejerciciosDeIntento(seccion, semilla) : seccion.ejercicios, prng);
+  const lista = mezclar(bancoPublicado ?? (esIdSeccionValido(seccion.id) ? ejerciciosDeIntento(seccion, semilla) : seccion.ejercicios), prng);
   if (semilla >= SEMILLA_LECCION_V3) {
     const dificultad = (e: EjercicioExtendido) => e.tipo === "opcion_multiple" && e.formato !== "pares" ? 0 : e.tipo === "hablar" ? 2 : 1;
     lista.sort((a,b) => dificultad(a) - dificultad(b));

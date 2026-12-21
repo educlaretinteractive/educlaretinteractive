@@ -6,7 +6,7 @@ import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
 const dir = await mkdtemp(join(tmpdir(), 'educlaret-test-'));
 try {
-  for (const name of ['contenidoExtendido','contextosLeccion','calidadLeccion','rutaDuolingoClaret']) {
+  for (const name of ['contenidoExtendido','contextosLeccion','calidadLeccion','rutaDuolingoClaret','versionCurso']) {
     const source = await readFile(new URL('../src/lib/'+name+'.ts', import.meta.url),'utf8');
     await writeFile(join(dir,name+'.ts'), source.replace(/from "(\.\/[^"]+)"/g,'from "$1.ts"'));
   }
@@ -23,6 +23,21 @@ try {
         if(e.opciones) assert.ok(e.opciones.includes(e.respuestaCorrecta),s.id);
       }
     }
+  });
+  const v=await import(pathToFileURL(join(dir,'versionCurso.ts')));
+  await test('versiones de contenido reproducibles y bancos válidos',()=>{
+    for(const revision of [1,52,1000000]) for(const semilla of [0,1234,2147483647,4294967296]) {
+      const valor=v.semillaVersion(revision,semilla);
+      assert.ok(Number.isSafeInteger(valor));
+      assert.equal(v.versionDeSemilla(valor),revision);
+    }
+    assert.equal(v.versionDeSemilla(c.SEMILLA_LECCION_V3+2147483647),null);
+    for(let etapa=1;etapa<=8;etapa++) for(const s of c.obtenerSecciones(etapa)) {
+      assert.equal(v.validarBanco(s.ejercicios),null,s.id+': '+v.validarBanco(s.ejercicios));
+    }
+    const e=c.obtenerSecciones(1)[0].ejercicios;
+    assert.ok(v.validarBanco(e.slice(0,15)));
+    assert.ok(v.validarBanco([{...e[0],respuestaCorrecta:""},...e.slice(1)]));
   });
   await test('reconstruye omitidos y admite una letra duplicada sin aceptar otra palabra', () => {
     assert.equal(q.omitidosGuardados(10,6,3),2);

@@ -6,6 +6,8 @@ import { motion, useReducedMotion } from "framer-motion";
 import { Aguila } from "../Aguila";
 import { PantallaCarga } from "../Cargando";
 import { Icono, type NombreIcono } from "../Icono";
+import { PanelCurso } from "./PanelCurso";
+import { PanelTemas } from "./PanelTemas";
 import { PanelModulos } from "./PanelModulos";
 import { PanelParticipacion } from "./PanelParticipacion";
 import { PanelSalones } from "./PanelSalones";
@@ -13,11 +15,12 @@ import { useAvatarId } from "@/lib/progreso";
 import { unir } from "@/lib/tema";
 import { usePerfil } from "@/lib/usePerfil";
 
-type Pestana = "salones" | "modulos" | "participacion";
+type Pestana = "salones" | "modulos" | "participacion" | "curso";
 
 const PESTANAS: { id: Pestana; nombre: string; icono: NombreIcono; tinta: string }[] = [
   { id: "salones", nombre: "Salones y códigos", icono: "grupo", tinta: "bg-cobalto text-white" },
   { id: "modulos", nombre: "Módulos", icono: "libro", tinta: "bg-uva text-white" },
+  { id: "curso", nombre: "Editar curso", icono: "libro", tinta: "bg-uva text-white" },
   { id: "participacion", nombre: "Participación", icono: "ranking", tinta: "bg-sol text-tinta" },
 ];
 
@@ -33,17 +36,18 @@ export function VistaDocente() {
 
   const nombre = perfil.nombre_completo.trim().split(/\s+/)[0] || "profe";
   const esAdmin = perfil.rol === "admin";
+  const pestanas = PESTANAS.filter(p => p.id !== "curso" || esAdmin);
 
   function moverConTeclado(e: KeyboardEvent<HTMLDivElement>) {
-    const i = PESTANAS.findIndex((p) => p.id === pestana);
+    const i = pestanas.findIndex((p) => p.id === pestana);
     let siguiente = i;
-    if (e.key === "ArrowRight") siguiente = (i + 1) % PESTANAS.length;
-    else if (e.key === "ArrowLeft") siguiente = (i - 1 + PESTANAS.length) % PESTANAS.length;
+    if (e.key === "ArrowRight") siguiente = (i + 1) % pestanas.length;
+    else if (e.key === "ArrowLeft") siguiente = (i - 1 + pestanas.length) % pestanas.length;
     else if (e.key === "Home") siguiente = 0;
-    else if (e.key === "End") siguiente = PESTANAS.length - 1;
+    else if (e.key === "End") siguiente = pestanas.length - 1;
     else return;
     e.preventDefault();
-    setPestana(PESTANAS[siguiente].id);
+    setPestana(pestanas[siguiente].id);
     botones.current[siguiente]?.focus();
   }
 
@@ -74,7 +78,7 @@ export function VistaDocente() {
         onKeyDown={moverConTeclado}
         className="mt-10 flex flex-wrap gap-0.5 rounded-lg bg-tinta/[0.05] p-0.5 sm:w-fit"
       >
-        {PESTANAS.map((p, i) => {
+        {pestanas.map((p, i) => {
           const activa = p.id === pestana;
           return (
             <button
@@ -119,7 +123,8 @@ export function VistaDocente() {
       >
         {pestana === "salones" && <PanelSalones esAdmin={esAdmin} />}
         {pestana === "modulos" && <PanelModulos />}
-        {pestana === "participacion" && <PanelParticipacion />}
+        {pestana === "curso" && esAdmin && <PanelCurso />}
+        {pestana === "participacion" && <div className="grid gap-8"><PanelTemas /><PanelParticipacion /></div>}
       </div>
     </div>
   );
