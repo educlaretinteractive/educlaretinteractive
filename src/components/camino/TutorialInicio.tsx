@@ -1,45 +1,109 @@
 "use client";
-import { useEffect, useRef, useState } from "react";
-import { Boton } from "../Boton";
-import { Aguila } from "../Aguila";
-import { VidasLeccion } from "../GraficosProducto";
 
-export function TutorialInicio({usuarioId}:{usuarioId:string}) {
-  const dialogo=useRef<HTMLDialogElement>(null);
-  const boton=useRef<HTMLButtonElement>(null);
-  const titulo=useRef<HTMLHeadingElement>(null);
-  const [paso,setPaso]=useState(0);
-  const [respuesta,setRespuesta]=useState<number|null>(null);
-  const [resultado,setResultado]=useState<boolean|null>(null);
-  const clave="educlaret_tutorial_v1:"+usuarioId;
-  function abrir() {
-    setPaso(0);setRespuesta(null);setResultado(null);
-    dialogo.current?.showModal();
-  }
+import { useEffect, useRef, useState } from "react";
+import { useReducedMotion } from "framer-motion";
+import { useAjustesClaret } from "@/lib/configuracion";
+import { supabase } from "@/lib/supabase";
+
+type Recorrido = "estudiante" | "docente";
+const CLIPS: Record<Recorrido, { id: string; titulo: string; descripcion: string }[]> = {
+  estudiante: [
+    { id: "camino", titulo: "Tu camino", descripcion: "Abre una sección, responde sus ejercicios y completa las etapas a tu ritmo." },
+    { id: "practica", titulo: "Practicar", descripcion: "Elige una habilidad para reforzar lo que has aprendido." },
+    { id: "tareas", titulo: "Tus tareas", descripcion: "Consulta las actividades y fechas de entrega de tus docentes." },
+    { id: "ranked", titulo: "Ranked", descripcion: "Pon a prueba tus conocimientos de inglés en duelos." },
+    { id: "tienda", titulo: "Tienda", descripcion: "Personaliza tu águila con los diamanticos que ganas aprendiendo." },
+    { id: "perfil", titulo: "Tu perfil", descripcion: "Consulta tu progreso, experiencia, racha y logros." },
+  ],
+  docente: [
+    { id: "doc-resumen", titulo: "Aprendizaje", descripcion: "Consulta el avance y los resultados de los estudiantes de tu salón." },
+    { id: "doc-salones", titulo: "Salones y códigos", descripcion: "Organiza tus clases y genera códigos de acceso." },
+    { id: "doc-tareas", titulo: "Asignar tareas", descripcion: "Elige las actividades, los destinatarios y la fecha de entrega." },
+    { id: "doc-modulos", titulo: "Módulos", descripcion: "Organiza y crea actividades propias para tus estudiantes." },
+    { id: "doc-perfil", titulo: "Tu perfil", descripcion: "Consulta tu cuenta y ajusta tus preferencias." },
+  ],
+};
+
+export function TutorialInicio({ usuarioId, recorrido = "estudiante" }: { usuarioId: string; recorrido?: Recorrido }) {
+  const dialogo = useRef<HTMLDialogElement>(null);
+  const video = useRef<HTMLVideoElement>(null);
+  const solicitud = useRef<{ clave: string; promesa: Promise<boolean> } | null>(null);
+  const [paso, setPaso] = useState(0);
+  const [abierto, setAbierto] = useState(false);
+  const [errorVideo, setErrorVideo] = useState(false);
+  const [ajustes] = useAjustesClaret();
+  const reducir = Boolean(useReducedMotion()) || ajustes.movimiento === "reducido";
+  const clips = CLIPS[recorrido];
+  const clip = clips[paso] ?? clips[0];
+  const clave = "educlaret_tutorial_v2:" + usuarioId + ":" + recorrido;
+
+  useEffect(() => {
+    let activo = true;
+    function comprobar() {
+      try { if (localStorage.getItem(clave)) return; } catch {}
+      if (solicitud.current?.clave !== clave) {
+        const promesa = Promise.resolve(supabase.rpc("reclamar_tutorial", { p_recorrido: recorrido })).then(({ data, error }) => {
+          if (error) throw error;
+          return data === true;
+        });
+        solicitud.current = { clave, promesa };
+      }
+      const actual = solicitud.current;
+      actual.promesa.then(debeMostrar => {
+        if (!activo) return;
+        try { localStorage.setItem(clave, "1"); } catch {}
+        if (debeMostrar) {
+          setPaso(0);
+          setErrorVideo(false);
+          setAbierto(true);
+        }
+      }).catch(() => {
+        if (solicitud.current === actual) solicitud.current = null;
+      });
+    }
+    comprobar();
+    window.addEventListener("online", comprobar);
+    return () => { activo = false; window.removeEventListener("online", comprobar); };
+  }, [clave, recorrido]);
+
+  useEffect(() => {
+    if (abierto && dialogo.current && !dialogo.current.open) dialogo.current.showModal();
+  }, [abierto]);
+
   function cerrar() {
-    try {localStorage.setItem(clave,"1");} catch {}
-    dialogo.current?.close();boton.current?.focus();
+    video.current?.pause();
+    dialogo.current?.close();
+    setAbierto(false);
   }
-  useEffect(()=>{
-    try {if(!localStorage.getItem(clave))dialogo.current?.showModal();}catch{}
-  },[clave]);
-  useEffect(()=>{if(dialogo.current?.open)titulo.current?.focus();},[paso]);
-  const titulos=["Tu camino de inglés","Prueba una actividad","Aprende de tus errores","Practica a tu ritmo"];
-  return <>
-    <button ref={boton} type="button" onClick={abrir} className="mt-4 block min-h-11 rounded-xl border border-linea bg-tarjeta px-4 py-2 text-sm font-semibold shadow-plana">Cómo usar EduClaret</button>
-    <dialog ref={dialogo} aria-labelledby="tutorial-titulo" onCancel={e=>{e.preventDefault();cerrar();}} className="fixed inset-0 m-auto max-h-[90dvh] w-[calc(100%-2rem)] max-w-lg overflow-y-auto rounded-3xl bg-tarjeta p-6 text-tinta shadow-alta backdrop:bg-black/55 sm:p-8">
-      <div className="flex items-center justify-between gap-3"><p className="text-sm font-semibold text-tinta-suave">Paso {paso+1} de 4</p><button className="min-h-11 underline text-sm" type="button" onClick={cerrar}>Saltar tutorial</button></div>
-      <div className="mt-1 h-2 rounded-full bg-papel-hondo" aria-hidden="true"><div className="h-full rounded-full bg-cobalto" style={{width:(paso+1)*25+"%"}}/></div>
-      <h2 id="tutorial-titulo" ref={titulo} tabIndex={-1} className="mt-5 font-display text-2xl font-semibold">{titulos[paso]}</h2>
-      {paso===0&&<><div className="my-4 flex justify-center"><Aguila tamano={110} animo="feliz" decorativa/></div><p>En el camino, pulsa <strong>Empezar ahora</strong> para abrir la siguiente sección. Cada sección desbloquea la siguiente.</p><p className="mt-2 text-tinta-suave">No necesitas saber inglés para comenzar.</p></>}
-      {paso===1&&<div className="mt-4 space-y-3"><p>Elige una respuesta y pulsa Comprobar. Esta prueba no afecta tu progreso.</p><p className="font-semibold">¿Cómo saludas por la mañana?</p><div role="group" aria-label="Respuestas de ejemplo" className="grid gap-2">{["Good night","Good morning","See you tomorrow"].map((t,i)=><button type="button" lang="en" key={t} disabled={resultado!==null} aria-pressed={respuesta===i} onClick={()=>setRespuesta(i)} className={"min-h-12 rounded-xl border px-4 py-2 text-left "+(respuesta===i?"border-cobalto bg-cobalto-claro":"border-linea bg-papel")}>{t}</button>)}</div>
-        {resultado===null?<Boton tono="tinta" disabled={respuesta===null} onClick={()=>setResultado(respuesta===1)}>Comprobar</Boton>:<p role="status" className="rounded-xl bg-papel p-3">{resultado?"¡Correcto!":"La respuesta es Good morning."} Se usa para saludar por la mañana.</p>}</div>}
-      {paso===2&&<><div className="my-5"><VidasLeccion vidas={4}/></div><p>Las lecciones tienen cinco vidas. Si te equivocas, recibirás una explicación. Puedes repetir la sección para reforzar lo aprendido.</p><p className="mt-3">Si necesitas salir, revisa el mensaje de guardado antes de cerrar.</p></>}
-      {paso===3&&<><p className="mt-4">Usa <strong>Practicar</strong> para reforzar lo que más te cuesta. En <strong>Tareas</strong> encontrarás actividades de tus docentes.</p><p className="mt-3">Puedes cambiar el sonido, el contraste o el tamaño del texto en Ajustes. Este tutorial siempre estará disponible desde el camino.</p></>}
-      <div className="mt-6 flex flex-wrap justify-between gap-3">
-        {paso>0?<Boton tono="papel" onClick={()=>setPaso(p=>p-1)}>Atrás</Boton>:<span/>}
-        <Boton tono="tinta" disabled={paso===1&&resultado===null} onClick={()=>paso===3?cerrar():setPaso(p=>p+1)}>{paso===3?"Empezar a aprender":"Siguiente"}</Boton>
+  function cambiar(siguiente: number) {
+    if (siguiente >= clips.length) { cerrar(); return; }
+    setErrorVideo(false);
+    setPaso(Math.max(0, siguiente));
+  }
+
+  return <dialog ref={dialogo} aria-labelledby="tutorial-titulo" onCancel={e => { e.preventDefault(); cerrar(); }}
+    className="fixed inset-0 m-auto max-h-[96dvh] w-[calc(100%-1rem)] max-w-[27rem] overflow-y-auto rounded-3xl bg-tarjeta p-3 text-tinta shadow-alta backdrop:bg-black/65 sm:p-4">
+    {abierto && <>
+      <div className="flex gap-1" aria-hidden="true">
+        {clips.map((c, i) => <span key={c.id} className={"h-1.5 flex-1 rounded-full " + (i <= paso ? "bg-cobalto" : "bg-papel-hondo")}/>)}
       </div>
-    </dialog>
-  </>;
+      <div className="flex items-center justify-between gap-3 px-1">
+        <div className="min-w-0">
+          <p className="text-xs font-semibold text-tinta-suave">Clip {paso + 1} de {clips.length}</p>
+          <h2 id="tutorial-titulo" className="font-display text-lg font-bold" aria-live="polite">{clip.titulo}</h2>
+        </div>
+        <button type="button" onClick={cerrar} className="min-h-11 shrink-0 px-2 text-sm font-semibold underline">Omitir</button>
+      </div>
+      {errorVideo ? <div role="status" className="grid min-h-36 place-items-center rounded-2xl bg-papel p-5 text-center">No se pudo cargar el video. {clip.descripcion}</div> :
+        <video ref={video} key={clip.id} className="mx-auto block aspect-[9/16] max-h-[67dvh] w-full rounded-2xl bg-[#151925] object-contain"
+          src={"/tutorial/" + clip.id + ".mp4"} aria-label={clip.titulo + ". " + clip.descripcion}
+          autoPlay={!reducir} muted playsInline controls preload="metadata"
+          onEnded={() => { if (!reducir && paso < clips.length - 1) cambiar(paso + 1); }} onError={() => setErrorVideo(true)} />}
+      <p className="px-1 pt-2 text-sm leading-snug text-tinta-suave">{clip.descripcion}</p>
+      <div className="mt-2 flex gap-2">
+        <button type="button" disabled={paso === 0} onClick={() => cambiar(paso - 1)} className="min-h-11 flex-1 rounded-xl border border-linea px-3 py-2 text-sm font-bold disabled:opacity-35">Anterior</button>
+        <button type="button" onClick={() => cambiar(paso + 1)} className="min-h-11 flex-[2] rounded-xl bg-cobalto px-3 py-2 text-sm font-bold text-white">{paso === clips.length - 1 ? "Empezar" : "Siguiente"}</button>
+      </div>
+    </>}
+  </dialog>;
 }

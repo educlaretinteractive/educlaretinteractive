@@ -4,6 +4,7 @@ import { use, useRef, useState, type KeyboardEvent } from "react";
 import { browser } from "react-dom";
 import { motion, useReducedMotion } from "framer-motion";
 import { Aguila } from "../Aguila";
+import { TutorialInicio } from "../camino/TutorialInicio";
 import { PantallaCarga } from "../Cargando";
 import { Icono, type NombreIcono } from "../Icono";
 import { PanelAprendizaje } from "./PanelAprendizaje";
@@ -73,6 +74,7 @@ export function VistaDocente() {
           <Aguila personaje={avatarId} tamano={120} animo="feliz" decorativa />
         </motion.div>
       </header>
+      <TutorialInicio usuarioId={perfil.id} recorrido="docente" />
 
       <div
         role="tablist"
