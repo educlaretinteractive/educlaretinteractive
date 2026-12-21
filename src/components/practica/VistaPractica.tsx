@@ -1,6 +1,7 @@
 "use client";
 
-import { use, type ReactNode } from "react";
+import { use, useState } from "react";
+import { GraficoAprendizaje, type TipoGrafico } from "../GraficoAprendizaje";
 import { motion, useReducedMotion } from "framer-motion";
 import { browser } from "react-dom";
 import Link from "next/link";
@@ -19,19 +20,17 @@ import {
   type ResumenPractica,
 } from "@/lib/practicaHabilidades";
 import { useResumenEstudiante } from "@/lib/resumen";
-import { estiloEtapa, unir } from "@/lib/tema";
+import { estiloEtapa } from "@/lib/tema";
 import { usePerfil } from "@/lib/usePerfil";
 
-/** Las dos primeras ocupan media fila; las otras tres, un tercio. */
-const ANCHO_TARJETA: Record<Habilidad, string> = {
-  listening: "xl:col-span-3",
-  speaking: "xl:col-span-3",
-  reading: "xl:col-span-2",
-  writing: "xl:col-span-2",
-  gramatica: "xl:col-span-2",
+const ORDEN_TARJETAS: readonly Habilidad[] = ["listening","speaking","reading","writing","gramatica"];
+const GUIA: Record<Habilidad,{titulo:string;texto:string;grafico:TipoGrafico}> = {
+  listening:{titulo:"Escuchar",texto:"Escucha palabras y conversaciones.",grafico:"escucha"},
+  speaking:{titulo:"Hablar",texto:"Practica cómo decir las palabras.",grafico:"saludo"},
+  reading:{titulo:"Leer",texto:"Comprende textos cortos en inglés.",grafico:"lectura"},
+  writing:{titulo:"Escribir",texto:"Forma frases y mensajes.",grafico:"escritura"},
+  gramatica:{titulo:"Gramática",texto:"Aprende a ordenar las palabras.",grafico:"gramatica"},
 };
-
-const ORDEN_TARJETAS: readonly Habilidad[] = ["listening", "speaking", "reading", "writing", "gramatica"];
 
 export function VistaPractica() {
   use(browser("La práctica usa la sesión, el audio y el progreso del navegador."));
@@ -39,158 +38,53 @@ export function VistaPractica() {
   const { resumen } = useResumenEstudiante(perfil?.id);
   const { resumen: practica, cargando: cargandoPractica, error } = useResumenPractica(perfil?.id);
 
+  const [verDetalles,setVerDetalles]=useState(false);
   if (cargando || !perfil) return <PantallaCarga texto="Preparando la práctica" />;
 
   return (
-    <div className="mx-auto max-w-[90rem] px-4 pb-10 pt-6 sm:px-7 lg:px-9 lg:pt-8">
-      <header className="edu-panel relative isolate overflow-hidden rounded-[1.75rem] bg-white p-6 sm:p-8">
-        <div aria-hidden className="absolute -right-20 -top-32 -z-10 size-96 rounded-full bg-cobalto-claro/80 blur-3xl"/>
-        <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
-          <div><p className="text-sm font-semibold text-cobalto-hondo">Entrenamiento</p>
-          <h1 className="mt-2 text-[clamp(2rem,4vw,3.15rem)] font-semibold tracking-[-.05em]">Practica a tu ritmo.</h1>
-          <p className="mt-3 max-w-lg text-sm text-tinta-suave sm:text-base">Entrena por rondas de 10 ejercicios, sin perder vidas ni afectar tu XP.</p></div>
-          {practica.pendientes.length>0&&<EnlaceBoton href="/practica/repaso" tono="cobalto" icono="recargar">Repasar errores ({practica.pendientes.length})</EnlaceBoton>}
-        </div>
+    <main className="mx-auto max-w-[72rem] px-4 pb-10 pt-6 sm:px-8 lg:pt-9">
+      <header>
+        <h1 className="text-[clamp(2rem,4vw,3rem)] font-semibold tracking-[-.045em]">¿Qué quieres practicar?</h1>
+        <p className="mt-2 text-base text-tinta-suave">Elige una actividad. Harás diez ejercicios a tu ritmo.</p>
       </header>
 
-      {error && (
-        <p role="alert" className="mt-6 max-w-xl rounded-xl bg-error-claro px-4 py-3 font-medium text-error-hondo">
-          No pudimos cargar tu historial de práctica. Puedes practicar igual; revisa la conexión.
-        </p>
-      )}
+      {error && <p role="alert" className="mt-5 rounded-xl bg-error-claro px-4 py-3 font-medium text-error-hondo">No pudimos cargar tu historial. Puedes practicar igual.</p>}
 
-      <h2 className="mb-3 mt-7 text-xl font-semibold">Elige qué quieres practicar</h2>
-      <ul className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-6">
-        {ORDEN_TARJETAS.map((h) => (
-          <TarjetaHabilidad key={h} habilidad={h} practica={practica} cargando={cargandoPractica} />
-        ))}
+      <ul className="mt-6 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
+        {ORDEN_TARJETAS.map((h,i)=><TarjetaHabilidad key={h} habilidad={h} indice={i}/>)}
+        {practica.pendientes.length>0&&<li className="edu-panel flex flex-col justify-center rounded-3xl bg-[#eef0ff] p-5">
+          <h2 className="text-xl font-semibold">Repasar errores</h2>
+          <p className="mt-2 text-base text-tinta-suave">Vuelve a intentar los ejercicios que te costaron.</p>
+          <EnlaceBoton href="/practica/repaso" tono="cobalto" tamano="lg" className="mt-4">Empezar repaso</EnlaceBoton>
+        </li>}
       </ul>
-
-      <Repaso secciones={resumen.secciones} practica={practica} cargando={cargandoPractica} />
-    </div>
+      <button type="button" onClick={()=>setVerDetalles(v=>!v)} aria-expanded={verDetalles} aria-controls="detalle-practica" className="mt-6 flex min-h-12 w-full items-center justify-between rounded-2xl border border-linea bg-white px-5 py-3 text-left text-base font-semibold text-cobalto-hondo transition-colors hover:bg-cobalto-claro">{verDetalles?"Ocultar mi avance":"Ver mi avance y ejercicios pendientes"}<span aria-hidden>{verDetalles?"−":"+"}</span></button>
+      {verDetalles&&<div id="detalle-practica" className="mt-4">
+        <div className="edu-panel space-y-5 rounded-3xl bg-white p-5 sm:p-7">
+          <h2 className="text-xl font-semibold">Mi avance</h2>
+          {ORDEN_TARJETAS.map(h=>{
+            const stats=practica.habilidades[h];const total=totalDelBanco(h);const dominados=stats?.dominados??0;
+            return <div key={h} style={estiloHabilidad(h)}><div className="flex flex-wrap items-center justify-between gap-2 text-sm"><h3 className="font-semibold">{GUIA[h].titulo}</h3><p className="text-tinta-suave">{cargandoPractica?"Cargando…":`${dominados} de ${total} dominados`}</p></div><div aria-hidden className="mt-2 h-2 overflow-hidden rounded-full bg-(--h-claro)"><div className="h-full rounded-full bg-(--h)" style={{width:`${Math.min(100,dominados/Math.max(1,total)*100)}%`}}/></div>{stats&&stats.respondidas>0&&<p className="mt-1 text-xs text-tinta-suave">{stats.respondidas} respondidas · {Math.round(stats.correctas/stats.respondidas*100)}% correctas</p>}</div>;
+          })}
+        </div>
+        <Repaso secciones={resumen.secciones} practica={practica} cargando={cargandoPractica}/>
+      </div>}
+    </main>
   );
 }
 
-// ─────────────────────────────────────────────────────────────
-// Tarjetas de habilidad
-// ─────────────────────────────────────────────────────────────
-
-function TarjetaHabilidad({
-  habilidad,
-  practica,
-  cargando,
-}: {
-  habilidad: Habilidad;
-  practica: ResumenPractica;
-  cargando: boolean;
-}) {
-  const reducir = useReducedMotion();
-  const info = INFO_HABILIDAD[habilidad];
-  const stats = practica.habilidades[habilidad];
-  const total = totalDelBanco(habilidad);
-  const dominados = stats?.dominados ?? 0;
-  const precision = stats && stats.respondidas > 0 ? Math.round((stats.correctas / stats.respondidas) * 100) : null;
-  const grande = ANCHO_TARJETA[habilidad] === "xl:col-span-3";
-
-  return (
-    <motion.li initial={reducir?false:{opacity:0,y:8}} animate={{opacity:1,y:0}} transition={{duration:reducir?0:.3,delay:reducir?0:ORDEN_TARJETAS.indexOf(habilidad)*.045}} className={unir("min-w-0", ANCHO_TARJETA[habilidad])} style={estiloHabilidad(habilidad)}>
-      <Link
-        href={`/practica/${habilidad}`}
-        className={unir(
-          "edu-panel @container group relative flex h-full flex-col overflow-hidden rounded-3xl bg-white p-5 text-tinta transition-all duration-300 hover:-translate-y-1 hover:border-(--h) hover:shadow-suave sm:p-6",
-          grande ? "min-h-[14rem]" : "min-h-[14rem]"
-        )}
-      >
-        {/* Texto y dibujo en columnas propias: nunca se montan. En tarjetas estrechas el dibujo va arriba. */}
-        <span className="relative z-[2] grid grid-cols-1 gap-4 @min-[30rem]:grid-cols-[minmax(0,1fr)_auto] @min-[30rem]:items-start @min-[30rem]:gap-6">
-          <span className="flex items-center justify-between gap-3 rounded-2xl bg-(--h-claro) p-3 text-(--h-hondo) @min-[30rem]:col-start-2 @min-[30rem]:row-start-1"><Icono nombre={COLOR_HABILIDAD[habilidad].icono} tamano={26}/><span className="max-sm:hidden"><ArteHabilidad habilidad={habilidad} /></span></span>
-          <span className="min-w-0 @min-[30rem]:col-start-1 @min-[30rem]:row-start-1">
-            <span className={unir("ancho-80 block font-display font-semibold leading-[1.02]", grande ? "text-[clamp(1.5rem,2vw,2rem)]" : "text-xl")}>
-              {info.nombre}
-            </span>
-            <span className="mt-2 block max-w-sm text-[0.95rem] opacity-85">{info.descripcion}</span>
-          </span>
-        </span>
-        <span className="relative z-[2] mt-auto block pt-2">
-          <span className="numeros mt-4 block text-[0.88rem] font-medium opacity-90">
-            {cargando
-              ? "Cargando tu avance…"
-              : stats
-                ? `${stats.respondidas} respondidas${precision !== null ? `, ${precision}% de aciertos` : ""}`
-                : `${total} ejercicios esperándote`}
-          </span>
-          <span className="mt-2 flex items-center gap-3">
-            <span className="h-2 flex-1 overflow-hidden rounded-full bg-(--h-claro)" aria-hidden>
-              <span className="block h-full rounded-full bg-(--h) transition-[width] duration-700" style={{ width: `${Math.min(100, (dominados / total) * 100)}%` }} />
-            </span>
-            <span className="numeros shrink-0 text-[0.82rem] font-medium opacity-90">
-              {dominados}/{total} dominados
-            </span>
-          </span>
-          <span className="mt-5 inline-flex items-center gap-2 rounded-xl bg-(--h-claro) px-4 py-2.5 font-display text-[0.92rem] font-semibold text-tinta transition-colors group-hover:bg-(--h) group-hover:text-(--h-texto)">
-            Entrenar <Icono nombre="flecha-der" tamano={17}/>
-          </span>
-        </span>
-      </Link>
-    </motion.li>
-  );
-}
-
-/** Un dibujo propio por habilidad, en su propia columna (arriba a la derecha) de cada tarjeta. */
-function ArteHabilidad({ habilidad }: { habilidad: Habilidad }) {
-  const comun = "pointer-events-none block shrink-0 justify-self-end @min-[30rem]:col-start-2 @min-[30rem]:row-start-1";
-  let arte: ReactNode;
-  switch (habilidad) {
-    case "listening":
-      arte = (
-        <svg viewBox="0 0 160 64" className="h-16 w-40" aria-hidden>
-          {[14, 30, 48, 22, 58, 36, 18, 44, 26, 52, 12, 32, 20].map((alto, i) => (
-            <rect key={i} x={i * 12 + 2} y={32 - alto / 2} width="7" height={alto} rx="3.5" fill="currentColor" opacity={0.35 + (i % 3) * 0.2} />
-          ))}
-        </svg>
-      );
-      break;
-    case "speaking":
-      arte = (
-        <svg viewBox="0 0 130 84" className="h-20 w-32" aria-hidden>
-          <path d="M8 8h86a8 8 0 0 1 8 8v30a8 8 0 0 1-8 8H40l-18 16V54H16a8 8 0 0 1-8-8V16a8 8 0 0 1 8-8z" fill="var(--color-tinta)" />
-          <text x="55" y="40" textAnchor="middle" fontFamily="var(--font-display)" fontWeight="800" fontSize="22" fill="#fff">
-            Hi!
-          </text>
-          <path d="M108 30q8 8 0 16M116 24q14 14 0 28" fill="none" stroke="var(--color-tinta)" strokeWidth="4" strokeLinecap="round" />
-        </svg>
-      );
-      break;
-    case "reading":
-      arte = (
-        <svg viewBox="0 0 110 72" className="h-16 w-28" aria-hidden>
-          {[0, 1, 2, 3, 4].map((n) => (
-            <rect key={n} x="4" y={6 + n * 13} width={n === 4 ? 56 : 100} height="6" rx="3" fill="var(--color-tinta)" opacity="0.8" />
-          ))}
-          <rect x="30" y="16" width="38" height="12" rx="3" fill="var(--color-tarjeta)" opacity="0.9" />
-          <rect x="34" y="19" width="30" height="6" rx="3" fill="var(--color-tinta)" />
-        </svg>
-      );
-      break;
-    case "writing":
-      arte = (
-        <svg viewBox="0 0 120 70" className="h-16 w-28" aria-hidden>
-          <path d="M6 48c14-26 24-26 26-8s12 18 22-6 20-20 24 2 14 12 24-10" fill="none" stroke="var(--color-tinta)" strokeWidth="5" strokeLinecap="round" />
-          <path d="M6 62h104" stroke="var(--color-tinta)" strokeWidth="3" strokeDasharray="6 6" strokeLinecap="round" opacity="0.6" />
-        </svg>
-      );
-      break;
-    case "gramatica":
-      arte = (
-        <span className="flex flex-col items-end gap-1.5 font-display text-[0.9rem] font-semibold" aria-hidden>
-          <span className="rounded-lg bg-tinta px-2.5 py-1 text-white">I am</span>
-          <span className="rounded-lg bg-tarjeta px-2.5 py-1 text-tinta">she is</span>
-          <span className="rounded-lg bg-tinta/80 px-2.5 py-1 text-white">they are</span>
-        </span>
-      );
-      break;
-  }
-  return <span className={comun}>{arte}</span>;
+function TarjetaHabilidad({habilidad,indice}:{habilidad:Habilidad;indice:number}) {
+  const reducir=useReducedMotion();
+  const guia=GUIA[habilidad];
+  return <motion.li initial={reducir?false:{opacity:0,y:8}} animate={{opacity:1,y:0}} transition={{duration:reducir?0:.3,delay:reducir?0:indice*.045}} style={estiloHabilidad(habilidad)}>
+    <Link href={`/practica/${habilidad}`} className="edu-panel group flex h-full min-h-[12rem] flex-col rounded-3xl bg-white p-4 transition-all duration-300 hover:border-(--h) hover:shadow-suave sm:p-5">
+      <div className="flex min-h-24 items-center gap-3 sm:flex-col sm:items-stretch">
+        <div className="w-[38%] max-w-[9rem] shrink-0 sm:mx-auto sm:w-full sm:max-w-[12rem]"><GraficoAprendizaje tipo={guia.grafico}/></div>
+        <div className="min-w-0 flex-1 sm:mt-2"><h2 className="text-xl font-semibold sm:text-2xl">{guia.titulo}</h2><p className="mt-1 text-base text-tinta-suave">{guia.texto}</p></div>
+      </div>
+      <span className="mt-auto pt-4"><span className="flex min-h-12 items-center justify-center rounded-xl bg-(--h-claro) px-4 py-2 text-base font-bold text-tinta transition-colors group-hover:bg-(--h) group-hover:text-(--h-texto)">Practicar {guia.titulo.toLowerCase()}</span></span>
+    </Link>
+  </motion.li>;
 }
 
 // ─────────────────────────────────────────────────────────────
@@ -330,4 +224,5 @@ function Repaso({
     </section>
   );
 }
+
 

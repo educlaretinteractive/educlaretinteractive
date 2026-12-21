@@ -5,18 +5,16 @@ import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { AnimatePresence, LayoutGroup, MotionConfig, motion, useReducedMotion } from "framer-motion";
 import { Aguila } from "./Aguila";
-import { AvatarVestido } from "./AvatarVestido";
 import { Icono, type NombreIcono } from "./Icono";
 import { EnlaceJuegos } from "./Juegos";
 import { esStaff } from "@/lib/acceso";
 import { sincronizarPreferencias, useAjustesClaret } from "@/lib/configuracion";
 import { sincronizarSeccionesPendientes } from "@/lib/leccion";
-import { useAvatarId, useSincronizacionProgreso } from "@/lib/progreso";
+import { useSincronizacionProgreso } from "@/lib/progreso";
 import { diaColombia } from "@/lib/racha";
 import { ahoraMs } from "@/lib/ranked";
 import { refrescarResumen, useResumenEstudiante } from "@/lib/resumen";
 import { CLAVE_RUTA_PREVIA } from "@/lib/soporte";
-import { useInventario } from "@/lib/tienda";
 import { unir } from "@/lib/tema";
 import { refrescarPerfil, usePerfil } from "@/lib/usePerfil";
 
@@ -40,16 +38,16 @@ const ITEM_CONFIGURACION: ItemNav = {
 
 const ITEM_SOPORTE: ItemNav = {
   href: "/soporte",
-  etiqueta: "Soporte",
+  etiqueta: "Ayuda",
   icono: "pluma",
   tinta: "uva",
 };
 
 const NAV_ESTUDIANTE: ItemNav[] = [
-  { href: "/dashboard", etiqueta: "Mi aprendizaje", corta: "Aprender", icono: "ruta", tinta: "sol" },
-  { href: "/practica", etiqueta: "Práctica", icono: "libro", tinta: "menta" },
+  { href: "/dashboard", etiqueta: "Mi camino", corta: "Camino", icono: "ruta", tinta: "sol" },
+  { href: "/practica", etiqueta: "Practicar", icono: "libro", tinta: "menta" },
   { href: "/tareas", etiqueta: "Tareas", icono: "calendario", tinta: "coral" },
-  { href: "/ranked", etiqueta: "Ranking", icono: "ranking", tinta: "uva" },
+  { href: "/ranked", etiqueta: "Clasificación", icono: "ranking", tinta: "uva" },
   { href: "/tienda", etiqueta: "Tienda", icono: "tienda", tinta: "rosa" },
   { href: "/perfil", etiqueta: "Mi perfil", corta: "Perfil", icono: "usuario", tinta: "turquesa" },
 ];
@@ -68,21 +66,20 @@ function activo(ruta: string, href: string) {
 export function Estructura({ children }: { children: ReactNode }) {
   const ruta = usePathname();
   const { perfil } = usePerfil();
-  const [avatarId] = useAvatarId();
   const reducir = useReducedMotion();
   const staff = esStaff(perfil);
   const items = staff ? NAV_DOCENTE : NAV_ESTUDIANTE;
-  const itemsMovil = staff ? items : items.slice(0, 4);
+  const itemsMovil = staff ? items : items.slice(0, 3);
   const [menuMovil, setMenuMovil] = useState(false);
   const menuBoton = useRef<HTMLButtonElement>(null);
   const menuPanel = useRef<HTMLDivElement>(null);
   const pagina = items.find(item => activo(ruta, item.href)) ?? [ITEM_CONFIGURACION, ITEM_SOPORTE].find(item=>activo(ruta,item.href));
   const otros = [...items.filter(item=>!itemsMovil.includes(item)), ITEM_CONFIGURACION, ITEM_SOPORTE];
   const masActivo = otros.some(item => activo(ruta,item.href));
+  const [masPreferencia, setMasPreferencia] = useState<{ruta:string;abierto:boolean}|null>(null);
+  const mostrarMas = masPreferencia?.ruta===ruta ? masPreferencia.abierto : ((!staff&&items.slice(3,5).some(item=>activo(ruta,item.href)))||activo(ruta,ITEM_CONFIGURACION.href));
   const estudianteId = perfil && !staff ? perfil.id : undefined;
   const [ajustes] = useAjustesClaret();
-  const { inventario } = useInventario(estudianteId);
-  const { marco, fondo } = estudianteId ? inventario.equipados : { marco: undefined, fondo: undefined };
   const perfilId = perfil?.id;
 
   useSincronizacionProgreso(estudianteId);
@@ -143,36 +140,24 @@ export function Estructura({ children }: { children: ReactNode }) {
             <span className="font-display text-xl font-bold tracking-[-.045em]">EduClaret</span>
           </Link>
 
-          <p className="mb-2 mt-9 px-3 text-xs font-semibold text-tinta-tenue">{staff ? "Tu panel" : "Aprendizaje"}</p>
-          <ul className="space-y-1">{items.slice(0, staff ? 2 : 3).map(item=><li key={item.href}><EnlaceLateral item={item} esActivo={activo(ruta,item.href)} resorte={resorte}/></li>)}</ul>
-          {!staff && <>
-            <p className="mb-2 mt-7 px-3 text-xs font-semibold text-tinta-tenue">Explora</p>
-            <ul className="space-y-1">
-              {items.slice(3,5).map(item=><li key={item.href}><EnlaceLateral item={item} esActivo={activo(ruta,item.href)} resorte={resorte}/></li>)}
-              <li><EnlaceJuegos className="edu-nav group flex min-h-12 items-center gap-3 rounded-xl px-3 text-sm font-medium text-tinta-suave hover:bg-papel"><span className="grid size-8 place-items-center rounded-xl text-lima-hondo"><Icono nombre="play" tamano={20}/></span>Juegos<Icono nombre="flecha-der" tamano={15} className="ml-auto text-tinta-tenue"/></EnlaceJuegos></li>
-            </ul>
-          </>}
-          <p className="mb-2 mt-7 px-3 text-xs font-semibold text-tinta-tenue">Mi cuenta</p>
-          <ul className="space-y-1">{[items[items.length-1], ITEM_CONFIGURACION, ITEM_SOPORTE].map(item=><li key={item.href}><EnlaceLateral item={item} esActivo={activo(ruta,item.href)} resorte={resorte}/></li>)}</ul>
-          {perfil && <Link href="/perfil" className="mt-auto flex items-center gap-3 rounded-2xl border border-linea bg-papel/60 p-3 transition-colors hover:bg-cobalto-claro">
-            <span className="grid size-11 shrink-0 place-items-center overflow-hidden rounded-full bg-white">{marco||fondo ? <AvatarVestido personaje={avatarId} marco={marco} fondo={fondo} tamano={35} animo="tranquila"/>:<Aguila personaje={avatarId} tamano={36} decorativa/>}</span>
-            <span className="min-w-0 flex-1"><span className="block truncate text-sm font-semibold">{perfil.nombre_completo.split(" ")[0]||"Tu cuenta"}</span><span className="numeros block text-xs text-tinta-suave">{staff?"Docente":`Nivel ${perfil.nivel}`}</span></span>
-            <Icono nombre="flecha-der" tamano={16} className="text-tinta-tenue"/>
-          </Link>}
+          <ul className="mt-10 space-y-2">{items.slice(0, staff ? 2 : 3).map(item=><li key={item.href}><EnlaceLateral item={item} esActivo={activo(ruta,item.href)} resorte={resorte}/></li>)}</ul>
+          <ul className="mt-3 space-y-2"><li><EnlaceLateral item={items[items.length-1]} esActivo={activo(ruta,items[items.length-1].href)} resorte={resorte}/></li><li><EnlaceLateral item={ITEM_SOPORTE} esActivo={activo(ruta,ITEM_SOPORTE.href)} resorte={resorte}/></li></ul>
+          <div className="mt-4 border-t border-linea pt-3">
+            <button type="button" aria-expanded={mostrarMas} onClick={()=>setMasPreferencia({ruta,abierto:!mostrarMas})} className="flex min-h-12 w-full items-center justify-between rounded-xl px-3 text-left text-base font-semibold text-tinta-suave hover:bg-papel">Más opciones <span aria-hidden>{mostrarMas?"−":"+"}</span></button>
+            {mostrarMas&&<ul className="mt-1 space-y-1">
+              {!staff&&items.slice(3,5).map(item=><li key={item.href}><EnlaceLateral item={item} esActivo={activo(ruta,item.href)} resorte={resorte}/></li>)}
+              {!staff&&<li><EnlaceJuegos className="edu-nav flex min-h-12 items-center rounded-xl px-3 text-base font-medium text-tinta-suave hover:bg-papel">Juegos</EnlaceJuegos></li>}
+              <li><EnlaceLateral item={ITEM_CONFIGURACION} esActivo={activo(ruta,ITEM_CONFIGURACION.href)} resorte={resorte}/></li>
+            </ul>}
+          </div>
         </nav>
 
         <div className="min-h-dvh min-w-0 pb-24 lg:pb-0 lg:pl-64">
-          <header className="edu-topbar sticky top-0 z-30 flex min-h-[3.7rem] items-center justify-between gap-3 border-b border-[#e6e8f0] bg-white/90 px-4 py-2 backdrop-blur-xl sm:px-7 lg:px-9">
-            <div className="flex min-w-0 items-center gap-2">
-              <Link href={staff?"/docente":"/dashboard"} aria-label="EduClaret, inicio" className="grid size-8 shrink-0 place-items-center rounded-xl bg-sol-claro lg:hidden"><Aguila tamano={27} decorativa/></Link>
-              <span className="hidden text-xs text-tinta-tenue lg:inline">{staff?"Docente":"Mi espacio"}</span><span aria-hidden className="hidden text-tinta-tenue lg:inline">/</span>
-              <span className="truncate text-sm font-semibold">{pagina?.etiqueta??"EduClaret"}</span>
-            </div>
-            {perfil&&<div className="flex shrink-0 items-center gap-2">
-              {!staff&&<Link href="/perfil" aria-label={`${perfil.xp_total} XP totales`} className="numeros flex items-center gap-1 rounded-full bg-cobalto-claro px-2.5 py-1.5 text-xs font-semibold text-cobalto-hondo sm:px-3"><Icono nombre="rayo" tamano={15}/>{perfil.xp_total} XP</Link>}
-              {!staff&&<Link href="/tienda" aria-label={`${perfil.diamanticos} diamanticos`} className="numeros flex items-center gap-1 rounded-full bg-turquesa-claro px-2.5 py-1.5 text-xs font-semibold text-turquesa-hondo sm:px-3"><Icono nombre="diamante" tamano={15}/>{perfil.diamanticos}</Link>}
-              <Link href="/perfil" aria-label="Mi perfil" className="grid size-9 place-items-center rounded-full bg-sol-claro ring-1 ring-inset ring-sol/30"><Aguila personaje={avatarId} tamano={30} decorativa/></Link>
-            </div>}
+          <header className="edu-topbar sticky top-0 z-30 flex min-h-[3.7rem] items-center justify-between gap-3 border-b border-[#e6e8f0] bg-white/95 px-4 py-2 backdrop-blur-xl sm:px-7 lg:px-9">
+            <Link href={staff?"/docente":"/dashboard"} className="flex min-h-11 items-center gap-2 rounded-xl text-base font-bold text-tinta lg:hidden" aria-label="EduClaret, inicio"><Aguila tamano={29} decorativa/>EduClaret</Link>
+            {!activo(ruta,staff?"/docente":"/dashboard")&&<Link href={staff?"/docente":"/dashboard"} className="hidden min-h-11 items-center gap-2 rounded-xl text-sm font-semibold text-cobalto-hondo lg:flex"><Icono nombre="flecha-izq" tamano={18}/>{staff?"Volver al panel":"Volver al camino"}</Link>}
+            {activo(ruta,staff?"/docente":"/dashboard")&&<span className="hidden text-base font-semibold text-tinta lg:block">{pagina?.etiqueta??"Inicio"}</span>}
+            <Link href="/perfil" className="ml-auto flex min-h-11 items-center rounded-xl px-3 text-sm font-semibold text-cobalto-hondo hover:bg-cobalto-claro">Mi perfil</Link>
           </header>
           <div id="edu-contenido" tabIndex={-1} className="edu-page-in min-w-0" key={ruta}>{children}</div>
         </div>
@@ -186,7 +171,7 @@ export function Estructura({ children }: { children: ReactNode }) {
             }}>
               <div className="mb-2 flex items-center justify-between px-2"><h2 className="text-lg font-semibold">Más opciones</h2><button type="button" onClick={()=>{setMenuMovil(false);menuBoton.current?.focus();}} aria-label="Cerrar menú" className="grid size-10 place-items-center rounded-full bg-papel"><Icono nombre="x"/></button></div>
               {otros.map(item=><div key={item.href} onClick={()=>setMenuMovil(false)}><EnlaceLateral item={item} esActivo={activo(ruta,item.href)} resorte={resorte}/></div>)}
-              {!staff&&<EnlaceJuegos className="flex min-h-12 items-center gap-3 rounded-xl px-3 text-sm font-medium text-tinta-suave"><span className="grid size-8 place-items-center text-lima-hondo"><Icono nombre="play"/></span>Juegos<Icono nombre="flecha-der" tamano={16} className="ml-auto"/></EnlaceJuegos>}
+              {!staff&&<EnlaceJuegos className="flex min-h-12 items-center gap-3 rounded-xl px-3 text-sm font-medium text-tinta-suave">Juegos</EnlaceJuegos>}
             </motion.div>
           </motion.div>}
         </AnimatePresence>
@@ -195,13 +180,13 @@ export function Estructura({ children }: { children: ReactNode }) {
             {itemsMovil.map(item=>{
               const esActivo=activo(ruta,item.href);
               return <li key={item.href} className="min-w-0 flex-1">
-                <Link href={item.href} onClick={()=>setMenuMovil(false)} aria-current={esActivo?"page":undefined} className={unir("flex min-h-[3.5rem] w-full flex-col items-center justify-center gap-1 rounded-xl px-0.5 text-[.67rem] font-semibold",esActivo?"text-cobalto-hondo":"text-tinta-suave")}>
+                <Link href={item.href} onClick={()=>setMenuMovil(false)} aria-current={esActivo?"page":undefined} className={unir("flex min-h-[3.5rem] w-full flex-col items-center justify-center gap-1 rounded-xl px-0.5 text-xs font-semibold",esActivo?"text-cobalto-hondo":"text-tinta-suave")}>
                   <span className="relative grid h-8 w-12 place-items-center">{esActivo&&<motion.span layoutId="tinta-nav-inferior" transition={resorte} className="absolute inset-0 rounded-full bg-cobalto-claro"/>}<span className="relative"><Icono nombre={item.icono} tamano={22}/></span></span>
                   <span className="max-w-full truncate">{item.corta??item.etiqueta}</span>
                 </Link>
               </li>;
             })}
-            <li className="min-w-0 flex-1"><button ref={menuBoton} type="button" aria-expanded={menuMovil} aria-controls={menuMovil?"edu-menu-movil":undefined} onClick={()=>setMenuMovil(v=>!v)} className={`flex min-h-[3.5rem] w-full flex-col items-center justify-center gap-1 rounded-xl text-[.67rem] font-semibold ${masActivo?"text-cobalto-hondo":"text-tinta-suave"}`}><span className={`grid h-8 w-12 place-items-center rounded-full ${masActivo?"bg-cobalto-claro":""}`}><Icono nombre="mas" tamano={23}/></span>Más</button></li>
+            <li className="min-w-0 flex-1"><button ref={menuBoton} type="button" aria-expanded={menuMovil} aria-controls={menuMovil?"edu-menu-movil":undefined} onClick={()=>setMenuMovil(v=>!v)} className={`flex min-h-[3.5rem] w-full flex-col items-center justify-center gap-1 rounded-xl text-xs font-semibold ${masActivo?"text-cobalto-hondo":"text-tinta-suave"}`}><span className={`grid h-8 w-12 place-items-center rounded-full ${masActivo?"bg-cobalto-claro":""}`}><Icono nombre="mas" tamano={23}/></span>Más</button></li>
           </ul>
         </nav>
       </div>
@@ -218,7 +203,7 @@ function EnlaceLateral({ item, esActivo, resorte }: { item: ItemNav; esActivo: b
       href={item.href}
       aria-current={esActivo ? "page" : undefined}
       className={unir(
-        "edu-nav group relative flex min-h-12 items-center gap-3 rounded-xl px-3 text-sm transition-colors",
+        "edu-nav group relative flex min-h-13 items-center gap-3 rounded-xl px-3 text-base transition-colors",
         esActivo ? "font-semibold text-cobalto-hondo" : "font-medium text-tinta-suave hover:bg-tinta/[0.04] hover:text-tinta"
       )}
     >
@@ -229,19 +214,6 @@ function EnlaceLateral({ item, esActivo, resorte }: { item: ItemNav; esActivo: b
           className="absolute inset-0 rounded-xl bg-cobalto-claro"
         />
       )}
-      <span
-        className={unir(
-          "relative grid size-8 place-items-center rounded-xl transition-colors",
-          esActivo ? "" : "text-tinta-tenue group-hover:text-tinta-suave"
-        )}
-        style={
-          esActivo
-            ? { backgroundColor: "transparent", color: "var(--color-cobalto-hondo)" }
-            : undefined
-        }
-      >
-        <Icono nombre={item.icono} tamano={18} grosor={2.1} />
-      </span>
       <span className="relative flex-1">{item.etiqueta}</span>{esActivo&&<span aria-hidden className="relative size-1.5 rounded-full bg-cobalto"/>}
     </Link>
   );
@@ -315,4 +287,5 @@ function RecordatorioMeta({ usuarioId, hora }: { usuarioId: string; hora: string
     </AnimatePresence>
   );
 }
+
 
