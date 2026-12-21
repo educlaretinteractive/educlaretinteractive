@@ -330,13 +330,37 @@ export function VueloPortada({ children }: { children: ReactNode }) {
   return (
     <section ref={area} id="presentacion" aria-labelledby="titulo-presentacion"
       className="relative isolate" style={{ height: "100vh" }}>
+      <style>{`
+        /* The portrait film has its own safe area for the top and bottom UI.
+           Using desktop padding here shrinks the entire portrait composition. */
+        @media (max-aspect-ratio: 6/7) {
+          #presentacion [data-lienzo-portada] {
+            inset: 0;
+            mask-image: none !important;
+            -webkit-mask-image: none !important;
+          }
+          #presentacion [data-controles-portada] {
+            padding-bottom: max(4px, env(safe-area-inset-bottom));
+          }
+          #presentacion [data-progreso-portada] {
+            margin-bottom: 4px;
+          }
+        }
+        /* Compact screens still need breathing room for the real controls. */
+        @media (max-aspect-ratio: 6/7) and (max-height: 560px) {
+          #presentacion [data-lienzo-portada] {
+            top: 8px;
+            bottom: 14px;
+          }
+        }
+      `}</style>
       <div ref={escena} className="relative z-10 flex w-full flex-col overflow-hidden"
         style={{ height: "100vh", background: FONDOS[escenaActual.tono] }}>
         <h1 id="titulo-presentacion" className="sr-only">EduClaret: aprende inglés con situaciones de tu día a día.</h1>
         <p className="sr-only">Presentación interactiva. Desliza una vez hacia abajo para reproducir el siguiente tramo de la presentación, o hacia arriba para retroceder. Cada gesto reproduce una animación continua; en pantalla táctil, un deslizamiento largo reproduce varias partes seguidas. Si prefieres evitar el movimiento, puedes saltar al contenido en cualquier momento.</p>
         <div className="pointer-events-none absolute inset-x-0 top-0 z-20 text-tinta">{children}</div>
 
-        <div className="pointer-events-none absolute inset-x-0 bottom-[4.2rem] top-[4.3rem] grid place-items-center sm:bottom-[3.6rem] sm:top-[4.5rem]"
+        <div data-lienzo-portada className="pointer-events-none absolute inset-x-0 bottom-[4.2rem] top-[4.3rem] grid place-items-center sm:bottom-[3.6rem] sm:top-[4.5rem]"
           style={{
             maskImage: "linear-gradient(to right, transparent, black 2.3%, black 97.7%, transparent), linear-gradient(to bottom, transparent, black 2.5%, black 97.5%, transparent)",
             maskComposite: "intersect",
@@ -354,8 +378,8 @@ export function VueloPortada({ children }: { children: ReactNode }) {
             className={"absolute inset-0 h-full w-full object-contain " + (cargado && regresando ? "opacity-100" : "opacity-0")} />
         </div>
 
-        <div className="absolute inset-x-0 bottom-0 z-20 mx-auto w-full max-w-7xl px-4 pb-[max(1rem,env(safe-area-inset-bottom))] sm:px-10">
-          <div className={"mb-3 h-0.5 w-full overflow-hidden rounded-full " + (oscuro ? "bg-white/25" : "bg-tinta/15")} aria-hidden="true">
+        <div data-controles-portada className="absolute inset-x-0 bottom-0 z-20 mx-auto w-full max-w-7xl px-4 pb-[max(1rem,env(safe-area-inset-bottom))] sm:px-10">
+          <div data-progreso-portada className={"mb-3 h-0.5 w-full overflow-hidden rounded-full " + (oscuro ? "bg-white/25" : "bg-tinta/15")} aria-hidden="true">
             <div ref={barra} className={"h-full origin-left " + (oscuro ? "bg-white" : "bg-tinta")} style={{ transform: "scaleX(0)" }} />
           </div>
           <div className={"flex items-center justify-between gap-2 " + (oscuro ? "text-white" : "text-tinta")}>
