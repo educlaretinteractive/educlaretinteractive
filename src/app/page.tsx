@@ -24,23 +24,22 @@ const PRACTICA: Detalle[] = [
 
 export default function Portada() {
   return (
-    <>
-      <header className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-x-3 gap-y-2 px-4 py-4 sm:px-10 sm:py-5">
-        <Link href="/" className="flex shrink-0 items-center gap-2.5" aria-label="EduClaret, inicio">
-          <span className="grid size-10 place-items-center rounded-xl bg-sol shadow-plana sm:size-12 sm:rounded-2xl">
-            <Aguila tamano={36} decorativa />
+    <main>
+      <VueloPortada>
+      <header className="pointer-events-none mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-x-3 gap-y-2 px-4 py-3 sm:px-10 sm:py-4">
+        <Link href="/" className="pointer-events-auto flex shrink-0 items-center gap-2 rounded-full bg-white/85 py-1 pl-1 pr-3 shadow-sm backdrop-blur-md" aria-label="EduClaret, inicio">
+          <span className="grid size-9 place-items-center rounded-full bg-sol sm:size-10">
+            <Aguila tamano={31} decorativa />
           </span>
-          <span className="font-display text-xl font-semibold tracking-tight sm:text-[1.7rem]">EduClaret</span>
+          <span className="font-display text-[1.06rem] font-semibold tracking-tight sm:text-xl">EduClaret</span>
         </Link>
-        <nav className="flex items-center gap-1 sm:gap-2" aria-label="Cuenta">
-          <EnlaceJuegos className="rounded-full px-2.5 py-2 font-display text-sm font-bold hover:bg-tinta/5 sm:px-4 sm:text-base">Juegos</EnlaceJuegos>
-          <Link href="/login" className="rounded-full px-2.5 py-2 font-display text-sm font-bold hover:bg-tinta/5 sm:px-4 sm:text-base">Entrar</Link>
+        <nav className="pointer-events-auto flex items-center gap-0.5 rounded-full bg-white/85 p-1 shadow-sm backdrop-blur-md sm:gap-1.5" aria-label="Cuenta">
+          <EnlaceJuegos className="rounded-full px-2 py-2 font-display text-xs font-bold hover:bg-tinta/5 sm:px-4 sm:text-sm">Juegos</EnlaceJuegos>
+          <Link href="/login" className="rounded-full px-2 py-2 font-display text-xs font-bold hover:bg-tinta/5 sm:px-4 sm:text-sm">Entrar</Link>
           <EnlaceBoton href="/login?modo=registro" tono="tinta" tamano="sm" className="max-sm:hidden">Crear cuenta</EnlaceBoton>
         </nav>
       </header>
-
-      <main>
-        <VueloPortada />
+      </VueloPortada>
 
         <section id="inicio-aprender" tabIndex={-1} aria-labelledby="titulo-prueba"
           className="mx-auto grid max-w-7xl gap-12 px-5 pb-20 pt-14 outline-none sm:px-10 sm:pb-24 sm:pt-20 lg:grid-cols-[minmax(0,1fr)_minmax(0,0.92fr)] lg:items-center lg:gap-16">
@@ -180,7 +179,6 @@ export default function Portada() {
             </nav>
           </footer>
         </section>
-      </main>
-    </>
+    </main>
   );
 }
