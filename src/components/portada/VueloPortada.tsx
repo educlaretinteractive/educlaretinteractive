@@ -2,7 +2,7 @@
 
 import { type MouseEvent, type ReactNode, useEffect, useRef, useState } from "react";
 import { Icono } from "../Icono";
-import { crearReproductor, DURACION_REAL, type FormatoPortada, type EstadoSonido } from "./ReproduccionPortada";
+import { crearReproductor, DURACION_REAL, TRAMOS, type FormatoPortada, type EstadoSonido } from "./ReproduccionPortada";
 
 const ESCENAS = [
   { inicio: 0, fijo: 1.3, titulo: "Bienvenida", tono: "claro" },
@@ -20,59 +20,17 @@ const FONDOS = {
   dorado: "radial-gradient(ellipse at 90% 6%, #ffda71 0%, transparent 65%), radial-gradient(ellipse at 3% 97%, #ffe4a5 0%, transparent 60%), #fff8e7",
 };
 
-const INICIO = 1.3;
 const FINAL = DURACION_REAL;
 const clamp = (n: number) => Math.max(0, Math.min(1, n));
 const reducido = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches ||
   document.documentElement.dataset.movimiento === "reducido";
 
-// Puntos de despegue, entrada, celebración y llegada del águila en la película original.
-const VUELOS = [2.12, 3.55, 4.12, 5.25, 6.38, 8.4, 10.35, 12.05, 15.25, 16.1, 17.7, 19.55, 21.05, 23, 23.9];
-
-function sonidoVuelo(ctx: AudioContext, regreso: boolean, aterrizaje: boolean) {
-  if (ctx.state !== "running") return;
-  const ahora = ctx.currentTime;
-  // Barrido de aire corto, con el sentido del desplazamiento.
-  const largo = .17;
-  const buffer = ctx.createBuffer(1, Math.ceil(ctx.sampleRate * largo), ctx.sampleRate);
-  const muestras = buffer.getChannelData(0);
-  for (let i = 0; i < muestras.length; i++) {
-    const t = i / muestras.length;
-    muestras[i] = (Math.random() * 2 - 1) * Math.sin(Math.PI * t) ** 1.8;
-  }
-  const ruido = ctx.createBufferSource();
-  ruido.buffer = buffer;
-  const filtro = ctx.createBiquadFilter();
-  filtro.type = "bandpass";
-  filtro.Q.value = .7;
-  filtro.frequency.setValueAtTime(regreso ? 2300 : 500, ahora);
-  filtro.frequency.exponentialRampToValueAtTime(regreso ? 500 : 2300, ahora + largo);
-  const volumen = ctx.createGain(); volumen.gain.value = .10;
-  ruido.connect(filtro).connect(volumen).connect(ctx.destination);
-  ruido.start(ahora);
-  if (aterrizaje) {
-    // Dos notas breves y luminosas refuerzan la llegada de la mascota.
-    [783.99, 1046.5].forEach((frecuencia, i) => {
-      const tono = ctx.createOscillator();
-      const ganancia = ctx.createGain();
-      const inicio = ahora + .07 + i * .062;
-      tono.type = "sine";
-      tono.frequency.value = regreso ? frecuencia * .75 : frecuencia;
-      ganancia.gain.setValueAtTime(.001, inicio);
-      ganancia.gain.exponentialRampToValueAtTime(.065, inicio + .012);
-      ganancia.gain.exponentialRampToValueAtTime(.001, inicio + .17);
-      tono.connect(ganancia).connect(ctx.destination);
-      tono.start(inicio);
-      tono.stop(inicio + .18);
-    });
-  }
-}
-
 export function VueloPortada({ children }: { children: ReactNode }) {
   const area = useRef<HTMLElement>(null);
   const escena = useRef<HTMLDivElement>(null);
   const video = useRef<HTMLVideoElement>(null);
-  const contextoAudio = useRef<AudioContext | null>(null);
+  const videoRegreso = useRef<HTMLVideoElement>(null);
+  const avanzarRef = useRef<() => void>(() => {});
   const barra = useRef<HTMLDivElement>(null);
   const sonidoActivo = useRef(false);
   const sonidoDeseado = useRef(true);
@@ -84,111 +42,209 @@ export function VueloPortada({ children }: { children: ReactNode }) {
   const [cargado, setCargado] = useState(false);
   const [fallo, setFallo] = useState(false);
   const [sonido, setSonido] = useState(false);
+  const [regresando, setRegresando] = useState(false);
+  const [terminada, setTerminada] = useState(false);
 
   useEffect(() => {
     const zona = area.current;
     const plano = escena.current;
-    const medio = video.current;
-    if (!zona || !plano || !medio) return;
+    const ida = video.current;
+    const vuelta = videoRegreso.current;
+    if (!zona || !plano || !ida || !vuelta) return;
     let raf = 0;
     let alto = 1;
-    let alturaZona = 1;
     let quieto = reducido();
-    let tiempoAnterior = 0;
-    let ultimoSonido = 0;
+    let paso = 0;
+    let ocupado = false;
+    let cola = 0;
+    let fuera = false;
+    let error = false;
+    let iniciado = false;
+    let ultimaRueda = -Infinity;
+    let sentidoRueda = 0;
+    let ruedaConsumida = false;
+    let recorridoRueda = 0;
+    let tacto: { x: number; y: number; capturado: boolean; consumido: boolean } | null = null;
     let formatoActual: FormatoPortada | undefined;
     let visor: ReturnType<typeof crearReproductor> | undefined;
     const formato = window.matchMedia("(max-aspect-ratio: 6/7)");
     const preferencia = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const ultimo = TRAMOS.length - 1;
+
     function estadoSonido(estado: EstadoSonido) {
       sonidoActivo.current = estado === "activo";
       setSonido(sonidoActivo.current);
     }
 
-    function gesto(evento: Event) {
-      if (!evento.isTrusted || !visible.current || !sonidoDeseado.current) return;
-      if (evento.target instanceof Element && evento.target.closest("button, a, input, select, textarea")) return;
-      if (evento instanceof KeyboardEvent && (evento.ctrlKey || evento.metaKey || evento.altKey || evento.repeat)) return;
-      if (evento.type === "wheel" && !navigator.userActivation?.isActive) return;
-      if (!sonidoActivo.current && visor?.necesitaSonido()) visor.habilitarSonido();
-      prepararContexto();
-    }
-
     function mostrarTiempo(tiempo: number) {
-      const p = clamp((tiempo - INICIO) / (FINAL - INICIO));
-      barra.current?.style.setProperty("transform", `scaleX(${p})`);
+      barra.current?.style.setProperty("transform", `scaleX(${clamp(tiempo / FINAL)})`);
       let indice = 0;
       for (let i = 1; i < ESCENAS.length; i++) if (tiempo >= ESCENAS[i].inicio) indice = i;
       if (indice !== capituloActual.current) {
         capituloActual.current = indice;
         setCapitulo(indice);
       }
-      const contexto = contextoAudio.current;
+    }
+
+    function enPortada() {
+      const rect = zona!.getBoundingClientRect();
+      return !document.hidden && rect.top >= -3 && rect.top <= 3 && rect.bottom >= alto - 4;
+    }
+
+    function puedeCapturar(dir: number) {
+      if (error || !enPortada()) return false;
+      // Never prevent the normal page scroll after the last complete clip.
+      return ocupado || (dir > 0 ? paso < ultimo : paso > 0);
+    }
+
+    function reproducir(indice: number, inmediata = false) {
+      paso = Math.min(ultimo, Math.max(0, indice));
+      ocupado = true;
+      setTerminada(false);
+      zona!.dataset.tramo = String(paso + 1);
+      zona!.dataset.reproduciendo = "true";
+      if (inmediata) visor?.situar(TRAMOS[paso]);
+      else visor?.reproducirHasta(TRAMOS[paso], quieto);
+    }
+
+    function finalizarTramo() {
+      ocupado = false;
+      zona!.dataset.reproduciendo = "false";
+      setTerminada(paso === ultimo);
+      if (error || !enPortada()) { cola = 0; return; }
+      const proximo = paso + cola;
+      cola = 0;
+      if (proximo >= 0 && proximo <= ultimo && proximo !== paso) reproducir(proximo);
+    }
+
+    function movimiento(dir: number) {
+      if (!puedeCapturar(dir)) return false;
+      // One queued deliberate gesture at most, never a queue of wheel packets.
+      if (ocupado) {
+        if (paso + dir >= 0 && paso + dir <= ultimo) cola = dir;
+      } else reproducir(paso + dir);
+      return true;
+    }
+
+    function gestoSonido(evento: Event) {
+      if (!evento.isTrusted || !visible.current || !sonidoDeseado.current) return;
+      if (evento.target instanceof Element && evento.target.closest("button, a, input, select, textarea")) return;
+      if (evento instanceof KeyboardEvent && (evento.ctrlKey || evento.metaKey || evento.altKey || evento.repeat)) return;
+      if (evento.type === "wheel" && !navigator.userActivation?.isActive) return;
+      if (!sonidoActivo.current && visor?.necesitaSonido()) visor.habilitarSonido();
+    }
+
+    function rueda(evento: WheelEvent) {
+      if (evento.ctrlKey || Math.abs(evento.deltaX) > Math.abs(evento.deltaY) || !evento.deltaY) return;
       const ahora = performance.now();
-      const fijo = quieto;
-      if (contexto && sonidoActivo.current && visible.current && !fijo && ahora - ultimoSonido > 160 && tiempoAnterior - tiempo > .015 && tiempoAnterior - tiempo < .18) {
-        const retorno = tiempo < tiempoAnterior;
-        const punto = VUELOS.find(t => retorno ? t < tiempoAnterior && t >= tiempo : t > tiempoAnterior && t <= tiempo);
-        if (punto !== undefined) {
-          sonidoVuelo(contexto, retorno, [3.55, 5.25, 6.38, 10.35, 15.25, 17.7, 21.05, 23.9].includes(punto));
-          ultimoSonido = ahora;
-        }
+      const dir = Math.sign(evento.deltaY);
+      const delta = Math.abs(evento.deltaY) * (evento.deltaMode === 1 ? 16 : evento.deltaMode === 2 ? alto : 1);
+      const nueva = ahora - ultimaRueda > 210 || (dir !== sentidoRueda && delta >= 24);
+      if (nueva) { ruedaConsumida = false; recorridoRueda = 0; }
+      ultimaRueda = ahora;
+      sentidoRueda = dir;
+      if (!enPortada() || error) return;
+      if (ruedaConsumida) {
+        // Momentum must not jump to a new chapter or move the document.
+        evento.preventDefault();
+        return;
       }
-      tiempoAnterior = tiempo;
+      if (!puedeCapturar(dir)) return;
+      evento.preventDefault();
+      recorridoRueda += delta;
+      if (recorridoRueda >= 18) {
+        ruedaConsumida = true;
+        movimiento(dir);
+      }
+    }
+
+    function tocar(evento: TouchEvent) {
+      if (evento.touches.length !== 1 || !enPortada() || error) { tacto = null; return; }
+      const t = evento.touches[0];
+      tacto = { x: t.clientX, y: t.clientY, capturado: false, consumido: false };
+    }
+    function deslizar(evento: TouchEvent) {
+      if (!tacto || evento.touches.length !== 1) { tacto = null; return; }
+      const t = evento.touches[0];
+      const dy = tacto.y - t.clientY;
+      const dx = Math.abs(tacto.x - t.clientX);
+      if (tacto.capturado) {
+        if (evento.cancelable) evento.preventDefault();
+        if (!tacto.consumido && Math.abs(dy) >= 12) tacto.consumido = movimiento(Math.sign(dy));
+        return;
+      }
+      if (Math.abs(dy) < 3 || Math.abs(dy) < dx) return;
+      const dir = Math.sign(dy);
+      if (!puedeCapturar(dir)) { tacto = null; return; }
+      if (!evento.cancelable) { tacto = null; return; }
+      evento.preventDefault();
+      tacto.capturado = true;
+      if (Math.abs(dy) >= 12) tacto.consumido = movimiento(dir);
+    }
+    function finTacto(evento: TouchEvent) {
+      if (tacto?.consumido && evento.isTrusted && sonidoDeseado.current && visor?.necesitaSonido()) visor.habilitarSonido();
+      tacto = null;
+    }
+    function tecla(evento: KeyboardEvent) {
+      if (evento.ctrlKey || evento.metaKey || evento.altKey || evento.defaultPrevented) return;
+      if (evento.target instanceof Element && evento.target.closest("button,a,input,select,textarea,[contenteditable]")) return;
+      const dir = ["ArrowDown", "PageDown"].includes(evento.key) || evento.key === " " && !evento.shiftKey ? 1 :
+        ["ArrowUp", "PageUp"].includes(evento.key) || evento.key === " " && evento.shiftKey ? -1 : 0;
+      if (!dir || !puedeCapturar(dir)) return;
+      evento.preventDefault();
+      if (!evento.repeat) movimiento(dir);
     }
 
     function actualizar() {
       raf = 0;
-      // No dependemos de position:sticky ni de unidades svh: los límites se miden en píxeles.
-      const rect = zona!.getBoundingClientRect();
-      const topeFinal = alturaZona - alto;
-      const p = clamp(-rect.top / Math.max(1, topeFinal));
-      const fijada = rect.top <= 0 && rect.bottom >= alto;
-      if (fijada) {
-        plano!.style.position = "fixed";
-        plano!.style.top = "0px";
-        plano!.style.bottom = "auto";
-      } else {
-        plano!.style.position = "absolute";
-        plano!.style.top = rect.top > 0 ? "0px" : `${topeFinal}px`;
-        plano!.style.bottom = "auto";
+      if (!visor) return;
+      const presente = enPortada();
+      visible.current = presente;
+      visor.visibilidad(presente);
+      if (document.hidden) return;
+      if (!presente && zona!.getBoundingClientRect().top < -3) {
+        // Native scrollbar, Skip intro or a normal scroll after the last clip.
+        if (!fuera) { fuera = true; cola = 0; ocupado = false; paso = ultimo; setTerminada(true); }
+      } else if (presente && fuera) {
+        fuera = false;
+        reproducir(ultimo, true);
       }
-      plano!.dataset.fijada = String(fijada);
-      const enPantalla = !document.hidden && rect.top < alto && rect.bottom > alto * .5;
-      visible.current = enPantalla;
-      const tiempo = quieto ? FINAL * p : INICIO + (FINAL - INICIO) * p;
-      // El movimiento está activo por defecto; con movimiento reducido se
-      // presenta el fotograma exacto del scroll sin animación autónoma.
-      visor?.irA(tiempo, rect.bottom > 0 && rect.top < alto && !document.hidden, quieto);
-
     }
-
     function solicitar() {
       if (!raf) raf = window.requestAnimationFrame(actualizar);
     }
     refrescar.current = solicitar;
-
-    function medir() {
-      alto = Math.max(1, window.innerHeight || document.documentElement.clientHeight);
-      const factor = formato.matches ? 8.5 : 8;
-      alturaZona = Math.round(alto * factor);
-      zona!.style.height = `${alturaZona}px`;
-      plano!.style.height = `${alto}px`;
-      solicitar();
-    }
+    avanzarRef.current = () => {
+      if (!sonidoActivo.current && sonidoDeseado.current && visor?.necesitaSonido()) visor.habilitarSonido();
+      if (!movimiento(1) && (error || paso === ultimo && !ocupado)) {
+        document.getElementById("inicio-aprender")?.scrollIntoView({ behavior: "auto" });
+      }
+    };
 
     function configurar() {
       quieto = reducido();
+      alto = Math.max(1, window.innerHeight || document.documentElement.clientHeight);
+      zona!.style.height = `${alto}px`;
+      plano!.style.height = `${alto}px`;
       const nuevo: FormatoPortada = formato.matches ? "mobile" : "desktop";
       if (nuevo !== formatoActual) {
         formatoActual = nuevo;
         visor?.cerrar();
         setCargado(false);
         setFallo(false);
-        visor = crearReproductor(medio!, nuevo, mostrarTiempo, () => setCargado(true), () => { setFallo(true); setCargado(false); }, estadoSonido, sonidoDeseado.current);
+        setRegresando(false);
+        error = false;
+        visor = crearReproductor(ida!, vuelta!, nuevo, mostrarTiempo, () => setCargado(true),
+          () => { error = true; setFallo(true); ocupado = false; cola = 0; zona!.dataset.reproduciendo = "false"; },
+          estadoSonido, setRegresando, finalizarTramo, sonidoDeseado.current);
         controlSonido.current = visor;
+        const presente = enPortada();
+        fuera = !presente;
+        if (!presente) paso = ultimo;
+        visor.visibilidad(presente);
+        reproducir(paso, iniciado || !presente || quieto);
+        iniciado = true;
       }
-      medir();
       actualizar();
     }
 
@@ -200,7 +256,13 @@ export function VueloPortada({ children }: { children: ReactNode }) {
     const cambios = new MutationObserver(configurar);
     cambios.observe(document.documentElement, { attributes: true, attributeFilter: ["data-movimiento"] });
     const gestos = ["click", "pointerup", "keydown", "wheel"] as const;
-    for (const tipo of gestos) document.addEventListener(tipo, gesto, { capture: true, passive: true });
+    for (const tipo of gestos) document.addEventListener(tipo, gestoSonido, { capture: true, passive: true });
+    window.addEventListener("wheel", rueda, { passive: false });
+    window.addEventListener("touchstart", tocar, { passive: true });
+    window.addEventListener("touchmove", deslizar, { passive: false });
+    window.addEventListener("touchend", finTacto, { passive: true });
+    window.addEventListener("touchcancel", finTacto, { passive: true });
+    window.addEventListener("keydown", tecla);
     configurar();
 
     return () => {
@@ -212,23 +274,16 @@ export function VueloPortada({ children }: { children: ReactNode }) {
       preferencia.removeEventListener?.("change", configurar);
       cambios.disconnect();
       visor?.cerrar();
-      for (const tipo of gestos) document.removeEventListener(tipo, gesto, true);
+      for (const tipo of gestos) document.removeEventListener(tipo, gestoSonido, true);
+      window.removeEventListener("wheel", rueda);
+      window.removeEventListener("touchstart", tocar);
+      window.removeEventListener("touchmove", deslizar);
+      window.removeEventListener("touchend", finTacto);
+      window.removeEventListener("touchcancel", finTacto);
+      window.removeEventListener("keydown", tecla);
       controlSonido.current = undefined;
-      if (contextoAudio.current) {
-        void contextoAudio.current.close().catch(() => {});
-        contextoAudio.current = null;
-      }
     };
   }, []);
-
-  function prepararContexto() {
-    try {
-      const ClaseAudio = window.AudioContext ||
-        (window as typeof window & { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
-      if (!contextoAudio.current && ClaseAudio) contextoAudio.current = new ClaseAudio();
-      void contextoAudio.current?.resume().catch(() => {});
-    } catch { /* Los efectos de retroceso son opcionales. */ }
-  }
 
   function alternarSonido() {
     if (sonidoActivo.current) {
@@ -236,7 +291,6 @@ export function VueloPortada({ children }: { children: ReactNode }) {
       controlSonido.current?.silenciar();
     } else {
       sonidoDeseado.current = true;
-      prepararContexto();
       controlSonido.current?.habilitarSonido();
     }
   }
@@ -246,6 +300,8 @@ export function VueloPortada({ children }: { children: ReactNode }) {
     if (!destino) return;
     evento.preventDefault();
     video.current?.pause();
+    videoRegreso.current?.pause();
+    controlSonido.current?.visibilidad(false);
     destino.focus({ preventScroll: true });
     window.scrollTo({ top: destino.getBoundingClientRect().top + window.scrollY, behavior: "auto" });
     refrescar.current();
@@ -256,11 +312,11 @@ export function VueloPortada({ children }: { children: ReactNode }) {
 
   return (
     <section ref={area} id="presentacion" aria-labelledby="titulo-presentacion"
-      className="relative isolate" style={{ height: "800vh" }}>
-      <div ref={escena} className="sticky top-0 z-10 flex w-full flex-col overflow-hidden"
+      className="relative isolate" style={{ height: "100vh" }}>
+      <div ref={escena} className="relative z-10 flex w-full flex-col overflow-hidden"
         style={{ height: "100vh", background: FONDOS[escenaActual.tono] }}>
         <h1 id="titulo-presentacion" className="sr-only">EduClaret: aprende inglés con situaciones de tu día a día.</h1>
-        <p className="sr-only">Presentación interactiva. Desplázate hacia abajo para avanzar y hacia arriba para retroceder. Puedes saltar al contenido en cualquier momento.</p>
+        <p className="sr-only">Presentación interactiva. Desliza una vez hacia abajo para reproducir el siguiente tramo de la presentación, o hacia arriba para retroceder. Puedes saltar al contenido en cualquier momento.</p>
         <div className="pointer-events-none absolute inset-x-0 top-0 z-20 text-tinta">{children}</div>
 
         <div className="pointer-events-none absolute inset-x-0 bottom-[4.2rem] top-[4.3rem] grid place-items-center sm:bottom-[3.6rem] sm:top-[4.5rem]"
@@ -275,7 +331,10 @@ export function VueloPortada({ children }: { children: ReactNode }) {
           </picture>
           <video ref={video} aria-hidden="true" muted playsInline preload="auto" disablePictureInPicture
             tabIndex={-1} width={1920} height={1080}
-            className={"absolute inset-0 h-full w-full object-contain " + (cargado ? "opacity-100" : "opacity-0")} />
+            className={"absolute inset-0 h-full w-full object-contain " + (cargado && !regresando ? "opacity-100" : "opacity-0")} />
+          <video ref={videoRegreso} aria-hidden="true" muted playsInline preload="auto" disablePictureInPicture
+            tabIndex={-1} width={1920} height={1080}
+            className={"absolute inset-0 h-full w-full object-contain " + (cargado && regresando ? "opacity-100" : "opacity-0")} />
         </div>
 
         <div className="absolute inset-x-0 bottom-0 z-20 mx-auto w-full max-w-7xl px-4 pb-[max(1rem,env(safe-area-inset-bottom))] sm:px-10">
@@ -288,15 +347,15 @@ export function VueloPortada({ children }: { children: ReactNode }) {
               <span className="relative"><Icono nombre="volumen" tamano={19} />{!sonido && <span className="absolute left-0 top-1/2 h-[2px] w-full -rotate-45 rounded bg-current" />}</span>
               <span className="max-[390px]:sr-only">{sonido ? "Silenciar" : "Activar sonido"}</span>
             </button>
-            <div className="min-w-0 flex-1 text-center">
+            <button type="button" onClick={() => avanzarRef.current()} aria-label={terminada ? "Ir al contenido" : "Reproducir el siguiente tramo"} className="min-w-0 flex-1 rounded-xl px-1 text-center focus-visible:outline-2">
               <div className="flex flex-col items-center gap-0.5">
-                <span className="truncate text-xs font-semibold sm:text-sm">{capitulo === 0 ? "Desliza para descubrir" : escenaActual.titulo}</span>
+                <span className="truncate text-xs font-semibold sm:text-sm">{terminada ? "Desliza para continuar" : capitulo === 0 ? "Desliza para descubrir" : escenaActual.titulo}</span>
                 <span aria-hidden className="rotate-90"><Icono nombre="flecha-der" tamano={16} /></span>
               </div>
-            </div>
+            </button>
             <a href="#inicio-aprender" onClick={irAlContenido}
               className={"flex min-h-11 shrink-0 items-center gap-1.5 rounded-full px-3 text-sm font-semibold sm:px-4 " + (oscuro ? "bg-white text-tinta hover:bg-white/90" : "bg-tinta text-white hover:bg-cobalto-hondo")}>
-              {capitulo === 6 ? "Empezar" : "Saltar intro"}
+              {terminada ? "Empezar" : "Saltar intro"}
               <span aria-hidden className="rotate-90"><Icono nombre="flecha-der" tamano={15}/></span>
             </a>
           </div>
@@ -307,3 +366,4 @@ export function VueloPortada({ children }: { children: ReactNode }) {
     </section>
   );
 }
+
