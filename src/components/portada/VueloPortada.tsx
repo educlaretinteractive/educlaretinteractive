@@ -2,7 +2,7 @@
 
 import { type MouseEvent, type ReactNode, useEffect, useRef, useState } from "react";
 import { Icono } from "../Icono";
-import { crearVisor, type FormatoPortada } from "./CuadrosPortada";
+import { crearReproductor, DURACION_REAL, type FormatoPortada } from "./ReproduccionPortada";
 
 const ESCENAS = [
   { inicio: 0, fijo: 1.3, titulo: "Bienvenida", tono: "claro" },
@@ -21,7 +21,7 @@ const FONDOS = {
 };
 
 const INICIO = 1.3;
-const FINAL = 24.95;
+const FINAL = DURACION_REAL;
 const clamp = (n: number) => Math.max(0, Math.min(1, n));
 const reducido = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches ||
   document.documentElement.dataset.movimiento === "reducido";
@@ -71,7 +71,7 @@ function sonidoVuelo(ctx: AudioContext, regreso: boolean, aterrizaje: boolean) {
 export function VueloPortada({ children }: { children: ReactNode }) {
   const area = useRef<HTMLElement>(null);
   const escena = useRef<HTMLDivElement>(null);
-  const canvas = useRef<HTMLCanvasElement>(null);
+  const video = useRef<HTMLVideoElement>(null);
   const audio = useRef<HTMLAudioElement>(null);
   const contextoAudio = useRef<AudioContext | null>(null);
   const barra = useRef<HTMLDivElement>(null);
@@ -83,22 +83,23 @@ export function VueloPortada({ children }: { children: ReactNode }) {
   const [capitulo, setCapitulo] = useState(0);
   const [movimientoReducido, setMovimientoReducido] = useState(false);
   const [cargado, setCargado] = useState(false);
+  const [fallo, setFallo] = useState(false);
   const [sonido, setSonido] = useState(false);
 
   useEffect(() => {
     const zona = area.current;
     const plano = escena.current;
-    const lienzo = canvas.current;
+    const medio = video.current;
     const pista = audio.current;
-    if (!zona || !plano || !lienzo || !pista) return;
+    if (!zona || !plano || !medio || !pista) return;
     let raf = 0;
     let alto = 1;
     let alturaZona = 1;
     let quieto = reducido();
-    let tiempoAnterior = INICIO;
+    let tiempoAnterior = 0;
     let ultimoSonido = 0;
     let formatoActual: FormatoPortada | undefined;
-    let visor: ReturnType<typeof crearVisor> | undefined;
+    let visor: ReturnType<typeof crearReproductor> | undefined;
     const formato = window.matchMedia("(max-aspect-ratio: 6/7)");
     const preferencia = window.matchMedia("(prefers-reduced-motion: reduce)");
     pista.volume = .52;
@@ -108,6 +109,29 @@ export function VueloPortada({ children }: { children: ReactNode }) {
       visible.current = enPantalla;
       if (!enPantalla) pista!.pause();
       else if (sonidoActivo.current) void pista!.play().catch(() => {});
+    }
+
+    function mostrarTiempo(tiempo: number) {
+      const p = clamp((tiempo - INICIO) / (FINAL - INICIO));
+      barra.current?.style.setProperty("transform", `scaleX(${p})`);
+      let indice = 0;
+      for (let i = 1; i < ESCENAS.length; i++) if (tiempo >= ESCENAS[i].inicio) indice = i;
+      if (indice !== capituloActual.current) {
+        capituloActual.current = indice;
+        setCapitulo(indice);
+      }
+      const contexto = contextoAudio.current;
+      const ahora = performance.now();
+      const fijo = quieto && !activarMovimiento.current;
+      if (contexto && sonidoActivo.current && visible.current && !fijo && ahora - ultimoSonido > 160 && Math.abs(tiempo - tiempoAnterior) > .015) {
+        const retorno = tiempo < tiempoAnterior;
+        const punto = VUELOS.find(t => retorno ? t < tiempoAnterior && t >= tiempo : t > tiempoAnterior && t <= tiempo);
+        if (punto !== undefined) {
+          sonidoVuelo(contexto, retorno, [3.55, 5.25, 6.38, 10.35, 15.25, 17.7, 21.05, 23.9].includes(punto));
+          ultimoSonido = ahora;
+        }
+      }
+      tiempoAnterior = tiempo;
     }
 
     function actualizar() {
@@ -129,29 +153,13 @@ export function VueloPortada({ children }: { children: ReactNode }) {
       plano!.dataset.fijada = String(fijada);
       const enPantalla = !document.hidden && rect.top < alto && rect.bottom > alto * .5;
       sincronizarAudio(enPantalla);
-      barra.current?.style.setProperty("transform", `scaleX(${p})`);
       const tiempo = INICIO + (FINAL - INICIO) * p;
       let indice = 0;
       for (let i = 1; i < ESCENAS.length; i++) if (tiempo >= ESCENAS[i].inicio) indice = i;
-      if (indice !== capituloActual.current) {
-        capituloActual.current = indice;
-        setCapitulo(indice);
-      }
-
       const fijo = quieto && !activarMovimiento.current;
-      // Incluso en modo de movimiento reducido se puede avanzar: son escenas estáticas, no una intro bloqueada.
-      if (visor && rect.bottom > 0 && rect.top < alto) visor.avanzar(fijo ? ESCENAS[indice].fijo : tiempo, indice);
-      const ctx = contextoAudio.current;
-      const ahora = performance.now();
-      if (ctx && sonidoActivo.current && enPantalla && !fijo && ahora - ultimoSonido > 200 && Math.abs(tiempo - tiempoAnterior) > .02) {
-        const retorno = tiempo < tiempoAnterior;
-        const punto = VUELOS.find(t => retorno ? t < tiempoAnterior && t >= tiempo : t > tiempoAnterior && t <= tiempo);
-        if (punto !== undefined) {
-          sonidoVuelo(ctx, retorno, [3.55, 5.25, 6.38, 10.35, 15.25, 17.7, 21.05, 23.9].includes(punto));
-          ultimoSonido = ahora;
-        }
-      }
-      tiempoAnterior = tiempo;
+      // La rueda establece el destino; el vídeo presenta suavemente los cuadros intermedios.
+      visor?.irA(fijo ? ESCENAS[indice].fijo : tiempo, rect.bottom > 0 && rect.top < alto && !document.hidden, fijo);
+
     }
 
     function solicitar() {
@@ -161,7 +169,7 @@ export function VueloPortada({ children }: { children: ReactNode }) {
 
     function medir() {
       alto = Math.max(1, window.innerHeight || document.documentElement.clientHeight);
-      const factor = formato.matches ? 6.1 : 5.4;
+      const factor = formato.matches ? 8.5 : 8;
       alturaZona = Math.round(alto * factor);
       zona!.style.height = `${alturaZona}px`;
       plano!.style.height = `${alto}px`;
@@ -176,7 +184,8 @@ export function VueloPortada({ children }: { children: ReactNode }) {
         formatoActual = nuevo;
         visor?.cerrar();
         setCargado(false);
-        visor = crearVisor(lienzo!, nuevo, () => setCargado(true));
+        setFallo(false);
+        visor = crearReproductor(medio!, nuevo, mostrarTiempo, () => setCargado(true), () => { setFallo(true); setCargado(false); });
       }
       medir();
       actualizar();
@@ -250,7 +259,7 @@ export function VueloPortada({ children }: { children: ReactNode }) {
 
   return (
     <section ref={area} id="presentacion" aria-labelledby="titulo-presentacion"
-      className="relative isolate" style={{ height: "540vh" }}>
+      className="relative isolate" style={{ height: "800vh" }}>
       <div ref={escena} className="sticky top-0 z-10 flex w-full flex-col overflow-hidden"
         style={{ height: "100vh", background: FONDOS[escenaActual.tono] }}>
         <h1 id="titulo-presentacion" className="sr-only">EduClaret: aprende inglés con situaciones de tu día a día.</h1>
@@ -267,7 +276,8 @@ export function VueloPortada({ children }: { children: ReactNode }) {
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img src="/portada/educlaret-scroll-v3.webp" alt="" className="h-full w-full object-contain" fetchPriority="high" />
           </picture>
-          <canvas ref={canvas} aria-hidden="true" width={1920} height={1080}
+          <video ref={video} aria-hidden="true" muted playsInline preload="auto" disablePictureInPicture
+            tabIndex={-1} width={1920} height={1080}
             className={"absolute inset-0 h-full w-full object-contain " + (cargado ? "opacity-100" : "opacity-0")} />
         </div>
         <audio ref={audio} src="/portada/educlaret-pulso.mp3" preload="none" loop aria-hidden="true" />
@@ -295,6 +305,7 @@ export function VueloPortada({ children }: { children: ReactNode }) {
             </a>
           </div>
         </div>
+        {fallo && <p role="status" className="absolute bottom-[6rem] left-1/2 -translate-x-1/2 rounded-full bg-white px-4 py-2 text-sm text-tinta">No se pudo cargar la animación. Puedes seguir a la página.</p>}
         {movimientoReducido && (
           <button type="button" onClick={() => { activarMovimiento.current = true; setMovimientoReducido(false); refrescar.current(); }}
             className="absolute bottom-[6rem] left-1/2 z-30 -translate-x-1/2 whitespace-nowrap rounded-full bg-white px-4 py-2 text-sm font-semibold text-tinta shadow-suave">
