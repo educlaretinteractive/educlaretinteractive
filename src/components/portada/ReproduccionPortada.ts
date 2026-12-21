@@ -1,223 +1,276 @@
-// The approved films have exactly 600 frames each, at 24 fps.
+// Both directions have exactly 600 frames at 24 fps. Native decoding in both
+// directions preserves every animation frame and keeps the AAC track synchronized.
 export type EstadoSonido = "activo" | "bloqueado" | "silenciado";
 export type FormatoPortada = "desktop" | "mobile";
-const FPS = 24;
-const CUADRO = 1 / FPS;
+const CUADRO = 1 / 24;
 export const DURACION_REAL = 25 - CUADRO;
+export const TRAMOS = [1.3, 3.6, 6.7, 8.35, 10.7, 14.9, 17.9, 21.4, DURACION_REAL] as const;
+const limitar = (t: number) => Math.min(DURACION_REAL, Math.max(0, t));
 
-/**
- * A scroll-controlled movie, not a slide deck. Forward motion uses the browser's
- * video decoder at a variable speed; backwards motion requests the previous
- * frame. No chapter posters are used once the first media frame is ready.
- */
 export function crearReproductor(
-  medio: HTMLVideoElement,
+  ida: HTMLVideoElement,
+  vuelta: HTMLVideoElement,
   formato: FormatoPortada,
   alMostrar: (tiempo: number) => void,
   alCargar: () => void,
   alError: () => void,
   alSonido: (estado: EstadoSonido) => void,
+  alDireccion: (regreso: boolean) => void,
+  alTerminar: () => void,
   sonidoInicial = true,
 ) {
+  let activo = ida;
   let objetivo = 0;
-  let enPantalla = false;
-  let reducido = false;
-  let saltar = false;
+  let posicion = 0;
+  let visible = true;
+  let solicitado = false;
+  let instantaneo = false;
   let eliminado = false;
-  let raf = 0;
-  let rvfc = 0;
-  let reproduciendoPendiente = false;
-  let reproduccionPermitida = true;
-  let listo = false;
-  let ultimoMostrado = -1;
-  let primerObjetivo = true;
-
-  let sonidoDeseado = sonidoInicial;
   let bloqueado = false;
-  let intento = 0;
-  medio.defaultMuted = true;
-  medio.muted = !sonidoDeseado;
-  medio.volume = .72;
-  medio.preservesPitch = true;
+  let sonidoDeseado = sonidoInicial;
+  let pendiente = false;
+  let token = 0;
+  let raf = 0;
+  let errorNotificado = false;
+  let listo = false;
+  let ultimoCuadro = -1;
+  let cambio: { medio: HTMLVideoElement; tiempo: number; buscado: boolean } | null = null;
+  const observadores = new Map<HTMLVideoElement, number>();
+  const medios = [ida, vuelta];
+  const ruta = formato === "mobile" ? "sonoro-vertical" : "sonoro";
+  for (const m of medios) {
+    m.defaultMuted = true;
+    m.muted = true;
+    m.volume = .72;
+    m.preservesPitch = true;
+    m.playsInline = true;
+    m.preload = "auto";
+  }
+  ida.muted = !sonidoDeseado;
   alSonido(sonidoDeseado ? "bloqueado" : "silenciado");
-  medio.playsInline = true;
-  medio.preload = "auto";
+  alDireccion(false);
 
-  function mostrar(tiempo: number) {
-    if (eliminado || !Number.isFinite(tiempo)) return;
-    const cuadro = Math.min(599, Math.max(0, Math.round(tiempo * FPS)));
-    if (cuadro === ultimoMostrado) return;
-    ultimoMostrado = cuadro;
-    medio.dataset.cuadro = String(cuadro);
-    alMostrar(tiempo);
+  function tiempoLogico(medio: HTMLVideoElement, tiempo = medio.currentTime) {
+    return limitar(medio === vuelta ? DURACION_REAL - tiempo : tiempo);
   }
-
-  // requestVideoFrameCallback reports the frame actually presented on-screen,
-  // so the sound cues and scene background follow the motion rather than the wheel.
-  function observar() {
+  function tiempoNativo(medio: HTMLVideoElement, logico: number) {
+    return limitar(medio === vuelta ? DURACION_REAL - logico : logico);
+  }
+  function mostrar(t: number) {
+    if (eliminado || !Number.isFinite(t)) return;
+    posicion = limitar(t);
+    const cuadro = Math.min(599, Math.max(0, Math.round(posicion * 24)));
+    if (cuadro === ultimoCuadro) return;
+    ultimoCuadro = cuadro;
+    ida.dataset.cuadro = String(cuadro);
+    vuelta.dataset.cuadro = String(cuadro);
+    alMostrar(posicion);
+  }
+  function observar(medio: HTMLVideoElement) {
     if (eliminado || typeof medio.requestVideoFrameCallback !== "function") return;
-    rvfc = medio.requestVideoFrameCallback((_ahora, info) => {
+    observadores.set(medio, medio.requestVideoFrameCallback((_ahora, info) => {
       if (eliminado) return;
-      mostrar(info.mediaTime);
-      observar();
-    });
+      if (medio === activo && !cambio) mostrar(tiempoLogico(medio, info.mediaTime));
+      observar(medio);
+    }));
   }
-
   function pedir() {
     if (!eliminado && !raf) raf = window.requestAnimationFrame(actualizar);
   }
-
-  function buscar(tiempo: number) {
-    if (medio.seeking || medio.readyState < 1) return;
-    try {
-      medio.currentTime = Math.max(0, Math.min(DURACION_REAL, tiempo));
-    } catch { /* Se reintenta al recibir loadedmetadata o seeked. */ }
+  function silenciarYParar(medio: HTMLVideoElement) {
+    medio.pause();
+    if (medio !== activo) medio.muted = true;
   }
-
   function detener() {
-    if (!medio.paused) medio.pause();
+    ++token;
+    pendiente = false;
+    for (const medio of medios) silenciarYParar(medio);
   }
-
-  function play() {
-    const token = ++intento;
-    reproduciendoPendiente = true;
+  function fallo() {
+    if (errorNotificado || eliminado) return;
+    errorNotificado = true;
+    solicitado = false;
+    detener();
+    alError();
+    alTerminar();
+  }
+  function buscar(medio: HTMLVideoElement, logico: number) {
+    if (medio.readyState < 1 || medio.seeking) return false;
+    try {
+      medio.currentTime = tiempoNativo(medio, logico);
+      return true;
+    } catch { return false; }
+  }
+  function play(medio: HTMLVideoElement) {
+    if (eliminado || !visible || document.hidden) return;
+    const intento = ++token;
+    pendiente = true;
     void medio.play().then(() => {
-      if (eliminado || token !== intento) return;
+      if (eliminado || intento !== token || medio !== activo) return;
       alSonido(!sonidoDeseado ? "silenciado" : medio.muted ? "bloqueado" : "activo");
     }).catch(error => {
-      if (eliminado || token !== intento || error?.name === "AbortError") return;
+      if (eliminado || intento !== token || medio !== activo || error?.name === "AbortError") return;
       if (sonidoDeseado && !medio.muted) {
-        // Autoplay with sound is restricted on many browsers. Keep motion running.
         bloqueado = true;
         medio.muted = true;
         alSonido("bloqueado");
-        if (enPantalla && !document.hidden) play();
+        play(medio);
       } else {
-        reproduccionPermitida = false;
+        // Never fall back to stuttering single-frame seeks.
+        fallo();
       }
     }).finally(() => {
-      if (eliminado || token !== intento) return;
-      reproduciendoPendiente = false;
+      if (eliminado || intento !== token) return;
+      pendiente = false;
       pedir();
     });
   }
-
+  function finalizar() {
+    detener();
+    solicitado = false;
+    instantaneo = false;
+    mostrar(objetivo);
+    alTerminar();
+  }
   function actualizar() {
     raf = 0;
-    if (eliminado) return;
-    if (!enPantalla || document.hidden) {
+    if (eliminado || errorNotificado) return;
+    if (!visible || document.hidden) {
       detener();
       return;
     }
-    if (medio.readyState < 1 || medio.seeking) return;
-    const actual = medio.currentTime;
-    const diferencia = objetivo - actual;
-
-    if (saltar || reducido) {
-      detener();
-      saltar = false;
-      if (Math.abs(diferencia) > CUADRO * .55) buscar(objetivo);
+    if (!solicitado) {
+      if (!activo.paused) detener();
       return;
     }
 
-    if (diferencia < -CUADRO * 1.15) {
-      // Retrocede fotograma por fotograma, sin cambiar por un póster estático.
-      detener();
-      const anterior = Math.max(0, (Math.floor(actual * FPS + .001) - 1) / FPS + .002);
-      buscar(Math.max(objetivo, anterior));
+    if (cambio) {
+      const nuevo = cambio.medio;
+      if (nuevo.error) { fallo(); return; }
+      if (nuevo.readyState < 1 || nuevo.seeking) return;
+      if (!cambio.buscado) {
+        cambio.buscado = true;
+        if (Math.abs(tiempoLogico(nuevo) - cambio.tiempo) > CUADRO * .45) {
+          if (!buscar(nuevo, cambio.tiempo)) { cambio.buscado = false; pedir(); return; }
+          pedir();
+          return;
+        }
+      }
+      if (nuevo.readyState < 2) return;
+      ++token;
+      pendiente = false;
+      activo.pause();
+      activo.muted = true;
+      activo = nuevo;
+      cambio = null;
+      activo.muted = !sonidoDeseado || bloqueado;
+      alDireccion(activo === vuelta);
+      mostrar(tiempoLogico(activo));
+    }
+    if (activo.error || activo.readyState < 1) {
+      if (activo.error) fallo();
       return;
     }
-
-    if (diferencia > CUADRO * 1.35) {
-      if (!reproduccionPermitida) {
-        // El browser puede bloquear play(), pero nunca necesitamos una pulsación
-        // para avanzar: se buscan los cuadros contiguos, no capítulos completos.
-        detener();
-        buscar(Math.min(objetivo, (Math.floor(actual * FPS + .001) + 1) / FPS + .002));
+    if (activo.seeking) return;
+    const actual = tiempoLogico(activo);
+    if (instantaneo) {
+      if (Math.abs(objetivo - actual) > CUADRO * .55) {
+        if (buscar(activo, objetivo)) pedir();
         return;
       }
-      const velocidad = Math.max(.35, Math.min(2.2, diferencia * 2.25 + .28));
-      if (Math.abs(medio.playbackRate - velocidad) > .08) medio.playbackRate = velocidad;
-      if (medio.paused && !reproduciendoPendiente) play();
-      // Native playback presents the actual consecutive motion frames.
-      pedir();
+      if (activo.readyState >= 2) finalizar();
       return;
     }
-
-    detener();
-    if (Math.abs(diferencia) > CUADRO * .65) {
-      buscar(objetivo);
+    // A single native play() at constant speed, until the complete clip ends.
+    const restante = activo === vuelta ? actual - objetivo : objetivo - actual;
+    if (restante <= CUADRO * .5 || activo.ended) {
+      finalizar();
       return;
     }
-    if (medio.readyState >= 2 && typeof medio.requestVideoFrameCallback !== "function") mostrar(medio.currentTime);
+    if (activo.readyState < 2) return;
+    activo.playbackRate = 1.12;
+    if (activo.paused && !pendiente) play(activo);
+    if (typeof activo.requestVideoFrameCallback !== "function") mostrar(actual);
+    pedir();
   }
-
   function datos() {
     if (eliminado) return;
-    if (medio.readyState >= 2 && !listo) {
+    if (ida.readyState >= 2 && !listo) {
       listo = true;
       alCargar();
     }
-    if (medio.readyState >= 2 && typeof medio.requestVideoFrameCallback !== "function") mostrar(medio.currentTime);
     pedir();
   }
-
-  function error() {
-    detener();
-    alError();
+  function error(evento: Event) {
+    if (evento.target === activo || evento.target === cambio?.medio) fallo();
   }
+  for (const medio of medios) {
+    for (const nombre of ["loadedmetadata", "loadeddata", "canplay", "seeked", "timeupdate", "ended"]) medio.addEventListener(nombre, datos);
+    medio.addEventListener("error", error);
+    observar(medio);
+  }
+  ida.src = `/portada/educlaret-scroll-${ruta}.mp4`;
+  vuelta.src = `/portada/educlaret-regreso-${ruta}.mp4`;
+  ida.load();
+  vuelta.load();
 
-  medio.addEventListener("loadedmetadata", datos);
-  medio.addEventListener("loadeddata", datos);
-  medio.addEventListener("canplay", datos);
-  medio.addEventListener("seeked", datos);
-  medio.addEventListener("timeupdate", datos);
-  medio.addEventListener("error", error);
-  medio.addEventListener("ended", pedir);
-  observar();
-  medio.src = formato === "mobile" ? "/portada/educlaret-scroll-sonoro-vertical.mp4" : "/portada/educlaret-scroll-sonoro.mp4";
-  medio.load();
-
+  function orientar(nuevo: HTMLVideoElement, logico: number) {
+    if (nuevo === activo) { cambio = null; return; }
+    detener();
+    cambio = { medio: nuevo, tiempo: logico, buscado: false };
+  }
   return {
+    reproducirHasta(tiempo: number, estatico = false) {
+      if (eliminado) return;
+      objetivo = limitar(tiempo);
+      solicitado = true;
+      instantaneo = estatico;
+      const origen = tiempoLogico(activo);
+      if (estatico) { detener(); cambio = null; }
+      else orientar(objetivo < origen - CUADRO * .5 ? vuelta : ida, origen);
+      pedir();
+    },
+    situar(tiempo: number) {
+      if (eliminado) return;
+      detener();
+      cambio = null;
+      objetivo = limitar(tiempo);
+      instantaneo = true;
+      solicitado = true;
+      pedir();
+    },
+    visibilidad(enPantalla: boolean) {
+      visible = enPantalla;
+      if (!visible) detener();
+      else pedir();
+    },
     habilitarSonido() {
       if (eliminado) return;
       sonidoDeseado = true;
       bloqueado = false;
-      reproduccionPermitida = true;
-      medio.muted = false;
-      // Call play synchronously from a trusted gesture; pause again at the scroll target.
-      play();
+      activo.muted = false;
+      // Must happen synchronously within the click, tap or key event.
+      // If idle, the controller pauses without advancing to another clip.
+      play(activo);
     },
     silenciar() {
       sonidoDeseado = false;
-      medio.muted = true;
+      for (const medio of medios) medio.muted = true;
       alSonido("silenciado");
     },
     necesitaSonido() {
-      return sonidoDeseado && (bloqueado || medio.muted || !reproduciendoPendiente && medio.paused);
-    },
-    irA(tiempo: number, visible: boolean, estatico: boolean, inmediata = false) {
-      objetivo = Math.max(0, Math.min(DURACION_REAL, tiempo));
-      enPantalla = visible;
-      reducido = estatico;
-      // A restored deep scroll or an orientation switch should show the matching
-      // time immediately. At the top, play the opening from its first frame.
-      if (inmediata || (primerObjetivo && objetivo > 2.0)) saltar = true;
-      primerObjetivo = false;
-      pedir();
+      return sonidoDeseado && (bloqueado || activo.muted || !pendiente && activo.paused);
     },
     cerrar() {
       eliminado = true;
       window.cancelAnimationFrame(raf);
-      if (rvfc && typeof medio.cancelVideoFrameCallback === "function") medio.cancelVideoFrameCallback(rvfc);
-      medio.removeEventListener("loadedmetadata", datos);
-      medio.removeEventListener("loadeddata", datos);
-      medio.removeEventListener("canplay", datos);
-      medio.removeEventListener("seeked", datos);
-      medio.removeEventListener("timeupdate", datos);
-      medio.removeEventListener("error", error);
-      medio.removeEventListener("ended", pedir);
       detener();
+      for (const medio of medios) {
+        const id = observadores.get(medio);
+        if (id !== undefined && typeof medio.cancelVideoFrameCallback === "function") medio.cancelVideoFrameCallback(id);
+        for (const nombre of ["loadedmetadata", "loadeddata", "canplay", "seeked", "timeupdate", "ended"]) medio.removeEventListener(nombre, datos);
+        medio.removeEventListener("error", error);
+      }
     },
   };
 }
