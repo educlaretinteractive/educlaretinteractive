@@ -193,15 +193,15 @@ export function VistaTienda() {
   );
 
   return (
-    <div className="mx-auto max-w-[88rem] px-4 pb-24 pt-8 sm:px-8 lg:pt-12">
-      <header className="grid grid-cols-1 gap-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,24rem)] lg:items-end">
+    <div className="mx-auto max-w-[90rem] px-4 pb-10 pt-6 sm:px-7 lg:px-9 lg:pt-8">
+      <header className="edu-panel grid grid-cols-1 items-center gap-5 rounded-[1.75rem] bg-white p-5 sm:p-8 xl:grid-cols-[minmax(0,1fr)_minmax(0,20rem)]">
         <div>
           <h1 className="ancho-80 text-[clamp(2.24rem,3.96vw,3.22rem)] font-semibold leading-[1.02]">La tienda del águila.</h1>
           <p className="mt-3 max-w-xl text-[1.02rem] text-tinta-suave">
             Aquí se paga solo con {NOMBRE_MONEDA_PLURAL}, nunca con dinero. Los ganas al completar secciones nuevas.
           </p>
         </div>
-        <div className="rounded-2xl bg-tarjeta p-5 shadow-plana">
+        <div className="rounded-2xl bg-turquesa-claro p-5">
           <p className="text-[0.85rem] font-medium text-tinta-suave">Tu saldo</p>
           <p className="mt-1 flex items-center gap-2 font-display text-[2.4rem] font-semibold leading-none tracking-[-0.04em]">
             <Icono nombre="diamante" tamano={28} className="text-rosa" />
@@ -228,7 +228,7 @@ export function VistaTienda() {
       {congelante && (
         <section
           aria-labelledby="titulo-congelante"
-          className="relative mt-12 grid grid-cols-1 gap-6 overflow-hidden rounded-3xl bg-turquesa-claro p-7 sm:p-9 lg:grid-cols-[minmax(0,1fr)_auto] lg:items-center"
+          className="relative mt-6 grid grid-cols-1 gap-6 overflow-hidden rounded-3xl bg-turquesa-claro p-7 sm:p-9 lg:grid-cols-[minmax(0,1fr)_auto] lg:items-center"
         >
           <Icono
             nombre="nieve"
@@ -249,7 +249,7 @@ export function VistaTienda() {
         </section>
       )}
 
-      <section aria-labelledby="titulo-skins" className="mt-16">
+      <section aria-labelledby="titulo-skins" className="edu-panel mt-6 rounded-3xl bg-white p-4 sm:p-6">
         <h2 id="titulo-skins" className="ancho-85 text-[clamp(1.52rem,2.16vw,2.24rem)] font-semibold">
           Águilas nuevas
         </h2>
@@ -273,7 +273,7 @@ export function VistaTienda() {
         </ul>
       </section>
 
-      <section aria-labelledby="titulo-vitrina" className="mt-24">
+      <section aria-labelledby="titulo-vitrina" className="edu-panel mt-6 rounded-3xl bg-white p-4 sm:p-6">
         <div className="grid grid-cols-1 gap-8 lg:grid-cols-[minmax(0,21rem)_minmax(0,1fr)] lg:items-start xl:grid-cols-[minmax(0,24rem)_minmax(0,1fr)]">
           <Probador
             nombre={perfil.nombre_completo}
@@ -418,7 +418,7 @@ export function VistaTienda() {
       </section>
 
       {utilidades.length > 0 && (
-        <section aria-labelledby="titulo-utilidades" className="mt-16">
+        <section aria-labelledby="titulo-utilidades" className="edu-panel mt-6 rounded-3xl bg-white p-4 sm:p-6">
           <h2 id="titulo-utilidades" className="text-[1.25rem] font-semibold">
             Gratis
           </h2>
@@ -906,3 +906,4 @@ function ModalCompra({ compra, inventario, avatarId, nombre, alConfirmar, alPone
     </motion.div>
   );
 }
+
