@@ -74,6 +74,8 @@ export function VistaCamino() {
   const etapaSiguiente = siguiente?.etapaNumero ?? foco.numero;
   const nombre = perfil.nombre_completo.trim().split(/\s+/)[0] || "estudiante";
   const ahora = new Date();
+  const temaRepaso = Object.values(resumen.secciones).filter(x => x.total > 0 && x.mejor / x.total < .7).sort((a,b) => a.mejor/a.total - b.mejor/b.total)[0];
+  const repaso = temaRepaso && obtenerSeccion(temaRepaso.id);
   const titular = seccionEnCurso
     ? "Tu lección te está esperando."
     : foco.numero === 1 && foco.completadas === 0
@@ -114,7 +116,7 @@ export function VistaCamino() {
               <div className="relative z-[1] flex-1 rounded-3xl bg-(--e) p-6 text-(--e-texto) shadow-suave sm:p-8">
                 <p className="numeros rotulo relative z-[2] opacity-75">
                   {enCurso
-                    ? `Pregunta ${enCurso.indice + 1} de 16, con ${enCurso.vidas} vidas`
+                    ? enCurso.indice >= 16 ? "Resultado pendiente" : `Pregunta ${enCurso.indice + 1} de 16, con ${enCurso.vidas} vidas`
                     : `Sección ${siguiente.numero} de la etapa ${siguiente.etapaNumero}`}
                 </p>
                 <h2 className="ancho-85 relative z-[2] mt-1 text-[clamp(1.4rem,2.16vw,2rem)] font-semibold">
@@ -142,6 +144,12 @@ export function VistaCamino() {
             </div>
           )}
 
+          {repaso && temaRepaso && !enCurso && <section className="mt-5 rounded-2xl bg-tarjeta p-4 shadow-plana">
+            <p className="font-semibold">Repaso recomendado: {repaso.tema}</p>
+            <p className="text-sm text-tinta-suave">Tu mejor resultado fue {temaRepaso.mejor} de {temaRepaso.total}. Puedes reforzarlo antes de continuar.</p>
+            <EnlaceBoton href={`/seccion/${repaso.id}`} tono="papel" tamano="sm" className="mt-3">Repasar tema</EnlaceBoton>
+          </section>}
+          <a href={`#etapa-${etapaSiguiente}`} className="mt-4 inline-block underline text-sm font-semibold">Ir a mi etapa en el camino</a>
           <ul className="mt-6 flex flex-wrap gap-2 lg:hidden" aria-label="Hoy">
             <li className="numeros inline-flex items-center gap-1.5 rounded-full bg-tarjeta px-3 py-1.5 text-[0.9rem] font-semibold shadow-plana">
               <span aria-hidden className="h-1.5 w-8 overflow-hidden rounded-full bg-sol-claro"><span className="block h-full rounded-full bg-sol" style={{width: Math.min(100, 100 * resumen.xpHoy / Math.max(1, resumen.metaDiariaXp)) + "%"}} /></span>

@@ -10,6 +10,7 @@ import { perfilConXpPendiente } from "./xpPendiente";
 interface EstadoPerfil {
   perfil: Perfil | null;
   cargando: boolean;
+  error?: boolean;
 }
 
 const ESTADO_SERVIDOR: EstadoPerfil = { perfil: null, cargando: true };
@@ -61,11 +62,18 @@ export function perfilActual(): Perfil | null {
   return estado.perfil;
 }
 
+let lecturaPerfil = 0;
+let reintentoPerfil: ReturnType<typeof setTimeout> | undefined;
 export async function refrescarPerfil() {
+  const lectura = ++lecturaPerfil;
+  if (reintentoPerfil) clearTimeout(reintentoPerfil);
+  try {
   const {
-    data: { session },
+    data: { session }, error: errorSesion,
   } = await supabase.auth.getSession();
 
+  if (lectura !== lecturaPerfil) return;
+  if (errorSesion) throw errorSesion;
   if (!session) {
     poner({ perfil: null, cargando: false });
     return;
@@ -77,18 +85,24 @@ export async function refrescarPerfil() {
     .eq("id", session.user.id)
     .single();
 
+  if (lectura !== lecturaPerfil) return;
   if (error || !data) {
-    await supabase.auth.signOut();
-    poner({ perfil: null, cargando: false });
-    return;
+    if (estado.perfil?.id !== session.user.id) poner({ perfil: null, cargando: true, error: true });
+    throw error ?? new Error("Perfil no disponible");
   }
 
   poner({ perfil: perfilConXpPendiente(data as Perfil), cargando: false });
+  } catch {
+    if (lectura !== lecturaPerfil) return;
+    poner({ ...estado, cargando: !estado.perfil, error: true });
+    reintentoPerfil = setTimeout(() => void refrescarPerfil(), 5000);
+  }
 }
 
 if (typeof window !== "undefined") {
   // Al volver a la pestaña (p. ej. desde el sitio de juegos, que gasta y gana diamanticos en la misma cuenta),
   // el perfil se vuelve a leer para que el saldo esté al día.
+  window.addEventListener("online", () => void refrescarPerfil());
   let ultimaLectura = Date.now();
   document.addEventListener("visibilitychange", () => {
     if (document.visibilityState !== "visible" || Date.now() - ultimaLectura < 10000 || !estado.perfil) return;

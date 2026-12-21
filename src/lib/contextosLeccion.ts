@@ -92,3 +92,42 @@ export const CONTEXTOS: Record<string, readonly ContextoLeccion[]> = {
 export const IMAGENES_VOCABULARIO: Record<string, string> = {
   pencil:"✏️", pen:"🖊️", notebook:"📓", book:"📕", backpack:"🎒", eraser:"🧽", ruler:"📏", desk:"🪑", chair:"🪑", apple:"🍎", banana:"🍌", orange:"🍊", bread:"🍞", sandwich:"🥪", water:"💧", milk:"🥛", juice:"🧃", coffee:"☕", tea:"🍵", pizza:"🍕", chicken:"🍗", eggs:"🥚", rice:"🍚", soup:"🥣", salad:"🥗", bus:"🚌", train:"🚆", taxi:"🚕", bicycle:"🚲", car:"🚗", plane:"✈️", pharmacy:"💊", hospital:"🏥", school:"🏫", park:"🌳", library:"📚", bank:"🏦", museum:"🏛️", phone:"📱", shoes:"👟", shirt:"👕", jacket:"🧥", dress:"👗", sunglasses:"🕶️", "t-shirt":"👕"
 };
+
+/** Contextos adicionales de las nuevas lecciones; no cambian las semillas anteriores. */
+export const CONTEXTOS_EXTRA: Record<string, readonly ContextoLeccion[]> = {
+ "Saludos": [
+  ["Hola, Ana. Qué gusto verte.", "Hello, Ana. It's nice to see you.", "Hello"],
+  ["Buenos días. ¿Cómo amaneciste?", "Good morning. How are you today?", "Good morning"],
+  ["Hasta mañana, estoy cansado.", "See you tomorrow, I'm tired.", "See you tomorrow"],
+ ],
+ "Presentaciones": [
+  ["Soy estudiante de inglés.", "I'm an English student.", "student"],
+  ["¿Cómo te llamas?", "What's your name?", "your name"],
+  ["Ella es mi nueva amiga.", "She's my new friend.", "friend"],
+ ],
+ "Edad y origen": [
+  ["¿De dónde eres?", "Where are you from?", "from"],
+  ["Vivo en Cali.", "I live in Cali.", "live"],
+  ["Mi primo tiene doce años.", "My cousin is twelve years old.", "twelve"],
+ ],
+ "Objetos del aula": [
+  ["Abre tu libro, por favor.", "Open your book, please.", "book"],
+  ["La regla está en mi mochila.", "The ruler is in my backpack.", "ruler"],
+  ["Necesito un bolígrafo.", "I need a pen.", "pen"],
+ ],
+ "Cortesía básica": [
+  ["Muchas gracias por tu ayuda.", "Thank you for your help.", "Thank you"],
+  ["¿Puedes cerrar la puerta, por favor?", "Can you close the door, please?", "please"],
+  ["Lo siento, llegué tarde.", "I'm sorry I'm late.", "I'm sorry"],
+ ],
+ "En la cafetería": [
+  ["Quisiera una taza de té.", "I'd like a cup of tea.", "tea"],
+  ["¿Puedo pedir la cuenta?", "Can I have the bill?", "the bill"],
+  ["Para mí, un jugo de naranja.", "An orange juice for me.", "orange juice"],
+ ],
+ "Presente simple": [
+  ["Ella lee cada mañana.", "She reads every morning.", "reads"],
+  ["¿Estudias inglés los martes?", "Do you study English on Tuesdays?", "Do you"],
+  ["Mi hermano no trabaja los domingos.", "My brother doesn't work on Sundays.", "doesn't"],
+ ],
+};

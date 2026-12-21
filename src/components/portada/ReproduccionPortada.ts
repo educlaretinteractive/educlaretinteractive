@@ -44,7 +44,7 @@ export function crearReproductor(
     m.volume = .72;
     m.preservesPitch = true;
     m.playsInline = true;
-    m.preload = "auto";
+    m.preload = m === ida ? "auto" : "metadata";
   }
   ida.muted = !sonidoDeseado;
   alSonido(sonidoDeseado ? "bloqueado" : "silenciado");
@@ -210,13 +210,18 @@ export function crearReproductor(
     observar(medio);
   }
   ida.src = `/portada/educlaret-scroll-${ruta}.mp4`;
-  vuelta.src = `/portada/educlaret-regreso-${ruta}.mp4`;
   ida.load();
-  vuelta.load();
+  let vueltaPreparada = false;
 
   function orientar(nuevo: HTMLVideoElement, logico: number) {
     if (nuevo === activo) { cambio = null; return; }
     detener();
+    if (nuevo === vuelta && !vueltaPreparada) {
+      vueltaPreparada = true;
+      vuelta.src = `/portada/educlaret-regreso-${ruta}.mp4`;
+      vuelta.preload = "auto";
+      vuelta.load();
+    }
     cambio = { medio: nuevo, tiempo: logico, buscado: false };
   }
   return {

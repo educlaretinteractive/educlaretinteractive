@@ -1,4 +1,5 @@
-import { CONTEXTOS, IMAGENES_VOCABULARIO } from "./contextosLeccion";
+import { letraDuplicada } from "./calidadLeccion";
+import { CONTEXTOS, CONTEXTOS_EXTRA, IMAGENES_VOCABULARIO } from "./contextosLeccion";
 import type { VocabularioItem } from "./rutaDuolingoClaret";
 
 export const TOTAL_SECCIONES_POR_ETAPA = 50;
@@ -2989,10 +2990,12 @@ function construirEjercicios(
 
 /** New versions intentionally vary the activity, not just the order of options. */
 export const SEMILLA_LECCION_V2 = 2147483648;
+export const SEMILLA_LECCION_V3 = 4294967296;
 
 function construirEjerciciosVariados(
   seccion: Pick<SeccionExtendida, "id" | "numero" | "tema" | "titulo" | "etapaNumero" | "vocabulario">,
-  prng: () => number
+  prng: () => number,
+  nuevaVersion = false
 ): EjercicioExtendido[] {
   const banco = BANCOS_ETAPA[seccion.etapaNumero - 1];
   const familia = banco.familias[Math.floor((seccion.numero - 1) / 5)];
@@ -3021,7 +3024,11 @@ function construirEjerciciosVariados(
     .filter((x): x is { item: VocabularioItem; hueco: { frase: string; respuesta: string } } =>
       Boolean(x.hueco && x.hueco.frase.replace(/_+/g, "").trim().length > 2));
   const corpus = CONTEXTOS[seccion.tema] ?? [];
-  const c = corpus[(seccion.numero - 1) % Math.max(1, corpus.length)];
+  const contextos = nuevaVersion ? mezclar([...corpus, ...(CONTEXTOS_EXTRA[seccion.tema] ?? [])], prng) : corpus;
+  const c = nuevaVersion ? contextos[0] : corpus[(seccion.numero - 1) % Math.max(1, corpus.length)];
+  const cOrden = nuevaVersion ? contextos[1] : c;
+  const cSignificado = nuevaVersion ? contextos[2] : c;
+  const cOral = nuevaVersion ? contextos[3] : c;
   const orden = seccion.numero % 5;
   const fichas = (texto: string, extras = false) => {
     const palabras = texto.trim().split(/\s+/);
@@ -3041,7 +3048,12 @@ function construirEjerciciosVariados(
     const inicio = c[1].toLowerCase().indexOf(c[2].toLowerCase());
     const frase = c[1].slice(0, inicio) + "______" + c[1].slice(inicio + c[2].length);
     agregar({ tipo: "escribir", formato: "completar_traduccion", enunciado: `${frase}\n${c[0]}`, respuestaCorrecta: c[2], alternativas: [c[1]], explicacion: `La frase completa es «${c[1]}».` });
-    agregar({ tipo: "escribir", formato: "ordenar_traduccion", enunciado: c[0], fichas: fichas(c[1], orden !== 0), respuestaCorrecta: c[1], explicacion: `«${c[1]}» significa «${c[0]}».` });
+  }
+  if (cOrden) {
+    agregar({ tipo: "escribir", formato: "ordenar_traduccion", enunciado: cOrden[0], fichas: fichas(cOrden[1], orden !== 0), respuestaCorrecta: cOrden[1], explicacion: `«${cOrden[1]}» significa «${cOrden[0]}».` });
+  } else if (nuevaVersion && items.length > 1) {
+    const v = items[1];
+    if (v.ingles.includes(" ")) agregar({ tipo: "escribir", formato: "ordenar_traduccion", enunciado: v.espanol, fichas: fichas(v.ingles, true), respuestaCorrecta: v.ingles, explicacion: significado(v) });
   }
   const ordenar = frases[0];
   agregar({ tipo: "escribir", formato: "ordenar", enunciado: "Organiza las palabras para formar una oración.", fichas: fichas(ordenar.ejemplo), respuestaCorrecta: ordenar.ejemplo, explicacion: `El orden correcto es «${ordenar.ejemplo}».` });
@@ -3079,13 +3091,13 @@ function construirEjerciciosVariados(
         opciones:opciones(v.espanol, visuales.map(x=>x.espanol)), explicacion:significado(v) });
     }
   }
-  if (c && salida.length < EJERCICIOS_POR_SECCION) {
+  if (cSignificado && salida.length < EJERCICIOS_POR_SECCION) {
     const otras = [...corpus, ...banco.familias.flatMap(f => CONTEXTOS[f.tema] ?? [])]
-      .map(x => x[0]).filter(x => normalizarRespuesta(x) !== normalizarRespuesta(c[0]));
-    agregar({ tipo: "opcion_multiple", formato: "significado", enunciado: `¿Cuál es la traducción de «${c[1]}»?`,
-      respuestaCorrecta: c[0], opciones: opciones(c[0], otras), explicacion: `«${c[1]}» significa «${c[0]}».` });
+      .map(x => x[0]).filter(x => normalizarRespuesta(x) !== normalizarRespuesta(cSignificado[0]));
+    agregar({ tipo: "opcion_multiple", formato: "significado", enunciado: `¿Cuál es la traducción de «${cSignificado[1]}»?`,
+      respuestaCorrecta: cSignificado[0], opciones: opciones(cSignificado[0], otras), explicacion: `«${cSignificado[1]}» significa «${cSignificado[0]}».` });
   }
-  if (c) agregar({ tipo: "hablar", formato: "traduccion_oral", enunciado: `Di en inglés: «${c[0]}»`, respuestaCorrecta: c[1], explicacion: `Una forma natural es «${c[1]}».` });
+  if (cOral) agregar({ tipo: "hablar", formato: "traduccion_oral", enunciado: `Di en inglés: «${cOral[0]}»`, respuestaCorrecta: cOral[1], explicacion: `Una forma natural es «${cOral[1]}».` });
   // Fill to exactly 16, using different examples and different demands.
   for (const v of items) {
     if (salida.length >= EJERCICIOS_POR_SECCION) break;
@@ -3095,6 +3107,10 @@ function construirEjerciciosVariados(
     if (salida.length >= EJERCICIOS_POR_SECCION) break;
     agregar({ tipo: "escuchar", formato: "dictado", enunciado: "Escucha y escribe la frase completa.", audioTexto: v.ejemplo, respuestaCorrecta: v.ejemplo, explicacion: significado(v) });
   }
+  if (nuevaVersion) for (const v of items) {
+    if (salida.length >= EJERCICIOS_POR_SECCION) break;
+    agregar({ tipo: "escribir", formato: "traduccion", enunciado: `Traduce: «${v.espanol}»`, respuestaCorrecta: v.ingles, explicacion: significado(v) });
+  }
   return salida.slice(0, EJERCICIOS_POR_SECCION);
 }
 
@@ -3103,7 +3119,7 @@ export function ejerciciosDeIntento(seccion: SeccionExtendida, semilla: number):
     // Saved lessons keep precisely the original list and shuffle.
     return construirSeccion(seccion.etapaNumero, seccion.numero, true).ejercicios;
   }
-  return construirEjerciciosVariados(seccion, crearPrng((semilla ^ (seccion.etapaNumero * 100003 + seccion.numero * 7919)) >>> 0));
+  return construirEjerciciosVariados(seccion, crearPrng((semilla ^ (seccion.etapaNumero * 100003 + seccion.numero * 7919)) >>> 0), semilla >= SEMILLA_LECCION_V3);
 }
 
 function construirSeccion(etapaNumero: number, numero: number, anteriorVersion = false): SeccionExtendida {
@@ -3140,7 +3156,7 @@ function construirSeccion(etapaNumero: number, numero: number, anteriorVersion =
       prng
     ) : [],
   };
-  if (!anteriorVersion) seccion.ejercicios = construirEjerciciosVariados(seccion, prng);
+  if (!anteriorVersion) seccion.ejercicios = construirEjerciciosVariados(seccion, prng, true);
   return seccion;
 }
 
@@ -3313,5 +3329,20 @@ export function esRespuestaCorrecta(ejercicio: EjercicioExtendido, respuesta: st
     if (expandir(dada) === expandir(esperada)) return true;
   }
   if (ejercicio.alternativas?.some((alt) => normalizarRespuesta(alt) === dada)) return true;
+  if (ejercicio.formato === "traduccion" || ejercicio.formato === "traduccion_oral") {
+    const equivalencias = [
+      ["i am fine, thank you", "i'm fine, thanks", "i am fine, thanks"],
+      ["can i have some water", "could i have some water"],
+      ["i am going to sleep", "i'm going to bed", "i am going to bed"],
+      ["see you tomorrow", "see you tomorrow then"],
+    ];
+    if (equivalencias.some(grupo => grupo.includes(esperada) && grupo.includes(dada))) return true;
+  }
+  if (esErrataLeccion(ejercicio, respuesta)) return true;
   return ejercicio.tipo === "hablar" && esTranscripcionCercana(dada, esperada);
+}
+
+export function esErrataLeccion(ejercicio: EjercicioExtendido, respuesta: string): boolean {
+  return ejercicio.tipo === "escribir" && ejercicio.formato === "traduccion" &&
+    letraDuplicada(normalizarRespuesta(respuesta), normalizarRespuesta(ejercicio.respuestaCorrecta));
 }

@@ -14,7 +14,7 @@ import { construirCamino, tituloCorto } from "@/lib/camino";
 import { obtenerSeccion, obtenerSecciones, type SeccionExtendida } from "@/lib/contenidoExtendido";
 import { estrellasPorAciertos, leerEnVozAlta, nuevaSemillaLeccion, VIDAS_LECCION } from "@/lib/leccion";
 import { useAvatarId, useEtapaDesbloqueada } from "@/lib/progreso";
-import { descartarLeccionEnCurso, useResumenEstudiante } from "@/lib/resumen";
+import { descartarLeccionEnCurso, guardarLeccionEnCurso, useResumenEstudiante } from "@/lib/resumen";
 import { estiloEtapa, unir } from "@/lib/tema";
 import { useSeccionesCompletadas } from "@/lib/useCompletadas";
 import { usePerfil } from "@/lib/usePerfil";
@@ -53,7 +53,9 @@ function SeccionPorId({ id }: { id: string }) {
 
   function empezar(desde?: PartidaInicial) {
     if (!desde && resumen.leccionEnCurso) void descartarLeccionEnCurso();
-    setPartida(desde ?? { semilla: nuevaSemillaLeccion(), indice: 0, aciertos: 0, vidas: VIDAS_LECCION });
+    const inicial = desde ?? { semilla: nuevaSemillaLeccion(), indice: 0, aciertos: 0, vidas: VIDAS_LECCION };
+    if (!desde) void guardarLeccionEnCurso({ ...inicial, seccionId: id });
+    setPartida(inicial);
     setIntento((n) => n + 1);
     window.scrollTo({ top: 0 });
   }
@@ -148,6 +150,16 @@ function Entrada({ seccion, etapaTitulo, completada, mejor, enCurso, avatarId, a
             </li>
           </ul>
 
+          <details className="mt-6 rounded-2xl bg-tarjeta p-5 shadow-plana" open={!completada && !enCurso}>
+            <summary className="cursor-pointer font-display text-lg font-semibold">Vocabulario y ejemplos</summary>
+            <ul className="mt-3 divide-y divide-tinta/10">
+              {seccion.vocabulario.slice(0, 5).map(v => <li key={v.ingles} className="py-3">
+                <p className="font-semibold" lang="en">{v.ingles} <span className="font-normal text-tinta-suave">· {v.espanol}</span></p>
+                <p className="text-sm text-tinta-suave" lang="en">{v.ejemplo}</p>
+                <button type="button" className="mt-2 underline text-sm" onClick={() => leerEnVozAlta(v.ejemplo)}>Escuchar ejemplo</button>
+              </li>)}
+            </ul>
+          </details>
           <div className="mt-8">
             <h2 className="text-xl font-semibold">Qué vas a hacer</h2>
             <ul className="mt-3 flex flex-wrap gap-x-6 gap-y-2">
@@ -195,7 +207,7 @@ function Entrada({ seccion, etapaTitulo, completada, mejor, enCurso, avatarId, a
                       })
                     }
                   >
-                    Seguir en la pregunta {enCurso.indice + 1}
+                    {enCurso.indice >= 16 ? "Ver resultado pendiente" : `Seguir en la pregunta ${enCurso.indice + 1}`}
                   </Boton>
                   <Boton tono="papel" tamano="lg" onClick={() => alEmpezar()}>
                     Empezar de cero

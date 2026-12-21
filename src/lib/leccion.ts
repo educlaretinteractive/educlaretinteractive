@@ -7,7 +7,7 @@ import { ajustesActuales } from "./configuracion";
 import {
   esIdSeccionValido,
   ejerciciosDeIntento,
-  SEMILLA_LECCION_V2,
+  SEMILLA_LECCION_V3,
   type EjercicioExtendido,
   type SeccionExtendida,
 } from "./contenidoExtendido";
@@ -49,13 +49,18 @@ export function mezclar<T>(elementos: readonly T[], prng: () => number): T[] {
 /** Mezcla ejercicios y opciones en cada intento para evitar aprenderlos de memoria. */
 export function prepararIntento(seccion: SeccionExtendida, semilla: number): EjercicioExtendido[] {
   const prng = crearPrng(semilla);
-  return mezclar(esIdSeccionValido(seccion.id) ? ejerciciosDeIntento(seccion, semilla) : seccion.ejercicios, prng).map((ejercicio) =>
+  const lista = mezclar(esIdSeccionValido(seccion.id) ? ejerciciosDeIntento(seccion, semilla) : seccion.ejercicios, prng);
+  if (semilla >= SEMILLA_LECCION_V3) {
+    const dificultad = (e: EjercicioExtendido) => e.tipo === "opcion_multiple" && e.formato !== "pares" ? 0 : e.tipo === "hablar" ? 2 : 1;
+    lista.sort((a,b) => dificultad(a) - dificultad(b));
+  }
+  return lista.map((ejercicio) =>
     ejercicio.opciones ? { ...ejercicio, opciones: mezclar(ejercicio.opciones, prng) } : ejercicio
   );
 }
 
 export function nuevaSemillaLeccion(): number {
-  return SEMILLA_LECCION_V2 + nuevaSemilla();
+  return SEMILLA_LECCION_V3 + nuevaSemilla();
 }
 
 export function nuevaSemilla(): number {

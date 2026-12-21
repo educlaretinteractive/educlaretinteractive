@@ -14,6 +14,7 @@ import { etapaQueSeAbre } from "@/lib/camino";
 import { useAjustesClaret } from "@/lib/configuracion";
 import {
   esRespuestaCorrecta,
+  esErrataLeccion,
   normalizarRespuesta,
   type EjercicioExtendido,
   type SeccionExtendida,
@@ -27,7 +28,8 @@ import {
   type ResultadoSeccion,
 } from "@/lib/leccion";
 import { CLAVE_SECCIONES_COMPLETADAS, useEtapaDesbloqueada } from "@/lib/progreso";
-import { descartarLeccionEnCurso, guardarLeccionEnCurso, refrescarResumen } from "@/lib/resumen";
+import { omitidosGuardados } from "@/lib/calidadLeccion";
+import { descartarLeccionEnCurso, guardarLeccionEnCurso, limpiarLeccionTerminada, prepararFinLeccion, refrescarResumen, useEstadoGuardado } from "@/lib/resumen";
 import { reproducirAcierto, reproducirError, reproducirRacha } from "@/lib/sonido";
 import { unir } from "@/lib/tema";
 import { usePerfil } from "@/lib/usePerfil";
@@ -94,14 +96,15 @@ export function MotorLeccion({
   const [etapaDesbloqueada, cambiarEtapa] = useEtapaDesbloqueada();
 
   const ejercicios = useMemo(() => prepararIntento(seccion, partida.semilla), [seccion, partida.semilla]);
-  const [indice, setIndice] = useState(() => Math.min(partida.indice, ejercicios.length - 1));
+  const [indice, setIndice] = useState(() => Math.min(partida.indice, ejercicios.length));
   const [aciertos, setAciertos] = useState(partida.aciertos);
   const [vidas, setVidas] = useState(partida.vidas);
-  const [saltados, setSaltados] = useState(0);
+  const [saltados, setSaltados] = useState(() => omitidosGuardados(partida.indice, partida.aciertos, partida.vidas));
+  const guardado = useEstadoGuardado();
   const [marcas, setMarcas] = useState<Marca[]>(() => Array.from({ length: partida.indice }, () => "previa"));
   const [respuesta, setRespuesta] = useState("");
   const [resultado, setResultado] = useState<boolean | null>(null);
-  const [fase, setFase] = useState<Fase>("jugando");
+  const [fase, setFase] = useState<Fase>(partida.vidas <= 0 ? "sinVidas" : "jugando");
   const [premio, setPremio] = useState<ResultadoSeccion | null>(null);
   const [aviso, setAviso] = useState<string | null>(null);
   const [escuchando, setEscuchando] = useState(false);
@@ -124,7 +127,9 @@ export function MotorLeccion({
     async (aciertosFinal: number, saltadosFinal: number) => {
       setFase("registrando");
       const totalValido = Math.max(1, total - saltadosFinal);
+      await prepararFinLeccion();
       const r = await registrarSeccion(perfil.id, seccion, Math.min(aciertosFinal, totalValido), totalValido);
+      limpiarLeccionTerminada();
 
       if (r.xpTotal !== null) {
         const xpTotal = r.xpTotal;
@@ -176,22 +181,20 @@ export function MotorLeccion({
         return;
       }
       setIndice(siguiente);
-      void guardarLeccionEnCurso({
-        seccionId: seccion.id,
-        semilla: partida.semilla,
-        indice: siguiente,
-        aciertos: aciertosAhora,
-        vidas,
-      });
+
     },
-    [indice, total, finalizar, seccion.id, partida.semilla, vidas]
+    [indice, total, finalizar]
   );
 
   const seguidas = useRef(0);
+  const ultimaCorreccion = useRef(-1);
 
   const comprobar = useCallback(() => {
-    if (!ejercicio || resultado !== null || !respuesta.trim() || fase !== "jugando") return;
+    if (!ejercicio || resultado !== null || !respuesta.trim() || fase !== "jugando" || ultimaCorreccion.current === indice) return;
+    ultimaCorreccion.current = indice;
     const correcto = esRespuestaCorrecta(ejercicio, respuesta);
+    void guardarLeccionEnCurso({ seccionId: seccion.id, semilla: partida.semilla, indice: indice + 1,
+      aciertos: aciertos + Number(correcto), vidas: vidas - Number(!correcto) });
     setResultado(correcto);
     setMarcas((m) => [...m, correcto ? "bien" : "mal"]);
     if (correcto) {
@@ -203,7 +206,7 @@ export function MotorLeccion({
       seguidas.current = 0;
       if (ajustes.sonido) reproducirError();
     }
-  }, [ejercicio, resultado, respuesta, fase, ajustes.sonido]);
+  }, [ejercicio, resultado, respuesta, fase, ajustes.sonido, seccion.id, partida.semilla, indice, aciertos, vidas]);
 
   const continuar = useCallback(() => {
     if (resultado === null) return;
@@ -216,12 +219,14 @@ export function MotorLeccion({
   }, [resultado, vidas, avanzar, aciertos, saltados]);
 
   const saltar = useCallback(() => {
-    if (resultado !== null || fase !== "jugando") return;
+    if (resultado !== null || fase !== "jugando" || ultimaCorreccion.current === indice) return;
+    ultimaCorreccion.current = indice;
     reconocimiento.current?.stop();
     setMarcas((m) => [...m, "salto"]);
     setSaltados((s) => s + 1);
+    void guardarLeccionEnCurso({ seccionId: seccion.id, semilla: partida.semilla, indice: indice + 1, aciertos, vidas });
     avanzar(aciertos, saltados + 1);
-  }, [resultado, fase, avanzar, aciertos, saltados]);
+  }, [resultado, fase, avanzar, aciertos, saltados, vidas, indice, partida.semilla, seccion.id]);
 
   // Teclado: 1-4 eligen opción, Enter comprueba o continúa.
   const teclado = useRef<(e: KeyboardEvent) => void>(() => undefined);
@@ -319,7 +324,11 @@ export function MotorLeccion({
     );
   }
 
-  if (!ejercicio) return null;
+  if (!ejercicio) return <main className="mx-auto grid min-h-dvh max-w-lg content-center gap-5 p-6">
+    <h1 className="font-display text-3xl font-semibold">Terminaste las preguntas</h1>
+    <p>Confirma el resultado para registrar tu progreso.</p>
+    <Boton tono="etapa" disabled={fase === "registrando"} onClick={() => void finalizar(aciertos, saltados)}>{fase === "registrando" ? "Guardando…" : "Ver resultado"}</Boton>
+  </main>;
 
   const correcta = ejercicio.respuestaCorrecta;
   const animo = resultado === true ? "celebra" : resultado === false ? "triste" : "atenta";
@@ -361,6 +370,9 @@ export function MotorLeccion({
           </ol>
           <VidasLeccion vidas={vidas} />
         </div>
+        <p role="status" className="px-4 pb-2 text-center text-xs text-tinta-suave">
+          {guardado === "guardando" ? "Sincronizando progreso…" : guardado === "pendiente" ? "Guardado en este dispositivo · pendiente de sincronizar" : guardado === "error" ? "No se pudo guardar. Revisa la conexión antes de salir." : "Progreso guardado"}
+        </p>
       </header>
 
       <main className="mx-auto grid grid-cols-1 w-full max-w-6xl flex-1 gap-8 px-4 pb-48 pt-6 sm:px-8 lg:grid-cols-[minmax(0,0.95fr)_minmax(0,1.05fr)] lg:gap-14 lg:pt-12">
@@ -615,9 +627,9 @@ export function MotorLeccion({
                   </span>
                   <div className="max-w-2xl">
                     <p className="font-display text-2xl font-semibold">
-                      {resultado ? ELOGIOS[indice % ELOGIOS.length] : "Casi. Así era:"}
+                      {resultado && esErrataLeccion(ejercicio, respuesta) ? "¡Casi perfecto! Una letra de más." : resultado ? ELOGIOS[indice % ELOGIOS.length] : "Casi. Así era:"}
                     </p>
-                    {!resultado && (
+                    {(!resultado || esErrataLeccion(ejercicio, respuesta)) && (
                       <p lang="en" className="mt-1 font-display text-xl font-bold text-error-hondo">
                         {correcta}
                       </p>
@@ -670,9 +682,7 @@ export function MotorLeccion({
                 ¿Salir de la lección?
               </h2>
               <p className="mt-2 text-tinta-suave">
-                {indice > 0
-                  ? `Guardamos tu avance en la pregunta ${indice + 1}. Puedes seguir desde aquí en cualquier dispositivo.`
-                  : "Aún no has respondido nada, así que no se guarda avance."}
+                {guardado === "error" ? "No se ha podido guardar el avance. Te recomendamos seguir aquí hasta que vuelva la conexión." : guardado === "guardado" ? "Podrás retomar tu avance desde cualquier dispositivo." : "Tu avance está pendiente de sincronización; retómalo desde este dispositivo."}
               </p>
               <div className="mt-5 flex flex-wrap gap-3">
                 <Boton tono="etapa" onClick={() => setConfirmarSalida(false)} autoFocus>

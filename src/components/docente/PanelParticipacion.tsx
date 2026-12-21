@@ -75,6 +75,16 @@ export function PanelParticipacion() {
     });
   }, [filas, filtro, orden]);
 
+  function exportar() {
+    const celda = (v: unknown) => {
+      const t = String(v ?? "");
+      return '"' + (/^[=+@\-\t\r]/.test(t) ? "'" + t : t).replaceAll('"', '""') + '"';
+    };
+    const csv = [COLUMNAS.map(c => celda(c.nombre)).join(";"), ...visibles.map(f => COLUMNAS.map(c => celda(f[c.clave])).join(";"))].join("\r\n");
+    const url = URL.createObjectURL(new Blob(["\uFEFF", csv], { type: "text/csv;charset=utf-8" }));
+    const a = document.createElement("a"); a.href = url; a.download = "educlaret-participacion.csv"; a.click();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+  }
   function ordenarPor(col: Columna) {
     setOrden((o) => (o.col === col ? { col, desc: !o.desc } : { col, desc: col !== "codigo" }));
   }
@@ -136,6 +146,7 @@ export function PanelParticipacion() {
           <h2 id="titulo-participacion" className="ancho-85 text-[clamp(1.44rem,2.04vw,2rem)] font-semibold">
             Participación por estudiante
           </h2>
+          <Boton tono="papel" tamano="sm" disabled={!visibles.length} onClick={exportar}>Exportar CSV</Boton>
           <Boton
             tono="papel"
             tamano="sm"

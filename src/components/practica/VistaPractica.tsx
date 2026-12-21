@@ -40,6 +40,8 @@ export function VistaPractica() {
 
   if (cargando || !perfil) return <PantallaCarga texto="Preparando la práctica" />;
 
+  const recomendada = ORDEN_TARJETAS.filter(h => (practica.habilidades[h]?.respondidas ?? 0) >= 3)
+    .sort((a,b) => { const x = practica.habilidades[a]!, y = practica.habilidades[b]!; return x.correctas/x.respondidas - y.correctas/y.respondidas; })[0];
   return (
     <div className="mx-auto max-w-[88rem] px-4 pb-24 pt-8 sm:px-8 lg:pt-12">
       <header className="grid grid-cols-1 gap-4 lg:grid-cols-[minmax(0,1fr)_minmax(0,26rem)] lg:items-end">
@@ -56,6 +58,11 @@ export function VistaPractica() {
         </p>
       )}
 
+      {!error && !cargandoPractica && recomendada && <section className="mt-6 rounded-2xl bg-tarjeta p-5 shadow-plana">
+        <h2 className="font-display text-xl font-semibold">Práctica recomendada: {INFO_HABILIDAD[recomendada].nombre}</h2>
+        <p className="mt-1 text-tinta-suave">Es la habilidad con menor precisión de las que has practicado. El repaso incluye errores anteriores.</p>
+        <EnlaceBoton href={`/practica/${recomendada}`} tono="tinta" tamano="sm" className="mt-3">Practicar ahora</EnlaceBoton>
+      </section>}
       <ul className="mt-10 grid grid-cols-1 gap-4 md:grid-cols-6">
         {ORDEN_TARJETAS.map((h) => (
           <TarjetaHabilidad key={h} habilidad={h} practica={practica} cargando={cargandoPractica} />

@@ -114,15 +114,69 @@ function poner(siguiente: EstadoResumen) {
 }
 
 export async function refrescarResumen(): Promise<void> {
+  const id = pedidoPara;
   const { data, error } = await supabase.rpc("resumen_estudiante");
+  if (id !== pedidoPara) return;
   if (error) {
     poner({ ...estado, cargando: false, error: true });
     return;
   }
-  poner({ resumen: parsearResumen(data), cargando: false, error: false });
+  const remoto = parsearResumen(data);
+  const pendiente = id ? leerPendiente(id) : null;
+  if (pendiente && (!remoto.leccionEnCurso || Date.parse(pendiente.actualizadoEn) > Date.parse(remoto.leccionEnCurso.actualizadoEn))) {
+    remoto.leccionEnCurso = pendiente;
+    notificarGuardado("pendiente");
+    void sincronizarLeccionPendiente();
+  } else if (id && pendiente) {
+    try { localStorage.removeItem(clave(id)); } catch {}
+  }
+  poner({ resumen: remoto, cargando: false, error: false });
 }
 
 let pedidoPara: string | null = null;
+type EstadoGuardado = "guardado" | "guardando" | "pendiente" | "error";
+let guardado: EstadoGuardado = "guardado";
+const notificarGuardado = (valor: EstadoGuardado) => { guardado = valor; oyentes.forEach(cb => cb()); };
+export function useEstadoGuardado() {
+  return useSyncExternalStore(cb => { oyentes.add(cb); return () => { oyentes.delete(cb); }; }, () => guardado, () => "guardado" as EstadoGuardado);
+}
+const clave = (id: string) => "educlaret_leccion_pendiente:" + id;
+function leerPendiente(id: string): LeccionEnCurso | null {
+  try { const d = JSON.parse(localStorage.getItem(clave(id)) ?? "null"); return d && typeof d.seccionId === "string" && Number.isInteger(d.indice) ? d : null; } catch { return null; }
+}
+let cola: Promise<unknown> = Promise.resolve();
+function enSerie<T>(fn: () => Promise<T>): Promise<T> {
+  const tarea = cola.then(fn, fn); cola = tarea.catch(() => {}); return tarea;
+}
+async function enviarPendiente(id: string, datos: LeccionEnCurso): Promise<boolean> {
+  if (pedidoPara !== id) return false;
+  const { data: { session } } = await supabase.auth.getSession();
+  if (session?.user.id !== id || pedidoPara !== id) return false;
+  const { error } = await supabase.rpc("guardar_leccion_en_curso", {
+    p_seccion_id: datos.seccionId, p_semilla: datos.semilla,
+    p_indice: datos.indice, p_aciertos: datos.aciertos, p_vidas: datos.vidas,
+  });
+  if (error) return false;
+  try {
+    const pendiente = leerPendiente(id);
+    if (pendiente?.actualizadoEn === datos.actualizadoEn && pendiente.indice === datos.indice && pendiente.semilla === datos.semilla) localStorage.removeItem(clave(id));
+  } catch {}
+  return true;
+}
+export async function sincronizarLeccionPendiente() {
+  const id = pedidoPara;
+  if (!id) return false;
+  return enSerie(async () => {
+    const pendiente = leerPendiente(id);
+    if (!pendiente) return true;
+    notificarGuardado("guardando");
+    const ok = await enviarPendiente(id, pendiente).catch(() => false);
+    if (pedidoPara === id) notificarGuardado(ok && !leerPendiente(id) ? "guardado" : "pendiente");
+    return ok;
+  });
+}
+if (typeof window !== "undefined") window.addEventListener("online", () => void sincronizarLeccionPendiente());
+
 
 /** Se pide una vez por sesión de navegador; las acciones llaman a refrescarResumen. */
 export function useResumenEstudiante(usuarioId?: string) {
@@ -138,7 +192,10 @@ export function useResumenEstudiante(usuarioId?: string) {
   useEffect(() => {
     if (!usuarioId || pedidoPara === usuarioId) return;
     pedidoPara = usuarioId;
-    void refrescarResumen();
+    const pendiente = leerPendiente(usuarioId);
+    poner({ ...INICIAL, resumen: { ...RESUMEN_VACIO, leccionEnCurso: pendiente } });
+    notificarGuardado(pendiente ? "pendiente" : "guardado");
+    void refrescarResumen().catch(() => poner({ ...estado, cargando: false, error: true }));
   }, [usuarioId]);
 
   return { ...actual, refrescar: refrescarResumen };
@@ -151,31 +208,42 @@ export async function fijarMetaDiaria(meta: number): Promise<boolean> {
   return true;
 }
 
-/** Guarda por dónde va la lección. Si falla, la lección sigue; solo no se podrá retomar. */
+/** El registro local se escribe antes de cualquier solicitud de red. */
 export async function guardarLeccionEnCurso(datos: Omit<LeccionEnCurso, "actualizadoEn">) {
-  const { error } = await supabase.rpc("guardar_leccion_en_curso", {
-    p_seccion_id: datos.seccionId,
-    p_semilla: datos.semilla,
-    p_indice: datos.indice,
-    p_aciertos: datos.aciertos,
-    p_vidas: datos.vidas,
+  const id = pedidoPara;
+  if (!id) return false;
+  const registro = { ...datos, actualizadoEn: new Date().toISOString() };
+  let local = false;
+  try { localStorage.setItem(clave(id), JSON.stringify(registro)); local = true; } catch {}
+  poner({ ...estado, resumen: { ...estado.resumen, leccionEnCurso: registro } });
+  notificarGuardado("guardando");
+  return enSerie(async () => {
+    const ok = await enviarPendiente(id, registro).catch(() => false);
+    if (pedidoPara === id) notificarGuardado(ok ? (leerPendiente(id) ? "pendiente" : "guardado") : local ? "pendiente" : "error");
+    return ok;
   });
-  if (!error) {
-    poner({
-      ...estado,
-      resumen: {
-        ...estado.resumen,
-        leccionEnCurso: { ...datos, actualizadoEn: new Date().toISOString() },
-      },
-    });
-  }
-  return !error;
 }
-
+/** Vacía los guardados anteriores para que no resuciten una lección terminada. */
+export async function prepararFinLeccion() {
+  await cola;
+}
+export function limpiarLeccionTerminada() {
+  if (pedidoPara) try { localStorage.removeItem(clave(pedidoPara)); } catch {}
+  poner({ ...estado, resumen: { ...estado.resumen, leccionEnCurso: null } });
+  notificarGuardado("guardado");
+}
 export async function descartarLeccionEnCurso() {
-  const { error } = await supabase.rpc("descartar_leccion_en_curso");
-  if (!error) poner({ ...estado, resumen: { ...estado.resumen, leccionEnCurso: null } });
-  return !error;
+  const id = pedidoPara;
+  if (!id) return false;
+  try { localStorage.removeItem(clave(id)); } catch {}
+  poner({ ...estado, resumen: { ...estado.resumen, leccionEnCurso: null } });
+  return enSerie(async () => {
+    if (pedidoPara !== id) return false;
+    const { data: { session } } = await supabase.auth.getSession();
+    if (session?.user.id !== id) return false;
+    const { error } = await supabase.rpc("descartar_leccion_en_curso");
+    return !error;
+  }).catch(() => false);
 }
 
 /** Racha visual de la semana: qué días hubo XP. */
