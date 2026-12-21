@@ -6,6 +6,8 @@ import { supabase } from "./supabase";
 import { ajustesActuales } from "./configuracion";
 import {
   esIdSeccionValido,
+  ejerciciosDeIntento,
+  SEMILLA_LECCION_V2,
   type EjercicioExtendido,
   type SeccionExtendida,
 } from "./contenidoExtendido";
@@ -47,9 +49,13 @@ export function mezclar<T>(elementos: readonly T[], prng: () => number): T[] {
 /** Mezcla ejercicios y opciones en cada intento para evitar aprenderlos de memoria. */
 export function prepararIntento(seccion: SeccionExtendida, semilla: number): EjercicioExtendido[] {
   const prng = crearPrng(semilla);
-  return mezclar(seccion.ejercicios, prng).map((ejercicio) =>
+  return mezclar(esIdSeccionValido(seccion.id) ? ejerciciosDeIntento(seccion, semilla) : seccion.ejercicios, prng).map((ejercicio) =>
     ejercicio.opciones ? { ...ejercicio, opciones: mezclar(ejercicio.opciones, prng) } : ejercicio
   );
+}
+
+export function nuevaSemillaLeccion(): number {
+  return SEMILLA_LECCION_V2 + nuevaSemilla();
 }
 
 export function nuevaSemilla(): number {

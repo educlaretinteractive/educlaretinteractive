@@ -7,6 +7,7 @@ import { Aguila } from "../Aguila";
 import { Boton } from "../Boton";
 import { Icono } from "../Icono";
 import { PremioSeccion } from "./PremioSeccion";
+import { OrdenarPalabras, RelacionarPares } from "./ActividadesInteractivas";
 import { escribirAlmacen } from "@/lib/almacen";
 import { etapaQueSeAbre } from "@/lib/camino";
 import { useAjustesClaret } from "@/lib/configuracion";
@@ -47,6 +48,24 @@ const CONSIGNA: Record<EjercicioExtendido["tipo"], string> = {
   escuchar: "Escucha y responde",
   hablar: "Dilo en voz alta",
 };
+
+const CONSIGNA_FORMATO: Record<NonNullable<EjercicioExtendido["formato"]>, string> = {
+  traduccion: "Traduce al inglés", completar_traduccion: "Completa la traducción",
+  ordenar: "Ordena las palabras", ordenar_traduccion: "Construye la traducción",
+  leer_contexto: "Lee y elige el significado", elegir_hueco: "Selecciona la palabra que falta",
+  significado: "Marca el significado correcto", pronunciar: "Pronuncia la oración",
+  dictado: "Escribe lo que oyes", transcripcion: "¿Qué escuchas?",
+  significado_audio: "Escucha y traduce", traduccion_oral: "Traduce en voz alta",
+  pares: "Une las parejas", imagen: "Elige la imagen y la palabra",
+};
+
+function enunciadoDestacado(ejercicio: EjercicioExtendido) {
+  const texto = ejercicio.enunciado;
+  const palabra = ejercicio.destacado;
+  const i = palabra ? texto.toLowerCase().indexOf(palabra.toLowerCase()) : -1;
+  if (!palabra || i < 0) return texto;
+  return <>{texto.slice(0,i)}<mark className="rounded bg-sol-claro px-1 text-tinta">{texto.slice(i,i+palabra.length)}</mark>{texto.slice(i+palabra.length)}</>;
+}
 
 const ELOGIOS = ["¡Bien hecho!", "¡Exacto!", "¡Así se dice!", "¡Perfecto!", "¡Eso es!"];
 
@@ -361,13 +380,13 @@ export function MotorLeccion({
           >
             <div className="lg:pt-6">
               <p className="numeros font-display text-lg font-bold text-tinta-suave">
-                {CONSIGNA[ejercicio.tipo]}{" "}
+                {ejercicio.formato ? CONSIGNA_FORMATO[ejercicio.formato] : CONSIGNA[ejercicio.tipo]}{" "}
                 <span className="text-tinta-tenue">
                   ({indice + 1} de {total})
                 </span>
               </p>
-              <h1 className="ancho-90 mt-3 text-[clamp(1.52rem,2.58vw,1.98rem)] font-semibold leading-[1.02]">
-                {ejercicio.enunciado}
+              <h1 className="ancho-90 mt-3 text-[clamp(1.52rem,2.58vw,1.98rem)] font-semibold leading-[1.02] whitespace-pre-line">
+                {enunciadoDestacado(ejercicio)}
               </h1>
               {ejercicio.contexto && (
                 <p className="mt-5 flex max-w-xl flex-wrap items-center gap-x-2 gap-y-1 text-[0.92rem] text-tinta-tenue">
@@ -383,7 +402,7 @@ export function MotorLeccion({
             </div>
 
             <div className="flex flex-col justify-center gap-5">
-              {(ejercicio.tipo === "escuchar" || ejercicio.tipo === "hablar") && (
+              {(ejercicio.tipo === "escuchar" || (ejercicio.tipo === "hablar" && ejercicio.formato !== "traduccion_oral")) && (
                 <div className="flex items-center gap-3">
                   <button
                     type="button"
@@ -409,7 +428,11 @@ export function MotorLeccion({
                 </div>
               )}
 
-              {ejercicio.opciones && ejercicio.tipo !== "hablar" ? (
+              {ejercicio.fichas ? (
+                <OrdenarPalabras key={ejercicio.id} ejercicio={ejercicio} bloqueado={resultado !== null} alCambiar={setRespuesta} />
+              ) : ejercicio.pares ? (
+                <RelacionarPares key={ejercicio.id} ejercicio={ejercicio} bloqueado={resultado !== null} alCambiar={setRespuesta} />
+              ) : ejercicio.opciones && ejercicio.tipo !== "hablar" ? (
                 <div role="radiogroup" aria-label="Opciones" className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                   {ejercicio.opciones.map((opcion, i) => {
                     const elegida = respuesta === opcion;
@@ -465,7 +488,8 @@ export function MotorLeccion({
                           >
                             {i + 1}
                           </span>
-                          <span lang="en" className="flex-1">
+                          {ejercicio.imagenes?.[opcion] && <span aria-hidden="true" className="text-4xl leading-none">{ejercicio.imagenes[opcion]}</span>}
+                          <span lang={ejercicio.formato === "significado" || ejercicio.formato === "leer_contexto" || ejercicio.formato === "significado_audio" ? "es" : "en"} className="flex-1">
                             {opcion}
                           </span>
                           {estado === "correcta" && <Icono nombre="check" tamano={24} grosor={3} />}
