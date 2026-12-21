@@ -1,6 +1,7 @@
 "use client";
 
 import { use, type ReactNode } from "react";
+import { motion, useReducedMotion } from "framer-motion";
 import { browser } from "react-dom";
 import Link from "next/link";
 import { EnlaceBoton } from "../Boton";
@@ -23,11 +24,11 @@ import { usePerfil } from "@/lib/usePerfil";
 
 /** Las dos primeras ocupan media fila; las otras tres, un tercio. */
 const ANCHO_TARJETA: Record<Habilidad, string> = {
-  listening: "md:col-span-3",
-  speaking: "md:col-span-3",
-  reading: "md:col-span-2",
-  writing: "md:col-span-2",
-  gramatica: "md:col-span-2",
+  listening: "xl:col-span-3",
+  speaking: "xl:col-span-3",
+  reading: "xl:col-span-2",
+  writing: "xl:col-span-2",
+  gramatica: "xl:col-span-2",
 };
 
 const ORDEN_TARJETAS: readonly Habilidad[] = ["listening", "speaking", "reading", "writing", "gramatica"];
@@ -41,13 +42,15 @@ export function VistaPractica() {
   if (cargando || !perfil) return <PantallaCarga texto="Preparando la práctica" />;
 
   return (
-    <div className="mx-auto max-w-[88rem] px-4 pb-24 pt-8 sm:px-8 lg:pt-12">
-      <header className="grid grid-cols-1 gap-4 lg:grid-cols-[minmax(0,1fr)_minmax(0,26rem)] lg:items-end">
-        <h1 className="ancho-80 text-[clamp(2.24rem,3.96vw,3.22rem)] font-semibold leading-[1.02]">Practica a tu ritmo.</h1>
-        <p className="text-[1.02rem] text-tinta-suave">
-          Elige una habilidad y entrena por rondas de diez. Aquí no hay vidas ni XP: solo práctica, y lo que falles vuelve
-          para que lo domines.
-        </p>
+    <div className="mx-auto max-w-[90rem] px-4 pb-10 pt-6 sm:px-7 lg:px-9 lg:pt-8">
+      <header className="edu-panel relative isolate overflow-hidden rounded-[1.75rem] bg-white p-6 sm:p-8">
+        <div aria-hidden className="absolute -right-20 -top-32 -z-10 size-96 rounded-full bg-cobalto-claro/80 blur-3xl"/>
+        <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
+          <div><p className="text-sm font-semibold text-cobalto-hondo">Entrenamiento</p>
+          <h1 className="mt-2 text-[clamp(2rem,4vw,3.15rem)] font-semibold tracking-[-.05em]">Practica a tu ritmo.</h1>
+          <p className="mt-3 max-w-lg text-sm text-tinta-suave sm:text-base">Entrena por rondas de 10 ejercicios, sin perder vidas ni afectar tu XP.</p></div>
+          {practica.pendientes.length>0&&<EnlaceBoton href="/practica/repaso" tono="cobalto" icono="recargar">Repasar errores ({practica.pendientes.length})</EnlaceBoton>}
+        </div>
       </header>
 
       {error && (
@@ -56,7 +59,8 @@ export function VistaPractica() {
         </p>
       )}
 
-      <ul className="mt-10 grid grid-cols-1 gap-4 md:grid-cols-6">
+      <h2 className="mb-3 mt-7 text-xl font-semibold">Elige qué quieres practicar</h2>
+      <ul className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-6">
         {ORDEN_TARJETAS.map((h) => (
           <TarjetaHabilidad key={h} habilidad={h} practica={practica} cargando={cargandoPractica} />
         ))}
@@ -80,27 +84,28 @@ function TarjetaHabilidad({
   practica: ResumenPractica;
   cargando: boolean;
 }) {
+  const reducir = useReducedMotion();
   const info = INFO_HABILIDAD[habilidad];
   const stats = practica.habilidades[habilidad];
   const total = totalDelBanco(habilidad);
   const dominados = stats?.dominados ?? 0;
   const precision = stats && stats.respondidas > 0 ? Math.round((stats.correctas / stats.respondidas) * 100) : null;
-  const grande = ANCHO_TARJETA[habilidad] === "md:col-span-3";
+  const grande = ANCHO_TARJETA[habilidad] === "xl:col-span-3";
 
   return (
-    <li className={unir("min-w-0", ANCHO_TARJETA[habilidad])} style={estiloHabilidad(habilidad)}>
+    <motion.li initial={reducir?false:{opacity:0,y:8}} animate={{opacity:1,y:0}} transition={{duration:reducir?0:.3,delay:reducir?0:ORDEN_TARJETAS.indexOf(habilidad)*.045}} className={unir("min-w-0", ANCHO_TARJETA[habilidad])} style={estiloHabilidad(habilidad)}>
       <Link
         href={`/practica/${habilidad}`}
         className={unir(
-          "@container tactil group relative flex h-full flex-col overflow-hidden rounded-3xl bg-(--h) p-6 text-(--h-texto) [--alto:4px] [--hondo:var(--h-hondo)] sm:p-7",
-          grande ? "min-h-[17rem]" : "min-h-[15.5rem]"
+          "edu-panel @container group relative flex h-full flex-col overflow-hidden rounded-3xl bg-white p-5 text-tinta transition-all duration-300 hover:-translate-y-1 hover:border-(--h) hover:shadow-suave sm:p-6",
+          grande ? "min-h-[14rem]" : "min-h-[14rem]"
         )}
       >
         {/* Texto y dibujo en columnas propias: nunca se montan. En tarjetas estrechas el dibujo va arriba. */}
         <span className="relative z-[2] grid grid-cols-1 gap-4 @min-[30rem]:grid-cols-[minmax(0,1fr)_auto] @min-[30rem]:items-start @min-[30rem]:gap-6">
-          <ArteHabilidad habilidad={habilidad} />
+          <span className="flex items-center justify-between gap-3 rounded-2xl bg-(--h-claro) p-3 text-(--h-hondo) @min-[30rem]:col-start-2 @min-[30rem]:row-start-1"><Icono nombre={COLOR_HABILIDAD[habilidad].icono} tamano={26}/><span className="max-sm:hidden"><ArteHabilidad habilidad={habilidad} /></span></span>
           <span className="min-w-0 @min-[30rem]:col-start-1 @min-[30rem]:row-start-1">
-            <span className={unir("ancho-80 block font-display font-semibold leading-[1.02]", grande ? "text-[clamp(2rem,3.4vw,2.6rem)]" : "text-[clamp(1.6rem,2.4vw,2rem)]")}>
+            <span className={unir("ancho-80 block font-display font-semibold leading-[1.02]", grande ? "text-[clamp(1.5rem,2vw,2rem)]" : "text-xl")}>
               {info.nombre}
             </span>
             <span className="mt-2 block max-w-sm text-[0.95rem] opacity-85">{info.descripcion}</span>
@@ -115,19 +120,19 @@ function TarjetaHabilidad({
                 : `${total} ejercicios esperándote`}
           </span>
           <span className="mt-2 flex items-center gap-3">
-            <span className="h-2 flex-1 overflow-hidden rounded-full bg-black/15" aria-hidden>
-              <span className="block h-full rounded-full bg-white/90" style={{ width: `${Math.min(100, (dominados / total) * 100)}%` }} />
+            <span className="h-2 flex-1 overflow-hidden rounded-full bg-(--h-claro)" aria-hidden>
+              <span className="block h-full rounded-full bg-(--h) transition-[width] duration-700" style={{ width: `${Math.min(100, (dominados / total) * 100)}%` }} />
             </span>
             <span className="numeros shrink-0 text-[0.82rem] font-medium opacity-90">
               {dominados}/{total} dominados
             </span>
           </span>
-          <span className="mt-5 inline-flex items-center rounded-lg bg-tinta px-3.5 py-2 font-display text-[0.92rem] font-semibold text-white transition-colors group-hover:bg-black">
-            Entrenar
+          <span className="mt-5 inline-flex items-center gap-2 rounded-xl bg-(--h-claro) px-4 py-2.5 font-display text-[0.92rem] font-semibold text-tinta transition-colors group-hover:bg-(--h) group-hover:text-(--h-texto)">
+            Entrenar <Icono nombre="flecha-der" tamano={17}/>
           </span>
         </span>
       </Link>
-    </li>
+    </motion.li>
   );
 }
 
@@ -216,7 +221,7 @@ function Repaso({
     .slice(0, 6);
 
   return (
-    <section aria-labelledby="titulo-repaso" className="mt-20">
+    <section aria-labelledby="titulo-repaso" className="edu-panel mt-7 rounded-[1.75rem] bg-white p-5 sm:p-7">
       <h2 id="titulo-repaso" className="ancho-85 text-[clamp(1.52rem,2.16vw,2.24rem)] font-semibold">
         Repasa lo que más te costó
       </h2>
@@ -325,3 +330,4 @@ function Repaso({
     </section>
   );
 }
+

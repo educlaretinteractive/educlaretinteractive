@@ -51,8 +51,8 @@ export function VistaConfiguracion() {
   const secciones = SECCIONES.filter((s) => !staff || !s.soloEstudiante);
 
   return (
-    <div className="mx-auto max-w-[78rem] px-4 pb-24 pt-8 sm:px-8 lg:pt-12">
-      <header className="flex flex-wrap items-end justify-between gap-4">
+    <div className="mx-auto max-w-[85rem] px-4 pb-10 pt-6 sm:px-7 lg:px-9 lg:pt-8">
+      <header className="edu-panel flex flex-wrap items-end justify-between gap-4 rounded-[1.75rem] bg-white p-6 sm:p-8">
         <div>
           <h1 className="ancho-80 text-[clamp(2.24rem,3.96vw,3.1rem)] font-semibold leading-[1.02]">Configuración</h1>
           <p className="mt-3 max-w-xl text-[1.02rem] text-tinta-suave">
@@ -62,8 +62,8 @@ export function VistaConfiguracion() {
         <EstadoDeGuardado estado={guardado} />
       </header>
 
-      <div className="mt-10 grid grid-cols-1 gap-8 lg:grid-cols-[13rem_minmax(0,1fr)] lg:gap-12">
-        <nav aria-label="Secciones de configuración" className="lg:sticky lg:top-10 lg:self-start">
+      <div className="mt-6 grid grid-cols-1 gap-5 lg:grid-cols-[13rem_minmax(0,1fr)] lg:gap-6">
+        <nav aria-label="Secciones de configuración" className="edu-panel rounded-2xl bg-white p-2 lg:sticky lg:top-20 lg:self-start">
           <ul className="flex gap-2 overflow-x-auto pb-1 lg:flex-col lg:overflow-visible">
             {secciones.map((s) => (
               <li key={s.id} className="shrink-0">
@@ -79,7 +79,7 @@ export function VistaConfiguracion() {
           </ul>
         </nav>
 
-        <div className="grid min-w-0 gap-10">
+        <div className="grid min-w-0 gap-4">
           <SeccionSonido ajustes={ajustes} actualizar={actualizar} staff={staff} />
           <SeccionVoz ajustes={ajustes} actualizar={actualizar} />
           {!staff && <SeccionMeta ajustes={ajustes} actualizar={actualizar} usuarioId={perfil.id} />}
@@ -142,7 +142,7 @@ function Seccion({
   children: ReactNode;
 }) {
   return (
-    <section id={id} aria-labelledby={`titulo-${id}`} className={unir("scroll-mt-8 border-t border-tinta/10 pt-8 first:border-t-0 first:pt-0", className)}>
+    <section id={id} aria-labelledby={`titulo-${id}`} className={unir("edu-panel scroll-mt-24 rounded-3xl bg-white p-5 sm:p-7", className)}>
       <h2 id={`titulo-${id}`} className="ancho-85 text-[1.25rem] font-semibold">
         {titulo}
       </h2>
@@ -643,3 +643,4 @@ function SeccionCuenta({
     </Seccion>
   );
 }
+

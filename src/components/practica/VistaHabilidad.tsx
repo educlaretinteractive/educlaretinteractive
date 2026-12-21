@@ -242,13 +242,13 @@ export function VistaHabilidad() {
   const bloqueadoPorAudio = necesitaAudio && !ajustes.audio;
 
   return (
-    <div className="mx-auto max-w-[80rem] px-4 pb-24 pt-8 sm:px-8 lg:pt-12" style={estilo}>
+    <div className="mx-auto max-w-[86rem] px-4 pb-10 pt-6 sm:px-7 lg:px-9 lg:pt-8" style={estilo}>
       <Link href="/practica" className="inline-flex items-center gap-1.5 font-bold text-tinta-suave hover:text-tinta">
         <Icono nombre="flecha-izq" tamano={18} />
         Práctica
       </Link>
 
-      <header className="relative mt-4 overflow-hidden rounded-3xl bg-(--h) p-7 text-(--h-texto) sm:p-10">
+      <header className="edu-panel relative mt-4 overflow-hidden rounded-[1.75rem] bg-(--h-claro) p-6 text-tinta sm:p-8">
         <Icono
           nombre={color.icono}
           tamano={260}
@@ -261,17 +261,17 @@ export function VistaHabilidad() {
             <p className="mt-3 max-w-lg text-[1.12rem] opacity-90">{info.descripcion}</p>
           </div>
           <dl className="numeros grid grid-cols-3 gap-3 text-center">
-            <div className="rounded-2xl bg-white/20 px-4 py-3">
+            <div className="rounded-2xl bg-white/75 px-3 py-3">
               <dt className="text-[0.85rem] font-bold opacity-85">Respondidas</dt>
               <dd className="font-display text-2xl font-semibold">{stats?.respondidas ?? 0}</dd>
             </div>
-            <div className="rounded-2xl bg-white/20 px-4 py-3">
+            <div className="rounded-2xl bg-white/75 px-3 py-3">
               <dt className="text-[0.85rem] font-bold opacity-85">Aciertos</dt>
               <dd className="font-display text-2xl font-semibold">
                 {stats && stats.respondidas > 0 ? `${Math.round((stats.correctas / stats.respondidas) * 100)}%` : "—"}
               </dd>
             </div>
-            <div className="rounded-2xl bg-white/20 px-4 py-3">
+            <div className="rounded-2xl bg-white/75 px-3 py-3">
               <dt className="text-[0.85rem] font-bold opacity-85">Dominados</dt>
               <dd className="font-display text-2xl font-semibold">
                 {stats?.dominados ?? 0}
@@ -282,14 +282,14 @@ export function VistaHabilidad() {
         </div>
       </header>
 
-      <section aria-labelledby="titulo-niveles" className="mt-10">
+      <section aria-labelledby="titulo-niveles" className="edu-panel mt-5 rounded-3xl bg-white p-5 sm:p-7">
         <h2 id="titulo-niveles" className="text-[1.7rem] font-semibold">
           Elige tu nivel
         </h2>
         <p className="mt-1 text-tinta-suave">
           Cada ronda trae {PREGUNTAS_POR_RONDA} ejercicios, de lo más sencillo a lo más exigente.
         </p>
-        <div role="radiogroup" aria-label="Nivel" className="mt-5 grid grid-cols-1 gap-3 sm:grid-cols-3 lg:grid-cols-5">
+        <div role="radiogroup" aria-label="Nivel" className="mt-5 grid grid-cols-1 gap-3 sm:grid-cols-3 xl:grid-cols-5">
           {NIVELES.map((n) => {
             const activo = n.numero === nivel;
             const cantidad = itemsDelNivel(h, n.numero).length;
@@ -346,3 +346,4 @@ export function VistaHabilidad() {
     </div>
   );
 }
+

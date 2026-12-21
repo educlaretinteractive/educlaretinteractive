@@ -305,9 +305,9 @@ export function MotorLeccion({
   const animo = resultado === true ? "celebra" : resultado === false ? "triste" : "atenta";
 
   return (
-    <div className="flex min-h-dvh flex-col">
+    <div className="edu-focus flex min-h-dvh flex-col bg-[#f5f6fa]">
       {/* Barra superior: salir, progreso de 16 marcas y vidas */}
-      <header className="sticky top-0 z-30 bg-(--e-claro)/90 backdrop-blur-sm">
+      <header className="sticky top-0 z-30 border-b border-linea bg-white/95 backdrop-blur-xl">
         <div className="mx-auto flex max-w-6xl items-center gap-4 px-4 py-4 sm:px-8">
           <button
             type="button"
@@ -353,13 +353,13 @@ export function MotorLeccion({
         <AnimatePresence mode="wait" initial={false}>
           <motion.section
             key={ejercicio.id}
-            initial={reducir ? { opacity: 0 } : { opacity: 0, x: 40 }}
-            animate={{ opacity: 1, x: 0 }}
-            exit={reducir ? { opacity: 0 } : { opacity: 0, x: -40 }}
+            initial={reducir ? { opacity: 0 } : { opacity: 0, y: 12 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={reducir ? { opacity: 0 } : { opacity: 0, y: -6 }}
             transition={{ type: "spring", stiffness: 300, damping: 32 }}
             className="grid grid-cols-1 gap-8 lg:col-span-2 lg:grid-cols-[minmax(0,0.95fr)_minmax(0,1.05fr)] lg:gap-14"
           >
-            <div className="lg:pt-6">
+            <div className="edu-panel rounded-[1.75rem] bg-white p-5 sm:p-7 lg:p-8">
               <p className="numeros font-display text-lg font-bold text-tinta-suave">
                 {CONSIGNA[ejercicio.tipo]}{" "}
                 <span className="text-tinta-tenue">
@@ -382,7 +382,7 @@ export function MotorLeccion({
               </div>
             </div>
 
-            <div className="flex flex-col justify-center gap-5">
+            <div className="edu-panel flex flex-col justify-center gap-5 rounded-[1.75rem] bg-white p-4 sm:p-6">
               {(ejercicio.tipo === "escuchar" || ejercicio.tipo === "hablar") && (
                 <div className="flex items-center gap-3">
                   <button
@@ -670,3 +670,4 @@ export function MotorLeccion({
     </div>
   );
 }
+

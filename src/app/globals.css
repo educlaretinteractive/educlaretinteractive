@@ -241,3 +241,27 @@ html[data-movimiento="reducido"] *::after {
     scroll-behavior: auto !important;
   }
 }
+
+
+/* Área privada: alcance explícito para no afectar la portada ni el acceso. */
+.edu-app { --edu-ease: cubic-bezier(.22,1,.36,1); background: #f5f6fa; }
+.edu-panel { border: 1px solid #e6e8f0; box-shadow: 0 6px 24px -20px #24296947; }
+.edu-page-in { animation: edu-enter .34s var(--edu-ease) backwards; }
+@keyframes edu-enter { from { opacity: .35; transform: translateY(7px); } to { opacity: 1; transform: none; } }
+.edu-nav { transition: color .18s ease, background-color .18s ease, transform .22s var(--edu-ease); }
+.edu-primary { transition: transform .22s var(--edu-ease), box-shadow .22s var(--edu-ease), filter .22s ease; }
+.edu-primary:hover { filter: brightness(1.045); transform: translateY(-2px); }
+.edu-primary:active { transform: translateY(1px); }
+.edu-app :is(a,button):focus-visible { outline: 2px solid #3450f2; outline-offset: 3px; }
+.edu-app .tactil { transition: transform .2s var(--edu-ease), box-shadow .2s var(--edu-ease), filter .2s ease, background-color .2s ease; }
+.edu-app .tactil:active:not(:disabled) { transition-duration: .1s; }
+@media (hover:hover) {
+  .edu-app .edu-nav:hover { transform: translateX(2px); }
+}
+html[data-contraste="alto"] .edu-app .edu-panel { border-color: var(--color-linea); }
+@media (prefers-reduced-motion: reduce) {
+  .edu-page-in { animation: none; }
+  .edu-primary:hover, .edu-app .edu-nav:hover { transform: none; }
+}
+html[data-movimiento="reducido"] .edu-page-in { animation: none; }
+html[data-movimiento="reducido"] .edu-primary:hover, html[data-movimiento="reducido"] .edu-app .edu-nav:hover { transform: none; }

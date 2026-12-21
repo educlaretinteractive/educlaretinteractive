@@ -108,7 +108,7 @@ function Entrada({ seccion, etapaTitulo, completada, mejor, enCurso, avatarId, a
   }
 
   return (
-    <main className="mx-auto max-w-6xl px-5 pb-36 pt-6 sm:px-10 lg:pb-20">
+    <main className="mx-auto max-w-6xl px-4 pb-36 pt-6 sm:px-8 lg:pb-20">
       <Link
         href="/dashboard"
         className="inline-flex items-center gap-2 rounded-full py-2 pr-3 font-display font-bold text-tinta-suave hover:text-tinta"
@@ -117,16 +117,16 @@ function Entrada({ seccion, etapaTitulo, completada, mejor, enCurso, avatarId, a
         Volver al camino
       </Link>
 
-      <div className="mt-4 grid grid-cols-1 gap-12 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,0.9fr)] lg:gap-16">
-        <section>
+      <div className="mt-4 grid grid-cols-1 items-start gap-5 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,0.9fr)] lg:gap-6">
+        <section className="edu-panel rounded-[1.75rem] bg-white p-5 sm:p-8">
           <div className="relative">
             <span
               aria-hidden
-              className="numeros ancho-60 pointer-events-none absolute -left-1 -top-6 select-none font-display text-[clamp(9rem,24vw,16rem)] font-semibold leading-[0.8] text-(--e) mix-blend-multiply"
+              className="numeros ancho-60 pointer-events-none relative mb-4 inline-grid size-12 place-items-center rounded-xl bg-(--e-claro) font-display text-2xl font-bold text-(--e-hondo)"
             >
               {seccion.numero}
             </span>
-            <div className="relative pt-[clamp(5.5rem,13vw,9rem)]">
+            <div className="relative">
               <p className="numeros font-display text-lg font-bold text-tinta-suave">
                 Etapa {seccion.etapaNumero}, {etapaTitulo}
               </p>
@@ -218,7 +218,7 @@ function Entrada({ seccion, etapaTitulo, completada, mejor, enCurso, avatarId, a
             decorativa
             className="absolute -top-16 right-4 z-[2] hidden sm:block lg:-top-6"
           />
-          <div className="relative rounded-3xl bg-tarjeta p-6 shadow-plana sm:p-8">
+          <div className="edu-panel relative rounded-3xl bg-tarjeta p-6 sm:p-8">
             <h2 id="titulo-vocabulario" className="pr-28 text-2xl font-semibold">
               Palabras que vas a usar
             </h2>
@@ -307,3 +307,4 @@ function SeccionInexistente() {
     </main>
   );
 }
+
