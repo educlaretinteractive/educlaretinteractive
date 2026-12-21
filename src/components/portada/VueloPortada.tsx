@@ -104,7 +104,9 @@ export function VueloPortada({ children }: { children: ReactNode }) {
       zona!.dataset.tramo = String(paso + 1);
       zona!.dataset.reproduciendo = "true";
       if (inmediata) visor?.situar(TRAMOS[paso]);
-      else visor?.reproducirHasta(TRAMOS[paso], quieto);
+      else visor?.reproducirHasta(TRAMOS[paso]);
+      // Scroll, swipe and the next-scene button are deliberate playback requests.
+      // The device preference only prevents unsolicited motion on initial entry.
     }
 
     function finalizarTramo() {
@@ -223,6 +225,7 @@ export function VueloPortada({ children }: { children: ReactNode }) {
 
     function configurar() {
       quieto = reducido();
+      zona!.dataset.movimientoReducido = String(quieto);
       alto = Math.max(1, window.innerHeight || document.documentElement.clientHeight);
       zona!.style.height = `${alto}px`;
       plano!.style.height = `${alto}px`;
@@ -316,7 +319,7 @@ export function VueloPortada({ children }: { children: ReactNode }) {
       <div ref={escena} className="relative z-10 flex w-full flex-col overflow-hidden"
         style={{ height: "100vh", background: FONDOS[escenaActual.tono] }}>
         <h1 id="titulo-presentacion" className="sr-only">EduClaret: aprende inglés con situaciones de tu día a día.</h1>
-        <p className="sr-only">Presentación interactiva. Desliza una vez hacia abajo para reproducir el siguiente tramo de la presentación, o hacia arriba para retroceder. Puedes saltar al contenido en cualquier momento.</p>
+        <p className="sr-only">Presentación interactiva. Desliza una vez hacia abajo para reproducir el siguiente tramo de la presentación, o hacia arriba para retroceder. Cada gesto reproduce una animación continua. Si prefieres evitar el movimiento, puedes saltar al contenido en cualquier momento.</p>
         <div className="pointer-events-none absolute inset-x-0 top-0 z-20 text-tinta">{children}</div>
 
         <div className="pointer-events-none absolute inset-x-0 bottom-[4.2rem] top-[4.3rem] grid place-items-center sm:bottom-[3.6rem] sm:top-[4.5rem]"
