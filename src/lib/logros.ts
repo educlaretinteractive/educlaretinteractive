@@ -1,3 +1,4 @@
+import { esIdSeccionValido } from "./contenidoExtendido";
 import type { NombreIcono } from "@/components/Icono";
 import type { EstadoRankedPerfil } from "./ranked";
 import { skinsPoseidas, type InventarioTienda } from "./tienda";
@@ -27,7 +28,11 @@ export function calcularLogros({
   completadas,
   inventario,
 }: DatosLogros): Logro[] {
+  const secciones = [...new Set(completadas)].filter(esIdSeccionValido);
   const definiciones = [
+    ["ruta-a1", "Ruta A1", "Completa las 100 secciones de las etapas A1.", "libro", 100, secciones.filter(id=>/^e[12]-/.test(id)).length],
+    ["ruta-a2", "Ruta A2", "Completa las 100 secciones de las etapas A2.", "libro", 100, secciones.filter(id=>/^e[34]-/.test(id)).length],
+    ["ruta-b1", "Ruta B1", "Completa las 100 secciones de las etapas B1.", "libro", 100, secciones.filter(id=>/^e[56]-/.test(id)).length],
     ["primer-paso", "Primer paso", "Completa tu primera sección de práctica.", "check", 1, completadas.length],
     ["racha-7", "Siete días", "Mantén una racha de 7 días.", "fuego", 7, perfil.racha_dias],
     ["racha-30", "Imparable", "Mantén una racha de 30 días.", "fuego", 30, perfil.racha_dias],
@@ -79,3 +84,4 @@ export function resumenLogros(logros: readonly Logro[]) {
   const completados = logros.filter((logro) => logro.completado).length;
   return { completados, total: logros.length };
 }
+

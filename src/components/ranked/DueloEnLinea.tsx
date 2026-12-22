@@ -3,7 +3,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { Aguila } from "../Aguila";
-import { Boton } from "../Boton";
+import { Boton, EnlaceBoton } from "../Boton";
 import { Icono } from "../Icono";
 import { SEGUNDOS_POR_PREGUNTA } from "./DueloBot";
 import { useAjustesClaret } from "@/lib/configuracion";
@@ -107,8 +107,8 @@ export function DueloEnLinea({ inicial, avatarId, nombre, alAplicar, alSalir }: 
 
   const segundosRestantes = Math.ceil(restanteMs / 1000);
   useEffect(() => {
-    if (segundosRestantes >= 1 && segundosRestantes <= 3 && restanteMs < LIMITE_MS) reproducirTic();
-  }, [segundosRestantes, restanteMs]);
+    if (jugando && !respuesta && ajustes.sonido && segundosRestantes >= 1 && segundosRestantes <= 3) reproducirTic();
+  }, [segundosRestantes, jugando, respuesta, ajustes.sonido]);
 
   const agotado = jugando && !respuesta && restanteMs <= 0;
   const resolverRef = useRef(resolver);
@@ -182,9 +182,11 @@ export function DueloEnLinea({ inicial, avatarId, nombre, alAplicar, alSalir }: 
               </dd>
             </div>
           </dl>
-          <Boton tono="tinta" tamano="lg" icono="flecha-izq" onClick={alSalir} className="mt-8">
+          <div className="mt-5 grid grid-cols-2 gap-3"><div className="rounded-2xl bg-tarjeta p-4 shadow-plana"><p className="text-sm text-tinta-suave">Aciertos</p><strong className="text-2xl">{vista.aciertos}/{vista.total}</strong></div><div className="rounded-2xl bg-tarjeta p-4 shadow-plana"><p className="text-sm text-tinta-suave">Precisión de respuestas enviadas</p><strong className="text-2xl">{vista.respondidas?Math.round(100*vista.aciertos/vista.respondidas)+"%":"—"}</strong></div></div>
+          <p className="mt-3 text-sm text-tinta-suave">Los aciertos y el tiempo restante determinan el marcador. Los RP se registran cuando el servidor cierra el duelo.</p>
+          <div className="mt-5 flex flex-wrap gap-3"><EnlaceBoton href="/practica" tono="papel">Practicar sin reloj</EnlaceBoton><Boton tono="tinta" tamano="lg" icono="flecha-izq" onClick={alSalir}>
             Volver a la arena
-          </Boton>
+          </Boton></div>
         </div>
         <Aguila
           personaje={vista.ganador === "rival" ? rival?.avatar : avatarId}
@@ -451,3 +453,4 @@ export function DueloEnLinea({ inicial, avatarId, nombre, alAplicar, alSalir }: 
     </section>
   );
 }
+

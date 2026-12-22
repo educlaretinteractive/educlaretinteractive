@@ -25,8 +25,8 @@ const ESTUDIANTE: Escena[] = [
     guia:["¿Y si repasamos un poquito?","Tu turno: completa la frase.","¡Eso es! Practicar te ayuda."],
     texto:["Aquí puedes elegir la habilidad que quieres reforzar. Abre Vocabulario.","Recuerda: good significa bueno. Elige la palabra que falta.","Puedes regresar siempre que quieras para reforzar habilidades, sin tener que empezar todo el camino de nuevo."]},
   {id:"tareas",nombre:"Tareas",color:"#a13b37",fondo:"#ffe8e3",
-    guia:["¡Veamos qué dejó el profe!","Hagamos una tarea de principio a fin.","¡La tarea está entregada!"],
-    texto:["Aquí aparecen las tareas de tus docentes y el progreso de cada una. Abre la de ejemplo.","Revisa las indicaciones, resuelve tres ejercicios y confirma la entrega.","Tu docente verá los aciertos de tus tareas reales. Esta entrega es una prueba."]},
+    guia:["¡Veamos qué dejó el profe!","Hagamos una tarea de principio a fin.","¡Meta cumplida!"],
+    texto:["Aquí aparecen las tareas de tus docentes y el progreso de cada una. Abre la de ejemplo.","Revisa las indicaciones, resuelve tres ejercicios; se guardan automáticamente.","Tu docente verá los aciertos de tus tareas reales. Aquí solo simulamos el guardado."]},
   {id:"ranked",nombre:"Ranked",color:"#5532b2",fondo:"#eee8ff",
     guia:["¡Entramos a la arena!","¡Tu rival también está jugando!","¡Bien jugado!"],
     texto:["En Ranked puedes retar a un bot o a otro estudiante. Vamos a probar un duelo corto de tres rondas.","Responde antes de que termine el reloj. Los aciertos rápidos dan más puntos.","En partidas reales, el resultado afecta tus RP. Esta batalla de prueba no cambia tu clasificación."]},
@@ -109,6 +109,9 @@ function Demostracion({escena,fase,avanzar,equivocar,reducir}: {escena:Escena;fa
 
 
 const ESTILO_MOVIL_GUIA = `
+@media (min-width:1024px) {
+  .tutorial-footer { position:sticky; bottom:0; z-index:30; background:var(--color-tarjeta); padding-bottom:max(.7rem,env(safe-area-inset-bottom)); }
+}
 @media (max-width: 1023px) {
   .tutorial-viewport { width:100%; height:100dvh; max-height:100dvh; overflow:hidden; }
   .tutorial-shell { height:100dvh; min-height:0; padding: max(.4rem, env(safe-area-inset-top)) max(.75rem, env(safe-area-inset-right)) max(.5rem, env(safe-area-inset-bottom)) max(.75rem, env(safe-area-inset-left)); }
@@ -201,6 +204,7 @@ export function TutorialInicio({usuarioId,recorrido="estudiante",soloManual=fals
  const escenas=recorrido==="docente"?DOCENTE:ESTUDIANTE;
  const escena=escenas[Math.max(0,paso)]??escenas[0];
  const clave="educlaret_tutorial_v2:"+usuarioId+":"+recorrido;
+ const clavePausa=clave+":pausa";
  const intro=paso<0;
  const termino=paso===escenas.length;
  useEffect(()=>{
@@ -219,8 +223,16 @@ export function TutorialInicio({usuarioId,recorrido="estudiante",soloManual=fals
   return()=>{activo=false;window.removeEventListener("online",comprobar);};
  },[clave,recorrido,soloManual]);
  useEffect(()=>{if(abierto&&dialogo.current&&!dialogo.current.open){dialogo.current.showModal();dialogo.current.querySelector<HTMLElement>("#tutorial-titulo")?.focus();}},[abierto]);
- function abrir(){setPaso(-1);setFase(0);setError(false);setAbierto(true);}
- function cerrar(){dialogo.current?.close();setAbierto(false);lanzador.current?.focus();}
+ useEffect(()=>{
+  if(!abierto)return;
+  try{localStorage.setItem(clavePausa,String(paso));}catch{}
+ },[abierto,paso,clavePausa]);
+ function abrir(){
+  let guardado=-1;
+  try{const n=Number(localStorage.getItem(clavePausa)??"-1");if(Number.isInteger(n)&&n>=-1&&n<escenas.length)guardado=n;}catch{}
+  setPaso(guardado);setFase(0);setError(false);setAbierto(true);
+ }
+ function cerrar(omitir=true){if(omitir){try{localStorage.removeItem(clavePausa);}catch{}}dialogo.current?.close();setAbierto(false);lanzador.current?.focus();}
  function ir(n:number){if(ajustes.sonido)reproducirNavegar();setPaso(n);setFase(0);setError(false);}
  function avanzar(){setError(false);setFase(f=>Math.min(2,f+1));if(ajustes.sonido){if(fase===1)reproducirAcierto();else reproducirNavegar();}}
  function equivocar(){setError(true);if(ajustes.sonido)reproducirError();}
@@ -232,12 +244,12 @@ export function TutorialInicio({usuarioId,recorrido="estudiante",soloManual=fals
  return <>
   <button ref={lanzador} type="button" className={soloManual?"inline-flex min-h-12 items-center gap-2 rounded-xl bg-cobalto px-5 py-3 font-bold text-white hover:bg-cobalto-hondo focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-cobalto":"mt-3 inline-flex min-h-11 items-center gap-2 rounded-xl px-3 text-sm font-semibold text-tinta-suave hover:bg-papel-hondo focus-visible:outline-2 focus-visible:outline-cobalto"} onClick={abrir}>{soloManual?"Ver tutorial":"Ver guía de EduClaret"} <span aria-hidden="true">↗</span></button>
   <style>{ESTILO_MOVIL_GUIA}</style>
-  <dialog ref={dialogo} aria-labelledby="tutorial-titulo" onCancel={e=>{e.preventDefault();cerrar();}} className="tutorial-viewport fixed inset-0 m-0 h-[100dvh] max-h-none w-screen max-w-none overflow-y-auto border-0 bg-tarjeta p-0 text-tinta backdrop:bg-tarjeta">
+  <dialog ref={dialogo} aria-labelledby="tutorial-titulo" onCancel={e=>{e.preventDefault();cerrar(false);}} className="tutorial-viewport fixed inset-0 m-0 h-[100dvh] max-h-none w-screen max-w-none overflow-y-auto border-0 bg-tarjeta p-0 text-tinta backdrop:bg-tarjeta">
   {abierto&&<div className="tutorial-shell mx-auto flex min-h-[100dvh] max-w-[104rem] flex-col px-4 pb-[max(1.25rem,env(safe-area-inset-bottom))] pt-[max(1rem,env(safe-area-inset-top))] sm:px-8 lg:px-14">
     <header className="tutorial-header flex items-center gap-3 pb-4 sm:gap-6 sm:pb-7">
      <div className="flex shrink-0 items-center gap-1.5"><Aguila tamano={32} decorativa/><span className="hidden font-display text-lg font-bold sm:block">EduClaret</span></div>
      <div className="flex min-w-0 flex-1 gap-1.5" role="progressbar" aria-label="Progreso de la guía" aria-valuemin={0} aria-valuemax={escenas.length} aria-valuenow={Math.max(0,Math.min(escenas.length,paso+(fase===2?1:0)))}>{escenas.map((s,i)=><div key={s.id} className="h-2 flex-1 overflow-hidden rounded-full bg-papel-hondo"><motion.div className="h-full rounded-full" style={{background:s.color}} initial={false} animate={{width:i<paso||termino?"100%":i===paso?(fase+1)/3*100+"%":"0%"}} transition={transicion}/></div>)}</div>
-     <button type="button" onClick={cerrar} className="min-h-11 shrink-0 rounded-xl px-3 text-sm font-semibold text-tinta-suave hover:bg-papel">Omitir guía</button>
+     <button type="button" onClick={()=>cerrar()} className="min-h-11 shrink-0 rounded-xl px-3 text-sm font-semibold text-tinta-suave hover:bg-papel">Omitir guía</button>
     </header>
     <main className="tutorial-main grid flex-1 items-center gap-5 lg:grid-cols-[minmax(0,0.75fr)_minmax(0,1.25fr)] lg:gap-10 xl:gap-14">
      <section className="tutorial-guide flex min-w-0 flex-col items-start gap-3 lg:gap-6">
@@ -271,11 +283,12 @@ export function TutorialInicio({usuarioId,recorrido="estudiante",soloManual=fals
      </section>
     </main>
     <footer className="tutorial-footer mt-5 flex items-center justify-between gap-3 border-t border-linea pt-4 sm:mt-8 sm:pt-6">
-     <button type="button" disabled={intro} onClick={()=>ir(paso-1)} className="min-h-12 rounded-xl px-4 font-semibold text-tinta-suave disabled:invisible">← Atrás</button>
+     <button type="button" disabled={intro} onClick={()=>{if(!termino&&fase>0){setFase(f=>f-1);setError(false);}else ir(paso-1);}} className="min-h-12 rounded-xl px-4 font-semibold text-tinta-suave disabled:invisible">← Atrás</button>
      {!intro&&!termino&&fase<2?<span className="max-w-[15rem] text-right text-sm text-tinta-suave">Prueba la actividad para continuar.</span>:<button type="button" onClick={()=>termino?cerrar():ir(paso+1)} className={primario+" min-w-40 !bg-cobalto sm:min-w-52"}>{intro?"Vamos allá":termino?"Entrar a EduClaret":"Continuar"} <span aria-hidden="true">→</span></button>}
     </footer>
   </div>}
   </dialog>
  </>;
 }
+
 

@@ -1,6 +1,9 @@
 import { Icono, type NombreIcono } from "../Icono";
 
 const DISENOS: Record<string, [string,string,string,string, string]> = {
+  "ruta-a1": ["#d8f6d9","#62b276","#1d6042","#469f77","48% 48% 24% 24%"],
+  "ruta-a2": ["#c5efff","#4e9fca","#1c527a","#3574a6","25% 25% 48% 48%"],
+  "ruta-b1": ["#e3d2ff","#a178db","#573b9c","#6b51c0","24% 48% 24% 48%"],
   "primer-paso": ["#fff4b8","#e4a327","#804803","#dd8820","50%"],
   "racha-7": ["#ffe2a0","#ea7850","#8f291f","#d74c34","36% 36% 50% 50%"],
   "racha-30": ["#ffdb8a","#d63945","#6b1532","#a82c54","28% 28% 46% 46%"],
@@ -25,11 +28,12 @@ export function MedallaLogro({id, icono, completado, tamano=76}: {id:string;icon
     <span className="absolute left-[16%] right-[16%] top-[3%] h-[86%]" style={{background:cinta,clipPath:"polygon(0 0, 45% 0, 50% 12%, 55% 0, 100% 0, 84% 100%, 65% 81%, 50% 96%, 35% 81%, 16% 100%)"}}/>
     <span className="absolute inset-[9%] grid place-items-center" style={{borderRadius:forma,background:"linear-gradient(145deg,"+luz+" 12%,"+metal+" 54%,"+sombra+" 100%)",boxShadow:"0 3px 0 "+sombra+", inset 0 1px 2px #fff8"}}>
       <span className="absolute inset-[10%] grid place-items-center border-2" style={{borderRadius:forma,borderColor:luz,background:"radial-gradient(circle at 27% 18%,"+luz+","+metal+")",boxShadow:"inset 0 0 0 2px "+sombra+"55",color:sombra}}>
-        <Icono nombre={icono} tamano={Math.round(tamano*.35)} grosor={2.4}/>
+        {id.startsWith("ruta-")?<span className="font-display font-black" style={{fontSize:Math.round(tamano*.26)}}>{id.slice(-2).toUpperCase()}</span>:<Icono nombre={icono} tamano={Math.round(tamano*.35)} grosor={2.4}/>}
       </span>
       <span className="absolute right-[12%] top-[9%] size-[10%] rounded-full bg-white/80"/>
     </span>
     {!completado&&<span className="absolute bottom-0 right-0 grid size-6 place-items-center rounded-full bg-tarjeta text-tinta ring-1 ring-linea"><Icono nombre="candado" tamano={13}/></span>}
   </span>;
 }
+
 

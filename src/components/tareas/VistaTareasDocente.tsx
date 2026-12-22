@@ -61,7 +61,7 @@ export function VistaTareasDocente({ nombre }: { nombre: string }) {
       <header>
         <p className="font-display text-xl font-bold text-tinta-suave">Tareas, {nombre}</p>
         <h1 className="ancho-80 mt-1 max-w-[18ch] text-[clamp(2.08rem,3.6vw,2.98rem)] font-semibold leading-[1.02]">
-          Arma una tarea con ejercicios de Práctica.
+          Arma una tarea con ejercicios de Práctica. El progreso orienta el refuerzo; no es una calificación verificada.
         </h1>
         <p className="mt-3 max-w-2xl text-[1.1rem] text-tinta-suave">
           Elige los ejercicios, a quién van y para cuándo. Tus estudiantes la ven en su sección Tareas y cada acierto queda
@@ -144,6 +144,9 @@ function TareasAsignadas({
   alError: (texto: string) => void;
 }) {
   const reloj = useRelojInicial();
+  const [buscar,setBuscar]=useState("");
+  const [estado,setEstado]=useState("todas");
+  const [destino,setDestino]=useState("");
 
   if (tareas === undefined)
     return (
@@ -168,12 +171,26 @@ function TareasAsignadas({
       </div>
     );
 
-  return (
+  const destinos=[...new Set(tareas.map(destinoDe))].sort();
+  const filtradas=tareas.filter(t=>{
+    const completa=t.estudiantes.length>0&&t.estudiantes.every(e=>e.correctas>=t.meta);
+    const vencida=Date.parse(t.fechaLimite)<reloj;
+    return (!destino||destinoDe(t)===destino)&&t.titulo.toLocaleLowerCase().includes(buscar.trim().toLocaleLowerCase())&&
+      (estado==="todas"||estado==="cumplidas"&&completa||estado==="vencidas"&&vencida&&!completa||estado==="pendientes"&&!vencida&&!completa);
+  });
+  return (<div className="space-y-4">
+    <div className="grid gap-3 rounded-2xl bg-tarjeta p-4 shadow-plana sm:grid-cols-3">
+      <label className="text-sm font-semibold">Buscar tarea<input value={buscar} onChange={e=>setBuscar(e.target.value)} className="mt-1 block w-full rounded-xl border border-linea bg-papel p-3" placeholder="Título"/></label>
+      <label className="text-sm font-semibold">Destino<select value={destino} onChange={e=>setDestino(e.target.value)} className="mt-1 block w-full rounded-xl border border-linea bg-papel p-3"><option value="">Todos</option>{destinos.map(d=><option key={d}>{d}</option>)}</select></label>
+      <label className="text-sm font-semibold">Estado<select value={estado} onChange={e=>setEstado(e.target.value)} className="mt-1 block w-full rounded-xl border border-linea bg-papel p-3"><option value="todas">Todas</option><option value="pendientes">Pendientes</option><option value="cumplidas">Cumplidas por todos</option><option value="vencidas">Vencidas con pendientes</option></select></label>
+    </div>
+    <p role="status" className="text-sm text-tinta-suave">{filtradas.length} de {tareas.length} tareas</p>
+    {filtradas.length===0&&<p className="rounded-2xl bg-tarjeta p-4">No hay tareas con estos filtros.</p>}
     <ul className="grid grid-cols-1 gap-5 lg:grid-cols-2">
-      {tareas.map((t) => (
+      {filtradas.map((t) => (
         <TarjetaAsignada key={t.id} tarea={t} reloj={reloj} alArchivar={alArchivar} alError={alError} />
       ))}
-    </ul>
+    </ul></div>
   );
 }
 
@@ -341,3 +358,4 @@ function TarjetaAsignada({
     </li>
   );
 }
+

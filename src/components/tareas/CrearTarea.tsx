@@ -87,6 +87,10 @@ export function CrearTarea({ alCrear }: { alCrear: (titulo: string) => void }) {
   const [aviso, setAviso] = useState<AvisoPanel | null>(null);
 
   useEffect(() => {
+    const tema=new URLSearchParams(window.location.search).get("refuerzo");
+    if(tema) {setTitulo("Refuerzo: "+tema.slice(0,80));setInstrucciones("Practica los ejercicios seleccionados para reforzar "+tema.slice(0,80)+".");}
+  },[]);
+  useEffect(() => {
     let activo = true;
     opcionesDestino()
       .then((s) => {
@@ -704,4 +708,5 @@ function Dato({ termino, children }: { termino: string; children: ReactNode }) {
     </div>
   );
 }
+
 

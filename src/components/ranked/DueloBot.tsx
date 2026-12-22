@@ -3,7 +3,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { Aguila } from "../Aguila";
-import { Boton } from "../Boton";
+import { Boton, EnlaceBoton } from "../Boton";
 import { Icono } from "../Icono";
 import { decidirRespuestaBot, type BotRanked } from "@/lib/botRanked";
 import { useAjustesClaret } from "@/lib/configuracion";
@@ -60,6 +60,7 @@ export function DueloBot({ preguntas, bot, semilla, avatarId, rpGanar, rpPerder,
   const [botListo, setBotListo] = useState(false);
   const [desenlace, setDesenlace] = useState<Desenlace | null>(null);
   const inicio = useRef(0);
+  const bloqueada = useRef(-1);
 
   const pregunta = preguntas[indice];
   const ronda = rondas[indice];
@@ -74,7 +75,8 @@ export function DueloBot({ preguntas, bot, semilla, avatarId, rpGanar, rpPerder,
   );
 
   function resolver(elegida: string | null, ms: number) {
-    if (!pregunta || !decision || rondas[indice]) return;
+    if (!pregunta || !decision || rondas[indice] || bloqueada.current===indice) return;
+    bloqueada.current=indice;
     const jugadorBien = elegida === pregunta.respuesta;
     const botBien = decision.correcta && decision.tiempoMs <= LIMITE_MS;
     setRondas((r) => [
@@ -109,8 +111,8 @@ export function DueloBot({ preguntas, bot, semilla, avatarId, rpGanar, rpPerder,
   // Se acabó el tiempo sin respuesta.
   const segundosRestantes = Math.ceil(restanteMs / 1000);
   useEffect(() => {
-    if (segundosRestantes >= 1 && segundosRestantes <= 3 && restanteMs < LIMITE_MS) reproducirTic();
-  }, [segundosRestantes, restanteMs]);
+    if (!ronda && ajustes.sonido && segundosRestantes >= 1 && segundosRestantes <= 3) reproducirTic();
+  }, [segundosRestantes, ronda, ajustes.sonido]);
 
   const agotado = restanteMs <= 0 && !ronda;
   const resolverRef = useRef(resolver);
@@ -185,9 +187,16 @@ export function DueloBot({ preguntas, bot, semilla, avatarId, rpGanar, rpPerder,
               <dd className="numeros font-display text-[2.4rem] font-semibold leading-none">{cambio}</dd>
             </div>
           </dl>
-          <Boton tono="tinta" tamano="lg" icono="flecha-izq" onClick={alSalir} className="mt-8">
+          <div className="mt-5 grid grid-cols-2 gap-3">
+            <div className="rounded-2xl bg-tarjeta p-4 shadow-plana"><p className="text-sm text-tinta-suave">Aciertos</p><strong className="text-2xl">{rondas.filter(r=>r.jugadorBien).length}/{preguntas.length}</strong></div>
+            <div className="rounded-2xl bg-tarjeta p-4 shadow-plana"><p className="text-sm text-tinta-suave">Precisión</p><strong className="text-2xl">{Math.round(100*rondas.filter(r=>r.jugadorBien).length/Math.max(1,preguntas.length))}%</strong></div>
+          </div>
+          <p className="mt-3 text-sm text-tinta-suave">Los aciertos suman puntos y el tiempo restante añade un bono. El resultado del duelo determina los RP.</p>
+          {rondas.some(r=>!r.jugadorBien) && <details className="mt-4 rounded-2xl bg-tarjeta p-4 shadow-plana"><summary className="cursor-pointer font-semibold">Revisar mis errores ({rondas.filter(r=>!r.jugadorBien).length})</summary><ul className="mt-3 divide-y divide-linea">{rondas.map((r,i)=>!r.jugadorBien&&<li key={i} className="py-3"><p className="font-semibold">{preguntas[i].enunciado}</p><p className="text-sm">Tu respuesta: {r.elegida??"Sin respuesta"}</p><p className="text-sm font-bold text-menta-hondo">Correcta: {preguntas[i].respuesta}</p><p className="text-sm text-tinta-suave">{preguntas[i].explicacion}</p></li>)}</ul></details>}
+          <div className="mt-5 flex flex-wrap gap-3"><EnlaceBoton href="/practica" tono="papel">Practicar sin reloj</EnlaceBoton>
+          <Boton tono="tinta" tamano="lg" icono="flecha-izq" onClick={alSalir}>
             Volver a la arena
-          </Boton>
+          </Boton></div>
         </div>
         <Aguila
           personaje={desenlace === "derrota" ? bot.avatarId : avatarId}
@@ -374,3 +383,4 @@ export function DueloBot({ preguntas, bot, semilla, avatarId, rpGanar, rpPerder,
     </section>
   );
 }
+

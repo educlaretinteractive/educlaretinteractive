@@ -1,6 +1,6 @@
 "use client";
 
-import { use, useEffect, useMemo, useState } from "react";
+import { use, useEffect, useMemo, useRef, useState } from "react";
 import { browser } from "react-dom";
 import Link from "next/link";
 import { useParams } from "next/navigation";
@@ -27,6 +27,8 @@ import {
 import { unir } from "@/lib/tema";
 import { usePerfil } from "@/lib/usePerfil";
 
+type Pendiente = { clave: string; correcta: boolean; sello: string };
+
 type Fase = "inicio" | "jugando" | "final";
 
 export function VistaTareaEstudiante() {
@@ -39,12 +41,39 @@ export function VistaTareaEstudiante() {
   const [fase, setFase] = useState<Fase>("inicio");
   const [ronda, setRonda] = useState<ItemPractica[]>([]);
   const [resultados, setResultados] = useState<ResultadoPractica[]>([]);
-  const [sinGuardar, setSinGuardar] = useState(0);
+  const [cola, setCola] = useState<Pendiente[]>([]);
+  const [sincronizando, setSincronizando] = useState(false);
+  const [falloSync, setFalloSync] = useState(false);
+  const [persistencia, setPersistencia] = useState(true);
+  const [intento, setIntento] = useState(0);
+  const colaRef = useRef<Pendiente[]>([]);
+  const ocupada = useRef(false);
   const perfilId = perfil?.id;
+  const claveCola = `educlaret:tarea-pendiente:${perfilId??""}:${id??""}`;
+
+  function guardarCola(nueva: Pendiente[]) {
+    colaRef.current = nueva;
+    setCola(nueva);
+    try {
+      if (nueva.length) localStorage.setItem(claveCola, JSON.stringify(nueva));
+      else localStorage.removeItem(claveCola);
+      setPersistencia(true);
+    } catch { setPersistencia(false); }
+  }
 
   useEffect(() => {
     if (!perfilId || !id) return;
     let activo = true;
+    setTarea(undefined);
+    setFase("inicio");
+    setFalloSync(false);
+    let guardadas: Pendiente[] = [];
+    try {
+      const datos: unknown = JSON.parse(localStorage.getItem(claveCola)??"[]");
+      if (Array.isArray(datos)) guardadas = datos.filter((p): p is Pendiente => Boolean(p && typeof p.clave==="string" && typeof p.correcta==="boolean" && typeof p.sello==="string"));
+    } catch { setPersistencia(false); }
+    colaRef.current = guardadas;
+    setCola(guardadas);
     miTarea(id)
       .then((t) => {
         if (activo) setTarea(t);
@@ -57,11 +86,47 @@ export function VistaTareaEstudiante() {
     return () => {
       activo = false;
     };
-  }, [perfilId, id]);
+  }, [perfilId, id, claveCola]);
 
   const ejercicios = useMemo(() => (tarea ? ejerciciosDeTarea(tarea.items) : []), [tarea]);
 
-  if (cargando || !perfil || tarea === undefined) return <PantallaCarga texto="Abriendo la tarea" />;
+  // Solo las respuestas confirmadas modifican el progreso visible.
+  useEffect(() => {
+    if (!tarea || tarea.id !== id || !perfilId || !cola.length || ocupada.current) return;
+    let activo = true;
+    const pendiente = cola[0];
+    const item = ejercicios.find(i => claveEjercicio({habilidad:i.habilidad,item:i.id})===pendiente.clave);
+    if (!item) {
+      // Un ejercicio retirado no debe bloquear el resto de la cola.
+      guardarCola(colaRef.current.filter(p=>p.sello!==pendiente.sello));
+      return;
+    }
+    const espera = window.setTimeout(async () => {
+      if (ocupada.current) return;
+      ocupada.current = true;
+      setSincronizando(true);
+      let ok = false;
+      try { ok = await responderTarea(tarea.id, item, pendiente.correcta); } catch { /* reintentar */ }
+      if (!ok && pendiente.correcta) {
+        try { const actual = await miTarea(tarea.id); ok = actual.respuestas[pendiente.clave]===true; } catch { /* sin conexión */ }
+      }
+      ocupada.current = false;
+      if (!activo) { setSincronizando(false); setIntento(n=>n+1); return; }
+      setSincronizando(false);
+      setFalloSync(!ok);
+      if (ok) {
+        setTarea(actual => actual && actual.id===tarea.id ? {...actual,respuestas:{...actual.respuestas,[pendiente.clave]:Boolean(actual.respuestas[pendiente.clave]||pendiente.correcta)}} : actual);
+        guardarCola(colaRef.current.filter(p=>p.sello!==pendiente.sello));
+      } else setIntento(n=>n+1);
+    }, falloSync ? 6000 : 0);
+    const online = () => { if(!ocupada.current) { setFalloSync(false); setIntento(n=>n+1); } };
+    window.addEventListener("online",online);
+    return () => { activo = false; window.clearTimeout(espera); window.removeEventListener("online",online); };
+  // El sello identifica una respuesta; la cola puede crecer durante el envío.
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [tarea?.id, perfilId, id, cola[0]?.sello, intento, falloSync]);
+
+    if (cargando || !perfil || tarea === undefined) return <PantallaCarga texto="Abriendo la tarea" />;
 
   if (tarea === null) {
     return (
@@ -81,30 +146,35 @@ export function VistaTareaEstudiante() {
   const cumplida = aciertos >= t.meta;
   const pendientes = ejercicios.filter((i) => !t.respuestas[claveEjercicio({ habilidad: i.habilidad, item: i.id })]);
   const faltanEnBanco = t.items.length - ejercicios.length;
+  const posibles = aciertos + pendientes.length;
+  const estadoSync = <div aria-live="polite" className="mt-4 rounded-xl bg-papel px-4 py-3 text-sm font-medium text-tinta">
+    {cola.length ? (falloSync ? `${cola.length} por sincronizar. Reintentaremos automáticamente.` : sincronizando ? "Guardando respuestas…" : `${cola.length} respuesta(s) pendiente(s).`) : "Progreso confirmado por el servidor."}
+    {!persistencia && cola.length>0 && <p role="alert">No se pudo guardar en este dispositivo. Mantén abierta la tarea hasta sincronizar.</p>}
+    {falloSync && <button type="button" className="ml-2 underline" disabled={sincronizando} onClick={()=>{setFalloSync(false);setIntento(n=>n+1);}}>Reintentar</button>}
+  </div>;
 
   function empezar() {
     const lote = (pendientes.length > 0 ? pendientes : ejercicios).slice(0, PREGUNTAS_POR_RONDA);
     if (lote.length === 0) return;
     setRonda(lote);
     setResultados([]);
-    setSinGuardar(0);
+    
     setFase("jugando");
     window.scrollTo({ top: 0 });
   }
 
   function registrar(item: ItemPractica, correcta: boolean) {
     const clave = claveEjercicio({ habilidad: item.habilidad, item: item.id });
-    setTarea((actual) =>
-      actual ? { ...actual, respuestas: { ...actual.respuestas, [clave]: actual.respuestas[clave] || correcta } } : actual
-    );
-    void responderTarea(t.id, item, correcta).then((ok) => {
-      if (!ok) setSinGuardar((n) => n + 1);
-    });
+    const anterior = colaRef.current.find(p=>p.clave===clave&&p.correcta)??colaRef.current.find(p=>p.clave===clave);
+    if (anterior?.correcta || (!correcta && anterior)) return;
+    const nueva = {clave, correcta, sello:crypto.randomUUID()};
+    guardarCola([...colaRef.current, nueva]);
   }
 
   if (fase === "jugando" && ronda.length > 0) {
     return (
       <div className="px-4 pb-24 pt-8 sm:px-8 lg:pt-12" style={estiloHabilidad(ronda[0].habilidad)}>
+        {cola.length>0 && estadoSync}
         <MotorPractica
           key={ronda.map((i) => i.id).join("|")}
           items={ronda}
@@ -135,15 +205,10 @@ export function VistaTareaEstudiante() {
             Llevas {Math.min(aciertos, t.meta)} de {t.meta} aciertos para la meta
             {pendientes.length > 0 ? ` y te quedan ${pendientes.length} ejercicios sin resolver.` : "."}
           </p>
-          {sinGuardar > 0 && (
-            <p role="alert" className="relative z-[2] mt-4 rounded-xl bg-coral-claro px-4 py-3 font-medium text-tinta">
-              {sinGuardar === 1 ? "Una respuesta no se guardó" : `${sinGuardar} respuestas no se guardaron`}. Revisa tu conexión
-              y repite esos ejercicios.
-            </p>
-          )}
+          <div className="relative z-[2]">{estadoSync}</div>
           <div className="relative z-[2] mt-7 flex flex-wrap gap-3">
             {pendientes.length > 0 && (
-              <Boton tono="sol" tamano="lg" icono="play" onClick={empezar}>
+              <Boton tono="sol" tamano="lg" icono="play" onClick={empezar} disabled={cola.length>0}>
                 Seguir con la tarea
               </Boton>
             )}
@@ -222,7 +287,7 @@ export function VistaTareaEstudiante() {
 
           <div className="mt-6 flex flex-wrap items-center gap-3">
             {ejercicios.length > 0 && (
-              <Boton tono={cumplida ? "papel" : "tinta"} tamano="lg" icono="play" onClick={empezar}>
+              <Boton tono={cumplida ? "papel" : "tinta"} tamano="lg" icono="play" onClick={empezar} disabled={cola.length>0}>
                 {cumplida && pendientes.length === 0
                   ? "Repasar la tarea"
                   : aciertos > 0 || Object.keys(t.respuestas).length > 0
@@ -236,10 +301,11 @@ export function VistaTareaEstudiante() {
                 : "Resolviste todos los ejercicios."}
             </p>
           </div>
+          {estadoSync}
           {faltanEnBanco > 0 && (
             <p className="mt-3 text-[0.9rem] text-tinta-suave">
               {faltanEnBanco === 1 ? "Un ejercicio ya no está" : `${faltanEnBanco} ejercicios ya no están`} en el banco de práctica
-              y no cuentan.
+              {posibles < t.meta ? ". Pide al docente que actualice la tarea: la meta ya no es alcanzable." : ". Los ejercicios disponibles siguen contando."}
             </p>
           )}
         </div>
@@ -254,6 +320,7 @@ export function VistaTareaEstudiante() {
             const clave = claveEjercicio({ habilidad: item.habilidad, item: item.id });
             const respondida = clave in t.respuestas;
             const bien = t.respuestas[clave] === true;
+            const enCola = cola.some(p=>p.clave===clave);
             return (
               <li key={clave} style={estiloHabilidad(item.habilidad)} className="flex items-center gap-3 px-4 py-3 sm:px-5">
                 <span className="numeros w-6 shrink-0 text-right text-[0.9rem] text-tinta-tenue">{i + 1}</span>
@@ -270,7 +337,7 @@ export function VistaTareaEstudiante() {
                     bien ? "bg-menta-claro text-menta-hondo" : respondida ? "bg-coral-claro text-coral-hondo" : "bg-papel text-tinta-tenue"
                   )}
                 >
-                  {bien ? "Bien" : respondida ? "Repetir" : "Pendiente"}
+                  {bien ? "Bien" : enCola ? "Guardando" : respondida ? "Repetir" : "Pendiente"}
                 </span>
               </li>
             );
@@ -280,3 +347,4 @@ export function VistaTareaEstudiante() {
     </div>
   );
 }
+
