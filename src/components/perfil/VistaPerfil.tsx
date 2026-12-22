@@ -12,6 +12,7 @@ import { Cifra } from "../Cifra";
 import { PantallaCarga } from "../Cargando";
 import { Icono, type NombreIcono } from "../Icono";
 import { InsigniaTitulo } from "../InsigniaTitulo";
+import { MedallaLogro } from "./MedallaLogro";
 import { esStaff } from "@/lib/acceso";
 import { enmascararCodigo, miSalonActual, type SalonActual } from "@/lib/codigosAcceso";
 import { useAjustesClaret } from "@/lib/configuracion";
@@ -579,52 +580,16 @@ function SeccionLogros({ logros }: { logros: Logro[] }) {
               !logro.completado && "opacity-90"
             )}
           >
-            <AnilloLogro logro={logro} />
+            <MedallaLogro id={logro.id} icono={logro.icono} completado={logro.completado} tamano={76} />
             <div className="min-w-0">
               <p className="font-display font-semibold leading-tight">{logro.nombre}</p>
               <p className="text-[0.88rem] text-tinta-suave">{logro.descripcion}</p>
-              {!logro.completado && (
-                <p className="numeros mt-0.5 text-[0.82rem] font-medium text-tinta-tenue">
-                  {logro.progreso.toLocaleString("es-CO")} de {logro.meta.toLocaleString("es-CO")}
-                </p>
-              )}
+              {logro.completado ? <p className="mt-1 text-xs font-bold text-menta-hondo">Desbloqueado</p> : <><p className="numeros mt-1 text-[0.82rem] font-medium text-tinta-tenue">{logro.progreso.toLocaleString("es-CO")} de {logro.meta.toLocaleString("es-CO")}</p><div aria-hidden="true" className="mt-2 h-1.5 w-full overflow-hidden rounded-full bg-papel-hondo"><div className="h-full rounded-full bg-cobalto" style={{width:(logro.meta>0?Math.min(100,logro.progreso/logro.meta*100):0)+"%"}}/></div></>}
             </div>
           </li>
         ))}
       </ul>
     </section>
-  );
-}
-
-function AnilloLogro({ logro }: { logro: Logro }) {
-  const radio = 24;
-  const vuelta = 2 * Math.PI * radio;
-  const parte = logro.meta > 0 ? logro.progreso / logro.meta : 0;
-  if (logro.completado) {
-    return (
-      <span className="grid size-12 shrink-0 place-items-center rounded-full bg-sol-claro text-sol-hondo ring-1 ring-inset ring-sol/50">
-        <Icono nombre={logro.icono} tamano={22} />
-      </span>
-    );
-  }
-  return (
-    <span className="relative grid size-12 shrink-0 place-items-center text-tinta-suave">
-      <svg viewBox="0 0 56 56" className="absolute inset-0 -rotate-90" aria-hidden>
-        <circle cx="28" cy="28" r={radio} fill="none" stroke="var(--color-papel-hondo)" strokeWidth="5" />
-        <circle
-          cx="28"
-          cy="28"
-          r={radio}
-          fill="none"
-          stroke="var(--color-cobalto)"
-          strokeWidth="5"
-          strokeLinecap="round"
-          strokeDasharray={vuelta}
-          strokeDashoffset={vuelta * (1 - parte)}
-        />
-      </svg>
-      <Icono nombre={logro.icono} tamano={19} />
-    </span>
   );
 }
 
@@ -839,3 +804,4 @@ function AccesoConfiguracion() {
     </section>
   );
 }
+

@@ -6,6 +6,7 @@ import { useAjustesClaret } from "@/lib/configuracion";
 import { supabase } from "@/lib/supabase";
 import { reproducirAcierto, reproducirError, reproducirNavegar } from "@/lib/sonido";
 import { Aguila } from "../Aguila";
+import { DemoRanked, DemoTarea, DemoLogros } from "./TutorialDemostraciones";
 
 type Recorrido = "estudiante" | "docente";
 type Escena = {
@@ -24,17 +25,17 @@ const ESTUDIANTE: Escena[] = [
     guia:["¿Y si repasamos un poquito?","Tu turno: completa la frase.","¡Eso es! Practicar te ayuda."],
     texto:["Aquí puedes elegir la habilidad que quieres reforzar. Abre Vocabulario.","Recuerda: good significa bueno. Elige la palabra que falta.","Puedes regresar siempre que quieras para reforzar habilidades, sin tener que empezar todo el camino de nuevo."]},
   {id:"tareas",nombre:"Tareas",color:"#a13b37",fondo:"#ffe8e3",
-    guia:["¡Veamos qué dejó el profe!","Mira los detalles antes de empezar.","¡Ya sabes dónde encontrarlas!"],
-    texto:["En Tareas aparecen las actividades asignadas por tus docentes. Abre la de ejemplo.","Puedes revisar el tema y la fecha de entrega. Pulsa Empezar tarea para probar.","Cuando completes una tarea real, tu docente podrá consultar el resultado."]},
-  {id:"ranked",nombre:"Ranking",color:"#5532b2",fondo:"#eee8ff",
-    guia:["Pon a prueba tu inglés.","Responde esta pregunta.","¡Bien jugado!"],
-    texto:["Ranking reúne duelos de conocimiento. Prueba una ronda de ejemplo, sin afectar tu clasificación.","Las preguntas son de inglés. Elige la traducción correcta.","En un duelo real, tus respuestas cuentan para el resultado. ¡Lo importante es practicar!"]},
+    guia:["¡Veamos qué dejó el profe!","Hagamos una tarea de principio a fin.","¡La tarea está entregada!"],
+    texto:["Aquí aparecen las tareas de tus docentes y el progreso de cada una. Abre la de ejemplo.","Revisa las indicaciones, resuelve tres ejercicios y confirma la entrega.","Tu docente verá los aciertos de tus tareas reales. Esta entrega es una prueba."]},
+  {id:"ranked",nombre:"Ranked",color:"#5532b2",fondo:"#eee8ff",
+    guia:["¡Entramos a la arena!","¡Tu rival también está jugando!","¡Bien jugado!"],
+    texto:["En Ranked puedes retar a un bot o a otro estudiante. Vamos a probar un duelo corto de tres rondas.","Responde antes de que termine el reloj. Los aciertos rápidos dan más puntos.","En partidas reales, el resultado afecta tus RP. Esta batalla de prueba no cambia tu clasificación."]},
   {id:"tienda",nombre:"Tienda",color:"#a82b68",fondo:"#fde7f2",
     guia:["¡Dale tu propio estilo al águila!","Veamos cómo quedaría.","¡Listo, qué cambio!"],
     texto:["Al aprender consigues diamanticos virtuales. Selecciona el águila de ejemplo para explorar su apariencia.","Puedes ver cómo quedaría antes de elegirla. Prueba el nuevo color.","Esto es una demostración: no se gastaron diamanticos ni se modificó tu avatar real."]},
   {id:"perfil",nombre:"Perfil",color:"#087383",fondo:"#dff3f4",
     guia:["Mira todo lo que vas consiguiendo.","También puedes revisar tus logros.","¡Ya conoces EduClaret!"],
-    texto:["Tu perfil reúne tu XP y racha. Abre tus logros para explorar.","Cada logro representa un avance. Abre uno de ejemplo.","Ya puedes continuar con tu propio camino. Puedes consultar esta guía cuando la necesites."]},
+    texto:["Tu perfil reúne tu XP, tu racha y tus medallas. Abre la colección para explorar.","Toca cualquier medalla para ver cómo se consigue. Las medallas bloqueadas muestran tu avance.","Ya puedes continuar con tu propio camino. Puedes consultar esta guía cuando la necesites."]},
 ];
 const DOCENTE: Escena[] = [
   {id:"doc-resumen",nombre:"Aprendizaje",color:"#9b6c00",fondo:"#fff1c7",
@@ -67,7 +68,7 @@ function Fila({titulo,detalle,extra}: {titulo:string;detalle:string;extra?:React
 }
 function Pregunta({titulo,opciones,correcta,avanzar,equivocar}: {titulo:string;opciones:string[];correcta:number;avanzar:()=>void;equivocar:()=>void}) {
  const [elegida,setElegida]=useState<number|null>(null);
- return <div className="grid gap-3">
+ return <div className="grid gap-3 tutorial-question">
   <div className="flex items-center justify-between gap-4"><span className="text-sm font-semibold text-tinta-suave">Pregunta de ejemplo</span><span className="min-w-24 flex-1 max-w-40"><Barra valor={elegida===null?20:55}/></span></div>
   <p className="font-display text-xl font-bold sm:text-3xl">{titulo}</p>
   {opciones.map((op,i)=><motion.button key={op} type="button" whileTap={{scale:0.98}} aria-pressed={elegida===i} onClick={()=>setElegida(i)} className={simple+" "+(elegida===i?"!border-cobalto !bg-cobalto-claro ring-1 ring-cobalto":"")}>{op}</motion.button>)}
@@ -78,7 +79,7 @@ function Camino({completado,accion,reducir}: {completado:boolean;accion:()=>void
  const posiciones=[{x:50,y:12},{x:25,y:38},{x:73,y:64},{x:50,y:90}];
  return <div>
   <div className="flex items-center justify-between gap-3 rounded-2xl bg-sol-claro p-4"><div><p className="text-sm font-semibold text-tinta-suave">Etapa 1 · Saludos</p><p className="font-display text-xl font-bold">{completado?"¡Siguiente sección disponible!":"Tu próxima sección"}</p></div><Aguila tamano={54} animo={completado?"celebra":"feliz"} decorativa/></div>
-  <div className="relative mx-auto mt-4 h-40 max-w-[21rem] sm:h-52">
+  <div className="tutorial-path relative mx-auto mt-4 h-40 max-w-[21rem] sm:h-52">
    <svg viewBox="0 0 100 100" preserveAspectRatio="none" className="absolute inset-0 size-full" aria-hidden="true"><path d="M50 12 Q 20 23 25 38 T73 64 T50 90" fill="none" stroke="#d9dbe5" strokeWidth="3" strokeLinecap="round"/><motion.path d="M50 12 Q 20 23 25 38" fill="none" stroke="#18a674" strokeWidth="3" initial={false} animate={{pathLength:completado?1:0}} transition={{duration:reducir?0:0.7}} strokeLinecap="round"/></svg>
    {posiciones.map((p,i)=><motion.div key={i} style={{left:p.x+"%",top:p.y+"%",x:"-50%",y:"-50%"}} initial={false} animate={{scale:completado&&i===1&&!reducir?[1,1.18,1]:1}} transition={{duration:reducir?0:.65}} className={"absolute grid size-11 place-items-center rounded-full text-sm font-bold shadow-sm sm:size-14 "+(i===0||completado&&i===1?"bg-menta text-tinta":i===1||completado&&i===2?"bg-sol text-tinta ring-4 ring-white":"bg-papel-hondo text-tinta-suave")}>{i===0||completado&&i===1?"✓":i+1}</motion.div>)}
   </div>
@@ -95,16 +96,97 @@ function Demostracion({escena,fase,avanzar,equivocar,reducir}: {escena:Escena;fa
  const id=escena.id;
  if(id==="camino") return fase===0?<Camino completado={false} accion={avanzar} reducir={reducir}/>:fase===1?<Pregunta titulo="¿Cómo saludas por la mañana?" opciones={["Good night","Good morning","See you tomorrow"]} correcta={1} avanzar={avanzar} equivocar={equivocar}/>:<Resultado reducir={reducir}><Camino completado accion={avanzar} reducir={reducir}/></Resultado>;
  if(id==="practica") return fase===0?<div className="grid gap-3"><p className="text-xl font-bold">Elige qué quieres practicar</p><Fila titulo="Escuchar" detalle="Comprensión auditiva"/><Accion onClick={avanzar} secundaria>Vocabulario <span className="float-right">→</span></Accion><Fila titulo="Escribir" detalle="Construye frases"/></div>:fase===1?<Pregunta titulo="___ morning!" opciones={["Good","Night","Thank"]} correcta={0} avanzar={avanzar} equivocar={equivocar}/>:<Resultado reducir={reducir}><Fila titulo="Vocabulario" detalle="¡Una palabra reforzada!"/><Barra valor={75} reducir={reducir}/></Resultado>;
- if(id==="tareas") return fase===0?<div className="grid gap-3"><p className="text-xl font-bold">Pendientes</p><Fila titulo="Saludos y presentaciones" detalle="Por entregar · Actividad de ejemplo"/><Accion onClick={avanzar}>Ver tarea</Accion><Fila titulo="Completadas" detalle="Consulta el historial"/></div>:fase===1?<div className="grid gap-3"><h3 className="text-2xl font-bold">Saludos y presentaciones</h3><Fila titulo="Entrega" detalle="Viernes · Fecha de ejemplo"/><Fila titulo="Actividad" detalle="Practica frases de presentación"/><Accion onClick={avanzar}>Empezar tarea</Accion></div>:<Resultado reducir={reducir}><Fila titulo="Saludos y presentaciones" detalle="Actividad abierta en el tutorial"/></Resultado>;
- if(id==="ranked") return fase===0?<div className="grid gap-4"><div className="grid grid-cols-[1fr_auto_1fr] items-center gap-3 text-center"><div><Aguila tamano={80} personaje="basica-azul" className="mx-auto" decorativa/><p className="font-bold">Tú</p></div><span className="font-display text-3xl font-black" style={{color:escena.color}}>VS</span><div><Aguila tamano={80} personaje="basica-morada" className="mx-auto" decorativa/><p className="font-bold">Rival de prueba</p></div></div><Fila titulo="Duelo de inglés" detalle="Ronda de demostración"/><Accion onClick={avanzar}>Probar duelo</Accion></div>:fase===1?<Pregunta titulo="¿Qué significa Thank you?" opciones={["Buenos días","Gracias","Adiós"]} correcta={1} avanzar={avanzar} equivocar={equivocar}/>:<Resultado reducir={reducir}><Fila titulo="Respuesta correcta" detalle="Puntuación de ejemplo" extra={<span className="text-xl font-bold">1 / 1</span>}/></Resultado>;
+ if(id==="tareas") return <DemoTarea fase={fase} avanzar={avanzar} reducir={reducir}/>;
+ if(id==="ranked") return <DemoRanked fase={fase} avanzar={avanzar} reducir={reducir}/>;
  if(id==="tienda") return fase===0?<div className="grid gap-3"><div className="grid grid-cols-2 gap-3"><div className="grid justify-items-center rounded-2xl bg-sol-claro p-3"><Aguila tamano={85} decorativa/><p className="font-bold">Tu estilo</p></div><div className="grid justify-items-center rounded-2xl bg-menta-claro p-3"><Aguila tamano={85} personaje="tienda-esmeralda" decorativa/><p className="font-bold">Esmeralda</p></div></div><Accion onClick={avanzar}>Ver Esmeralda</Accion></div>:fase===1?<div className="grid justify-items-center gap-3"><Aguila tamano={134} personaje="tienda-esmeralda" animo="feliz" decorativa/><p className="text-xl font-bold">Águila Esmeralda</p><Accion onClick={avanzar}>Probar apariencia</Accion></div>:<Resultado reducir={reducir}><Aguila tamano={116} personaje="tienda-esmeralda" animo="celebra" className="mx-auto" decorativa/><p className="text-center font-semibold">Vista previa aplicada</p></Resultado>;
- if(id==="perfil") return fase===0?<div className="grid gap-4"><div className="flex items-center gap-4"><Aguila tamano={75} decorativa/><div><p className="text-xl font-bold">Mi perfil</p><p className="text-tinta-suave">Estudiante de ejemplo</p></div></div><div className="grid grid-cols-2 gap-2"><Fila titulo="120 XP" detalle="Experiencia"/><Fila titulo="3 días" detalle="Racha"/></div><Accion onClick={avanzar}>Ver logros</Accion></div>:fase===1?<div className="grid gap-3"><Fila titulo="Primer paso" detalle="Completa una lección"/><Fila titulo="Constancia" detalle="Aprende varios días"/><Accion onClick={avanzar}>Ver Primer paso</Accion></div>:<Resultado reducir={reducir}><div className="rounded-2xl bg-sol-claro p-5 text-center"><span className="text-4xl font-black">✓</span><p className="text-xl font-bold">Primer paso</p><p className="text-sm">Logro de ejemplo</p></div></Resultado>;
+ if(id==="perfil") return <DemoLogros fase={fase} avanzar={avanzar} reducir={reducir}/>;
  if(id==="doc-resumen") return fase===0?<div className="grid gap-3"><Fila titulo="Salón 10A" detalle="Resultados por grupo"/><Barra valor={76} reducir={reducir}/><Accion onClick={avanzar}>Ver salón 10A</Accion></div>:fase===1?<div className="grid gap-3"><Fila titulo="Estudiante A" detalle="Avance de ejemplo" extra={<b>80%</b>}/><Fila titulo="Estudiante B" detalle="Avance de ejemplo" extra={<b>65%</b>}/><Accion onClick={avanzar}>Ver estudiante A</Accion></div>:<Resultado reducir={reducir}><Fila titulo="Estudiante A" detalle="4 de 5 actividades de ejemplo"/><Barra valor={80} reducir={reducir}/></Resultado>;
  if(id==="doc-salones") return fase===0?<div className="grid gap-3"><Fila titulo="Salón 10A" detalle="Salón de ejemplo"/><Accion onClick={avanzar}>Abrir salón</Accion></div>:fase===1?<div className="grid gap-3"><Fila titulo="Códigos de acceso" detalle="Genera un código para el grupo"/><Accion onClick={avanzar}>Generar código de prueba</Accion></div>:<Resultado reducir={reducir}><div className="rounded-2xl bg-cobalto-claro p-4 text-center"><p className="text-xs font-bold">Código no válido</p><p className="font-mono text-2xl font-bold tracking-widest">EJEMPLO</p></div></Resultado>;
  if(id==="doc-tareas") return fase===0?<div className="grid gap-3"><Fila titulo="Tareas asignadas" detalle="Administra las actividades"/><Accion onClick={avanzar}>Crear tarea</Accion></div>:fase===1?<div className="grid gap-3"><Fila titulo="Tema" detalle="Saludos y presentaciones"/><Fila titulo="Destinatarios" detalle="Salón 10A · Ejemplo"/><Fila titulo="Entrega" detalle="Viernes · Ejemplo"/><Accion onClick={avanzar}>Preparar tarea de prueba</Accion></div>:<Resultado reducir={reducir}><Fila titulo="Saludos y presentaciones" detalle="Borrador de demostración · No enviado"/></Resultado>;
  if(id==="doc-modulos") return fase===0?<div className="grid gap-3"><Fila titulo="Vocabulario básico" detalle="Módulo de ejemplo"/><Accion onClick={avanzar}>Abrir módulo</Accion></div>:fase===1?<div className="grid gap-3"><Fila titulo="Nueva pregunta" detalle="¿Cómo se dice Buenos días?"/><Fila titulo="Respuesta correcta" detalle="Good morning"/><Accion onClick={avanzar}>Añadir pregunta de prueba</Accion></div>:<Resultado reducir={reducir}><Fila titulo="Vocabulario básico" detalle="1 pregunta de ejemplo añadida"/></Resultado>;
  return fase===0?<div className="grid gap-3"><div className="flex items-center gap-3"><Aguila tamano={74} decorativa/><div><p className="text-xl font-bold">Mi perfil</p><p className="text-tinta-suave">Docente de ejemplo</p></div></div><Accion onClick={avanzar}>Ver configuración</Accion></div>:fase===1?<div className="grid gap-3"><Fila titulo="Sonidos de respuesta" detalle="Preferencias de la cuenta"/><Accion onClick={avanzar} secundaria>Probar movimiento reducido</Accion></div>:<Resultado reducir={reducir}><Fila titulo="Movimiento reducido" detalle="Activado solo en la demostración"/></Resultado>;
 }
+
+
+const ESTILO_MOVIL_GUIA = `
+@media (max-width: 1023px) {
+  .tutorial-viewport { width:100%; height:100dvh; max-height:100dvh; overflow:hidden; }
+  .tutorial-shell { height:100dvh; min-height:0; padding: max(.4rem, env(safe-area-inset-top)) max(.75rem, env(safe-area-inset-right)) max(.5rem, env(safe-area-inset-bottom)) max(.75rem, env(safe-area-inset-left)); }
+  .tutorial-header { flex:none; gap:.5rem; padding-bottom:.4rem; }
+  .tutorial-header > div:first-child svg { width:1.5rem; height:1.5rem; }
+  .tutorial-header > button { min-height:44px; padding:0 .4rem; font-size:.82rem; }
+  .tutorial-main { display:grid; grid-template-columns:minmax(0,1fr); grid-template-rows:auto minmax(0,1fr); align-items:stretch; min-height:0; gap:.5rem; }
+  .tutorial-guide { gap:.3rem; }
+  .tutorial-guide > div:first-child { gap:.45rem; }
+  .tutorial-guide > div:first-child > p { font-size:.78rem; }
+  .tutorial-mascot { width:1.85rem; height:1.85rem; border-radius:.5rem; }
+  .tutorial-mascot svg { width:1.7rem; height:1.7rem; }
+  .tutorial-copy { width:100%; }
+  .tutorial-copy #tutorial-titulo { font-size:clamp(1.24rem, 5.5vw, 1.85rem); line-height:1.12; }
+  .tutorial-copy > p { font-size:.85rem; line-height:1.35; max-width:none; margin-top:.25rem; }
+  .tutorial-stage { min-height:0; padding:.4rem; border-radius:1.15rem; align-items:flex-start; overflow:auto; overscroll-behavior:contain; }
+  .tutorial-stage > [data-decoracion] { display:none; }
+  .tutorial-stage > [data-demo-guia] { margin:auto; max-width:36rem; min-width:0; flex:none; width:100%; }
+  .tutorial-card { padding:.55rem; border-radius:1rem; box-shadow:0 1px 3px #15162c12; }
+  .tutorial-card-heading { display:none; }
+  .tutorial-footer { flex:none; margin-top:.45rem; padding-top:.4rem; gap:.4rem; }
+  .tutorial-footer > button { min-height:44px; padding:.3rem .65rem; }
+  .tutorial-footer > button:last-child { min-width:0; flex:1; font-size:.9rem; }
+  .tutorial-footer > span { font-size:.75rem; line-height:1.25; max-width:65%; }
+  .tutorial-welcome { padding:.8rem .4rem; gap:.7rem; }
+  .tutorial-welcome svg { width:clamp(6rem, 23dvh, 13rem); height:auto; }
+  .tutorial-welcome p:first-of-type { font-size:1.4rem; }
+  .tutorial-card :is(.gap-3,.gap-4,.gap-5) { gap:.4rem; }
+  .tutorial-card :is(.p-3,.p-4,.p-5,.p-6) { padding:.5rem; }
+  .tutorial-card :is(.mt-2,.mt-3,.mt-4) { margin-top:.35rem; }
+  .tutorial-card :is(.text-2xl,.text-3xl) { font-size:1.25rem; line-height:1.15; }
+  .tutorial-card .text-4xl { font-size:1.65rem; line-height:1.12; }
+  .tutorial-card .text-xl { font-size:1.05rem; line-height:1.16; }
+  .tutorial-card .text-lg { font-size:1rem; line-height:1.2; }
+  .tutorial-card { font-size:.9rem; line-height:1.3; }
+  .tutorial-card .text-sm { font-size:.82rem; line-height:1.3; }
+  .tutorial-card button { min-height:44px; padding:.35rem .5rem; }
+  .tutorial-card .min-h-14 { min-height:44px; }
+  .tutorial-card .tutorial-path { height:7.5rem; }
+  .tutorial-card .tutorial-path .size-11 { width:2rem; height:2rem; }
+  .tutorial-card svg[viewBox="0 0 120 124"] { max-width:4.8rem; max-height:5rem; }
+  .tutorial-card [data-opciones-guia] { grid-template-columns:repeat(2,minmax(0,1fr)); gap:.35rem; }
+  .tutorial-card [data-opciones-guia] button { gap:.3rem; line-height:1.15; font-size:.85rem; overflow-wrap:anywhere; }
+  .tutorial-card [data-opciones-guia] button > span:first-child { width:1.25rem; height:1.25rem; font-size:.7rem; }
+  .tutorial-card [data-opciones-guia] button > svg { width:.8rem; flex:none; }
+  .tutorial-card [data-marcador-guia] > div:not(:nth-child(2)) { display:grid; grid-template-columns:auto 1fr; align-items:center; text-align:left; column-gap:.25rem; }
+  .tutorial-card [data-marcador-guia] > div:not(:nth-child(2)) svg { grid-row:span 2; width:2.3rem; height:auto; }
+  .tutorial-card [data-marcador-guia] > div:nth-child(2) { width:2.8rem; height:2.8rem; }
+  .tutorial-card [data-medalla-guia] { max-width:3.5rem; max-height:3.5rem; }
+  .tutorial-card [data-medalla-guia="grande"] { max-width:6.5rem; max-height:6.5rem; }
+  .tutorial-card [data-coleccion-guia] { grid-template-columns:repeat(4,minmax(0,1fr)); gap:.2rem; }
+  .tutorial-card [data-coleccion-guia] button { padding:.3rem .15rem; min-width:0; }
+  .tutorial-card [data-coleccion-guia] button > b { font-size:.68rem; line-height:1.12; overflow-wrap:anywhere; }
+  .tutorial-card [data-coleccion-guia] button > span:last-child { font-size:.62rem; line-height:1.2; }
+  .tutorial-card [data-coleccion-guia] [data-medalla-guia] { max-width:2.9rem; max-height:2.9rem; }
+  .tutorial-card [data-coleccion-guia] [data-medalla-guia] svg { width:1.1rem; height:1.1rem; }
+}
+
+@media (max-width: 360px) and (max-height: 620px) {
+  .tutorial-guide > div:first-child .tutorial-mascot { display:none; }
+  .tutorial-copy #tutorial-titulo { font-size:1.16rem; }
+  .tutorial-copy > p { font-size:.8rem; line-height:1.25; }
+  .tutorial-stage,.tutorial-card { padding:.25rem; }
+  .tutorial-card [data-resumen-tareas] > div:first-child svg { display:none; }
+  .tutorial-card [data-estados-tareas] > div { display:flex; align-items:center; justify-content:center; gap:.15rem; padding:.3rem; font-size:.64rem; }
+  .tutorial-card [data-estados-tareas] b { font-size:.9rem; }
+  .tutorial-card [data-ticket-guia] { grid-template-columns:minmax(0,1fr); }
+  .tutorial-card [data-ticket-guia] > div:first-child { display:flex; flex-direction:row; align-items:center; justify-content:center; gap:.35rem; padding:.25rem; border-right:0; border-bottom:1px dashed var(--color-linea); }
+  .tutorial-card [data-ticket-guia] > div:first-child svg { width:1rem; height:1rem; }
+  .tutorial-card [data-opciones-guia][data-resuelta="true"] button[data-estado-guia="normal"] { display:none; }
+  .tutorial-card [data-opciones-guia][data-resuelta="true"] button[data-estado-guia="correcta"] { grid-column:1/-1; }
+  .tutorial-card [data-opciones-guia][data-resuelta="true"] button[data-estado-guia="fallida"] { grid-column:1/-1; }
+}
+@media (max-width: 1023px) and (max-height: 500px) and (min-width: 600px) {
+  .tutorial-main { grid-template-columns:minmax(0,.75fr) minmax(0,1.25fr); grid-template-rows:minmax(0,1fr); }
+  .tutorial-guide { overflow:auto; justify-content:center; }
+}
+`;
 
 export function TutorialInicio({usuarioId,recorrido="estudiante",soloManual=false}:{usuarioId:string;recorrido?:Recorrido;soloManual?:boolean}) {
  const dialogo=useRef<HTMLDialogElement>(null);
@@ -142,43 +224,44 @@ export function TutorialInicio({usuarioId,recorrido="estudiante",soloManual=fals
  function ir(n:number){if(ajustes.sonido)reproducirNavegar();setPaso(n);setFase(0);setError(false);}
  function avanzar(){setError(false);setFase(f=>Math.min(2,f+1));if(ajustes.sonido){if(fase===1)reproducirAcierto();else reproducirNavegar();}}
  function equivocar(){setError(true);if(ajustes.sonido)reproducirError();}
- const titulo=intro?(recorrido==="docente"?"¡Bienvenido al panel docente!":"¡Hola! Vamos a aprender a usar EduClaret."):termino?(recorrido==="docente"?"¡Todo listo para tu primera clase!":"¡Ya puedes empezar tu aventura!"):escena.guia[fase];
- const texto=intro?"Haremos un recorrido juntos. Puedes tocar los botones y practicar sin cambiar nada en tu cuenta.":termino?"Ahora tienes todo lo necesario para empezar. Si alguna vez necesitas ayuda, vuelve a abrir esta guía.":error?"Casi. Inténtalo otra vez; aquí puedes practicar sin perder vidas.":escena.texto[fase];
+ const titulo=intro?(recorrido==="docente"?"¡Bienvenido al panel docente!":"¡Bienvenido a EduClaret!"):termino?(recorrido==="docente"?"¡Todo listo para tu primera clase!":"¡Ya puedes empezar tu aventura!"):escena.guia[fase];
+ const texto=intro?"Aprende a usar la plataforma con actividades de prueba. Nada cambiará en tu cuenta.":termino?"Ahora tienes todo lo necesario para empezar. Si alguna vez necesitas ayuda, vuelve a abrir esta guía.":error?"Casi. Inténtalo otra vez; aquí puedes practicar sin perder vidas.":escena.texto[fase];
  const color=intro||termino?"#3450f2":escena.color;
  const fondo=intro||termino?"#e8edff":escena.fondo;
  const transicion={duration:reducir?0:.28};
  return <>
   <button ref={lanzador} type="button" className={soloManual?"inline-flex min-h-12 items-center gap-2 rounded-xl bg-cobalto px-5 py-3 font-bold text-white hover:bg-cobalto-hondo focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-cobalto":"mt-3 inline-flex min-h-11 items-center gap-2 rounded-xl px-3 text-sm font-semibold text-tinta-suave hover:bg-papel-hondo focus-visible:outline-2 focus-visible:outline-cobalto"} onClick={abrir}>{soloManual?"Ver tutorial":"Ver guía de EduClaret"} <span aria-hidden="true">↗</span></button>
-  <dialog ref={dialogo} aria-labelledby="tutorial-titulo" onCancel={e=>{e.preventDefault();cerrar();}} className="fixed inset-0 m-0 h-[100dvh] max-h-none w-screen max-w-none overflow-y-auto border-0 bg-tarjeta p-0 text-tinta backdrop:bg-tarjeta">
-  {abierto&&<div className="mx-auto flex min-h-[100dvh] max-w-[104rem] flex-col px-4 pb-[max(1.25rem,env(safe-area-inset-bottom))] pt-[max(1rem,env(safe-area-inset-top))] sm:px-8 lg:px-14">
-    <header className="flex items-center gap-3 pb-4 sm:gap-6 sm:pb-7">
+  <style>{ESTILO_MOVIL_GUIA}</style>
+  <dialog ref={dialogo} aria-labelledby="tutorial-titulo" onCancel={e=>{e.preventDefault();cerrar();}} className="tutorial-viewport fixed inset-0 m-0 h-[100dvh] max-h-none w-screen max-w-none overflow-y-auto border-0 bg-tarjeta p-0 text-tinta backdrop:bg-tarjeta">
+  {abierto&&<div className="tutorial-shell mx-auto flex min-h-[100dvh] max-w-[104rem] flex-col px-4 pb-[max(1.25rem,env(safe-area-inset-bottom))] pt-[max(1rem,env(safe-area-inset-top))] sm:px-8 lg:px-14">
+    <header className="tutorial-header flex items-center gap-3 pb-4 sm:gap-6 sm:pb-7">
      <div className="flex shrink-0 items-center gap-1.5"><Aguila tamano={32} decorativa/><span className="hidden font-display text-lg font-bold sm:block">EduClaret</span></div>
      <div className="flex min-w-0 flex-1 gap-1.5" role="progressbar" aria-label="Progreso de la guía" aria-valuemin={0} aria-valuemax={escenas.length} aria-valuenow={Math.max(0,Math.min(escenas.length,paso+(fase===2?1:0)))}>{escenas.map((s,i)=><div key={s.id} className="h-2 flex-1 overflow-hidden rounded-full bg-papel-hondo"><motion.div className="h-full rounded-full" style={{background:s.color}} initial={false} animate={{width:i<paso||termino?"100%":i===paso?(fase+1)/3*100+"%":"0%"}} transition={transicion}/></div>)}</div>
      <button type="button" onClick={cerrar} className="min-h-11 shrink-0 rounded-xl px-3 text-sm font-semibold text-tinta-suave hover:bg-papel">Omitir guía</button>
     </header>
-    <main className="grid flex-1 items-center gap-5 lg:grid-cols-[minmax(0,0.85fr)_minmax(0,1.15fr)] lg:gap-12 xl:gap-20">
-     <section className="flex min-w-0 flex-col items-start gap-3 lg:gap-6">
+    <main className="tutorial-main grid flex-1 items-center gap-5 lg:grid-cols-[minmax(0,0.75fr)_minmax(0,1.25fr)] lg:gap-10 xl:gap-14">
+     <section className="tutorial-guide flex min-w-0 flex-col items-start gap-3 lg:gap-6">
       <motion.div initial={false} animate={{rotate:!reducir&&(fase===2||termino)?[0,-8,8,0]:0,y:0}} transition={{duration:reducir?0:.55}} className="flex items-center gap-3">
-       <div className="grid size-[62px] place-items-center rounded-[24px] sm:size-[84px] lg:size-[124px]" style={{background:fondo}}><Aguila tamano={72} className="h-[54px] w-[54px] sm:h-[70px] sm:w-[70px] lg:h-[104px] lg:w-[104px]" animo={fase===2||termino?"celebra":"feliz"} decorativa/></div>
+       <div className="tutorial-mascot grid size-[62px] place-items-center rounded-[24px] sm:size-[84px] lg:size-[124px]" style={{background:fondo}}><Aguila tamano={72} className="h-[54px] w-[54px] sm:h-[70px] sm:w-[70px] lg:h-[104px] lg:w-[104px]" animo={fase===2||termino?"celebra":"feliz"} decorativa/></div>
        <p className="font-semibold" style={{color}}>{intro?"Tu guía":termino?"Recorrido completo":escena.nombre+" · "+(paso+1)+" de "+escenas.length}</p>
       </motion.div>
       <AnimatePresence mode="wait" initial={false}>
-       <motion.div key={paso+":"+fase} initial={reducir?false:{opacity:0,y:14}} animate={{opacity:1,y:0}} exit={reducir?undefined:{opacity:0,y:-8}} transition={transicion} className="min-w-0 space-y-2 lg:space-y-5">
+       <motion.div key={paso+":"+fase} initial={reducir?false:{opacity:0,y:14}} animate={{opacity:1,y:0}} exit={reducir?undefined:{opacity:0,y:-8}} transition={transicion} className="tutorial-copy min-w-0 space-y-2 lg:space-y-5">
         <h2 id="tutorial-titulo" tabIndex={-1} className="font-display text-[clamp(1.8rem,4.5vw,4.4rem)] font-bold leading-[1.04] tracking-tight">{titulo}</h2>
         <p className="max-w-[35ch] text-base leading-relaxed text-tinta-suave sm:text-lg lg:text-2xl" role="status">{texto}</p>
        </motion.div>
       </AnimatePresence>
      </section>
-     <section className="relative flex min-h-0 min-w-0 items-center justify-center overflow-hidden rounded-[2rem] px-3 py-5 sm:p-8 lg:min-h-[min(65dvh,660px)] lg:p-10" style={{background:fondo}}>
-      <div aria-hidden="true" className="pointer-events-none absolute -right-16 -top-16 size-60 rounded-full border-[30px] border-white/35 sm:size-80"/>
-      <div aria-hidden="true" className="pointer-events-none absolute -bottom-24 -left-20 size-72 rounded-full bg-white/30"/>
+     <section className="tutorial-stage relative flex min-h-0 min-w-0 items-center justify-center overflow-hidden rounded-[2rem] px-3 py-5 sm:p-6 lg:min-h-[min(65dvh,660px)] lg:p-7" style={{background:fondo}}>
+      <div data-decoracion aria-hidden="true" className="pointer-events-none absolute -right-16 -top-16 size-60 rounded-full border-[30px] border-white/35 sm:size-80"/>
+      <div data-decoracion aria-hidden="true" className="pointer-events-none absolute -bottom-24 -left-20 size-72 rounded-full bg-white/30"/>
       <AnimatePresence mode="wait" initial={false}>
-       <motion.div key={paso+":"+fase} initial={reducir?false:{opacity:0,y:18,scale:.98}} animate={{opacity:1,y:0,scale:1}} exit={reducir?undefined:{opacity:0,y:-10,scale:.98}} transition={transicion} tabIndex={-1} onAnimationComplete={()=>{if(dialogo.current?.open&&!dialogo.current.contains(document.activeElement))dialogo.current.querySelector<HTMLElement>("[data-demo-guia]")?.focus();}} data-demo-guia className="relative z-10 w-full max-w-[34rem]">
-        {intro||termino?<div className="grid justify-items-center gap-4 py-6 text-center sm:py-9">
+       <motion.div key={paso+":"+fase} initial={reducir?false:{opacity:0,y:18,scale:.98}} animate={{opacity:1,y:0,scale:1}} exit={reducir?undefined:{opacity:0,y:-10,scale:.98}} transition={transicion} tabIndex={-1} onAnimationComplete={()=>{if(dialogo.current?.open&&!dialogo.current.contains(document.activeElement))dialogo.current.querySelector<HTMLElement>("[data-demo-guia]")?.focus({preventScroll:true});}} data-demo-guia className={"relative z-10 w-full "+(!intro&&!termino&&["ranked","tareas","perfil"].includes(escena.id)?"max-w-[46rem]":"max-w-[34rem]")}>
+        {intro||termino?<div className="tutorial-welcome grid justify-items-center gap-4 py-6 text-center sm:py-9">
          <motion.div initial={false} animate={reducir?{}:{y:[0,-7,0]}} transition={{duration:3,repeat:Infinity,ease:"easeInOut"}} className="relative"><Aguila tamano={190} animo={termino?"celebra":"feliz"} className="h-[156px] w-[156px] sm:h-[215px] sm:w-[215px]" decorativa/></motion.div>
          <p className="font-display text-xl font-bold sm:text-3xl">{intro?"Aprende haciendo": "¡Lo lograste!"}</p><p className="max-w-xs text-sm text-tinta-suave sm:text-base">{intro?escenas.length+" mini actividades, a tu ritmo.":"Ya conoces las herramientas principales."}</p>
-        </div>:<div className="rounded-[1.7rem] bg-tarjeta p-4 shadow-alta sm:p-6">
-         <div className="mb-4 flex items-center justify-between gap-3 border-b border-linea pb-3 sm:mb-6"><p className="font-display text-lg font-bold sm:text-xl">{escena.nombre}</p><span className="text-xs font-semibold text-tinta-suave">Demostración</span></div>
+        </div>:<div className="tutorial-card rounded-[1.7rem] bg-tarjeta p-4 shadow-alta sm:p-6">
+         <div className="tutorial-card-heading mb-4 flex items-center justify-between gap-3 border-b border-linea pb-3 sm:mb-6"><p className="font-display text-lg font-bold sm:text-xl">{escena.nombre}</p><span className="text-xs font-semibold text-tinta-suave">Demostración</span></div>
          <Demostracion escena={escena} fase={fase} avanzar={avanzar} equivocar={equivocar} reducir={reducir}/>
          {error&&<p role="alert" className="mt-3 rounded-xl bg-coral-claro p-3 text-sm font-semibold text-tinta">Prueba otra respuesta. ¡Puedes hacerlo!</p>}
         </div>}
@@ -187,7 +270,7 @@ export function TutorialInicio({usuarioId,recorrido="estudiante",soloManual=fals
       {fase===2&&!reducir&&!intro&&!termino&&<div className="pointer-events-none absolute inset-0 z-20 overflow-hidden" aria-hidden="true">{Array.from({length:14},(_,i)=><motion.span key={paso+":"+i} initial={{opacity:0,x:0,y:0,rotate:0,scale:0}} animate={{opacity:[0,1,0],x:Math.cos(i*Math.PI/7)*(70+i*9),y:Math.sin(i*Math.PI/7)*(75+i*9),rotate:100+i*27,scale:[0,1,.5]}} transition={{duration:.9,delay:i*.018}} className="absolute left-1/2 top-1/2 h-2.5 w-4 rounded-sm" style={{background:[escena.color,"#ffc21a","#1fc287","#3450f2"][i%4]}}/>)}</div>}
      </section>
     </main>
-    <footer className="mt-5 flex items-center justify-between gap-3 border-t border-linea pt-4 sm:mt-8 sm:pt-6">
+    <footer className="tutorial-footer mt-5 flex items-center justify-between gap-3 border-t border-linea pt-4 sm:mt-8 sm:pt-6">
      <button type="button" disabled={intro} onClick={()=>ir(paso-1)} className="min-h-12 rounded-xl px-4 font-semibold text-tinta-suave disabled:invisible">← Atrás</button>
      {!intro&&!termino&&fase<2?<span className="max-w-[15rem] text-right text-sm text-tinta-suave">Prueba la actividad para continuar.</span>:<button type="button" onClick={()=>termino?cerrar():ir(paso+1)} className={primario+" min-w-40 !bg-cobalto sm:min-w-52"}>{intro?"Vamos allá":termino?"Entrar a EduClaret":"Continuar"} <span aria-hidden="true">→</span></button>}
     </footer>
@@ -195,3 +278,4 @@ export function TutorialInicio({usuarioId,recorrido="estudiante",soloManual=fals
   </dialog>
  </>;
 }
+
