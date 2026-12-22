@@ -6,6 +6,7 @@ import { useRouter } from "next/navigation";
 import { motion, useReducedMotion } from "framer-motion";
 import { Boton, EnlaceBoton } from "../Boton";
 import { PantallaCarga } from "../Cargando";
+import { TutorialInicio } from "../camino/TutorialInicio";
 import { Icono, type NombreIcono } from "../Icono";
 import { esStaff } from "@/lib/acceso";
 import {
@@ -28,6 +29,7 @@ const SECCIONES: { id: string; titulo: string; icono: NombreIcono; tinta: string
   { id: "voz", titulo: "Voz en inglés", icono: "microfono", tinta: "bg-cobalto" },
   { id: "meta", titulo: "Meta y recordatorio", icono: "diana", tinta: "bg-sol", soloEstudiante: true },
   { id: "accesibilidad", titulo: "Accesibilidad", icono: "ojo", tinta: "bg-uva" },
+  { id: "tutorial", titulo: "Tutorial", icono: "play", tinta: "bg-cobalto" },
   { id: "soporte", titulo: "Soporte", icono: "pluma", tinta: "bg-uva" },
   { id: "cuenta", titulo: "Cuenta", icono: "usuario", tinta: "bg-coral" },
 ];
@@ -84,6 +86,9 @@ export function VistaConfiguracion() {
           <SeccionVoz ajustes={ajustes} actualizar={actualizar} />
           {!staff && <SeccionMeta ajustes={ajustes} actualizar={actualizar} usuarioId={perfil.id} />}
           <SeccionAccesibilidad ajustes={ajustes} actualizar={actualizar} />
+          <Seccion id="tutorial" titulo="Tutorial" detalle={staff ? "Vuelve a explorar el panel docente, los salones, las tareas y los módulos." : "Repasa cómo usar el camino, la práctica, las tareas, el ranking, la tienda y tu perfil."}>
+            <TutorialInicio usuarioId={perfil.id} recorrido={staff ? "docente" : "estudiante"} soloManual />
+          </Seccion>
           <Seccion
             id="soporte"
             titulo="Soporte"

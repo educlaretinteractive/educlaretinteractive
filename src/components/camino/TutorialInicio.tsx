@@ -106,7 +106,7 @@ function Demostracion({escena,fase,avanzar,equivocar,reducir}: {escena:Escena;fa
  return fase===0?<div className="grid gap-3"><div className="flex items-center gap-3"><Aguila tamano={74} decorativa/><div><p className="text-xl font-bold">Mi perfil</p><p className="text-tinta-suave">Docente de ejemplo</p></div></div><Accion onClick={avanzar}>Ver configuración</Accion></div>:fase===1?<div className="grid gap-3"><Fila titulo="Sonidos de respuesta" detalle="Preferencias de la cuenta"/><Accion onClick={avanzar} secundaria>Probar movimiento reducido</Accion></div>:<Resultado reducir={reducir}><Fila titulo="Movimiento reducido" detalle="Activado solo en la demostración"/></Resultado>;
 }
 
-export function TutorialInicio({usuarioId,recorrido="estudiante"}:{usuarioId:string;recorrido?:Recorrido}) {
+export function TutorialInicio({usuarioId,recorrido="estudiante",soloManual=false}:{usuarioId:string;recorrido?:Recorrido;soloManual?:boolean}) {
  const dialogo=useRef<HTMLDialogElement>(null);
  const solicitud=useRef<{clave:string;promesa:Promise<boolean>}|null>(null);
  const lanzador=useRef<HTMLButtonElement>(null);
@@ -122,6 +122,7 @@ export function TutorialInicio({usuarioId,recorrido="estudiante"}:{usuarioId:str
  const intro=paso<0;
  const termino=paso===escenas.length;
  useEffect(()=>{
+  if(soloManual)return;
   let activo=true;
   function comprobar(){
    try{if(localStorage.getItem(clave))return;}catch{}
@@ -134,7 +135,7 @@ export function TutorialInicio({usuarioId,recorrido="estudiante"}:{usuarioId:str
   }
   comprobar();window.addEventListener("online",comprobar);
   return()=>{activo=false;window.removeEventListener("online",comprobar);};
- },[clave,recorrido]);
+ },[clave,recorrido,soloManual]);
  useEffect(()=>{if(abierto&&dialogo.current&&!dialogo.current.open){dialogo.current.showModal();dialogo.current.querySelector<HTMLElement>("#tutorial-titulo")?.focus();}},[abierto]);
  function abrir(){setPaso(-1);setFase(0);setError(false);setAbierto(true);}
  function cerrar(){dialogo.current?.close();setAbierto(false);lanzador.current?.focus();}
@@ -147,7 +148,7 @@ export function TutorialInicio({usuarioId,recorrido="estudiante"}:{usuarioId:str
  const fondo=intro||termino?"#e8edff":escena.fondo;
  const transicion={duration:reducir?0:.28};
  return <>
-  <button ref={lanzador} type="button" className="mt-3 inline-flex min-h-11 items-center gap-2 rounded-xl px-3 text-sm font-semibold text-tinta-suave hover:bg-papel-hondo focus-visible:outline-2 focus-visible:outline-cobalto" onClick={abrir}>Ver guía de EduClaret <span aria-hidden="true">↗</span></button>
+  <button ref={lanzador} type="button" className={soloManual?"inline-flex min-h-12 items-center gap-2 rounded-xl bg-cobalto px-5 py-3 font-bold text-white hover:bg-cobalto-hondo focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-cobalto":"mt-3 inline-flex min-h-11 items-center gap-2 rounded-xl px-3 text-sm font-semibold text-tinta-suave hover:bg-papel-hondo focus-visible:outline-2 focus-visible:outline-cobalto"} onClick={abrir}>{soloManual?"Ver tutorial":"Ver guía de EduClaret"} <span aria-hidden="true">↗</span></button>
   <dialog ref={dialogo} aria-labelledby="tutorial-titulo" onCancel={e=>{e.preventDefault();cerrar();}} className="fixed inset-0 m-0 h-[100dvh] max-h-none w-screen max-w-none overflow-y-auto border-0 bg-tarjeta p-0 text-tinta backdrop:bg-tarjeta">
   {abierto&&<div className="mx-auto flex min-h-[100dvh] max-w-[104rem] flex-col px-4 pb-[max(1.25rem,env(safe-area-inset-bottom))] pt-[max(1rem,env(safe-area-inset-top))] sm:px-8 lg:px-14">
     <header className="flex items-center gap-3 pb-4 sm:gap-6 sm:pb-7">
