@@ -12,6 +12,7 @@ import {
   INFO_HABILIDAD,
   NIVELES,
   itemsDelNivel,
+  sugerirRefuerzo,
   itemPorId,
   type Habilidad,
   type ItemPractica,
@@ -88,7 +89,15 @@ export function CrearTarea({ alCrear }: { alCrear: (titulo: string) => void }) {
 
   useEffect(() => {
     const tema=new URLSearchParams(window.location.search).get("refuerzo");
-    if(tema) {setTitulo("Refuerzo: "+tema.slice(0,80));setInstrucciones("Practica los ejercicios seleccionados para reforzar "+tema.slice(0,80)+".");}
+    if(tema) {
+      setTitulo("Refuerzo: "+tema.slice(0,80));
+      setInstrucciones("Practica los ejercicios seleccionados para reforzar "+tema.slice(0,80)+".");
+      const sugerencias=sugerirRefuerzo(tema);
+      setSeleccion(sugerencias.map(x=>({habilidad:x.habilidad,item:x.id})));
+      if(sugerencias[0]){setNivel(sugerencias[0].nivel);setHabilidad(sugerencias[0].habilidad);}
+      setAviso({ok:!!sugerencias.length,texto:sugerencias.length?"Revisa los ejercicios sugeridos antes de asignar.":"No encontramos ejercicios para este tema. Selecciónalos manualmente."});
+
+    }
   },[]);
   useEffect(() => {
     let activo = true;
@@ -708,5 +717,6 @@ function Dato({ termino, children }: { termino: string; children: ReactNode }) {
     </div>
   );
 }
+
 
 

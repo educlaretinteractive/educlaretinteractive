@@ -30,10 +30,13 @@ export async function registrarRespuestaCamino(r:RespuestaCamino){
  const {data:{session}}=await supabase.auth.getSession();if(session?.user.id!==r.usuario_id)return false;
  const {error}=await supabase.from("respuestas_camino").upsert(r,{onConflict:"usuario_id,seccion_id,semilla,posicion",ignoreDuplicates:true});return !error;
 }
-export async function consultarCuaderno(id:string){
+export const PAGINA_CUADERNO=30;
+export async function consultarCuaderno(id:string,pagina=0){
  await sincronizarRespuestas(id);
- const {data,error}=await supabase.from("respuestas_camino").select("*").eq("usuario_id",id).eq("resultado","incorrecta").order("proximo_repaso").limit(150);
- if(error)throw error;return (data??[]) as EntradaCuaderno[];
+ const {data:{session}}=await supabase.auth.getSession();if(session?.user.id!==id)throw new Error("Sesión cambiada");
+ const inicio=pagina*PAGINA_CUADERNO;
+ const {data,error,count}=await supabase.from("respuestas_camino").select("*",{count:"exact"}).eq("usuario_id",id).eq("resultado","incorrecta").order("proximo_repaso").order("seccion_id").order("semilla").order("posicion").range(inicio,inicio+PAGINA_CUADERNO-1);
+ if(error)throw error;return {filas:(data??[]) as EntradaCuaderno[],total:count??0};
 }
 export async function registrarRepaso(r:EntradaCuaderno,correcta:boolean){
  const revisiones=correcta?Math.min(1000,r.revisiones+1):0;
@@ -42,3 +45,4 @@ export async function registrarRepaso(r:EntradaCuaderno,correcta:boolean){
  const {error}=await supabase.from("respuestas_camino").update({revisiones,proximo_repaso}).eq("usuario_id",r.usuario_id).eq("seccion_id",r.seccion_id).eq("semilla",r.semilla).eq("posicion",r.posicion).select("posicion").single();
  if(error)throw error;return {...r,revisiones,proximo_repaso};
 }
+

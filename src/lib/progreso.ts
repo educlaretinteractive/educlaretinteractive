@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect } from "react";
-import { escribirAlmacen, useAlmacen } from "./almacen";
+import { escribirAlmacen, useAlmacen, leerAlmacenRaw, cuentaAlmacenActual } from "./almacen";
 import { STORAGE_KEY_AVATAR } from "./personajes";
 import {
   STORAGE_KEY_RANKED,
@@ -40,13 +40,13 @@ function parsearTexto(raw: string): string {
 
 function leerTexto(clave: string, fallback: string): string {
   if (typeof window === "undefined") return fallback;
-  const raw = window.localStorage.getItem(clave);
+  const raw = leerAlmacenRaw(clave);
   return raw === null ? fallback : parsearTexto(raw);
 }
 
 function leerNumero(clave: string, fallback: number): number {
   if (typeof window === "undefined") return fallback;
-  const raw = window.localStorage.getItem(clave);
+  const raw = leerAlmacenRaw(clave);
   return raw === null ? fallback : parsearEtapa(raw);
 }
 
@@ -71,7 +71,10 @@ function leerProgresoLocal(): ProgresoRemoto {
 export async function guardarProgresoRemoto() {
   // Hasta leer lo guardado en Supabase no escribimos: así un dispositivo nuevo
   // nunca pisa el progreso real con valores locales vacíos.
-  if (!sincronizadoPara) return false;
+  const id=cuentaAlmacenActual();
+  if (!id || sincronizadoPara!==id) return false;
+  const {data:{session}}=await supabase.auth.getSession();
+  if(session?.user.id!==id||cuentaAlmacenActual()!==id)return false;
   const progreso = leerProgresoLocal();
   const { error } = await supabase.rpc("guardar_progreso_juego", {
     p_etapa: progreso.etapa,
@@ -130,8 +133,10 @@ function escribirRankedRemoto(remoto: Partial<ProgresoRemoto>) {
  * cambio de prestigio se vuelven a leer para que el perfil muestre lo guardado.
  */
 export async function refrescarProgresoRemoto() {
+  const id=cuentaAlmacenActual();
+  if(!id)return false;
   const { data, error } = await supabase.rpc("obtener_progreso_juego");
-  if (error || !data) return false;
+  if (error || !data || cuentaAlmacenActual()!==id) return false;
   escribirRankedRemoto(data as ProgresoRemoto);
   return true;
 }
@@ -144,14 +149,18 @@ export function aplicarProgresoRemoto(data: unknown) {
 /** Carga una vez el progreso guardado en Supabase y lo refleja en el almacén local. */
 export function useSincronizacionProgreso(perfilId?: string) {
   useEffect(() => {
-    if (!perfilId || sincronizadoPara === perfilId) return;
+    if (!perfilId) {sincronizadoPara=null;return;}
+    if(sincronizadoPara===perfilId)return;
     let activo = true;
 
     void supabase.rpc("obtener_progreso_juego").then(({ data, error }) => {
-      if (!activo || error) return;
+      if (!activo || error || cuentaAlmacenActual()!==perfilId) return;
       if (!data) {
-        // Cuenta sin progreso guardado todavía: puede empezar a escribir.
-        sincronizadoPara = perfilId;
+        escribirAlmacen(CLAVE_ETAPA_DESBLOQUEADA,1);
+        escribirAlmacen(STORAGE_KEY_AVATAR,"basica-amarilla");
+        escribirRankedRemoto({});
+        escribirAlmacen(CLAVE_SECCIONES_COMPLETADAS,[]);
+        sincronizadoPara=perfilId;
         return;
       }
       const remoto = data as ProgresoRemoto;
@@ -182,3 +191,4 @@ export function useSincronizacionProgreso(perfilId?: string) {
     };
   }, [perfilId]);
 }
+

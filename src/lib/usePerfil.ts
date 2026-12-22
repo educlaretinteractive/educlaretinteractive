@@ -5,6 +5,7 @@ import { usePathname, useRouter } from "next/navigation";
 import { supabase } from "./supabase";
 import { accesoActivo, destinoSegunRol, rolesPermitidos } from "./acceso";
 import type { Perfil, Rol } from "./types";
+import { fijarCuentaAlmacen } from "./almacen";
 import { perfilConXpPendiente } from "./xpPendiente";
 
 interface EstadoPerfil {
@@ -37,6 +38,7 @@ function sincronizarCookie(perfil: Perfil | null) {
 
 function poner(siguiente: EstadoPerfil) {
   estado = siguiente;
+  fijarCuentaAlmacen(siguiente.perfil?.id??null);
   sincronizarCookie(siguiente.perfil);
   notificar();
 }
@@ -109,7 +111,11 @@ if (typeof window !== "undefined") {
     ultimaLectura = Date.now();
     void refrescarPerfil();
   });
-  supabase.auth.onAuthStateChange(() => {
+  supabase.auth.onAuthStateChange((evento,sesion) => {
+    if(evento==="SIGNED_OUT" || (sesion && estado.perfil && sesion.user.id!==estado.perfil.id)){
+      ++lecturaPerfil;
+      poner({perfil:null,cargando:evento!=="SIGNED_OUT"});
+    }
     // Evita llamar a getSession() dentro del callback (puede bloquear el refresco de token).
     setTimeout(() => {
       void refrescarPerfil();
@@ -159,14 +165,17 @@ export function usePerfil(rolRequerido?: Rol | Rol[]) {
     }
   }, [cargando, perfil, claveRoles, router, ruta]);
 
+  const propietario=perfil?.id??null;
   const setPerfil = useCallback(
     (actualizar: Perfil | null | ((previo: Perfil | null) => Perfil | null)) => {
+      if(typeof actualizar==="function"&&propietario!==(estado.perfil?.id??null))return;
       const siguiente =
         typeof actualizar === "function" ? actualizar(estado.perfil) : actualizar;
       poner({ ...estado, perfil: siguiente });
     },
-    []
+    [propietario]
   );
 
   return { perfil, setPerfil, cargando, refrescar: refrescarPerfil };
 }
+

@@ -4,6 +4,7 @@ import { useCallback, useEffect, useState } from "react";
 import {
   bancosPractica,
   esRespuestaCorrecta,
+  esErrataLeccion,
   normalizarRespuesta,
   type EjercicioExtendido,
   type VocabularioPractica,
@@ -480,6 +481,22 @@ export function itemsDelNivel(habilidad: Habilidad, nivel: number): ItemPractica
   return items;
 }
 
+/** Selección revisable por el docente, sin asignar tareas automáticamente. */
+export function sugerirRefuerzo(tema:string):ItemPractica[] {
+  const objetivo=normalizarRespuesta(tema);
+  const resultado:ItemPractica[]=[];
+  for(const nivel of NIVELES){
+    const refs=new Set(entradasDelNivel(nivel.numero).filter(x=>normalizarRespuesta(x.tema)===objetivo).map(x=>x.ref));
+    if(!refs.size)continue;
+    for(const habilidad of HABILIDADES){
+      const items=itemsDelNivel(habilidad,nivel.numero).filter(x=>refs.has(x.id.split(":").at(-1)??""));
+      const distintos=new Map<string,ItemPractica>();
+      for(const item of items){const ref=item.id.split(":").at(-1)!;if(!distintos.has(ref))distintos.set(ref,item);}
+      resultado.push(...Array.from(distintos.values()).slice(0,2));
+    }
+  }
+  return resultado.slice(0,20);
+}
 export function totalDelBanco(habilidad: Habilidad): number {
   return NIVELES.reduce((suma, n) => suma + itemsDelNivel(habilidad, n.numero).length, 0);
 }
@@ -551,6 +568,7 @@ function comoEjercicio(item: ItemPractica, tipo: EjercicioExtendido["tipo"]): Ej
   return {
     id: item.id,
     tipo,
+    formato: item.id.startsWith("w:tra:") ? "traduccion" : item.id.startsWith("s:tra:") ? "traduccion_oral" : item.id.startsWith("l:dic:") || item.habilidad==="listening"&&item.modo==="escribir" ? "dictado" : item.id.startsWith("w:hue:") ? "completar_traduccion" : tipo==="hablar" ? "pronunciar" : undefined,
     enunciado: item.enunciado ?? item.consigna,
     respuestaCorrecta: item.respuesta,
     explicacion: item.explicacion,
@@ -565,10 +583,9 @@ export function corregir(item: ItemPractica, respuesta: string): Correccion {
     case "ordenar":
       return { correcta: normalizarRespuesta(respuesta) === normalizarRespuesta(item.respuesta), casi: false };
     case "escribir": {
-      if (esRespuestaCorrecta(comoEjercicio(item, "escribir"), respuesta)) return { correcta: true, casi: false };
-      // Contracciones y un error pequeño de tecleo cuentan, con aviso.
-      const cerca = esRespuestaCorrecta(comoEjercicio(item, "hablar"), respuesta);
-      return { correcta: cerca, casi: cerca };
+      const ejercicio=comoEjercicio(item,"escribir");
+      const correcta=esRespuestaCorrecta(ejercicio,respuesta);
+      return {correcta,casi:correcta&&esErrataLeccion(ejercicio,respuesta)};
     }
     case "hablar": {
       const exacta = normalizarRespuesta(respuesta) === normalizarRespuesta(item.respuesta);
@@ -668,3 +685,4 @@ export function useResumenPractica(usuarioId?: string) {
   const recargar = useCallback(() => setVersion((v) => v + 1), []);
   return { ...estado, recargar };
 }
+

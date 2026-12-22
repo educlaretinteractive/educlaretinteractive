@@ -2991,6 +2991,50 @@ function construirEjercicios(
 /** New versions intentionally vary the activity, not just the order of options. */
 export const SEMILLA_LECCION_V2 = 2147483648;
 export const SEMILLA_LECCION_V3 = 4294967296;
+export const SEMILLA_LECCION_V4 = 6442450944;
+
+// Contextos originales: comprensión de intención y producción de una frase completa.
+const RETOS_CONTEXTO: Record<string, [string,string,string,string[],string,string,string[]]> = {
+  "Cambios y devoluciones": ["Maya ordered a jacket in her usual size. It arrived on Monday, but the sleeves were too short. The shop offered an exchange at no extra cost.", "¿Qué solución ofrece la tienda?", "Cambiar la chaqueta sin pagar más", ["Reparar las mangas", "Cobrar un nuevo envío"], "Me gustaría cambiar esta chaqueta porque no me queda bien.", "I would like to exchange this jacket because it does not fit me.", ["I'd like to exchange this jacket because it doesn't fit me."]],
+  "Compras online": ["Leo paid for express delivery, but his package arrived a week late. The seller apologised and refunded the delivery fee, not the price of the item.", "¿Qué dinero devolvió el vendedor?", "El costo del envío", ["El precio del producto", "El precio y el envío"], "El paquete llegó tarde, aunque pagué por envío rápido.", "The package arrived late even though I paid for express delivery.", ["The parcel arrived late although I paid for express delivery."]],
+  "Quejas educadas": ["The customer said, ‘I appreciate your help, but this is the third time the machine has stopped working.’ She asked whether a replacement could be arranged.", "¿Qué solicita la cliente?", "Un reemplazo", ["Una explicación de uso", "Una disculpa únicamente"], "Agradezco su ayuda, pero el problema aún no se ha resuelto.", "I appreciate your help, but the problem has not been resolved yet.", ["I appreciate your help, but the problem hasn't been solved yet."]],
+  "Opiniones personales": ["Nora enjoys studying at home because it is quiet. However, she thinks group discussions help her understand difficult ideas. She prefers a mix of both.", "¿Qué método prefiere Nora?", "Combinar estudio individual y grupal", ["Estudiar solamente sola", "Evitar las discusiones"], "En mi opinión, estudiar en grupo puede ser útil si todos participan.", "In my opinion, studying in a group can be useful if everyone participates.", ["I think studying in a group can be helpful if everyone takes part."]],
+  "Argumentos": ["The school wants to reduce food waste. One student suggests smaller portions with free second helpings. Another argues that students should be allowed to choose their portions.", "¿Cuál es el objetivo compartido?", "Reducir el desperdicio de comida", ["Eliminar las segundas porciones", "Cambiar el horario del almuerzo"], "Aunque las porciones pequeñas ayudan, los estudiantes deberían poder elegir.", "Although smaller portions help, students should be able to choose.", ["Even though smaller portions help, students should be able to choose."]],
+  "Experiencias pasadas": ["Ravi had never spoken in front of an audience before. He rehearsed with classmates, and by the day of the presentation he felt more confident. He still made a mistake, but finished successfully.", "¿Qué le ayudó a ganar confianza?", "Ensayar con sus compañeros", ["Cambiar de tema", "Evitar la presentación"], "Nunca había hablado frente a un público antes de ese día.", "I had never spoken in front of an audience before that day.", ["I had never spoken before an audience until that day."]],
+  "Condiciones": ["The community centre will lend the room free of charge, provided that the organisers leave it clean. If they fail to do so, they will have to pay a cleaning fee.", "¿En qué condición es gratuito?", "Si los organizadores dejan limpio el salón", ["Si pagan la limpieza por adelantado", "Si cancelan la actividad"], "Podemos usar el salón siempre que lo dejemos limpio.", "We can use the room as long as we leave it clean.", ["We can use the room provided that we leave it clean.","We can use the room on condition that we leave it clean."]],
+  "Negociación": ["A student group asked for a later deadline. Their teacher agreed to move it by two days, on the condition that each member submit an outline today. Both sides accepted.", "¿Cuál fue el acuerdo?", "Dos días extra a cambio de un esquema hoy", ["Una semana extra sin condiciones", "Entregar todo hoy"], "Estaríamos dispuestos a aceptar si el plazo fuera más flexible.", "We would be willing to accept if the deadline were more flexible.", ["We'd be willing to accept if the deadline was more flexible."]],
+  "Concesiones": ["Although the new library is smaller than the old one, it offers longer opening hours and more digital resources. Some students miss the extra space, nevertheless they welcome the change.", "¿Cómo reaccionan algunos estudiantes?", "Valoran el cambio pese a una desventaja", ["Rechazan todos los cambios", "Prefieren un horario más corto"], "A pesar de sus limitaciones, el proyecto merece nuestro apoyo.", "Despite its limitations, the project deserves our support.", ["In spite of its limitations, the project deserves our support."]],
+  "Ironía y doble sentido": ["After waiting forty minutes for a bus that never arrived, Ella looked at the empty road and said, ‘Well, that was efficient.’ Her friend immediately suggested taking a different route.", "¿Qué expresa Ella realmente?", "Frustración por la demora", ["Satisfacción con el servicio", "Sorpresa por la puntualidad"], "No fue precisamente el resultado que esperábamos.", "It was not exactly the outcome we had hoped for.", ["It wasn't exactly the result we had hoped for."]],
+  "Registro formal": ["The committee received several proposals. While the chair acknowledged their merits, she requested further evidence before endorsing any of them. A decision was deferred until the next meeting.", "¿Por qué aplazan la decisión?", "Necesitan más evidencia", ["Ya aprobaron una propuesta", "No recibieron propuestas"], "Agradeceríamos información adicional antes de tomar una decisión.", "We would appreciate further information before making a decision.", ["We would appreciate additional information before making a decision."]],
+  "Matizar la crítica": ["The reviewer praised the report's clear structure but noted that its conclusions relied on a limited sample. Rather than rejecting the findings, she recommended collecting more data.", "¿Qué propone la revisora?", "Ampliar la evidencia antes de concluir", ["Descartar por completo el informe", "Cambiar únicamente el formato"], "Aunque el informe está bien estructurado, sus conclusiones requieren más evidencia.", "Although the report is well structured, its conclusions require more evidence.", ["While the report is well structured, its conclusions need further evidence."]],
+};
+
+const GRUPOS_SIGNIFICADO = [
+  ["siempre que", "con tal de que", "con la condición de que", "siempre que / con tal de que"],
+  ["as long as", "provided that", "on condition that"],
+  ["hello", "hi"], ["thank you", "thanks"], ["goodbye", "bye"],
+];
+function mismoSignificado(a:string,b:string) {
+  const x=normalizarRespuesta(a), y=normalizarRespuesta(b);
+  return x===y||GRUPOS_SIGNIFICADO.some(g=>g.includes(x)&&g.includes(y));
+}
+function mejorarIntento(ejercicios:EjercicioExtendido[], seccion:SeccionExtendida) {
+  const reto=RETOS_CONTEXTO[seccion.tema];
+  const candidatos=ejercicios.map((e,i)=>e.formato==="significado"?i:-1).filter(i=>i>=0);
+  if(reto && candidatos.length>=2) {
+    const [texto,pregunta,correcta,otras,produccion,modelo,alternativas]=reto;
+    const a=candidatos[0], b=candidatos[candidatos.length-1];
+    ejercicios[a]={...ejercicios[a],enunciado:texto+"\n\n"+pregunta,respuestaCorrecta:correcta,opciones:[correcta,...otras],explicacion:"La pista está en el texto: "+texto};
+    ejercicios[b]={id:ejercicios[b].id,contexto:ejercicios[b].contexto,tipo:"escribir",formato:"traduccion",enunciado:"Traduce la oración completa: "+produccion,respuestaCorrecta:modelo,alternativas,explicacion:"Una forma natural es: "+modelo,saltable:false};
+  }
+  return ejercicios.map(e=>{
+    if(e.opciones && ["significado","leer_contexto","significado_audio","elegir_hueco"].includes(e.formato??"")){
+      const filtradas=e.opciones.filter(o=>o===e.respuestaCorrecta||!mismoSignificado(o,e.respuestaCorrecta));
+      if(filtradas.length>=2)return {...e,opciones:filtradas};
+    }
+    return e;
+  });
+}
 
 function construirEjerciciosVariados(
   seccion: Pick<SeccionExtendida, "id" | "numero" | "tema" | "titulo" | "etapaNumero" | "vocabulario">,
@@ -3119,7 +3163,8 @@ export function ejerciciosDeIntento(seccion: SeccionExtendida, semilla: number):
     // Saved lessons keep precisely the original list and shuffle.
     return construirSeccion(seccion.etapaNumero, seccion.numero, true).ejercicios;
   }
-  return construirEjerciciosVariados(seccion, crearPrng((semilla ^ (seccion.etapaNumero * 100003 + seccion.numero * 7919)) >>> 0), semilla >= SEMILLA_LECCION_V3);
+  const ejercicios=construirEjerciciosVariados(seccion, crearPrng((semilla ^ (seccion.etapaNumero * 100003 + seccion.numero * 7919)) >>> 0), semilla >= SEMILLA_LECCION_V3);
+  return semilla>=SEMILLA_LECCION_V4&&semilla<10000000000?mejorarIntento(ejercicios,seccion):ejercicios;
 }
 
 function construirSeccion(etapaNumero: number, numero: number, anteriorVersion = false): SeccionExtendida {
@@ -3332,6 +3377,10 @@ export function esRespuestaCorrecta(ejercicio: EjercicioExtendido, respuesta: st
   }
   if (ejercicio.alternativas?.some((alt) => normalizarRespuesta(alt) === dada)) return true;
   if (ejercicio.formato === "traduccion" || ejercicio.formato === "traduccion_oral") {
+    const forma = (t:string) => normalizarRespuesta(t).replace(/[,]/g,"").replace(/\b(i|you|we|they|he|she)'d (?=(like|prefer|recommend|be)\b)/g,"$1 would ").replace(/\b(i'm|you're|we're|they're|don't|doesn't|didn't|isn't|aren't|wasn't|weren't|can't|won't|wouldn't|hasn't|haven't|couldn't|shouldn't)\b/g,p=>EXPANSIONES_CONTRACCIONES[p]??p).replace(/\s+/g," ");
+    const objetivos=[esperada,...(ejercicio.alternativas??[])].map(forma);
+    const entrada=forma(dada);
+    if(objetivos.includes(entrada))return true;
     const equivalencias = [
       ["hello", "hi"],
       ["thank you", "thanks"],
@@ -3341,8 +3390,13 @@ export function esRespuestaCorrecta(ejercicio: EjercicioExtendido, respuesta: st
       ["can i have some water", "could i have some water"],
       ["i am going to sleep", "i'm going to bed", "i am going to bed"],
       ["see you tomorrow", "see you tomorrow then"],
+      ["turn left","take a left"], ["turn right","take a right"],
+      ["I would like some water","I would like some water please"],
+      ["can I have some water please","could I have some water please"],
+      ["I like soccer","I like football"],
+      ["as long as","provided that","on condition that"],
     ];
-    if (equivalencias.some(grupo => grupo.includes(esperada) && grupo.includes(dada))) return true;
+    if (equivalencias.some(grupo => {const formas=grupo.map(forma);return objetivos.some(o=>formas.includes(o))&&formas.includes(entrada);})) return true;
   }
   if (esErrataLeccion(ejercicio, respuesta)) return true;
   return ejercicio.tipo === "hablar" && esTranscripcionCercana(dada, esperada);

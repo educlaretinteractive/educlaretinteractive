@@ -258,7 +258,15 @@ export const PREMIOS_LIGA: Record<string, { diamanticos: number; congelantes?: n
  * Supabase Realtime; un sondeo suave cubre las redes que bloquean websockets.
  */
 export function useDueloEnVivo(inicial: VistaDuelo) {
-  const [vista, setVista] = useState(inicial);
+  const [vista, guardarVista] = useState(inicial);
+  const setVista=(v:VistaDuelo)=>guardarVista(actual=>{
+    if(actual.id!==v.id)return v;
+    if(actual.estado==="terminado"||actual.estado==="cancelado")return actual.estado===v.estado&&v.aplicado?v:actual;
+    if(v.estado==="terminado"||v.estado==="cancelado")return v;
+    if(v.respondidas<actual.respondidas || (v.rival?.respondidas??0)<(actual.rival?.respondidas??0))return actual;
+    if(actual.estado==="jugando"&&v.estado==="buscando")return actual;
+    return v;
+  });
   const id = inicial.id;
 
   useEffect(() => {
@@ -284,3 +292,4 @@ export function useDueloEnVivo(inicial: VistaDuelo) {
 
   return [vista, setVista] as const;
 }
+

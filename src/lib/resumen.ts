@@ -198,7 +198,7 @@ export function useResumenEstudiante(usuarioId?: string) {
     void refrescarResumen().catch(() => poner({ ...estado, cargando: false, error: true }));
   }, [usuarioId]);
 
-  return { ...actual, refrescar: refrescarResumen };
+  return { ...(pedidoPara===usuarioId?actual:INICIAL), refrescar: refrescarResumen };
 }
 
 export async function fijarMetaDiaria(meta: number): Promise<boolean> {
@@ -308,3 +308,4 @@ export async function obtenerRankingRP(alcance: AlcanceRanking): Promise<FilaRan
     esYo: fila.es_yo === true,
   }));
 }
+

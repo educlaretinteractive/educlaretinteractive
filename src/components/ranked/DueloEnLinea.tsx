@@ -11,6 +11,7 @@ import {
   abandonarDuelo,
   aplicarResultado,
   responderDuelo,
+  estadoDuelo,
   useDueloEnVivo,
   type VistaDuelo,
 } from "@/lib/duelosRanked";
@@ -25,6 +26,7 @@ interface Respuesta {
   elegida: string | null;
   bien: boolean;
   puntos: number;
+  ms: number;
 }
 
 interface PropsDueloEnLinea {
@@ -53,6 +55,10 @@ export function DueloEnLinea({ inicial, avatarId, nombre, alAplicar, alSalir }: 
   const [cambio, setCambio] = useState<number | null>(null);
   const inicio = useRef(0);
   const aplicado = useRef(false);
+  const [enviando,setEnviando] = useState(false);
+  const bloqueada = useRef(-1);
+  const enVuelo = useRef(false);
+  const confirmada = vista.respondidas > indice;
 
   const preguntas = useMemo(
     () => obtenerPreguntasRanked(inicial.rango, inicial.total, inicial.semilla),
@@ -63,15 +69,22 @@ export function DueloEnLinea({ inicial, avatarId, nombre, alAplicar, alSalir }: 
   const cancelado = vista.estado === "cancelado";
   const jugando = !terminado && !cancelado && Boolean(pregunta) && (empezado || vista.estado === "jugando");
 
-  // El servidor cerró el duelo: aplicar el RP una sola vez.
-  useEffect(() => {
-    if (!terminado || aplicado.current) return;
-    aplicado.current = true;
-    void aplicarResultado(vista.id).then((delta) => {
-      setCambio(delta ?? vista.rpCambio ?? 0);
-      if (delta !== null) alAplicar(delta, vista.ganador);
-    });
-  }, [terminado, vista.id, vista.ganador, vista.rpCambio, alAplicar]);
+  // El servidor cerró el duelo. Si falla la confirmación, permite reintentar.
+  async function confirmarResultado() {
+    if(aplicado.current)return;
+    aplicado.current=true;
+    setAviso(null);
+    try{
+      const delta=await aplicarResultado(vista.id);
+      if(delta===null)throw new Error("Resultado pendiente");
+      setCambio(delta);
+      alAplicar(delta,vista.ganador);
+    }catch{
+      aplicado.current=false;
+      setAviso("El resultado está pendiente de confirmación. Reintenta para actualizar tus RP.");
+    }
+  }
+  useEffect(()=>{if(terminado)void confirmarResultado();},[terminado,vista.id]);
 
   useEffect(() => {
     if (!terminado) return;
@@ -95,15 +108,37 @@ export function DueloEnLinea({ inicial, avatarId, nombre, alAplicar, alSalir }: 
     return () => window.clearInterval(reloj);
   }, [jugando, respuesta, indice]);
 
-  function resolver(elegida: string | null, ms: number) {
-    if (!pregunta || respuesta) return;
-    const bien = elegida === pregunta.respuesta;
-    setRespuesta({ elegida, bien, puntos: puntosPor(bien, ms) });
-    if (ajustes.sonido) (bien ? reproducirAcierto : reproducirError)();
-    void responderDuelo(vista.id, indice, bien, ms)
-      .then(setVista)
-      .catch((e: unknown) => setAviso(e instanceof Error ? e.message : "No se pudo enviar tu respuesta."));
+  async function enviar(r: Respuesta, posicion: number) {
+    if (enVuelo.current) return;
+    enVuelo.current=true;
+    setEnviando(true);
+    setAviso(null);
+    try {
+      // Comprueba primero si un envío anterior llegó, aunque la red perdiera la respuesta.
+      const actual=await estadoDuelo(vista.id);
+      if(actual.respondidas>posicion || actual.estado==="terminado" || actual.estado==="cancelado"){setVista(actual);return;}
+      const guardado=await responderDuelo(vista.id,posicion,r.bien,r.ms);
+      setVista(guardado);
+      if(guardado.respondidas<=posicion && guardado.estado==="jugando")setAviso("Tu respuesta aún no está confirmada. Reintenta el envío.");
+    } catch {
+      setAviso("No pudimos confirmar tu respuesta. Revisa la conexión y reintenta; tu elección se conserva.");
+    } finally {enVuelo.current=false;setEnviando(false);}
   }
+  function resolver(elegida: string | null, ms: number) {
+    if (!pregunta || respuesta || bloqueada.current===indice || confirmada) return;
+    bloqueada.current=indice;
+    const tiempo=Math.max(0,Math.min(LIMITE_MS,ms));
+    const bien = elegida === pregunta.respuesta && ms<=LIMITE_MS;
+    const r={elegida:ms>LIMITE_MS?null:elegida,bien,puntos:puntosPor(bien,tiempo),ms:tiempo};
+    setRespuesta(r);
+    if (ajustes.sonido) (bien ? reproducirAcierto : reproducirError)();
+    void enviar(r,indice);
+  }
+  useEffect(()=>{
+    if(!respuesta && vista.respondidas>indice) {
+      setIndice(vista.respondidas);setRestanteMs(LIMITE_MS);setAviso(null);
+    }
+  },[vista.respondidas,indice,respuesta]);
 
   const segundosRestantes = Math.ceil(restanteMs / 1000);
   useEffect(() => {
@@ -120,9 +155,11 @@ export function DueloEnLinea({ inicial, avatarId, nombre, alAplicar, alSalir }: 
   }, [agotado]);
 
   function siguiente() {
+    if (!confirmada || enviando) return;
+    setAviso(null);
     setRespuesta(null);
     setRestanteMs(LIMITE_MS);
-    setIndice((i) => i + 1);
+    setIndice(vista.respondidas);
   }
 
   function rendirse() {
@@ -137,7 +174,7 @@ export function DueloEnLinea({ inicial, avatarId, nombre, alAplicar, alSalir }: 
   function cancelarBusqueda() {
     void abandonarDuelo(vista.id)
       .then(() => alSalir())
-      .catch(() => alSalir());
+      .catch(() => setAviso("No pudimos cancelar la búsqueda. Comprueba tu conexión y vuelve a intentar."));
   }
 
   async function copiarCodigo() {
@@ -183,6 +220,7 @@ export function DueloEnLinea({ inicial, avatarId, nombre, alAplicar, alSalir }: 
             </div>
           </dl>
           <div className="mt-5 grid grid-cols-2 gap-3"><div className="rounded-2xl bg-tarjeta p-4 shadow-plana"><p className="text-sm text-tinta-suave">Aciertos</p><strong className="text-2xl">{vista.aciertos}/{vista.total}</strong></div><div className="rounded-2xl bg-tarjeta p-4 shadow-plana"><p className="text-sm text-tinta-suave">Precisión de respuestas enviadas</p><strong className="text-2xl">{vista.respondidas?Math.round(100*vista.aciertos/vista.respondidas)+"%":"—"}</strong></div></div>
+          {aviso&&<div className="mt-3"><p role="alert" className="text-sm">{aviso}</p><Boton tono="papel" onClick={()=>void confirmarResultado()}>Reintentar confirmación</Boton></div>}
           <p className="mt-3 text-sm text-tinta-suave">Los aciertos y el tiempo restante determinan el marcador. Los RP se registran cuando el servidor cierra el duelo.</p>
           <div className="mt-5 flex flex-wrap gap-3"><EnlaceBoton href="/practica" tono="papel">Practicar sin reloj</EnlaceBoton><Boton tono="tinta" tamano="lg" icono="flecha-izq" onClick={alSalir}>
             Volver a la arena
@@ -398,7 +436,7 @@ export function DueloEnLinea({ inicial, avatarId, nombre, alAplicar, alSalir }: 
                     type="button"
                     role="radio"
                     aria-checked={respuesta?.elegida === opcion}
-                    disabled={Boolean(respuesta)}
+                    disabled={Boolean(respuesta)||confirmada}
                     onClick={() => resolver(opcion, ahoraMs() - inicio.current)}
                     className={unir(
                       "tactil flex min-h-[4.5rem] items-center gap-3 rounded-2xl px-4 py-3 text-left text-[1.1rem] font-bold disabled:cursor-default",
@@ -423,10 +461,12 @@ export function DueloEnLinea({ inicial, avatarId, nombre, alAplicar, alSalir }: 
                 role="status"
               >
                 <span className={unir("numeros inline-block rounded-full px-3 py-1 font-bold", respuesta.bien ? "bg-menta" : "bg-error-claro")}>
-                  {respuesta.elegida === null ? "Se acabó tu tiempo" : respuesta.bien ? `+${respuesta.puntos} puntos` : "Fallaste esta"}
+                  {respuesta.elegida === null ? "Se acabó tu tiempo" : respuesta.bien ? (confirmada?`Respuesta confirmada · +${respuesta.puntos} puntos`:"Correcta · pendiente de confirmar") : "Inténtalo en la próxima"}
                 </span>
                 <p className="mt-3 text-tinta-suave">{pregunta.explicacion}</p>
-                <Boton tono="tinta" onClick={siguiente} iconoFinal="flecha-der" className="mt-4" autoFocus>
+                {!confirmada&&<p className="mt-3 text-sm text-tinta-suave">{enviando?"Confirmando con el servidor…":"Respuesta pendiente de confirmación"}</p>}
+                {!confirmada&&!enviando&&<Boton tono="papel" className="mt-3" onClick={()=>void enviar(respuesta,indice)}>Reintentar envío</Boton>}
+                <Boton tono="tinta" disabled={!confirmada||enviando} onClick={siguiente} iconoFinal="flecha-der" className="mt-4" autoFocus>
                   {indice + 1 >= preguntas.length ? "Terminar" : "Siguiente pregunta"}
                 </Boton>
               </motion.div>
@@ -453,4 +493,5 @@ export function DueloEnLinea({ inicial, avatarId, nombre, alAplicar, alSalir }: 
     </section>
   );
 }
+
 

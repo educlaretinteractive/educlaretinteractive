@@ -22,6 +22,7 @@ export function PanelAprendizaje(){
  (actividad==="todos"||actividad==="sin"&&!f.ultima||actividad==="7"&&!!f.ultima&&Date.now()-Date.parse(f.ultima)<=7*86400000||actividad==="30"&&!!f.ultima&&Date.now()-Date.parse(f.ultima)<=30*86400000)),[filas,salon,actividad]);
  const totales=fuentes.map(k=>({k,total:vistas.reduce((s,f)=>s+Number(f[k].total),0),aciertos:vistas.reduce((s,f)=>s+Number(f[k].aciertos),0)}));
  const sinActividad=vistas.filter(f=>fuentes.every(k=>!f[k].total)&&!f.temas.length).length;
+ const cobertura=fuentes.map(k=>({k,estudiantes:vistas.filter(f=>Number(f[k].total)>0).length}));
  const elegida=vistas.find(f=>f.codigo===seleccion);
  const agrupados=useMemo(()=>{const m=new Map<string,Resultado>();for(const f of vistas)for(const t of f.temas){const nombre=obtenerSeccion(t.id)?.tema??t.id;const r=m.get(nombre)??{total:0,aciertos:0};r.total+=Number(t.total);r.aciertos+=Number(t.aciertos);m.set(nombre,r);}return [...m.entries()].sort((a,b)=>(porcentaje(a[1])??100)-(porcentaje(b[1])??100));},[vistas]);
  return <section className="space-y-5" aria-labelledby="resumen-aprendizaje">
@@ -33,7 +34,7 @@ export function PanelAprendizaje(){
   <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
    {[["Estudiantes",vistas.length],["Secciones completadas",vistas.reduce((s,f)=>s+Number(f.secciones),0)],["Sin actividad registrada",sinActividad]].map(([titulo,cantidad])=><div key={titulo} className="rounded-2xl bg-tarjeta p-4 shadow-plana"><p className="text-sm text-tinta-suave">{titulo}</p><p className="font-display text-3xl font-semibold">{cantidad}</p></div>)}
   </div>
-  <div className="rounded-3xl bg-tarjeta p-5 shadow-plana"><h3 className="text-xl font-semibold">Rendimiento por actividad</h3><p className="text-sm text-tinta-suave">Resultados acumulados, separados por fuente. No son calificaciones: Camino mide el primer intento completado; Práctica incluye reintentos; Tareas mide ejercicios respondidos.</p>{totales.map(t=><Barra key={t.k} n={t} nombre={etiquetas[t.k]}/>)}</div>
+  <div className="rounded-3xl bg-tarjeta p-5 shadow-plana"><h3 className="text-xl font-semibold">Rendimiento por actividad</h3><p className="text-sm text-tinta-suave">Resultados acumulados, separados por fuente. No son calificaciones: Camino mide el primer intento completado; Práctica incluye reintentos; Tareas mide ejercicios respondidos.</p>{totales.map(t=><div key={t.k}><Barra n={t} nombre={etiquetas[t.k]}/><p className="mb-3 text-xs text-tinta-suave">{cobertura.find(c=>c.k===t.k)?.estudiantes??0} de {vistas.length} estudiantes con respuestas registradas.</p></div>)}</div>
   {agrupados.length>0&&<div className="rounded-3xl bg-tarjeta p-5 shadow-plana"><h3 className="text-xl font-semibold">Conceptos que necesitan práctica</h3><p className="text-sm text-tinta-suave">Incluye preguntas del camino registradas incluso si no se completó la lección.</p>{agrupados.slice(0,8).map(([k,n])=><div key={k} className="border-b border-linea pb-2"><Barra nombre={k} n={n}/>{n.total>=10&&(porcentaje(n)??100)<80&&<EnlaceBoton href={"/tareas?refuerzo="+encodeURIComponent(k)} tono="papel" tamano="sm">Preparar refuerzo</EnlaceBoton>}</div>)}</div>}
   <div className="rounded-3xl bg-tarjeta p-5 shadow-plana"><h3 className="text-xl font-semibold">Ficha de estudiante</h3><p className="text-sm text-tinta-suave">Elige el código de un estudiante para consultar sus resultados sin mostrar datos personales.</p><label className="block mt-3">Buscar por código<input className="block w-full rounded-xl border border-linea bg-papel p-3 mt-1" value={busqueda} onChange={e=>setBusqueda(e.target.value)} placeholder="Código de estudiante"/></label>
    {!vistas.length?<p className="mt-3">No hay estudiantes asignados en esta selección.</p>:<ul className="max-h-64 overflow-y-auto divide-y divide-linea mt-3">{vistas.filter(f=>f.codigo?.toLowerCase().includes(busqueda.toLowerCase())).map(f=><li key={f.codigo}><button type="button" aria-pressed={seleccion===f.codigo} className="text-left w-full min-h-12 px-2 py-2 hover:bg-papel" onClick={()=>setSeleccion(f.codigo)}><strong>{f.codigo}</strong> · {f.salon}<span className="block text-sm text-tinta-suave">{f.secciones} secciones completadas</span></button></li>)}</ul>}
@@ -42,4 +43,5 @@ export function PanelAprendizaje(){
   </>}
  </section>;
 }
+
 

@@ -5,6 +5,21 @@ import { useCallback, useSyncExternalStore } from "react";
 type Listener = () => void;
 
 const oyentes = new Map<string, Set<Listener>>();
+const PRIVADAS = new Set(["educlaret_etapa_desbloqueada","educlaret_secciones_completadas","educlaret_ranked_estado","educlaret_personaje_id"]);
+let cuenta: string|null = null;
+export const cuentaAlmacenActual=()=>cuenta;
+export function fijarCuentaAlmacen(id:string|null) {
+  if(cuenta===id)return;
+  cuenta=id;
+  PRIVADAS.forEach(notificar);
+}
+function claveFisica(clave:string) {
+  return PRIVADAS.has(clave)?(cuenta?clave+":"+cuenta:null):clave;
+}
+export function leerAlmacenRaw(clave:string):string|null {
+  const fisica=claveFisica(clave);
+  try{return typeof window!=="undefined"&&fisica?window.localStorage.getItem(fisica):null;}catch{return null;}
+}
 const cache = new Map<string, { raw: string | null; valor: unknown }>();
 
 function suscribir(clave: string, cb: Listener) {
@@ -26,8 +41,10 @@ function notificar(clave: string) {
 
 function leer<T>(clave: string, fallback: T, parsear: (raw: string) => T): T {
   if (typeof window === "undefined") return fallback;
-  const raw = window.localStorage.getItem(clave);
-  const previo = cache.get(clave);
+  const fisica=claveFisica(clave);
+  if(!fisica)return fallback;
+  const raw = leerAlmacenRaw(clave);
+  const previo = cache.get(fisica);
   if (previo && previo.raw === raw) return previo.valor as T;
 
   let valor = fallback;
@@ -38,15 +55,17 @@ function leer<T>(clave: string, fallback: T, parsear: (raw: string) => T): T {
       valor = fallback;
     }
   }
-  cache.set(clave, { raw, valor });
+  cache.set(fisica, { raw, valor });
   return valor;
 }
 
 export function escribirAlmacen<T>(clave: string, valor: T) {
   if (typeof window === "undefined") return;
+  const fisica=claveFisica(clave);
+  if(!fisica)return;
   const raw = JSON.stringify(valor);
-  window.localStorage.setItem(clave, raw);
-  cache.set(clave, { raw, valor });
+  try{window.localStorage.setItem(fisica, raw);}catch{return;}
+  cache.set(fisica, { raw, valor });
   notificar(clave);
 }
 
@@ -57,7 +76,8 @@ export function useAlmacen<T>(
 ): readonly [T, (valor: T) => void] {
   const obtenerSnapshot = useCallback(() => leer(clave, fallback, parsear), [clave, fallback, parsear]);
   const obtenerServidor = useCallback(() => fallback, [fallback]);
-  const guardar = useCallback((valor: T) => escribirAlmacen(clave, valor), [clave]);
+  const propietario=cuenta;
+  const guardar = useCallback((valor: T) => {if(!PRIVADAS.has(clave)||cuenta===propietario)escribirAlmacen(clave, valor);}, [clave,propietario]);
 
   const valor = useSyncExternalStore(
     (cb) => suscribir(clave, cb),
@@ -67,3 +87,9 @@ export function useAlmacen<T>(
 
   return [valor, guardar] as const;
 }
+
+
+if(typeof window!=="undefined")window.addEventListener("storage",e=>{
+  if(!e.key)return;
+  for(const k of oyentes.keys())if(claveFisica(k)===e.key)notificar(k);
+});

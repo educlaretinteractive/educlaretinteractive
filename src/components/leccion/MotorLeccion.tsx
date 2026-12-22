@@ -33,7 +33,7 @@ import { omitidosGuardados } from "@/lib/calidadLeccion";
 import { descartarLeccionEnCurso, guardarLeccionEnCurso, limpiarLeccionTerminada, prepararFinLeccion, refrescarResumen, useEstadoGuardado } from "@/lib/resumen";
 import { reproducirAcierto, reproducirError, reproducirRacha } from "@/lib/sonido";
 import { unir } from "@/lib/tema";
-import { usePerfil } from "@/lib/usePerfil";
+import { perfilActual, usePerfil } from "@/lib/usePerfil";
 import type { Perfil } from "@/lib/types";
 
 export interface PartidaInicial {
@@ -45,7 +45,7 @@ export interface PartidaInicial {
 }
 
 type Marca = "bien" | "mal" | "salto" | "previa";
-type Fase = "jugando" | "sinVidas" | "registrando" | "terminada";
+type Fase = "jugando" | "sinVidas" | "registrando" | "errorGuardado" | "terminada";
 
 const CONSIGNA: Record<EjercicioExtendido["tipo"], string> = {
   opcion_multiple: "Elige la respuesta",
@@ -130,8 +130,16 @@ export function MotorLeccion({
     async (aciertosFinal: number, saltadosFinal: number) => {
       setFase("registrando");
       const totalValido = Math.max(1, total - saltadosFinal);
-      await prepararFinLeccion();
-      const r = await registrarSeccion(perfil.id, seccion, Math.min(aciertosFinal, totalValido), totalValido);
+      let r:ResultadoSeccion;
+      try {
+        if(perfilActual()?.id!==perfil.id)throw new Error("Cuenta cambiada");
+        await prepararFinLeccion();
+        r = await registrarSeccion(perfil.id, seccion, Math.min(aciertosFinal, totalValido), totalValido);
+        if(perfilActual()?.id!==perfil.id)throw new Error("Cuenta cambiada");
+      } catch {
+        setFase("errorGuardado");
+        return;
+      }
       limpiarLeccionTerminada();
 
       if (r.xpTotal !== null) {
@@ -180,6 +188,7 @@ export function MotorLeccion({
       setResultado(null);
       setAviso(null);
       if (siguiente >= total) {
+        setIndice(siguiente);
         void finalizar(aciertosAhora, saltadosAhora);
         return;
       }
@@ -332,7 +341,7 @@ export function MotorLeccion({
 
   if (!ejercicio) return <main className="mx-auto grid min-h-dvh max-w-lg content-center gap-5 p-6">
     <h1 className="font-display text-3xl font-semibold">Terminaste las preguntas</h1>
-    <p>Confirma el resultado para registrar tu progreso.</p>
+    <p role={fase==="errorGuardado"?"alert":undefined}>{fase==="errorGuardado"?"No pudimos guardar tu progreso. Comprueba tu conexión y vuelve a intentarlo.":"Confirma el resultado para registrar tu progreso."}</p>
     <Boton tono="etapa" disabled={fase === "registrando"} onClick={() => void finalizar(aciertos, saltados)}>{fase === "registrando" ? "Guardando…" : "Ver resultado"}</Boton>
   </main>;
 
@@ -398,8 +407,9 @@ export function MotorLeccion({
                   ({indice + 1} de {total})
                 </span>
               </p>
+              {ejercicio.enunciado.includes("\n\n")&&<p lang="en" className="mt-3 rounded-2xl bg-tarjeta p-4 text-base leading-relaxed sm:text-lg">{ejercicio.enunciado.split("\n\n")[0]}</p>}
               <h1 className="ancho-90 mt-3 text-[clamp(1.52rem,2.58vw,1.98rem)] font-semibold leading-[1.02] whitespace-pre-line">
-                {enunciadoDestacado(ejercicio)}
+                {ejercicio.enunciado.includes("\n\n")?ejercicio.enunciado.split("\n\n")[1]:enunciadoDestacado(ejercicio)}
               </h1>
               {ejercicio.contexto && (
                 <p className="mt-5 flex max-w-xl flex-wrap items-center gap-x-2 gap-y-1 text-[0.92rem] text-tinta-tenue">
@@ -705,3 +715,4 @@ export function MotorLeccion({
     </div>
   );
 }
+

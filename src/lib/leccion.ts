@@ -8,6 +8,7 @@ import {
   esIdSeccionValido,
   ejerciciosDeIntento,
   SEMILLA_LECCION_V3,
+  SEMILLA_LECCION_V4,
   type EjercicioExtendido,
   type SeccionExtendida,
 } from "./contenidoExtendido";
@@ -60,7 +61,7 @@ export function prepararIntento(seccion: SeccionExtendida, semilla: number, banc
 }
 
 export function nuevaSemillaLeccion(): number {
-  return SEMILLA_LECCION_V3 + nuevaSemilla();
+  return SEMILLA_LECCION_V4 + nuevaSemilla();
 }
 
 export function nuevaSemilla(): number {
@@ -142,6 +143,8 @@ export async function registrarSeccion(
   aciertos: number,
   total: number
 ): Promise<ResultadoSeccion> {
+  const {data:{session}}=await supabase.auth.getSession();
+  if(session?.user.id!==usuarioId)throw new Error("La cuenta cambió. Vuelve a iniciar sesión.");
   const remoto = await llamarRegistro(seccion.id, aciertos, total, seccion.xp);
 
   if (remoto) {
@@ -194,6 +197,8 @@ export async function sincronizarSeccionesPendientes(usuarioId: string): Promise
   try {
     const cola = leerColaPendiente(usuarioId);
     for (const [seccionId, datos] of Object.entries(cola)) {
+      const {data:{session}}=await supabase.auth.getSession();
+      if(session?.user.id!==usuarioId)break;
       if (!esIdSeccionValido(seccionId)) {
         quitarDeColaPendiente(usuarioId, seccionId);
         continue;
@@ -366,3 +371,4 @@ function reconocimientoNativo(
     },
   };
 }
+
