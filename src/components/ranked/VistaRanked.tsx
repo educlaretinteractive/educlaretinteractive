@@ -862,7 +862,7 @@ function TablaRanking({ sinSalon, sinGrado }: { sinSalon: boolean; sinGrado: boo
                       className={f ? undefined : "opacity-35 grayscale"}
                     />
                   </CaeYFlota>
-                  <span className={unir("mt-1 block max-w-full truncate font-display font-semibold", f?.esYo && "text-cobalto", !f && "text-tinta-tenue")}>
+                  <span title={f?.nombre} className={unir("mt-1 block max-w-full font-display font-semibold", alcance==="colegio"?"min-h-8 whitespace-normal break-all text-xs sm:text-sm":"truncate", f?.esYo && "text-cobalto", !f && "text-tinta-tenue")}>
                     {f ? `${f.nombre}${f.esYo ? " (tú)" : ""}` : "Puesto libre"}
                   </span>
                   <span className="numeros text-[0.85rem] font-medium text-tinta-tenue">
