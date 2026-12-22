@@ -2,6 +2,7 @@
 
 import { useEffect, useSyncExternalStore } from "react";
 import { supabase } from "./supabase";
+import { cuentaAlmacenActual } from "./almacen";
 
 // ─────────────────────────────────────────────────────────────
 // Resumen del estudiante: meta diaria, semana, estrellas y lección en curso
@@ -115,8 +116,9 @@ function poner(siguiente: EstadoResumen) {
 
 export async function refrescarResumen(): Promise<void> {
   const id = pedidoPara;
+  if(!id||cuentaAlmacenActual()!==id)return;
   const { data, error } = await supabase.rpc("resumen_estudiante");
-  if (id !== pedidoPara) return;
+  if (id !== pedidoPara||cuentaAlmacenActual()!==id) return;
   if (error) {
     poner({ ...estado, cargando: false, error: true });
     return;
@@ -209,9 +211,8 @@ export async function fijarMetaDiaria(meta: number): Promise<boolean> {
 }
 
 /** El registro local se escribe antes de cualquier solicitud de red. */
-export async function guardarLeccionEnCurso(datos: Omit<LeccionEnCurso, "actualizadoEn">) {
-  const id = pedidoPara;
-  if (!id) return false;
+export async function guardarLeccionEnCurso(datos: Omit<LeccionEnCurso, "actualizadoEn">, id:string) {
+  if (!id||pedidoPara!==id||cuentaAlmacenActual()!==id) return false;
   const registro = { ...datos, actualizadoEn: new Date().toISOString() };
   let local = false;
   try { localStorage.setItem(clave(id), JSON.stringify(registro)); local = true; } catch {}
@@ -227,14 +228,14 @@ export async function guardarLeccionEnCurso(datos: Omit<LeccionEnCurso, "actuali
 export async function prepararFinLeccion() {
   await cola;
 }
-export function limpiarLeccionTerminada() {
+export function limpiarLeccionTerminada(id:string) {
+  if(id!==pedidoPara||cuentaAlmacenActual()!==id)return;
   if (pedidoPara) try { localStorage.removeItem(clave(pedidoPara)); } catch {}
   poner({ ...estado, resumen: { ...estado.resumen, leccionEnCurso: null } });
   notificarGuardado("guardado");
 }
-export async function descartarLeccionEnCurso() {
-  const id = pedidoPara;
-  if (!id) return false;
+export async function descartarLeccionEnCurso(id:string) {
+  if (!id||pedidoPara!==id||cuentaAlmacenActual()!==id) return false;
   try { localStorage.removeItem(clave(id)); } catch {}
   poner({ ...estado, resumen: { ...estado.resumen, leccionEnCurso: null } });
   return enSerie(async () => {

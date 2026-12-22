@@ -67,8 +67,8 @@ function SeccionPorId({ id }: { id: string }) {
       const semilla = banco?.ejercicios ? semillaVersion(banco.id, nuevaSemillaLeccion()) : nuevaSemillaLeccion();
       const inicial = desde ?? { semilla, indice: 0, aciertos: 0, vidas: VIDAS_LECCION };
       const partidaNueva = { ...inicial, bancoPublicado: banco?.ejercicios ?? undefined };
-      if (!desde && resumen.leccionEnCurso) void descartarLeccionEnCurso();
-      if (!desde) void guardarLeccionEnCurso({ semilla: inicial.semilla, indice: inicial.indice, aciertos: inicial.aciertos, vidas: inicial.vidas, seccionId: id });
+      if (!desde && resumen.leccionEnCurso) void descartarLeccionEnCurso(perfil!.id);
+      if (!desde) void guardarLeccionEnCurso({ semilla: inicial.semilla, indice: inicial.indice, aciertos: inicial.aciertos, vidas: inicial.vidas, seccionId: id },perfil!.id);
       setPartida(partidaNueva);
       setIntento(n => n + 1);
       window.scrollTo({ top: 0 });
@@ -344,3 +344,4 @@ function SeccionInexistente() {
     </main>
   );
 }
+

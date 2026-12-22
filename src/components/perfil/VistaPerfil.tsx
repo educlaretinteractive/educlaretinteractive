@@ -118,7 +118,7 @@ export function VistaPerfil() {
       setAviso(e instanceof Error ? e.message : "No pudimos subir de prestigio. Inténtalo de nuevo.");
       return;
     }
-    aplicarProgresoRemoto(guardado);
+    aplicarProgresoRemoto(guardado,perfil!.id);
     const siguiente = { prestigio: estado.prestigio + 1, ...(guardado as Partial<EstadoRankedPerfil>) };
     let extra = "";
     if (personaje.rpRequerido > 0 && !personaje.esDeTienda) {
@@ -804,4 +804,5 @@ function AccesoConfiguracion() {
     </section>
   );
 }
+
 

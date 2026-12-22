@@ -142,8 +142,8 @@ export async function refrescarProgresoRemoto() {
 }
 
 /** Aplica la respuesta de una función que devuelve el progreso guardado. */
-export function aplicarProgresoRemoto(data: unknown) {
-  if (data && typeof data === "object") escribirRankedRemoto(data as ProgresoRemoto);
+export function aplicarProgresoRemoto(data: unknown, id:string) {
+  if (cuentaAlmacenActual()===id && data && typeof data === "object") escribirRankedRemoto(data as ProgresoRemoto);
 }
 
 /** Carga una vez el progreso guardado en Supabase y lo refleja en el almacén local. */

@@ -140,7 +140,7 @@ export function MotorLeccion({
         setFase("errorGuardado");
         return;
       }
-      limpiarLeccionTerminada();
+      limpiarLeccionTerminada(perfil.id);
 
       if (r.xpTotal !== null) {
         const xpTotal = r.xpTotal;
@@ -207,7 +207,7 @@ export function MotorLeccion({
     const correcto = esRespuestaCorrecta(ejercicio, respuesta);
     void registrarRespuestaCamino({usuario_id:perfil.id,seccion_id:seccion.id,semilla:partida.semilla,posicion:indice,ejercicio,resultado:correcto?"correcta":"incorrecta",respuesta:correcto||ejercicio.tipo==="hablar"?null:respuesta.slice(0,1000)}).catch(()=>{});
     void guardarLeccionEnCurso({ seccionId: seccion.id, semilla: partida.semilla, indice: indice + 1,
-      aciertos: aciertos + Number(correcto), vidas: vidas - Number(!correcto) });
+      aciertos: aciertos + Number(correcto), vidas: vidas - Number(!correcto) },perfil.id);
     setResultado(correcto);
     setMarcas((m) => [...m, correcto ? "bien" : "mal"]);
     if (correcto) {
@@ -225,11 +225,11 @@ export function MotorLeccion({
     if (resultado === null) return;
     if (vidas <= 0) {
       setFase("sinVidas");
-      void descartarLeccionEnCurso();
+      void descartarLeccionEnCurso(perfil.id);
       return;
     }
     avanzar(aciertos, saltados);
-  }, [resultado, vidas, avanzar, aciertos, saltados]);
+  }, [resultado, vidas, avanzar, aciertos, saltados, perfil.id]);
 
   const saltar = useCallback(() => {
     if (resultado !== null || fase !== "jugando" || ultimaCorreccion.current === indice) return;
@@ -238,7 +238,7 @@ export function MotorLeccion({
     if(ejercicio)void registrarRespuestaCamino({usuario_id:perfil.id,seccion_id:seccion.id,semilla:partida.semilla,posicion:indice,ejercicio,resultado:"omitida",respuesta:null}).catch(()=>{});
     setMarcas((m) => [...m, "salto"]);
     setSaltados((s) => s + 1);
-    void guardarLeccionEnCurso({ seccionId: seccion.id, semilla: partida.semilla, indice: indice + 1, aciertos, vidas });
+    void guardarLeccionEnCurso({ seccionId: seccion.id, semilla: partida.semilla, indice: indice + 1, aciertos, vidas },perfil.id);
     avanzar(aciertos, saltados + 1);
   }, [resultado, fase, avanzar, aciertos, saltados, vidas, indice, partida.semilla, seccion.id, ejercicio, perfil.id]);
 

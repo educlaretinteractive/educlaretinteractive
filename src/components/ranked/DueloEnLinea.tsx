@@ -340,6 +340,7 @@ export function DueloEnLinea({ inicial, avatarId, nombre, alAplicar, alSalir }: 
                 Cancelar
               </Boton>
             </div>
+            {aviso&&<p role="alert" className="mt-3 text-sm text-white">{aviso}</p>}
           </div>
         </div>
       </section>
