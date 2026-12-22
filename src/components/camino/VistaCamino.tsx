@@ -79,11 +79,7 @@ export function VistaCamino() {
   const ahora = new Date();
   const temaRepaso = Object.values(resumen.secciones).filter(x => x.total > 0 && x.mejor / x.total < .7).sort((a,b) => a.mejor/a.total - b.mejor/b.total)[0];
   const repaso = temaRepaso && obtenerSeccion(temaRepaso.id);
-  const titular = seccionEnCurso
-    ? "Tu lección te está esperando."
-    : foco.numero === 1 && foco.completadas === 0
-      ? "Empieza hoy tu camino en inglés."
-      : `Vas por la etapa ${foco.numero}.`;
+  const titular = seccionEnCurso ? "Retoma tu lección" : "Tu camino en inglés";
 
   return (
     <div className="relative">
@@ -96,7 +92,7 @@ export function VistaCamino() {
       />
       <CieloCamino etapa={etapaActiva} />
 
-      <div className="relative z-[1] mx-auto grid grid-cols-1 max-w-[92rem] gap-x-10 gap-y-10 px-4 pb-24 pt-6 sm:px-8 lg:grid-cols-[3.25rem_minmax(0,1fr)_minmax(19rem,22rem)] lg:pt-10 xl:gap-x-16">
+      <div className="relative z-[1] mx-auto grid grid-cols-1 max-w-[92rem] gap-x-10 gap-y-5 px-3 pb-28 pt-4 sm:px-6 lg:grid-cols-[3.25rem_minmax(0,1fr)_minmax(16rem,20rem)] lg:pt-7 xl:gap-x-10">
         <div className="hidden lg:col-start-1 lg:row-span-2 lg:row-start-1 lg:block">
           <RielEtapas camino={camino} activa={etapaActiva} unidad={vista.unidad} />
         </div>
@@ -105,82 +101,39 @@ export function VistaCamino() {
           <p className="font-display text-[1.05rem] font-medium text-tinta-suave">
             {saludoPorHora(ahora.getHours())}, {nombre}.
           </p>
-          <h1 className="ancho-80 mt-1 max-w-[13ch] text-[clamp(2.32rem,4.44vw,3.4rem)] font-semibold leading-[1.02]">
+          <h1 className="mt-1 font-display text-[clamp(1.7rem,4vw,2.8rem)] font-semibold leading-tight">
             {titular}
           </h1>
           {ajustes.mensajes && (
-            <p className="mt-3 max-w-[34rem] text-[1.02rem] text-tinta-suave">
+            <p className="mt-1 max-w-[34rem] text-sm text-tinta-suave">
               {mensajeMotivacional(perfil.xp_total + ahora.getDate())}
             </p>
           )}
 
+          <div className="mt-3 grid grid-cols-3 gap-2" aria-label="Progreso de hoy">
+            {[{icono:"rayo" as const,valor:`${resumen.xpHoy}/${resumen.metaDiariaXp}`,etiqueta:"XP hoy",tono:"text-sol-hondo"},{icono:"fuego" as const,valor:`${racha}`,etiqueta:"Días de racha",tono:"text-coral-hondo"},{icono:"diamante" as const,valor:`${perfil.diamanticos}`,etiqueta:"Diamanticos",tono:"text-turquesa-hondo"}].map(m=><div key={m.etiqueta} className="min-w-0 rounded-2xl border border-tinta/8 bg-tarjeta px-2.5 py-2 sm:p-4"><Icono nombre={m.icono} tamano={19} className={m.tono}/><p className="numeros mt-1 break-words font-display text-lg font-semibold leading-none sm:text-xl">{m.valor}</p><p className="mt-1 text-[0.68rem] font-medium text-tinta-suave sm:text-xs">{m.etiqueta}</p>{m.icono==="rayo"&&<div className="mt-2 h-1.5 overflow-hidden rounded-full bg-sol-claro"><div className="h-full rounded-full bg-sol" style={{width:Math.min(100,100*resumen.xpHoy/Math.max(1,resumen.metaDiariaXp))+"%"}}/></div>}</div>)}
+          </div>
+
           {siguiente && (
-            <div className="relative mt-8 flex flex-col sm:flex-row sm:items-end">
-              <div className="relative z-[1] flex-1 rounded-3xl bg-(--e) p-6 text-(--e-texto) shadow-suave sm:p-8">
-                <p className="numeros rotulo relative z-[2] opacity-75">
-                  {enCurso
-                    ? enCurso.indice >= 16 ? "Resultado pendiente" : `Pregunta ${enCurso.indice + 1} de 16, con ${enCurso.vidas} vidas`
-                    : `Sección ${siguiente.numero} de la etapa ${siguiente.etapaNumero}`}
-                </p>
-                <h2 className="ancho-85 relative z-[2] mt-1 text-[clamp(1.4rem,2.16vw,2rem)] font-semibold">
-                  {siguiente.titulo}
-                </h2>
-                <p className="relative z-[2] mt-1 opacity-85">{siguiente.tema}</p>
-                <EnlaceBoton
-                  href={`/seccion/${siguiente.id}`}
-                  tono="tinta"
-                  tamano="lg"
-                  icono="play"
-                  className="relative z-[2] mt-6"
-                >
-                  {enCurso ? "Seguir donde ibas" : "Empezar ahora"}
-                </EnlaceBoton>
+            <div className="relative mt-3 overflow-hidden rounded-[1.65rem] bg-(--e) p-3 text-(--e-texto) shadow-suave sm:p-6">
+              <div aria-hidden className="pointer-events-none absolute -right-10 -top-14 size-56 rounded-full border-[28px] border-(--e-texto)/10"/>
+              <div className="relative flex items-center gap-3">
+                <div className="min-w-0 flex-1">
+                  <p className="text-xs font-semibold opacity-80">{enCurso?enCurso.indice>=16?"Resultado pendiente":`Pregunta ${enCurso.indice+1}/16 · ${enCurso.vidas} vidas`:`Etapa ${siguiente.etapaNumero} · Sección ${siguiente.numero}`}</p>
+                  <h2 className="mt-1 font-display text-xl font-semibold leading-tight sm:text-2xl">{siguiente.titulo}</h2>
+                  <p className="mt-1 text-sm opacity-85">{siguiente.tema}</p>
+                </div>
+                <Aguila personaje={avatarId} tamano={80} animo="feliz" decorativa className="shrink-0"/>
               </div>
-              <Aguila
-                personaje={avatarId}
-                tamano={168}
-                flotando
-                animo="feliz"
-                decorativa
-                className="relative z-[2] -mt-20 self-end sm:-mb-8 sm:-ml-16 sm:mt-0"
-              />
+              <EnlaceBoton href={`/seccion/${siguiente.id}`} tono="tinta" tamano="lg" icono="play" ancho className="relative mt-3">{enCurso?"Continuar lección":"Empezar lección"}</EnlaceBoton>
             </div>
           )}
-
-          {repaso && temaRepaso && !enCurso && <section className="mt-5 rounded-2xl bg-tarjeta p-4 shadow-plana">
-            <p className="font-semibold">Repaso recomendado: {repaso.tema}</p>
-            <p className="text-sm text-tinta-suave">Tu mejor resultado fue {temaRepaso.mejor} de {temaRepaso.total}. Puedes reforzarlo antes de continuar.</p>
-            <EnlaceBoton href={`/seccion/${repaso.id}`} tono="papel" tamano="sm" className="mt-3">Repasar tema</EnlaceBoton>
-          </section>}
-          <div className="mt-4 flex flex-wrap gap-3"><EnlaceBoton href="/tareas" tono="papel" tamano="sm">Mis tareas</EnlaceBoton><a href="#cuaderno" className="rounded-xl bg-tarjeta px-4 py-2 font-semibold shadow-plana">Repasar mis errores</a></div>
-          <Cuaderno usuarioId={perfil.id} />
-          <Diagnostico />
+          <div className="mt-3 flex flex-wrap gap-2"><EnlaceBoton href="/tareas" tono="papel" tamano="sm" icono="calendario">Mis tareas</EnlaceBoton><a href="#cuaderno" className="inline-flex min-h-9 items-center gap-2 rounded-xl bg-tarjeta px-3 text-sm font-semibold shadow-plana"><Icono nombre="libro" tamano={15}/> Mis errores</a><EnlaceJuegos className="inline-flex min-h-9 items-center gap-2 rounded-xl bg-tarjeta px-3 text-sm font-semibold shadow-plana"><Icono nombre="play" tamano={15}/> Juegos</EnlaceJuegos></div>
           <TutorialInicio usuarioId={perfil.id} />
-          <a href={`#etapa-${etapaSiguiente}`} className="mt-4 inline-block underline text-sm font-semibold">Ir a mi etapa en el camino</a>
-          <ul className="mt-6 flex flex-wrap gap-2 lg:hidden" aria-label="Hoy">
-            <li className="numeros inline-flex items-center gap-1.5 rounded-full bg-tarjeta px-3 py-1.5 text-[0.9rem] font-semibold shadow-plana">
-              <span aria-hidden className="h-1.5 w-8 overflow-hidden rounded-full bg-sol-claro"><span className="block h-full rounded-full bg-sol" style={{width: Math.min(100, 100 * resumen.xpHoy / Math.max(1, resumen.metaDiariaXp)) + "%"}} /></span>
-              {resumen.xpHoy}/{resumen.metaDiariaXp} XP hoy
-            </li>
-            <li className="numeros inline-flex items-center gap-1.5 rounded-full bg-tarjeta px-3 py-1.5 text-[0.9rem] font-semibold shadow-plana">
-              <Icono nombre="fuego" tamano={16} className="text-coral-hondo" />
-              Racha: {racha} {racha === 1 ? "día" : "días"}
-            </li>
-            <li className="numeros inline-flex items-center gap-1.5 rounded-full bg-tarjeta px-3 py-1.5 text-[0.9rem] font-semibold shadow-plana">
-              <Icono nombre="diamante" tamano={16} className="text-turquesa-hondo" />
-              {perfil.diamanticos} diamanticos
-            </li>
-            <li>
-              <EnlaceJuegos className="inline-flex items-center gap-1.5 rounded-full bg-tinta px-3 py-1.5 text-[0.9rem] font-semibold text-white shadow-plana">
-                <Icono nombre="play" tamano={16} />
-                Juegos
-              </EnlaceJuegos>
-            </li>
-          </ul>
         </header>
 
         <aside aria-label="Bitácora" className="order-last lg:order-none lg:col-start-3 lg:row-span-2 lg:row-start-1">
-          <div className="lg:sticky lg:top-8 lg:max-h-[calc(100dvh-4rem)] lg:overflow-y-auto lg:pb-6 lg:[scrollbar-width:none]">
+          <div className="space-y-4 lg:max-h-none lg:pb-6">
             <Bitacora
               perfil={perfil}
               racha={racha}
@@ -188,10 +141,14 @@ export function VistaCamino() {
               pendientes={pendientes.length}
               alReintentar={reintentar}
             />
+            {repaso && temaRepaso && !enCurso && <section className="rounded-2xl bg-tarjeta p-4 shadow-plana"><h2 className="font-semibold">Repaso recomendado</h2><p className="mt-1 text-sm text-tinta-suave">{repaso.tema} · {temaRepaso.mejor}/{temaRepaso.total} aciertos</p><EnlaceBoton href={`/seccion/${repaso.id}`} tono="papel" tamano="sm" className="mt-3">Repasar tema</EnlaceBoton></section>}
+            <Cuaderno usuarioId={perfil.id} />
+            <Diagnostico />
           </div>
         </aside>
 
-        <div className="lg:col-start-2 lg:row-start-2">
+        <div className="min-w-0 space-y-4 lg:col-start-2 lg:row-start-2">
+          <div className="flex items-center justify-between gap-2"><h2 className="font-display text-xl font-semibold">Explora el camino</h2><span className="text-xs font-semibold text-tinta-suave">{camino.reduce((t,e)=>t+e.completadas,0)}/400 secciones</span></div>
           <IndicadorMovil camino={camino} activa={etapaActiva} unidad={vista.unidad} />
           {camino.map((etapa) => (
             <TramoEtapa
@@ -203,9 +160,9 @@ export function VistaCamino() {
               alVerse={alVerse}
             />
           ))}
-          <div className="mt-16 flex items-end gap-4 border-t border-tinta/10 pt-8">
-            <Aguila personaje={avatarId} tamano={92} animo="celebra" decorativa />
-            <p className="pb-2 font-display text-lg font-medium text-tinta-suave">
+          <div className="mt-6 flex items-center gap-3 border-t border-tinta/10 pt-4">
+            <Aguila personaje={avatarId} tamano={60} animo="celebra" decorativa />
+            <p className="font-display text-sm font-medium text-tinta-suave">
               Aquí termina el camino: ocho etapas, 400 secciones, del primer saludo a los matices del inglés.
             </p>
           </div>
@@ -214,3 +171,4 @@ export function VistaCamino() {
     </div>
   );
 }
+

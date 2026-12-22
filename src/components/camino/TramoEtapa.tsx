@@ -1,67 +1,14 @@
 "use client";
 
-import { IconoUnidad } from "./IconosUnidad";
 import Link from "next/link";
-import { useEffect, useMemo, useRef, useState } from "react";
-import {
-  AnimatePresence,
-  motion,
-  useMotionValue,
-  useMotionValueEvent,
-  useReducedMotion,
-  useScroll,
-  useTransform,
-} from "framer-motion";
-import { Aguila } from "../Aguila";
+import { useEffect, useRef, useState } from "react";
+import { IconoUnidad } from "./IconosUnidad";
 import { EnlaceBoton } from "../Boton";
-import { ESCENAS, EscenaAguila, escenaPorTema, type TipoEscena } from "./EscenasAguila";
 import { Icono } from "../Icono";
 import { desgloseEjercicios, obtenerActividadCamino } from "@/lib/actividadCamino";
-import {
-  META_COMUNICATIVA,
-  TOTAL_ETAPAS,
-  estrellasEtapa,
-  type EtapaCamino,
-  type NodoCamino,
-  type UnidadCamino,
-} from "@/lib/camino";
+import { META_COMUNICATIVA, TOTAL_ETAPAS, estrellasEtapa, type EtapaCamino, type NodoCamino } from "@/lib/camino";
 import type { LeccionEnCurso, SeccionHecha } from "@/lib/resumen";
 import { estiloEtapa, unir } from "@/lib/tema";
-
-const FILA = 116;
-const CABECERA_UNIDAD = 112;
-
-interface FilaNodo {
-  tipo: "nodo";
-  nodo: NodoCamino;
-  indice: number;
-  y: number;
-  x: number;
-}
-
-interface FilaUnidad {
-  tipo: "unidad";
-  unidad: UnidadCamino;
-  y: number;
-}
-
-/** Vaivén del sendero: -1 (izquierda) a 1 (derecha). */
-function onda(indice: number) {
-  return Math.sin(indice * 0.82 + 0.5);
-}
-
-function trazar(puntos: readonly { x: number; y: number }[]): string {
-  if (puntos.length === 0) return "";
-  const px = (x: number) => (100 + x * 100).toFixed(2);
-  let d = `M ${px(puntos[0].x)} ${puntos[0].y}`;
-  for (let i = 1; i < puntos.length; i += 1) {
-    const a = puntos[i - 1];
-    const b = puntos[i];
-    const medio = (a.y + b.y) / 2;
-    d += ` C ${px(a.x)} ${medio} ${px(b.x)} ${medio} ${px(b.x)} ${b.y}`;
-  }
-  return d;
-}
 
 interface PropsTramo {
   etapa: EtapaCamino;
@@ -70,448 +17,73 @@ interface PropsTramo {
   avatarId: string;
   alVerse: (etapa: number, unidad: number) => void;
 }
-
-export function TramoEtapa({ etapa, mejores, leccionEnCurso, avatarId, alVerse }: PropsTramo) {
-  const reducir = useReducedMotion();
-  const seccionRef = useRef<HTMLElement>(null);
-  const cabeceraRef = useRef<HTMLDivElement>(null);
-  const trayectoRef = useRef<HTMLDivElement>(null);
-  const trazoRef = useRef<SVGPathElement>(null);
-  const unidadVista = useRef(0);
-  const [abierta, setAbierta] = useState<string | null>(null);
-
-  // ── Geometría del sendero ────────────────────────────────────────────
-  const { filas, altura, puntos, puntosHechos, escenas } = useMemo(() => {
-    const lista: (FilaNodo | FilaUnidad)[] = [];
-    let y = 8;
-    let indice = 0;
-    for (const unidad of etapa.unidades) {
-      lista.push({ tipo: "unidad", unidad, y });
-      y += CABECERA_UNIDAD;
-      for (const nodo of etapa.nodos.slice(unidad.inicio - 1, unidad.fin)) {
-        lista.push({ tipo: "nodo", nodo, indice, y: y + FILA / 2, x: onda(indice) });
-        y += FILA;
-        indice += 1;
-      }
-    }
-    const nodos = lista.filter((f): f is FilaNodo => f.tipo === "nodo");
-    const ultimoAbierto = nodos.reduce(
-      (ultimo, f, i) => (f.nodo.estado === "completada" || f.nodo.estado === "actual" ? i : ultimo),
-      -1
-    );
-
-    // Escenas del águila en el hueco que deja el vaivén: del lado contrario al
-    // nodo, solo donde el sendero se mantiene en su lado, lejos de las cabeceras
-    // de unidad y de la etiqueta "Sigue aquí".
-    const escenas: { y: number; lado: "izq" | "der"; tipo: TipoEscena; clave: string }[] = [];
-    let ultima = -9;
-    let enUnidad = 0;
-    let unidadPrevia = 0;
-    let previa: TipoEscena | null = null;
-    nodos.forEach((f, k) => {
-      const ant = nodos[k - 1];
-      const sig = nodos[k + 1];
-      if (!ant || !sig) return;
-      const numero = f.nodo.seccion.numero;
-      const unidad = etapa.unidades.find((u) => numero >= u.inicio && numero <= u.fin);
-      if (!unidad || numero === unidad.inicio || numero === unidad.fin) return;
-      const signo = Math.sign(f.x);
-      if (Math.abs(f.x) < 0.4 || ant.x * signo < 0.2 || sig.x * signo < 0.2) return;
-      if ([ant, f, sig].some((n) => n.nodo.estado === "actual")) return;
-      if (k - ultima < 3) return;
-      ultima = k;
-      if (unidad.numero !== unidadPrevia) {
-        unidadPrevia = unidad.numero;
-        enUnidad = 0;
-      }
-      const base = escenaPorTema(unidad.tema);
-      const inicio = base ? ESCENAS.indexOf(base) : (etapa.numero * 2 + unidad.numero) % ESCENAS.length;
-      let tipo = ESCENAS[(inicio + enUnidad) % ESCENAS.length];
-      // Nunca la misma escena dos veces seguidas.
-      if (tipo === previa) tipo = ESCENAS[(ESCENAS.indexOf(tipo) + 1) % ESCENAS.length];
-      previa = tipo;
-      escenas.push({ y: f.y, lado: signo > 0 ? "izq" : "der", tipo, clave: f.nodo.seccion.id });
-      enUnidad += 1;
-    });
-
-    return {
-      escenas,
-      filas: lista,
-      altura: y + 24,
-      puntos: nodos.map((f) => ({ x: f.x, y: f.y })),
-      puntosHechos: nodos.slice(0, ultimoAbierto + 1).map((f) => ({ x: f.x, y: f.y })),
-    };
-  }, [etapa]);
-
-  const unidadesY = useMemo(
-    () => filas.filter((f): f is FilaUnidad => f.tipo === "unidad").map((f) => f.y),
-    [filas]
-  );
-
-  // ── Indicador de etapa activa: la etapa que cruza el centro de la pantalla ──
-  useEffect(() => {
-    const el = seccionRef.current;
-    if (!el) return;
-    const observador = new IntersectionObserver(
-      ([entrada]) => {
-        if (entrada.isIntersecting) alVerse(etapa.numero, unidadVista.current || 1);
-      },
-      { rootMargin: "-50% 0px -50% 0px" }
-    );
-    observador.observe(el);
-    return () => observador.disconnect();
-  }, [alVerse, etapa.numero]);
-
-  // ── Cifra gigante: gira, sube y se ensancha con el scroll ──
-  const { scrollYProgress: avanceCabecera } = useScroll({
-    target: cabeceraRef,
-    offset: ["start end", "end start"],
-  });
-  const giro = useTransform(avanceCabecera, [0, 1], [-16, 10]);
-  const subida = useTransform(avanceCabecera, [0, 1], [80, -60]);
-  const variacion = useTransform(
-    avanceCabecera,
-    [0, 0.5, 1],
-    ['"wdth" 75, "opsz" 96', '"wdth" 100, "opsz" 96', '"wdth" 82, "opsz" 96']
-  );
-
-  // ── Brújula que recorre el sendero según el scroll ──
-  const { scrollYProgress: avanceTrayecto } = useScroll({
-    target: trayectoRef,
-    offset: ["start 62%", "end 62%"],
-  });
-  const marcaX = useMotionValue(puntos[0]?.x ?? 0);
-  const marcaY = useMotionValue(puntos[0]?.y ?? 0);
-  const marcaIzquierda = useTransform(marcaX, (k) => `calc(50% + var(--amplitud) * ${k.toFixed(4)})`);
-  const marcaGiro = useTransform(avanceTrayecto, [0, 1], [0, 720]);
-
-  useMotionValueEvent(avanceTrayecto, "change", (v) => {
-    const trazo = trazoRef.current;
-    if (!trazo) return;
-    const total = trazo.getTotalLength();
-    const punto = trazo.getPointAtLength(Math.min(1, Math.max(0, v)) * total);
-    marcaX.set((punto.x - 100) / 100);
-    marcaY.set(punto.y);
-    let unidad = 1;
-    unidadesY.forEach((uy, i) => {
-      if (punto.y >= uy) unidad = i + 1;
-    });
-    if (unidad !== unidadVista.current) {
-      unidadVista.current = unidad;
-      if (v > 0 && v < 1) alVerse(etapa.numero, unidad);
-    }
-  });
-
-  // Cerrar la ficha con Escape o tocando fuera.
-  useEffect(() => {
-    if (!abierta) return;
-    const alTeclear = (e: KeyboardEvent) => {
-      if (e.key === "Escape") setAbierta(null);
-    };
-    const alTocar = (e: PointerEvent) => {
-      const objetivo = e.target as HTMLElement | null;
-      if (!objetivo?.closest("[data-nodo-camino]")) setAbierta(null);
-    };
-    window.addEventListener("keydown", alTeclear);
-    window.addEventListener("pointerdown", alTocar);
-    return () => {
-      window.removeEventListener("keydown", alTeclear);
-      window.removeEventListener("pointerdown", alTocar);
-    };
-  }, [abierta]);
-
-  const estrellas = estrellasEtapa(etapa);
-  const recta = !etapa.accesible;
-
-  return (
-    <section
-      ref={seccionRef}
-      id={`etapa-${etapa.numero}`}
-      aria-labelledby={`titulo-etapa-${etapa.numero}`}
-      style={estiloEtapa(etapa.numero)}
-      className="relative scroll-mt-28 pt-16 first:pt-4"
-    >
-      {/* Losa de la etapa */}
-      <div
-        ref={cabeceraRef}
-        className={unir(
-          "relative overflow-hidden rounded-3xl bg-(--e) px-6 pb-8 pt-7 text-(--e-texto) sm:px-10 sm:pb-10 sm:pt-9",
-          recta && "saturate-[0.55]"
-        )}
-      >
-        <motion.span
-          aria-hidden
-          className="pointer-events-none absolute -right-4 -top-16 select-none font-display text-[clamp(10rem,26vw,16rem)] font-semibold leading-none tracking-[-0.06em] text-(--e-hondo) opacity-60 mix-blend-multiply"
-          style={
-            reducir
-              ? { fontVariationSettings: '"wdth" 90, "opsz" 96' }
-              : { rotate: giro, y: subida, fontVariationSettings: variacion }
-          }
-        >
-          {etapa.numero}
-        </motion.span>
-
-        <div className="relative z-[2] max-w-[36rem]">
-          <div className="flex flex-wrap items-center gap-2 text-[0.82rem] font-medium">
-            <span className="rounded-full bg-(--e-texto)/12 px-3 py-1">
-              Etapa {etapa.numero} de {TOTAL_ETAPAS}
-            </span>
-            <span className="rounded-full bg-(--e-texto)/12 px-3 py-1">{etapa.config.etiquetaNivel}</span>
-            {recta && (
-              <span className="inline-flex items-center gap-1.5 rounded-full bg-tinta px-3 py-1 text-white">
-                <Icono nombre="candado" tamano={15} grosor={2.4} />
-                Cerrada
-              </span>
-            )}
-          </div>
-          <h2
-            id={`titulo-etapa-${etapa.numero}`}
-            className="ancho-85 mt-4 text-[clamp(1.8rem,3.6vw,2.6rem)] font-semibold"
-          >
-            {etapa.titulo}
-          </h2>
-          <p className="mt-3 max-w-[30rem] opacity-85">{etapa.config.situacionPrincipal}.</p>
-          <p className="mt-5 max-w-[30rem] border-l-2 border-(--e-texto)/30 pl-4 font-display text-[1.08rem] font-medium">
-            <span className="rotulo block opacity-70">Al terminar podrás decir</span>
-            <span lang="en">{META_COMUNICATIVA[etapa.numero]}</span>
-          </p>
-
-          <dl className="mt-6 flex flex-wrap gap-x-10 gap-y-3">
-            <div>
-              <dt className="text-[0.82rem] font-medium opacity-75">Secciones</dt>
-              <dd className="numeros font-display text-3xl font-semibold tracking-[-0.03em]">
-                {etapa.completadas}
-                <span className="text-lg font-medium opacity-60">/{etapa.total}</span>
-              </dd>
-            </div>
-            <div>
-              <dt className="text-[0.82rem] font-medium opacity-75">Estrellas</dt>
-              <dd className="numeros flex items-center gap-1.5 font-display text-3xl font-semibold tracking-[-0.03em]">
-                {estrellas.ganadas}
-                <span className="text-lg font-medium opacity-60">/{estrellas.posibles}</span>
-              </dd>
-            </div>
-          </dl>
-        </div>
-      </div>
-
-      {etapa.accesible ? (
-        <div
-          ref={trayectoRef}
-          className="relative mx-auto -mt-2 w-full max-w-[36rem] [--amplitud:4.2rem] sm:[--amplitud:6.5rem]"
-          style={{ height: altura }}
-        >
-          <svg
-            aria-hidden
-            className="pointer-events-none absolute top-0 overflow-visible"
-            style={{ left: "calc(50% - var(--amplitud))", width: "calc(var(--amplitud) * 2)", height: altura }}
-            viewBox={`0 0 200 ${altura}`}
-            preserveAspectRatio="none"
-          >
-            <path
-              ref={trazoRef}
-              d={trazar(puntos)}
-              fill="none"
-              stroke="var(--color-papel-hondo)"
-              strokeWidth={22}
-              strokeLinecap="round"
-              vectorEffect="non-scaling-stroke"
-            />
-            <motion.path
-              d={trazar(puntosHechos)}
-              fill="none"
-              stroke="var(--e)"
-              strokeWidth={22}
-              strokeLinecap="round"
-              vectorEffect="non-scaling-stroke"
-              initial={reducir ? false : { pathLength: 0 }}
-              whileInView={{ pathLength: 1 }}
-              viewport={{ once: true, amount: 0.05 }}
-              transition={{ duration: 1.4, ease: [0.16, 1, 0.3, 1] }}
-            />
-            {!reducir && (
-              <motion.path
-                d={trazar(puntos)}
-                fill="none"
-                stroke="var(--color-tinta)"
-                strokeOpacity={0.22}
-                strokeWidth={4}
-                strokeLinecap="round"
-                strokeDasharray="2 12"
-                vectorEffect="non-scaling-stroke"
-                style={{ pathLength: avanceTrayecto }}
-              />
-            )}
-          </svg>
-
-          {!reducir && (
-            <motion.span
-              aria-hidden
-              className="pointer-events-none absolute z-10 -ml-4 -mt-4 grid size-8 place-items-center rounded-full bg-tinta text-sol shadow-suave"
-              style={{ left: marcaIzquierda, top: marcaY, rotate: marcaGiro }}
-            >
-              <Icono nombre="estrella" tamano={17} relleno grosor={1.5} />
-            </motion.span>
-          )}
-
-          {escenas.map((e, i) => (
-            <EscenaAguila key={`e-${e.clave}`} tipo={e.tipo} personaje={avatarId} lado={e.lado} y={e.y} indice={i} />
-          ))}
-
-          {filas.map((fila) =>
-            fila.tipo === "unidad" ? (
-              <CabeceraUnidad key={`u-${fila.unidad.numero}`} unidad={fila.unidad} etapa={etapa.numero} y={fila.y} />
-            ) : (
-              <Nodo
-                key={fila.nodo.seccion.id}
-                fila={fila}
-                mejor={mejores[fila.nodo.seccion.id]}
-                enCurso={leccionEnCurso?.seccionId === fila.nodo.seccion.id ? leccionEnCurso : null}
-                abierta={abierta === fila.nodo.seccion.id}
-                alAlternar={() =>
-                  setAbierta((actual) => (actual === fila.nodo.seccion.id ? null : fila.nodo.seccion.id))
-                }
-                avatarId={avatarId}
-              />
-            )
-          )}
-        </div>
-      ) : (
-        <EtapaCerrada numero={etapa.numero} />
-      )}
-    </section>
-  );
-}
-
-function CabeceraUnidad({ unidad, etapa, y }: { unidad: UnidadCamino; etapa: number; y: number }) {
-  const total = unidad.fin - unidad.inicio + 1;
-  return (
-    <div
-      className="absolute inset-x-0 flex items-end justify-between gap-4 px-1"
-      style={{ top: y, height: CABECERA_UNIDAD - 20 }}
-    >
-      <div className="flex min-w-0 items-end gap-3">
-        <span className="grid size-12 shrink-0 place-items-center rounded-2xl bg-(--e-claro) text-(--e-hondo)">
-          <IconoUnidad etapa={etapa} seccion={unidad.inicio} tamano={28} grosor={1.9} />
-        </span>
-        <div className="min-w-0">
-          <p className="rotulo text-tinta-tenue">Unidad {unidad.numero}</p>
-          <h3 className="ancho-90 mt-0.5 truncate text-[1.3rem] font-semibold">{unidad.tema}</h3>
-        </div>
-      </div>
-      <p className="numeros shrink-0 rounded-full bg-tarjeta px-3 py-1 text-[0.85rem] font-semibold shadow-plana">
-        {unidad.hechas} de {total}
-      </p>
-    </div>
-  );
-}
-
 const TEXTO_ESTADO: Record<NodoCamino["estado"], string> = {
-  completada: "Completada",
-  actual: "Siguiente",
-  disponible: "Disponible",
-  bloqueada: "Cerrada",
+  completada: "Completada", actual: "Siguiente", disponible: "Disponible", bloqueada: "Cerrada",
 };
 
-interface PropsNodo {
-  fila: FilaNodo;
-  mejor: SeccionHecha | undefined;
-  enCurso: LeccionEnCurso | null;
-  abierta: boolean;
-  alAlternar: () => void;
-  avatarId: string;
-}
-
-function Nodo({ fila, mejor, enCurso, abierta, alAlternar, avatarId }: PropsNodo) {
-  const { nodo } = fila;
-  const { seccion, estado } = nodo;
-  const reducir = useReducedMotion();
-  const actividad = obtenerActividadCamino(seccion);
-  const esJefe = actividad.tipo === "evaluación";
-  const esActual = estado === "actual";
-  const idFicha = `ficha-${seccion.id}`;
-
-  const forma = esJefe ? "rounded-[1.7rem]" : "rounded-full";
-  const medida = esActual ? "size-[5.4rem]" : esJefe ? "size-[4.9rem]" : "size-[4.3rem]";
-  const tinta =
-    estado === "completada" || estado === "actual"
-      ? "bg-(--e) text-(--e-texto) [--hondo:var(--e-hondo)]"
-      : estado === "disponible"
-        ? "bg-tarjeta text-tinta ring-[3px] ring-inset ring-(--e) [--hondo:var(--e-hondo)]"
-        : "bg-papel-hondo text-tinta-tenue [--hondo:#d3d3dc]";
-
-  return (
-    <div
-      data-nodo-camino
-      className={unir("absolute", abierta ? "z-30" : "z-[5]")}
-      style={{ top: fila.y, left: `calc(50% + var(--amplitud) * ${fila.x.toFixed(4)})` }}
-    >
-      <div className="relative -translate-x-1/2 -translate-y-1/2">
-        {esActual && <span aria-hidden className={unir("absolute inset-0 animate-latido bg-(--e)", forma)} />}
-        <button
-          type="button"
-          onClick={alAlternar}
-          aria-expanded={abierta}
-          aria-controls={idFicha}
-          aria-label={`Sección ${seccion.numero}: ${seccion.titulo}. ${TEXTO_ESTADO[estado]}`}
-          className={unir("tactil grid place-items-center [--alto:5px]", forma, medida, tinta)}
-        >
-          {estado === "bloqueada" || esJefe ? (
-            <Icono nombre={estado === "bloqueada" ? "candado" : "corona"} tamano={esActual ? 34 : 28} grosor={2.3} />
-          ) : (
-            <IconoUnidad etapa={seccion.etapaNumero} seccion={seccion.numero} tamano={esActual ? 36 : 30} grosor={2} />
-          )}
-        </button>
-
-        {estado === "completada" && (
-          <span className="absolute -bottom-6 left-1/2 flex -translate-x-1/2 gap-0.5" aria-hidden>
-            {[1, 2, 3].map((n) => (
-              <Icono
-                key={n}
-                nombre="estrella"
-                tamano={15}
-                grosor={2}
-                relleno={n <= nodo.estrellas}
-                className={n <= nodo.estrellas ? "text-sol-hondo" : "text-tinta-tenue/60"}
-              />
-            ))}
-          </span>
-        )}
-
-        {esActual && (
-          <div
-            className={unir(
-              "pointer-events-none absolute top-1/2 flex -translate-y-1/2 items-center gap-2",
-              fila.x > 0 ? "right-[calc(100%+0.75rem)] flex-row-reverse" : "left-[calc(100%+0.75rem)]"
-            )}
-          >
-            <Aguila personaje={avatarId} tamano={64} flotando animo="atenta" decorativa />
-            <p className="w-max max-w-[9rem] rounded-xl bg-tinta px-3 py-2 text-[0.82rem] font-semibold leading-tight text-white shadow-suave">
-              {enCurso ? `Ibas en la ${enCurso.indice + 1} de 16` : "Sigue aquí"}
-            </p>
-          </div>
-        )}
+export function TramoEtapa({ etapa, mejores, leccionEnCurso, alVerse }: PropsTramo) {
+  const foco = leccionEnCurso?.seccionId ? etapa.nodos.find(n=>n.seccion.id===leccionEnCurso.seccionId)?.seccion : undefined;
+  const actual = foco ?? etapa.actual;
+  const unidadInicial = etapa.unidades.find(u=>actual && actual.numero>=u.inicio && actual.numero<=u.fin)?.numero ?? 1;
+  const [unidadElegida,setUnidadElegida]=useState<number|null>(null);
+  const [seleccion,setSeleccion]=useState<string|null>(null);
+  const [expandida,setExpandida]=useState<boolean|null>(null);
+  const abierta = expandida ?? (etapa.accesible && Boolean(etapa.actual||foco));
+  const unidad=etapa.unidades.find(u=>u.numero===(unidadElegida??unidadInicial))??etapa.unidades[0];
+  const nodos=etapa.nodos.slice(unidad.inicio-1,unidad.fin);
+  const elegida=nodos.find(n=>n.seccion.id===seleccion);
+  const ref=useRef<HTMLElement>(null);
+  const fichaRef=useRef<HTMLDivElement>(null);
+  useEffect(()=>{if(seleccion)fichaRef.current?.scrollIntoView({block:"nearest",behavior:"auto"});},[seleccion]);
+  const estrellas=estrellasEtapa(etapa);
+  useEffect(()=>{
+    const el=ref.current;
+    if(!el)return;
+    const obs=new IntersectionObserver(([e])=>{if(e.isIntersecting)alVerse(etapa.numero,unidad.numero);},{rootMargin:"-15% 0px -45% 0px"});
+    obs.observe(el); return ()=>obs.disconnect();
+  },[alVerse,etapa.numero,unidad.numero]);
+  function cambiarUnidad(numero:number){
+    setUnidadElegida(numero);setSeleccion(null);setExpandida(true);alVerse(etapa.numero,numero);
+  }
+  return <section ref={ref} id={`etapa-${etapa.numero}`} aria-labelledby={`titulo-etapa-${etapa.numero}`} style={estiloEtapa(etapa.numero)} className="scroll-mt-28 overflow-hidden rounded-[1.65rem] border border-tinta/10 bg-tarjeta shadow-plana">
+    <div className={unir("relative overflow-hidden bg-(--e) p-4 text-(--e-texto) sm:p-6",!etapa.accesible&&"saturate-[0.6]")}>
+      <div aria-hidden className="pointer-events-none absolute -right-7 -top-12 text-[10rem] font-display font-semibold leading-none opacity-[0.12]">{etapa.numero}</div>
+      <div className="relative flex items-start gap-3">
+        <div className="grid size-12 shrink-0 place-items-center rounded-2xl bg-(--e-texto)/12 sm:size-16"><IconoUnidad etapa={etapa.numero} seccion={unidad.inicio} tamano={30}/></div>
+        <div className="min-w-0 flex-1">
+          <p className="text-xs font-semibold opacity-80">Etapa {etapa.numero} / {TOTAL_ETAPAS} · {etapa.config.etiquetaNivel}</p>
+          <h2 id={`titulo-etapa-${etapa.numero}`} className="mt-0.5 font-display text-xl font-semibold leading-tight sm:text-2xl">{etapa.titulo}</h2>
+          <p className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs font-semibold sm:text-sm"><span>{etapa.completadas}/{etapa.total} secciones</span><span className="flex items-center gap-1"><Icono nombre="estrella" tamano={15} relleno/>{estrellas.ganadas}/{estrellas.posibles}</span>{!etapa.accesible&&<span className="flex items-center gap-1"><Icono nombre="candado" tamano={14}/> Cerrada</span>}</p>
+        </div>
+        {etapa.accesible&&<button type="button" aria-expanded={abierta} aria-controls={`unidades-${etapa.numero}`} onClick={()=>setExpandida(!abierta)} className="grid size-11 shrink-0 place-items-center rounded-xl bg-(--e-texto)/15" aria-label={abierta?"Ocultar unidades":"Mostrar unidades"}><Icono nombre={abierta?"x":"mas"} tamano={22}/></button>}
       </div>
-
-      <AnimatePresence>
-        {abierta && (
-          <motion.div
-            id={idFicha}
-            role="dialog"
-            aria-label={seccion.titulo}
-            initial={reducir ? { opacity: 0 } : { opacity: 0, y: -8, scale: 0.96 }}
-            animate={{ opacity: 1, y: 0, scale: 1 }}
-            exit={reducir ? { opacity: 0 } : { opacity: 0, y: -6, scale: 0.97 }}
-            transition={{ type: "spring", stiffness: 420, damping: 30 }}
-            className="absolute top-14 w-[min(21rem,86vw)] origin-top"
-            style={{ left: `calc(var(--amplitud) * ${(-fila.x).toFixed(4)})`, translateX: "-50%" }}
-          >
-            <FichaSeccion nodo={nodo} mejor={mejor} enCurso={enCurso} />
-          </motion.div>
-        )}
-      </AnimatePresence>
+      <div role="progressbar" aria-label="Avance de etapa" aria-valuenow={etapa.completadas} aria-valuemin={0} aria-valuemax={etapa.total} className="relative mt-4 h-2 overflow-hidden rounded-full bg-(--e-texto)/20"><div className="h-full rounded-full bg-(--e-texto)" style={{width:`${100*etapa.completadas/Math.max(1,etapa.total)}%`}}/></div>
     </div>
-  );
+    {!etapa.accesible ? <EtapaCerrada numero={etapa.numero}/> : abierta ? <div id={`unidades-${etapa.numero}`} className="p-3 sm:p-5">
+      <nav aria-label={`Unidades de la etapa ${etapa.numero}`} className="grid grid-cols-5 gap-1.5 sm:gap-2">
+        {etapa.unidades.map(u=>{const total=u.fin-u.inicio+1;return <button key={u.numero} type="button" onClick={()=>cambiarUnidad(u.numero)} aria-pressed={u.numero===unidad.numero} aria-label={`Unidad ${u.numero}: ${u.tema}, ${u.hechas} de ${total} secciones`} className={unir("min-w-0 rounded-xl border px-1 py-2 text-center text-xs font-semibold transition-colors sm:px-2",u.numero===unidad.numero?"border-(--e-hondo) bg-(--e-claro) text-tinta":"border-linea bg-papel hover:bg-(--e-claro)")}>
+          <span className="block font-display text-base">{u.hechas===total?<Icono nombre="check" tamano={18} className="mx-auto"/>:u.numero}</span><span className="block text-[0.68rem] text-tinta-suave">{u.hechas}/{total}</span>
+        </button>})}
+      </nav>
+      <div className="mt-5 flex items-start gap-3">
+        <div className="grid size-12 shrink-0 place-items-center rounded-2xl bg-(--e-claro) text-(--e-hondo)"><IconoUnidad etapa={etapa.numero} seccion={unidad.inicio} tamano={26}/></div>
+        <div className="min-w-0 flex-1"><p className="text-xs font-semibold text-tinta-suave">Unidad {unidad.numero}</p><h3 className="font-display text-xl font-semibold leading-tight">{unidad.tema}</h3></div>
+        <span className="shrink-0 rounded-full bg-papel px-2.5 py-1 text-xs font-semibold">{unidad.hechas}/{unidad.fin-unidad.inicio+1}</span>
+      </div>
+      <ol className="relative mt-4 grid grid-cols-2 gap-2 min-[380px]:grid-cols-3 sm:grid-cols-5 sm:gap-3" aria-label="Secciones de la unidad">
+        {nodos.map(n=>{const esActual=n.estado==="actual";const jefe=obtenerActividadCamino(n.seccion).tipo==="evaluación";const enCurso=leccionEnCurso?.seccionId===n.seccion.id;
+          return <li key={n.seccion.id} className="min-w-0"><button type="button" onClick={()=>setSeleccion(s=>s===n.seccion.id?null:n.seccion.id)} aria-expanded={seleccion===n.seccion.id} aria-label={`Sección ${n.seccion.numero}: ${n.seccion.titulo}. ${TEXTO_ESTADO[n.estado]}`} className={unir("group relative flex h-full min-h-[8.5rem] w-full flex-col items-start rounded-2xl border p-2.5 text-left transition-colors sm:min-h-[9.25rem] sm:items-center sm:text-center",esActual?"border-(--e-hondo) bg-(--e-claro) ring-1 ring-(--e-hondo)":n.estado==="completada"?"border-linea bg-papel":"border-linea bg-tarjeta",seleccion===n.seccion.id&&"ring-2 ring-tinta")}>
+            <span className="flex w-full items-center justify-between gap-1 text-[0.68rem] font-semibold text-tinta-suave"><span>{String(n.seccion.numero).padStart(2,"0")}</span>{esActual?<span className="rounded-full bg-tinta px-1.5 py-0.5 text-white">{enCurso?"Continuar":"Sigue aquí"}</span>:n.estado==="completada"?<Icono nombre="check" tamano={15} className="text-menta-hondo"/>:n.estado==="bloqueada"?<Icono nombre="candado" tamano={14}/>:null}</span>
+            <span className={unir("mt-2 grid size-10 place-items-center rounded-2xl sm:size-12",esActual||n.estado==="completada"?"bg-(--e) text-(--e-texto) shadow-[0_3px_0_var(--e-hondo)]":n.estado==="bloqueada"?"bg-papel-hondo text-tinta-tenue":"bg-(--e-claro) text-(--e-hondo)")}>{jefe?<Icono nombre="corona" tamano={23}/>:<IconoUnidad etapa={etapa.numero} seccion={n.seccion.numero} tamano={23}/>}</span>
+            <span className="mt-2 block w-full break-words text-xs font-semibold leading-snug sm:text-[0.78rem]">{n.seccion.titulo}</span>
+            {n.estado==="completada"&&<span className="mt-auto flex gap-0.5 pt-1" aria-label={`${n.estrellas} estrellas de 3`}>{[1,2,3].map(i=><Icono key={i} nombre="estrella" tamano={12} relleno={i<=n.estrellas} className={i<=n.estrellas?"text-sol-hondo":"text-tinta-tenue"}/>)}</span>}
+          </button></li>
+        })}
+      </ol>
+      {elegida&&<div ref={fichaRef} className="mt-3 scroll-mt-24 scroll-mb-24" id={`ficha-${elegida.seccion.id}`}><FichaSeccion nodo={elegida} mejor={mejores[elegida.seccion.id]} enCurso={leccionEnCurso?.seccionId===elegida.seccion.id?leccionEnCurso:null}/></div>}
+      <p className="mt-4 border-t border-linea pt-3 text-sm text-tinta-suave"><span className="block text-xs font-semibold">Meta de la etapa</span><span lang="en" className="font-medium">{META_COMUNICATIVA[etapa.numero]}</span></p>
+    </div>:<button type="button" onClick={()=>setExpandida(true)} className="flex min-h-12 w-full items-center justify-between px-4 text-left text-sm font-semibold hover:bg-papel sm:px-6">Ver {etapa.unidades.length} unidades <Icono nombre="flecha-der" tamano={18}/></button>}
+  </section>;
 }
 
 function FichaSeccion({
@@ -526,7 +98,7 @@ function FichaSeccion({
   const { seccion, estado } = nodo;
   const desglose = desgloseEjercicios(seccion);
   return (
-    <div className="rounded-2xl bg-tarjeta p-5 text-tinta shadow-alta">
+    <div className="rounded-2xl border border-linea bg-tarjeta p-4 text-tinta sm:p-5">
       <div className="flex items-center justify-between gap-3 text-[0.82rem] font-medium text-tinta-suave">
         <span className="numeros">Sección {seccion.numero} de 50</span>
         <span className="numeros rounded-full bg-(--e-claro) px-2.5 py-0.5 text-tinta">+{seccion.xp} XP</span>
@@ -576,36 +148,8 @@ function FichaSeccion({
 }
 
 function EtapaCerrada({ numero }: { numero: number }) {
-  return (
-    <div className="relative mx-auto -mt-6 max-w-[34rem] px-2">
-      <div className="relative z-[2] mx-4 rounded-2xl bg-tarjeta p-6 shadow-suave">
-        <p className="flex items-center gap-2 font-display text-lg font-semibold">
-          <Icono nombre="candado" tamano={22} />
-          Se abre al terminar la etapa {numero - 1}
-        </p>
-        <p className="mt-2 text-tinta-suave">
-          Si ya dominas este nivel, demuéstralo en el examen de salto y entra directamente.
-        </p>
-        <Link
-          href={`/examen-salto/${numero}`}
-          className="mt-4 inline-flex items-center gap-2 rounded-lg bg-(--e-claro) px-3.5 py-2 font-display font-semibold text-tinta underline-offset-4 hover:underline"
-        >
-          <Icono nombre="saltar" tamano={18} />
-          Presentar el examen de salto
-        </Link>
-      </div>
-      <div
-        aria-hidden
-        className="pointer-events-none relative h-56 [mask-image:linear-gradient(to_bottom,black,transparent)]"
-      >
-        {[0, 1, 2].map((i) => (
-          <span
-            key={i}
-            className="absolute size-16 rounded-full bg-papel-hondo shadow-[0_5px_0_#d3d3dc]"
-            style={{ top: 40 + i * 64, left: `calc(50% + ${(onda(i) * 4.5).toFixed(2)}rem - 2rem)` }}
-          />
-        ))}
-      </div>
-    </div>
-  );
+  return <div className="flex flex-wrap items-center justify-between gap-3 border-t border-linea bg-tarjeta px-4 py-4 sm:px-6">
+    <p className="flex items-center gap-2 text-sm font-medium text-tinta-suave"><Icono nombre="candado" tamano={18}/> Completa la etapa {numero-1} para continuar.</p>
+    <Link href={`/examen-salto/${numero}`} className="inline-flex min-h-11 items-center gap-2 rounded-xl bg-(--e-claro) px-3 text-sm font-semibold text-tinta hover:underline"><Icono nombre="saltar" tamano={18}/> Examen de salto</Link>
+  </div>;
 }

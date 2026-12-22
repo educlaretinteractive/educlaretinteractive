@@ -1,13 +1,13 @@
 "use client";
 
+import { leerAlmacenRaw } from "@/lib/almacen";
 import { reproducirRecompensa } from "@/lib/sonido";
 import { use, useEffect, useState, type FormEvent } from "react";
 import { browser } from "react-dom";
-import { motion, useReducedMotion } from "framer-motion";
+import { motion } from "framer-motion";
 import { CaeYFlota, Escalon, Gira, ItemAnimado, Pliega } from "./Animados";
 import { Aguila } from "../Aguila";
 import { Boton } from "../Boton";
-import { Cifra } from "../Cifra";
 import { PantallaCarga } from "../Cargando";
 import { Icono } from "../Icono";
 import { MiniProducto } from "../GraficosProducto";
@@ -70,7 +70,7 @@ function rpContraBot(rp: number, rangoJugador: string, rangoBot: string) {
 /** Lee el estado más reciente del dispositivo (para callbacks asíncronos). */
 function estadoRankedActual(respaldo: EstadoRankedPerfil): EstadoRankedPerfil {
   try {
-    const raw = window.localStorage.getItem(STORAGE_KEY_RANKED);
+    const raw = leerAlmacenRaw(STORAGE_KEY_RANKED);
     return raw ? parsearEstadoRanked(raw) : respaldo;
   } catch {
     return respaldo;
@@ -224,7 +224,7 @@ export function VistaRanked() {
 
   if (duelo) {
     return (
-      <div style={estiloRango(duelo.bot.rango)} className="min-h-dvh bg-(--e-claro) px-4 pb-24 pt-8 sm:px-8 lg:pt-12">
+      <div style={estiloRango(duelo.bot.rango)} className="min-h-dvh bg-gradient-to-b from-(--e-claro) to-papel px-3 pb-24 pt-3 sm:px-6 sm:pt-6 lg:px-10">
         <DueloBot
           preguntas={duelo.preguntas}
           bot={duelo.bot}
@@ -258,7 +258,7 @@ export function VistaRanked() {
 
   if (online) {
     return (
-      <div style={estiloRango(online.rango)} className="min-h-dvh bg-(--e-claro) px-4 pb-24 pt-8 sm:px-8 lg:pt-12">
+      <div style={estiloRango(online.rango)} className="min-h-dvh bg-gradient-to-b from-(--e-claro) to-papel px-3 pb-24 pt-3 sm:px-6 sm:pt-6 lg:px-10">
         <DueloEnLinea
           inicial={online}
           avatarId={avatarId}
@@ -274,7 +274,11 @@ export function VistaRanked() {
   }
 
   return (
-    <div className="mx-auto max-w-[88rem] px-4 pb-24 pt-8 sm:px-8 lg:pt-12">
+    <div className="mx-auto max-w-[88rem] px-3 pb-28 pt-4 sm:px-6 lg:pt-8">
+      <header className="mb-4 flex flex-wrap items-end justify-between gap-3 sm:mb-6">
+        <div><p className="text-xs font-semibold text-tinta-suave">Competición de inglés</p><h1 className="font-display text-3xl font-semibold leading-tight sm:text-4xl">Arena Ranked</h1></div>
+        <nav className="flex flex-wrap gap-2 text-xs font-semibold" aria-label="Secciones de Ranked"><a href="#titulo-arena" className="rounded-full bg-tinta px-3 py-2 text-white">Jugar</a><a href="#titulo-tabla" className="rounded-full bg-tarjeta px-3 py-2 shadow-plana">Clasificación</a><a href="#titulo-historial" className="rounded-full bg-tarjeta px-3 py-2 shadow-plana">Historial</a></nav>
+      </header>
       {aviso && (
         <p
           role={aviso.tipo === "ok" ? "status" : "alert"}
@@ -287,8 +291,8 @@ export function VistaRanked() {
         </p>
       )}
 
-      <div className="grid grid-cols-1 gap-8 lg:grid-cols-[minmax(0,0.85fr)_minmax(0,1.15fr)] lg:gap-10">
-        <div className="flex flex-col gap-8">
+      <div className="grid grid-cols-1 items-start gap-4 xl:grid-cols-[minmax(0,0.85fr)_minmax(0,1.15fr)] xl:gap-6">
+        <div className="min-w-0">
           <HeroRango
             rango={rango}
             rp={estado.rp}
@@ -300,7 +304,6 @@ export function VistaRanked() {
             avance={avance}
             avatarId={avatarId}
           />
-          <TarjetaTemporada panel={panel} rpActual={estado.rp} rango={rango} reloj={reloj} alReclamar={() => void reclamar()} />
         </div>
 
         <Arena
@@ -316,10 +319,11 @@ export function VistaRanked() {
         />
       </div>
 
-      <div className="mt-16 grid grid-cols-1 gap-10 lg:grid-cols-[minmax(0,1.25fr)_minmax(0,0.75fr)]">
+      <div className="mt-5 grid grid-cols-1 gap-4 xl:grid-cols-[minmax(0,1.15fr)_minmax(0,0.85fr)] xl:gap-6">
         <TablaRanking sinSalon={!perfil.salon_id} sinGrado={perfil.grado == null} />
-        <div className="flex flex-col gap-8">
+        <div className="flex min-w-0 flex-col gap-4">
           <Historial panel={panel} alAbrir={(v) => setOnline(v)} />
+          <TarjetaTemporada panel={panel} rpActual={estado.rp} rango={rango} reloj={reloj} alReclamar={() => void reclamar()} />
         </div>
       </div>
     </div>
@@ -351,64 +355,32 @@ function HeroRango({
   avance: number;
   avatarId: string;
 }) {
-  const reducir = useReducedMotion();
+  const indice=Math.max(0,RANGOS.findIndex(r=>r.nombre===rango));
+  const iconos=["estrella","trofeo","corona","rayo","diamante"] as const;
+  const victoriasPct=victorias+derrotas>0?Math.round(100*victorias/(victorias+derrotas)):null;
   return (
-    <Pliega
-      aria-labelledby="titulo-rango"
-      style={estiloRango(rango)}
-      className="relative overflow-hidden rounded-3xl bg-(--e) p-7 text-(--e-texto) sm:p-9"
-    >
-      <p className="rotulo relative z-[2] opacity-75">
-        Tu liga{prestigio > 1 ? `, prestigio ${prestigio}` : ""}
-      </p>
-      <h1 id="titulo-rango" className="ancho-70 relative z-[2] mt-1 text-[clamp(2.88rem,5.4vw,4.75rem)] font-semibold leading-[1.02]">
-        {rango}
-      </h1>
-      <div className="relative z-[2] mt-7 flex flex-wrap items-end gap-x-8 gap-y-5">
-        <div className="relative grid size-32 place-items-center">
-          <svg viewBox="0 0 120 120" className="absolute inset-0 -rotate-90" aria-hidden>
-            <circle cx="60" cy="60" r="50" fill="none" stroke="currentColor" strokeOpacity={0.18} strokeWidth="12" />
-            <motion.circle
-              cx="60"
-              cy="60"
-              r="50"
-              fill="none"
-              stroke="var(--e-hondo)"
-              strokeWidth="12"
-              strokeLinecap="round"
-              pathLength={1}
-              initial={reducir ? false : { pathLength: 0 }}
-              animate={{ pathLength: avance }}
-              transition={{ duration: 1.1, ease: [0.2, 0.8, 0.3, 1] }}
-            />
-          </svg>
-          <span className="text-center">
-            <Cifra valor={rp} desde={0} className="block font-display text-[2.2rem] font-semibold leading-none" />
-            <span className="text-[0.82rem] font-medium opacity-75">RP</span>
-          </span>
+    <Pliega aria-labelledby="titulo-rango" style={estiloRango(rango)} className="relative overflow-hidden rounded-[1.8rem] bg-tinta p-4 text-white shadow-suave sm:p-6">
+      <div aria-hidden className="pointer-events-none absolute -right-9 -top-16 size-64 rounded-full bg-(--e)/15 blur-xl"/>
+      <div className="relative flex items-center gap-4">
+        <div className="relative grid size-[4.4rem] shrink-0 place-items-center sm:size-28" aria-hidden>
+          <div className="absolute inset-0 bg-(--e-hondo) [clip-path:polygon(50%_0,93%_20%,93%_68%,50%_100%,7%_68%,7%_20%)]"/>
+          <div className="absolute inset-[5px] bg-gradient-to-br from-(--e) via-(--e) to-(--e-hondo) [clip-path:polygon(50%_0,93%_20%,93%_68%,50%_100%,7%_68%,7%_20%)]"/>
+          <div className="relative grid size-11 place-items-center rounded-full bg-(--e-texto)/12 text-(--e-texto) sm:size-14"><Icono nombre={iconos[indice]} tamano={32} relleno={indice===0}/></div>
         </div>
-        <dl className="grid grid-cols-2 gap-x-8 gap-y-2">
-          <div>
-            <dt className="text-[0.85rem] font-medium opacity-75">Victorias</dt>
-            <dd className="numeros font-display text-2xl font-semibold">{victorias}</dd>
-          </div>
-          <div>
-            <dt className="text-[0.85rem] font-medium opacity-75">Derrotas</dt>
-            <dd className="numeros font-display text-2xl font-semibold">{derrotas}</dd>
-          </div>
-          <div className="col-span-2">
-            <dd className="numeros text-[0.92rem] font-medium">{siguiente ? `Faltan ${faltan} RP para ${siguiente}` : "Llegaste a la liga más alta."}</dd>
-          </div>
-        </dl>
+        <div className="min-w-0 flex-1">
+          <p className="text-xs font-semibold text-white/65">Liga actual{prestigio>1?` · Prestigio ${prestigio}`:""}</p>
+          <h2 id="titulo-rango" className="font-display text-2xl font-semibold leading-tight sm:text-4xl">{rango}</h2>
+          <p className="numeros font-display text-xl font-semibold text-(--e)">{rp} <span className="text-sm text-white/65">RP</span></p>
+        </div>
+        <Aguila personaje={avatarId} tamano={76} animo="feliz" decorativa className="hidden shrink-0 sm:block"/>
       </div>
-      <Aguila
-        personaje={avatarId}
-        tamano={140}
-        animo="feliz"
-        decorativa
-        flotando
-        className="absolute -bottom-4 -right-3 z-[1] hidden opacity-95 sm:block"
-      />
+      <div className="relative mt-3">
+        <div className="mb-1.5 flex justify-between gap-2 text-xs font-medium text-white/80"><span>{siguiente?`Próxima liga: ${siguiente}`:"Liga máxima"}</span><span className="numeros">{siguiente?`Faltan ${faltan} RP`:"¡Completada!"}</span></div>
+        <div role="progressbar" aria-label="Progreso hacia la siguiente liga" aria-valuenow={Math.round(avance*100)} className="h-2.5 overflow-hidden rounded-full bg-white/15"><motion.div initial={false} animate={{width:`${avance*100}%`}} className="h-full rounded-full bg-(--e)"/></div>
+      </div>
+      <dl className="relative mt-3 grid grid-cols-3 gap-2 border-t border-white/10 pt-2">
+        {[["Victorias",victorias],["Derrotas",derrotas],["% victorias",victoriasPct===null?"—":`${victoriasPct}%`]].map(([label,value])=><div key={label} title={label==="% victorias"?"Victorias entre partidas ganadas y perdidas":undefined} className="min-w-0 rounded-xl bg-white/[0.07] p-2"><dt className="text-[0.68rem] font-semibold text-white/70">{label}</dt><dd className="numeros mt-0.5 font-display text-lg font-semibold">{value}</dd></div>)}
+      </dl>
     </Pliega>
   );
 }
@@ -459,11 +431,11 @@ function Arena({ rango, rp, restantes, panel, alBuscar, alCrearSala, alUnirse, a
         aria-controls={`panel-arena-${id}`}
         onClick={() => setModo(id)}
         className={unir(
-          "relative flex min-w-0 items-center gap-3 rounded-2xl p-3.5 text-left transition-colors sm:p-4",
+          "relative flex min-w-0 items-center gap-2 rounded-xl p-2.5 text-left transition-colors sm:p-3",
           activo ? "bg-white text-tinta shadow-plana" : "bg-white/[0.06] text-white ring-1 ring-inset ring-white/15 hover:bg-white/10"
         )}
       >
-        <span className={unir("grid size-11 shrink-0 place-items-center rounded-xl", activo ? "bg-sol" : "bg-white/10")}>
+        <span className={unir("grid size-9 shrink-0 place-items-center rounded-xl", activo ? "bg-sol" : "bg-white/10")}>
           <Icono nombre={icono} tamano={22} />
         </span>
         <span className="min-w-0 flex-1">
@@ -473,7 +445,7 @@ function Arena({ rango, rp, restantes, panel, alBuscar, alCrearSala, alUnirse, a
         <span
           aria-hidden
           className={unir(
-            "grid size-5 shrink-0 place-items-center rounded-full ring-2 ring-inset",
+            "hidden size-5 shrink-0 place-items-center rounded-full ring-2 ring-inset sm:grid",
             activo ? "bg-tinta text-white ring-tinta" : "ring-white/35"
           )}
         >
@@ -487,39 +459,35 @@ function Arena({ rango, rp, restantes, panel, alBuscar, alCrearSala, alUnirse, a
   const premio = rpContraBot(rp, rango, botElegido);
 
   return (
-    <Pliega aria-labelledby="titulo-arena" retraso={0.1} className="relative overflow-hidden rounded-3xl bg-noche p-6 text-white sm:p-9 lg:self-start">
-      <h2 id="titulo-arena" className="ancho-80 relative z-[2] text-[clamp(1.76rem,2.64vw,2.4rem)] font-semibold leading-none">
-        Arena
+    <Pliega aria-labelledby="titulo-arena" retraso={0.1} className="relative overflow-hidden rounded-[1.8rem] bg-noche-hondo p-4 text-white shadow-suave sm:p-6 lg:self-start">
+      <h2 id="titulo-arena" className="relative z-[2] scroll-mt-6 font-display text-2xl font-semibold leading-none">
+        Elige tu duelo
       </h2>
-      <p className="relative z-[2] mt-2 text-[0.95rem] text-white/70">¿Contra quién quieres jugar?</p>
-      <div role="tablist" aria-label="Tipo de duelo" className="relative z-[2] mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2">
-        {pestana("online", "grupo", "Jugador real", "Otro estudiante, en vivo o diferido")}
-        {pestana("bot", "rayo", "Claret Bot", "Práctica al instante, sin esperar")}
+      <p className="relative z-[2] mt-2 text-sm text-white/75">{PREGUNTAS_POR_DUELO} preguntas · {SEGUNDOS_POR_PREGUNTA} s por pregunta</p>
+      <div role="tablist" aria-label="Tipo de duelo" className="relative z-[2] mt-3 grid grid-cols-2 gap-2">
+        {pestana("online", "grupo", "Jugador real", "En vivo o diferido")}
+        {pestana("bot", "rayo", "Claret Bot", "Rival simulado")}
       </div>
 
       {modo === "online" ? (
-        <div id="panel-arena-online" role="tabpanel" aria-labelledby="arena-online" className="@container relative z-[2] mt-7">
-          <p className="max-w-lg text-white/70">
-            {PREGUNTAS_POR_DUELO} preguntas de tu liga, {SEGUNDOS_POR_PREGUNTA} segundos cada una. Si tu rival está conectado,
-            ves su marcador en vivo; si no, juegas ya y responde después las mismas preguntas.
-          </p>
-          <div className="mt-6 grid grid-cols-1 gap-4 @2xl:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)]">
+        <div id="panel-arena-online" role="tabpanel" aria-labelledby="arena-online" className="@container relative z-[2] mt-4">
+          <div className="grid grid-cols-1 gap-3 @2xl:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)]">
             <button
               type="button"
               onClick={() => conectar(alBuscar)}
               disabled={ocupado}
-              className="tactil flex min-h-40 flex-col justify-between rounded-2xl bg-sol p-6 text-left text-tinta [--alto:4px] [--hondo:var(--color-sol-hondo)] disabled:opacity-70"
+              className="tactil relative flex min-h-20 items-center gap-3 overflow-hidden rounded-2xl bg-sol p-4 text-left text-tinta [--alto:4px] [--hondo:var(--color-sol-hondo)] disabled:opacity-70"
             >
-              <span className="block w-full max-w-56 pb-4"><MiniProducto escena="duelo" /></span>
+              <span className="block w-14 shrink-0 sm:w-24"><MiniProducto escena="duelo" /></span>
               <span>
                 <span className="block font-display text-[1.45rem] font-semibold leading-tight tracking-[-0.03em]">
                   {ocupado ? "Conectando…" : "Buscar rival"}
                 </span>
-                <span className="block text-[0.9rem] font-medium opacity-75">De {rango} o de una liga vecina</span>
+                <span className="block text-xs font-medium opacity-75">De {rango} o una liga vecina</span>
               </span>
             </button>
-            <div className="flex flex-col gap-3 rounded-2xl bg-white/[0.04] p-5 ring-1 ring-inset ring-white/10">
-              <p className="font-display font-semibold">Sala privada</p>
+            <div className="flex flex-col gap-2 rounded-2xl bg-white/[0.06] p-3 ring-1 ring-inset ring-white/10">
+              <p className="font-display font-semibold">Reta a un compañero</p>
               <Boton
                 tono="papel"
                 tamano="sm"
@@ -576,9 +544,9 @@ function Arena({ rango, rp, restantes, panel, alBuscar, alCrearSala, alUnirse, a
           )}
         </div>
       ) : (
-        <div id="panel-arena-bot" role="tabpanel" aria-labelledby="arena-bot" className="relative z-[2] mt-7">
+        <div id="panel-arena-bot" role="tabpanel" aria-labelledby="arena-bot" className="relative z-[2] mt-4">
           <p className="text-white/70">Elige a qué Claret Bot retas. Cuanto más fuerte, más RP ganas.</p>
-          <div role="radiogroup" aria-label="Rival" className="mt-5 grid grid-cols-2 gap-3 sm:grid-cols-5">
+          <div role="radiogroup" aria-label="Rival" className="mt-3 grid grid-cols-3 gap-2 sm:grid-cols-5">
             {NOMBRES_LIGA.map((liga) => {
               const bot = crearBotRanked(liga, 0);
               const activo = botElegido === liga;
@@ -595,14 +563,14 @@ function Arena({ rango, rp, restantes, panel, alBuscar, alCrearSala, alUnirse, a
                     activo ? "bg-(--e) text-(--e-texto) ring-2 ring-sol ring-offset-2 ring-offset-noche" : "bg-white/[0.04] ring-1 ring-inset ring-white/10 hover:bg-white/[0.08]"
                   )}
                 >
-                  <Aguila personaje={bot.avatarId} tamano={64} animo={activo ? "feliz" : "atenta"} decorativa />
+                  <Aguila personaje={bot.avatarId} tamano={52} animo={activo ? "feliz" : "atenta"} decorativa />
                   <span className="mt-1 font-display text-[0.98rem] font-semibold leading-tight">{bot.nombre.replace("Claret Bot ", "")}</span>
                   <span className={unir("text-[0.78rem] font-medium", activo ? "opacity-80" : "text-white/55")}>{liga}</span>
                 </button>
               );
             })}
           </div>
-          <div className="mt-5 grid grid-cols-1 gap-4 border-t border-white/10 pt-5 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-center">
+          <div className="mt-4 grid grid-cols-1 gap-3 border-t border-white/10 pt-4 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-center">
             <div>
               <p className="font-display text-lg font-semibold">{elegido.nombre}</p>
               <p className="text-[0.95rem] text-white/70">
@@ -660,9 +628,9 @@ function TarjetaTemporada({
   const dias = termina && reloj ? Math.max(0, Math.ceil((termina - reloj) / 86400000)) : null;
 
   return (
-    <Pliega aria-labelledby="titulo-temporada" retraso={0.05} className="rounded-3xl bg-tarjeta p-6 shadow-plana sm:p-7">
+    <Pliega aria-labelledby="titulo-temporada" retraso={0.05} className="rounded-[1.6rem] bg-tarjeta p-4 shadow-plana sm:p-6">
       <div className="flex flex-wrap items-baseline justify-between gap-2">
-        <h2 id="titulo-temporada" className="ancho-85 text-[1.25rem] font-semibold leading-tight">
+        <h2 id="titulo-temporada" className="scroll-mt-6 font-display text-xl font-semibold leading-tight">
           {t ? `Ligas · ${nombreTemporada(t.id)}` : "Ligas"}
         </h2>
         {dias !== null && (
@@ -739,8 +707,8 @@ const FECHA_CORTA = new Intl.DateTimeFormat("es-CO", { day: "numeric", month: "s
 function Historial({ panel, alAbrir }: { panel: PanelRanked | null | undefined; alAbrir: (v: VistaDuelo) => void }) {
   const duelos = (panel?.historial ?? []).slice(0, 8);
   return (
-    <Pliega aria-labelledby="titulo-historial" retraso={0.05} className="rounded-3xl bg-tarjeta p-6 shadow-plana sm:p-7">
-      <h2 id="titulo-historial" className="ancho-85 text-[1.25rem] font-semibold leading-tight">
+    <Pliega aria-labelledby="titulo-historial" retraso={0.05} className="rounded-[1.6rem] bg-tarjeta p-4 shadow-plana sm:p-6">
+      <h2 id="titulo-historial" className="scroll-mt-6 font-display text-xl font-semibold leading-tight">
         Tus últimos duelos
       </h2>
       {panel === undefined ? (
@@ -817,9 +785,9 @@ const ALCANCES: { valor: AlcanceRanking; etiqueta: string }[] = [
 
 /** Orden visual del podio: segundo, primero, tercero. */
 const PODIO = [
-  { puesto: 2, alto: "h-28", fondo: "bg-turquesa", avatar: 72 },
-  { puesto: 1, alto: "h-40", fondo: "bg-sol", avatar: 92 },
-  { puesto: 3, alto: "h-20", fondo: "bg-coral", avatar: 64 },
+  { puesto: 2, alto: "h-16 sm:h-24", fondo: "bg-turquesa", avatar: 72 },
+  { puesto: 1, alto: "h-24 sm:h-32", fondo: "bg-sol", avatar: 92 },
+  { puesto: 3, alto: "h-12 sm:h-16", fondo: "bg-coral", avatar: 64 },
 ];
 
 /** Cuántos puestos se ven siempre; los que nadie ocupa salen como invitación. */
@@ -854,11 +822,11 @@ function TablaRanking({ sinSalon, sinGrado }: { sinSalon: boolean; sinGrado: boo
   const sinGrupo = alcance === "salon" ? sinSalon : sinGrado;
 
   return (
-    <section aria-labelledby="titulo-tabla">
+    <section aria-labelledby="titulo-tabla" className="min-w-0 rounded-[1.6rem] bg-tarjeta p-4 shadow-plana sm:p-6">
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <h2 id="titulo-tabla" className="ancho-85 text-[clamp(1.76rem,2.64vw,2.4rem)] font-semibold">
-            Los mejores en RP
+          <h2 id="titulo-tabla" className="scroll-mt-6 font-display text-2xl font-semibold">
+            Clasificación
           </h2>
           <p className="mt-1 text-[0.9rem] text-tinta-suave">
             Quienes más RP han ganado en la Arena {alcance === "salon" ? "en tu salón" : "en tu grado"}.
@@ -877,7 +845,7 @@ function TablaRanking({ sinSalon, sinGrado }: { sinSalon: boolean; sinGrado: boo
         </p>
       ) : (
         <>
-          <ol className="mt-8 grid grid-cols-3 items-end gap-2 sm:gap-4" aria-label="Podio">
+          <ol className="mt-4 grid grid-cols-3 items-end gap-2 sm:gap-4" aria-label="Podio">
             {PODIO.map((p) => {
               const f = podio.find((x) => x.puesto === p.puesto);
               return (
@@ -912,7 +880,7 @@ function TablaRanking({ sinSalon, sinGrado }: { sinSalon: boolean; sinGrado: boo
             })}
           </ol>
 
-          <ol className="mt-6 divide-y divide-linea overflow-hidden rounded-2xl bg-tarjeta shadow-plana" start={4}>
+          <ol className="mt-3 divide-y divide-linea overflow-hidden rounded-2xl bg-tarjeta shadow-plana" start={4}>
             {resto.map((f, i) => (
               <FilaRP key={`${f.puesto}-${f.nombre}`} f={f} indice={i} />
             ))}
@@ -996,3 +964,4 @@ function Selector<T extends string>({
     </div>
   );
 }
+

@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { Aguila } from "../Aguila";
+import { MarcadorArena, ProgresoArena } from "./MarcadorArena";
 import { Boton, EnlaceBoton } from "../Boton";
 import { Icono } from "../Icono";
 import { SEGUNDOS_POR_PREGUNTA } from "./DueloBot";
@@ -196,12 +197,12 @@ export function DueloEnLinea({ inicial, avatarId, nombre, alAplicar, alSalir }: 
       vista.ganador === "yo" ? "¡Ganaste el duelo!" : vista.ganador === "rival" ? `Ganó ${rival?.nombre ?? "tu rival"}.` : "Empate.";
     const rp = cambio ?? vista.rpCambio ?? 0;
     return (
-      <section className="mx-auto grid max-w-5xl grid-cols-1 gap-10 py-6 lg:grid-cols-[minmax(0,1.2fr)_minmax(0,0.8fr)] lg:items-center">
+      <section className="mx-auto grid max-w-5xl grid-cols-1 gap-4 py-2 lg:grid-cols-[minmax(0,1.2fr)_minmax(0,0.8fr)] lg:items-center">
         <div>
           <p className="font-display text-lg font-bold text-tinta-suave">Duelo en línea contra {rival?.nombre ?? "un estudiante"}</p>
           <h1 className="ancho-75 mt-1 text-[clamp(2.4rem,4.8vw,3.4rem)] font-semibold leading-[1.02]">{titulo}</h1>
-          <dl className="mt-8 flex flex-wrap gap-4">
-            <div className="rounded-[1.25rem] bg-tarjeta px-6 py-4 shadow-suave">
+          <dl className="mt-4 grid grid-cols-2 gap-3">
+            <div className="rounded-2xl bg-tarjeta px-4 py-3 shadow-suave">
               <dt className="text-[0.95rem] font-bold text-tinta-suave">Marcador</dt>
               <dd className="numeros font-display text-[2.4rem] font-semibold leading-none">
                 {vista.puntos} <span className="text-tinta-tenue">a</span> {rival?.puntos ?? 0}
@@ -209,7 +210,7 @@ export function DueloEnLinea({ inicial, avatarId, nombre, alAplicar, alSalir }: 
             </div>
             <div
               className={unir(
-                "rounded-[1.25rem] px-6 py-4 shadow-suave",
+                "rounded-2xl px-4 py-3 shadow-suave",
                 rp > 0 ? "bg-menta" : rp < 0 ? "bg-coral" : "bg-papel-hondo"
               )}
             >
@@ -232,7 +233,7 @@ export function DueloEnLinea({ inicial, avatarId, nombre, alAplicar, alSalir }: 
           animo={vista.ganador === "empate" ? "tranquila" : "celebra"}
           flotando
           decorativa
-          className="mx-auto"
+          className="mx-auto max-h-32 w-auto sm:max-h-none"
         />
       </section>
     );
@@ -251,47 +252,14 @@ export function DueloEnLinea({ inicial, avatarId, nombre, alAplicar, alSalir }: 
     );
   }
 
-  const marcador = (
-    <div className="grid grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-3 sm:gap-6">
-      <div className="flex min-w-0 items-center gap-3">
-        <Aguila personaje={avatarId} tamano={60} animo={respuesta ? (respuesta.bien ? "celebra" : "triste") : "atenta"} decorativa />
-        <div className="min-w-0">
-          <p className="truncate font-display font-bold">{nombre}</p>
-          <p className="numeros font-display text-3xl font-semibold leading-none">{vista.puntos}</p>
-          <p className="numeros text-[0.85rem] font-bold text-tinta-suave">
-            {Math.min(vista.respondidas, vista.total)}/{vista.total}
-          </p>
-        </div>
-      </div>
-      <span className="font-display text-xl font-semibold text-tinta-tenue">vs</span>
-      <div className="flex min-w-0 items-center justify-end gap-3 text-right">
-        <div className="min-w-0">
-          <p className="truncate font-display font-bold">{rival?.nombre ?? "Esperando rival"}</p>
-          <motion.p
-            key={rival?.puntos ?? -1}
-            initial={reducir ? false : { scale: 1.25 }}
-            animate={{ scale: 1 }}
-            className="numeros font-display text-3xl font-semibold leading-none"
-          >
-            {rival ? rival.puntos : "–"}
-          </motion.p>
-          <p className="numeros text-[0.85rem] font-bold text-tinta-suave" aria-live="polite">
-            {rival ? `${Math.min(rival.respondidas, vista.total)}/${vista.total}` : "Aún no llega"}
-          </p>
-        </div>
-        <span className={unir("rounded-full", !rival && "opacity-40 grayscale")}>
-          <Aguila personaje={rival?.avatar} tamano={60} animo="atenta" decorativa />
-        </span>
-      </div>
-    </div>
-  );
+  const marcador = <MarcadorArena modo="Ranked · En línea" jugador={{nombre,avatar:avatarId,puntos:vista.puntos,detalle:`${Math.min(vista.respondidas,vista.total)}/${vista.total} respondidas`,animo:respuesta?(respuesta.bien?"celebra":"triste"):"atenta"}} rival={{nombre:rival?.nombre??"Esperando rival",avatar:rival?.avatar,puntos:rival?rival.puntos:"–",detalle:rival?`${Math.min(rival.respondidas,vista.total)}/${vista.total} respondidas`:"Aún no llega",pendiente:!rival}} segundos={jugando?segundosRestantes:undefined} fraccion={restanteMs/LIMITE_MS} respondida={Boolean(respuesta)}/>;
 
   // ── Sala de espera ──────────────────────────────────────────
   if (!jugando && pregunta) {
     return (
       <section className="mx-auto max-w-3xl py-4">
         {marcador}
-        <div className="relative mt-8 overflow-hidden rounded-3xl bg-noche p-7 text-white sm:p-10">
+        <div className="relative mt-3 overflow-hidden rounded-3xl bg-noche p-4 text-white sm:p-7">
           <div aria-hidden className="pointer-events-none absolute -right-16 -top-16 size-72">
             {[0, 1, 2].map((n) => (
               <span
@@ -352,7 +320,7 @@ export function DueloEnLinea({ inicial, avatarId, nombre, alAplicar, alSalir }: 
     return (
       <section className="mx-auto max-w-3xl py-4">
         {marcador}
-        <div className="mt-8 flex flex-col items-start gap-6 rounded-3xl bg-tarjeta p-7 shadow-suave sm:flex-row sm:items-center sm:p-10">
+        <div className="mt-3 flex flex-col items-start gap-3 rounded-3xl bg-tarjeta p-4 shadow-suave sm:flex-row sm:items-center sm:p-7">
           <Aguila personaje={avatarId} tamano={120} animo="tranquila" flotando decorativa />
           <div>
             <h1 className="ancho-85 text-[2.2rem] font-semibold leading-tight">Terminaste con {vista.puntos} puntos.</h1>
@@ -371,40 +339,12 @@ export function DueloEnLinea({ inicial, avatarId, nombre, alAplicar, alSalir }: 
   }
 
   // ── Pregunta ────────────────────────────────────────────────
-  const fraccion = restanteMs / LIMITE_MS;
-  const urgente = restanteMs < 4000 && !respuesta;
 
   return (
-    <section className="mx-auto max-w-6xl">
+    <section className="mx-auto max-w-4xl">
       {marcador}
 
-      <div className="mt-6 flex items-center gap-4">
-        <ol className="flex flex-1 gap-1.5" aria-label={`Pregunta ${indice + 1} de ${preguntas.length}`}>
-          {preguntas.map((p, i) => (
-            <li
-              key={p.id}
-              className={unir("h-2.5 flex-1 rounded-full", i < indice ? "bg-tinta/50" : i === indice ? "bg-tinta/30" : "bg-tinta/10")}
-            />
-          ))}
-        </ol>
-        <span
-          role="timer"
-          aria-label={`${Math.ceil(restanteMs / 1000)} segundos`}
-          className="grid size-14 place-items-center rounded-full"
-          style={{
-            background: `conic-gradient(${urgente ? "var(--color-error)" : "var(--color-tinta)"} ${respuesta ? 0 : fraccion * 360}deg, var(--color-papel-hondo) 0)`,
-          }}
-        >
-          <span
-            className={unir(
-              "numeros grid size-11 place-items-center rounded-full bg-tarjeta font-display text-xl font-semibold",
-              urgente && "text-error"
-            )}
-          >
-            {respuesta ? <Icono nombre="check" tamano={20} /> : Math.ceil(restanteMs / 1000)}
-          </span>
-        </span>
-      </div>
+      <ProgresoArena indice={indice} total={preguntas.length}/>
 
       <AnimatePresence mode="wait" initial={false}>
         <motion.div
@@ -413,16 +353,16 @@ export function DueloEnLinea({ inicial, avatarId, nombre, alAplicar, alSalir }: 
           animate={{ opacity: 1, y: 0 }}
           exit={reducir ? { opacity: 0 } : { opacity: 0, y: -24 }}
           transition={{ type: "spring", stiffness: 300, damping: 30 }}
-          className="mt-8 grid grid-cols-1 gap-8 lg:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)] lg:gap-12"
+          className="mt-3 grid grid-cols-1 gap-3 rounded-[1.6rem] bg-tarjeta p-3 shadow-suave sm:p-6 lg:grid-cols-[minmax(0,0.85fr)_minmax(0,1.15fr)] lg:gap-6"
         >
           <div>
-            <p className="font-display font-bold text-tinta-suave">{pregunta.categoria}</p>
-            <h2 lang="en" className="ancho-90 mt-2 text-[clamp(1.44rem,2.4vw,2.32rem)] font-semibold leading-[1.05]">
+            <p className="text-xs font-semibold text-cobalto-hondo">{pregunta.categoria}</p>
+            <h2 lang="en" className="mt-1 break-words font-display text-xl font-semibold leading-tight sm:text-3xl">
               {pregunta.enunciado}
             </h2>
           </div>
           <div>
-            <div role="radiogroup" aria-label="Opciones" className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+            <div role="radiogroup" aria-label="Opciones" className={unir("grid gap-2 sm:grid-cols-2",pregunta.opciones.every(o=>o.length<=20)?"grid-cols-2":"grid-cols-1")}>
               {pregunta.opciones.map((opcion, i) => {
                 const estado = !respuesta
                   ? "normal"
@@ -440,15 +380,15 @@ export function DueloEnLinea({ inicial, avatarId, nombre, alAplicar, alSalir }: 
                     disabled={Boolean(respuesta)||confirmada}
                     onClick={() => resolver(opcion, ahoraMs() - inicio.current)}
                     className={unir(
-                      "tactil flex min-h-[4.5rem] items-center gap-3 rounded-2xl px-4 py-3 text-left text-[1.1rem] font-bold disabled:cursor-default",
-                      estado === "normal" && "bg-tarjeta",
+                      "tactil flex min-h-[3.25rem] min-w-0 items-center gap-2 rounded-xl border border-linea px-3 py-2 text-left text-base font-semibold leading-snug disabled:cursor-default sm:min-h-[4rem]",
+                      estado === "normal" && "bg-papel hover:border-uva hover:bg-uva-claro",
                       estado === "correcta" && "bg-menta [--hondo:var(--color-menta-hondo)]",
                       estado === "fallida" && "bg-error text-white [--hondo:var(--color-error-hondo)]",
                       estado === "apagada" && "bg-tarjeta text-tinta-tenue opacity-60"
                     )}
                   >
-                    <span className="numeros grid size-8 shrink-0 place-items-center rounded-lg bg-papel text-[0.95rem]">{i + 1}</span>
-                    <span lang="en">{opcion}</span>
+                    <span className="numeros grid size-7 shrink-0 place-items-center rounded-lg bg-white text-sm text-tinta">{i + 1}</span>
+                    <span lang="en" className="min-w-0 break-words">{opcion}</span>
                   </button>
                 );
               })}
@@ -458,16 +398,16 @@ export function DueloEnLinea({ inicial, avatarId, nombre, alAplicar, alSalir }: 
               <motion.div
                 initial={reducir ? { opacity: 0 } : { opacity: 0, y: 14 }}
                 animate={{ opacity: 1, y: 0 }}
-                className="mt-5 rounded-[1.25rem] bg-tarjeta p-5 shadow-suave"
+                className="mt-3 rounded-xl border border-linea bg-papel p-3"
                 role="status"
               >
                 <span className={unir("numeros inline-block rounded-full px-3 py-1 font-bold", respuesta.bien ? "bg-menta" : "bg-error-claro")}>
                   {respuesta.elegida === null ? "Se acabó tu tiempo" : respuesta.bien ? (confirmada?`Respuesta confirmada · +${respuesta.puntos} puntos`:"Correcta · pendiente de confirmar") : "Inténtalo en la próxima"}
                 </span>
-                <p className="mt-3 text-tinta-suave">{pregunta.explicacion}</p>
+                <p className="mt-2 text-sm leading-snug text-tinta-suave">{pregunta.explicacion}</p>
                 {!confirmada&&<p className="mt-3 text-sm text-tinta-suave">{enviando?"Confirmando con el servidor…":"Respuesta pendiente de confirmación"}</p>}
                 {!confirmada&&!enviando&&<Boton tono="papel" className="mt-3" onClick={()=>void enviar(respuesta,indice)}>Reintentar envío</Boton>}
-                <Boton tono="tinta" disabled={!confirmada||enviando} onClick={siguiente} iconoFinal="flecha-der" className="mt-4" autoFocus>
+                <Boton tono="tinta" disabled={!confirmada||enviando} onClick={siguiente} iconoFinal="flecha-der" className="mt-3" ancho autoFocus>
                   {indice + 1 >= preguntas.length ? "Terminar" : "Siguiente pregunta"}
                 </Boton>
               </motion.div>
@@ -485,7 +425,7 @@ export function DueloEnLinea({ inicial, avatarId, nombre, alAplicar, alSalir }: 
         <button
           type="button"
           onClick={rendirse}
-          className="mt-10 inline-flex items-center gap-2 font-display font-bold text-tinta-suave underline underline-offset-4 hover:text-tinta"
+          className="mt-2 inline-flex min-h-11 items-center gap-2 rounded-xl px-2 text-xs font-semibold text-tinta-suave underline underline-offset-4 hover:text-tinta"
         >
           <Icono nombre="x" tamano={18} />
           {rival ? "Rendirse (cuenta como derrota)" : "Abandonar (tus puntos quedan como están)"}

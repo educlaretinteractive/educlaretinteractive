@@ -71,34 +71,14 @@ export function RielEtapas({ camino, activa, unidad }: PropsRiel) {
   );
 }
 
-/** Indicador fijo de etapa en móvil, con las ocho tintas como puntos. */
+/** Selector compacto de etapas: permite saltar directamente a cada una. */
 export function IndicadorMovil({ camino, activa, unidad }: PropsRiel) {
-  const etapa = camino.find((e) => e.numero === activa) ?? camino[0];
-  const t = tintaEtapa(etapa.numero);
-  return (
-    <div className="sticky top-0 z-30 -mx-4 px-4 pb-2 pt-3 sm:-mx-8 sm:px-8 lg:hidden">
-      <div
-        className="flex items-center gap-3 rounded-xl px-3 py-2 shadow-plana transition-colors duration-500"
-        style={{ backgroundColor: t.base, color: t.texto }}
-      >
-        <span className="numeros grid size-9 shrink-0 place-items-center rounded-lg bg-black/10 font-display text-lg font-semibold">
-          {etapa.numero}
-        </span>
-        <div className="min-w-0 flex-1">
-          <p className="truncate font-display text-[1rem] font-semibold leading-tight">{etapa.titulo}</p>
-          <p className="numeros text-[0.78rem] font-medium opacity-80">
-            Unidad {unidad} de {etapa.unidades.length}
-          </p>
-        </div>
-        <ol className="flex shrink-0 gap-1" aria-hidden>
-          {camino.map((e) => (
-            <li
-              key={e.numero}
-              className={unir("size-2 rounded-full", e.numero === activa ? "scale-150 bg-current" : "bg-current/35")}
-            />
-          ))}
-        </ol>
-      </div>
+  const reducir=useReducedMotion();
+  const etapa=camino.find(e=>e.numero===activa)??camino[0];
+  return <nav aria-label="Etapas del camino" className="sticky top-0 z-30 rounded-2xl border border-linea bg-tarjeta/95 p-2 shadow-plana backdrop-blur lg:hidden">
+    <div className="grid grid-cols-8 gap-1">
+      {camino.map(e=>{const tinta=tintaEtapa(e.numero);return <button key={e.numero} type="button" onClick={()=>irA(e.numero,!reducir)} aria-current={e.numero===activa?"step":undefined} aria-label={`Etapa ${e.numero}: ${e.titulo}${e.accesible?"":" (cerrada)"}`} className="relative grid min-h-11 min-w-0 place-items-center rounded-xl text-sm font-semibold" style={{backgroundColor:e.numero===activa?tinta.base:e.accesible?tinta.claro:"var(--color-papel-hondo)",color:e.numero===activa?tinta.texto:"var(--color-tinta)"}}><span>{e.numero}</span>{!e.accesible&&<Icono nombre="candado" tamano={9} className="absolute right-1 top-1"/>}</button>})}
     </div>
-  );
+    <div className="flex justify-between gap-2 px-1 pt-1.5 text-xs"><span className="truncate font-semibold">{etapa.titulo}</span><span className="shrink-0 text-tinta-suave">Unidad {unidad}/{etapa.unidades.length}</span></div>
+  </nav>;
 }
