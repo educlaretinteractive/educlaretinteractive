@@ -6,6 +6,10 @@ import { useAjustesClaret } from "@/lib/configuracion";
 import { supabase } from "@/lib/supabase";
 import { reproducirAcierto, reproducirError, reproducirNavegar } from "@/lib/sonido";
 import { Aguila } from "../Aguila";
+import { Icono } from "../Icono";
+import { MotorPractica } from "../practica/MotorPractica";
+import { estiloHabilidad } from "../practica/estiloHabilidad";
+import type { ItemPractica } from "@/lib/practicaHabilidades";
 
 type Recorrido = "estudiante" | "docente";
 type Escena = {
@@ -24,8 +28,8 @@ const ESTUDIANTE: Escena[] = [
     guia:["¿Y si repasamos un poquito?","Tu turno: completa la frase.","¡Eso es! Practicar te ayuda."],
     texto:["Aquí puedes elegir la habilidad que quieres reforzar. Abre Vocabulario.","Recuerda: good significa bueno. Elige la palabra que falta.","Puedes regresar siempre que quieras para reforzar habilidades, sin tener que empezar todo el camino de nuevo."]},
   {id:"tareas",nombre:"Tareas",color:"#a13b37",fondo:"#ffe8e3",
-    guia:["¡Veamos qué dejó el profe!","Mira los detalles antes de empezar.","¡Ya sabes dónde encontrarlas!"],
-    texto:["En Tareas aparecen las actividades asignadas por tus docentes. Abre la de ejemplo.","Puedes revisar el tema y la fecha de entrega. Pulsa Empezar tarea para probar.","Cuando completes una tarea real, tu docente podrá consultar el resultado."]},
+    guia:["¡Veamos qué dejó el profe!","Resolvamos una tarea juntos.","¡Mira, la tarea quedó cumplida!"],
+    texto:["Aquí ves las entregas, el calendario y los aciertos que te faltan. Pulsa Resolver en la tarea de saludos.","Lee las instrucciones y prueba los tres ejercicios. Cada respuesta correcta suma a tu meta; en las tareas reales el avance se guarda automáticamente.","Al llegar a la meta, la tarea aparece en Cumplidas. Tu docente puede consultar tu avance; esta demostración no se guarda."]},
   {id:"ranked",nombre:"Ranking",color:"#5532b2",fondo:"#eee8ff",
     guia:["Pon a prueba tu inglés.","Responde esta pregunta.","¡Bien jugado!"],
     texto:["Ranking reúne duelos de conocimiento. Prueba una ronda de ejemplo, sin afectar tu clasificación.","Las preguntas son de inglés. Elige la traducción correcta.","En un duelo real, tus respuestas cuentan para el resultado. ¡Lo importante es practicar!"]},
@@ -91,11 +95,69 @@ function Resultado({children,reducir}: {children:ReactNode;reducir:boolean}) {
   {children}
  </motion.div>;
 }
+const EJERCICIOS_TUTORIAL: ItemPractica[] = [
+ {id:"tutorial-tarea-1",habilidad:"gramatica",nivel:1,modo:"elegir",consigna:"Elige la traducción correcta",enunciado:"Buenas noches",opciones:["Good morning","Good night","Good afternoon","Hello"],respuesta:"Good night",explicacion:"Good night se usa para despedirse al final del día.",dificultad:1},
+ {id:"tutorial-tarea-2",habilidad:"writing",nivel:1,modo:"ordenar",consigna:"Ordena las palabras en inglés",enunciado:"Me llamo Emma.",fichas:["Emma","is","name","My"],respuesta:"My name is Emma",explicacion:"My name is… sirve para presentarte.",dificultad:1},
+ {id:"tutorial-tarea-3",habilidad:"writing",nivel:1,modo:"escribir",consigna:"Completa la frase en inglés",enunciado:"Nice to _____ you.",pista:"Mucho gusto en conocerte.",respuesta:"meet",explicacion:"Nice to meet you significa Mucho gusto.",dificultad:1},
+];
+
+function BoletoDemo({cumplida=false,abrir,reducir}:{cumplida?:boolean;abrir?:()=>void;reducir:boolean}) {
+ return <article className="grid grid-cols-[4rem_minmax(0,1fr)] overflow-hidden rounded-2xl border border-linea bg-tarjeta shadow-plana sm:grid-cols-[5rem_minmax(0,1fr)]">
+   <div className={"flex flex-col items-center justify-center border-r border-dashed border-tinta/10 px-2 py-4 "+(cumplida?"bg-menta-claro text-menta-hondo":"bg-sol-claro text-tinta")}>
+    <span className="font-display text-3xl font-semibold">18</span><span className="text-xs font-bold">DIC</span>{cumplida&&<span className="mt-1"><Icono nombre="check" tamano={18}/></span>}
+   </div>
+   <div className="flex min-w-0 flex-col gap-3 p-3 sm:p-4">
+    <div><h3 className="font-display text-lg font-bold leading-tight">Saludos y presentaciones</h3><p className="mt-1 text-xs text-tinta-suave sm:text-sm">De tu docente · {cumplida?"Meta cumplida":"Viernes, 23:59"}</p></div>
+    <div className="flex flex-wrap gap-1.5"><span className="rounded-md bg-menta-claro px-2 py-1 text-xs font-semibold">Gramática 1</span><span className="rounded-md bg-coral-claro px-2 py-1 text-xs font-semibold">Writing 2</span></div>
+    <div className="flex items-center gap-2"><div className="min-w-0 flex-1"><Barra valor={cumplida?100:0} reducir={reducir}/></div><p className="shrink-0 text-xs font-semibold text-tinta-suave">{cumplida?3:0} de 3 aciertos</p></div>
+    {abrir&&<button type="button" onClick={abrir} className={primario+" !min-h-10 self-start !px-4 !py-2 !text-sm"}>Resolver <span aria-hidden>→</span></button>}
+   </div>
+ </article>;
+}
+function ListaTareaDemo({cumplida=false,abrir,reducir}:{cumplida?:boolean;abrir?:()=>void;reducir:boolean}) {
+ return <div className="grid gap-4">
+  <div className="relative overflow-hidden rounded-2xl bg-coral p-4 sm:p-5">
+   <div className="relative z-[1]"><p className="font-display text-2xl font-bold">Tareas</p><p className="mt-1 text-sm font-medium">{cumplida?"Estás al día. Buen trabajo.":"Tienes una tarea por entregar."}</p></div>
+   <Aguila tamano={82} animo={cumplida?"celebra":"atenta"} decorativa className="absolute -right-1 -top-1 opacity-90"/>
+   <div className="relative z-[1] mt-4 grid grid-cols-3 gap-1.5">{[["Por entregar",cumplida?0:1],["Cumplidas",cumplida?1:0],["Vencidas",0]].map(([t,n])=><div key={t} className="rounded-xl bg-white/80 p-2 sm:p-3"><p className="text-[0.68rem] font-medium sm:text-xs">{t}</p><p className="font-display text-xl font-bold sm:text-2xl">{n}</p></div>)}</div>
+  </div>
+  <div className="grid gap-2"><div className="flex items-center justify-between gap-2"><p className="text-sm font-bold">Esta semana</p><p className="text-xs text-tinta-suave">Semana de ejemplo</p></div>
+   <div className="grid grid-cols-7 gap-1.5">{["Lun","Mar","Mié","Jue","Vie","Sáb","Dom"].map((d,i)=><div key={d} className={"rounded-xl py-2 text-center "+(i===4?cumplida?"bg-menta-claro":"bg-sol-claro":"bg-papel")}><p className="text-[0.65rem] font-semibold sm:text-xs">{d}</p><p className="font-display font-bold">{14+i}</p>{i===4&&<span className={"mx-auto mt-1 block size-1.5 rounded-full "+(cumplida?"bg-menta-hondo":"bg-coral-hondo")} aria-hidden/>}</div>)}</div>
+  </div>
+  <div className="grid gap-2"><h3 className="font-display text-base font-bold">{cumplida?"Cumplidas":"Por entregar"} <span className="text-sm text-tinta-suave">1</span></h3><BoletoDemo cumplida={cumplida} abrir={abrir} reducir={reducir}/></div>
+ </div>;
+}
+
+function ResolverTareaDemo({completar,reducir}:{completar:()=>void;reducir:boolean}) {
+ const [vista,setVista]=useState<"detalle"|"ejercicios"|"reintento">("detalle");
+ const [aciertos,setAciertos]=useState(0);
+ function iniciar(){setAciertos(0);setVista("ejercicios");}
+ return <AnimatePresence mode="wait" initial={false}>
+  <motion.div key={vista} initial={reducir?false:{opacity:0,x:16}} animate={{opacity:1,x:0}} exit={reducir?undefined:{opacity:0,x:-12}} transition={{duration:reducir?0:0.2}} className="grid gap-4">
+   {vista==="detalle"?<>
+    <div className="relative overflow-hidden rounded-2xl bg-coral-claro p-4 sm:p-5"><p className="text-xs font-bold text-coral-hondo">Tarea de ejemplo · Por entregar</p><h3 className="mt-1 max-w-[15ch] font-display text-2xl font-bold leading-tight sm:text-3xl">Saludos y presentaciones</h3><p className="mt-2 text-sm text-tinta-suave">Tu docente · Viernes, 23:59</p><Aguila tamano={76} animo="atenta" decorativa className="absolute -right-2 bottom-2 hidden sm:block"/></div>
+    <div className="grid grid-cols-2 gap-2"><Fila titulo="3 ejercicios" detalle="Gramática y Writing"/><Fila titulo="3 aciertos" detalle="Meta para cumplir"/></div>
+    <div className="rounded-2xl border border-linea p-3 sm:p-4"><p className="font-bold">Instrucciones del docente</p><p className="mt-1 text-sm leading-relaxed text-tinta-suave">Practica cómo saludar, presentarte y conocer a alguien. Resuelve las preguntas hasta completar los tres aciertos.</p></div>
+    <div className="grid gap-2" aria-label="Ejercicios de la tarea">{[["1","Elegir una traducción"],["2","Ordenar palabras"],["3","Completar una frase"]].map(([n,t])=><div key={n} className="flex items-center gap-3 rounded-xl bg-papel p-2.5 text-sm font-semibold"><span className="grid size-7 shrink-0 place-items-center rounded-lg bg-tarjeta text-tinta-suave">{n}</span>{t}</div>)}</div>
+    <Accion onClick={iniciar}>Empezar tarea →</Accion>
+   </>:vista==="ejercicios"?<>
+    <div className="rounded-2xl bg-coral-claro p-3 sm:p-4"><div className="flex items-center justify-between gap-2"><p className="font-bold">Saludos y presentaciones</p><span className="shrink-0 text-xs font-bold">{aciertos} / 3 aciertos</span></div><div className="mt-2"><Barra valor={aciertos/3*100} reducir={reducir}/></div></div>
+    <div style={estiloHabilidad("writing")}>
+     <MotorPractica items={EJERCICIOS_TUTORIAL} alResponder={(_,correcta)=>{if(correcta)setAciertos(n=>Math.min(3,n+1));}} alSalir={()=>setVista("detalle")} alTerminar={resultados=>{const n=resultados.filter(r=>r.correcta).length;setAciertos(n);if(n===3)completar();else setVista("reintento");}}/>
+    </div>
+   </>:<>
+    <div className="rounded-2xl bg-sol-claro p-5 text-center"><Aguila tamano={78} animo="atenta" decorativa className="mx-auto"/><p className="mt-2 font-display text-2xl font-bold">{aciertos} de 3 aciertos</p><p className="mt-1 text-sm text-tinta-suave">¡Vas bien! En esta prueba necesitamos los tres aciertos para cumplir la meta. Inténtalo otra vez.</p></div>
+    <Accion onClick={iniciar}>Volver a intentar</Accion>
+   </>}
+  </motion.div>
+ </AnimatePresence>;
+}
+
 function Demostracion({escena,fase,avanzar,equivocar,reducir}: {escena:Escena;fase:number;avanzar:()=>void;equivocar:()=>void;reducir:boolean}) {
  const id=escena.id;
  if(id==="camino") return fase===0?<Camino completado={false} accion={avanzar} reducir={reducir}/>:fase===1?<Pregunta titulo="¿Cómo saludas por la mañana?" opciones={["Good night","Good morning","See you tomorrow"]} correcta={1} avanzar={avanzar} equivocar={equivocar}/>:<Resultado reducir={reducir}><Camino completado accion={avanzar} reducir={reducir}/></Resultado>;
  if(id==="practica") return fase===0?<div className="grid gap-3"><p className="text-xl font-bold">Elige qué quieres practicar</p><Fila titulo="Escuchar" detalle="Comprensión auditiva"/><Accion onClick={avanzar} secundaria>Vocabulario <span className="float-right">→</span></Accion><Fila titulo="Escribir" detalle="Construye frases"/></div>:fase===1?<Pregunta titulo="___ morning!" opciones={["Good","Night","Thank"]} correcta={0} avanzar={avanzar} equivocar={equivocar}/>:<Resultado reducir={reducir}><Fila titulo="Vocabulario" detalle="¡Una palabra reforzada!"/><Barra valor={75} reducir={reducir}/></Resultado>;
- if(id==="tareas") return fase===0?<div className="grid gap-3"><p className="text-xl font-bold">Pendientes</p><Fila titulo="Saludos y presentaciones" detalle="Por entregar · Actividad de ejemplo"/><Accion onClick={avanzar}>Ver tarea</Accion><Fila titulo="Completadas" detalle="Consulta el historial"/></div>:fase===1?<div className="grid gap-3"><h3 className="text-2xl font-bold">Saludos y presentaciones</h3><Fila titulo="Entrega" detalle="Viernes · Fecha de ejemplo"/><Fila titulo="Actividad" detalle="Practica frases de presentación"/><Accion onClick={avanzar}>Empezar tarea</Accion></div>:<Resultado reducir={reducir}><Fila titulo="Saludos y presentaciones" detalle="Actividad abierta en el tutorial"/></Resultado>;
+ if(id==="tareas") return fase===0?<ListaTareaDemo abrir={avanzar} reducir={reducir}/>:fase===1?<ResolverTareaDemo completar={avanzar} reducir={reducir}/>:<ListaTareaDemo cumplida reducir={reducir}/>;
  if(id==="ranked") return fase===0?<div className="grid gap-4"><div className="grid grid-cols-[1fr_auto_1fr] items-center gap-3 text-center"><div><Aguila tamano={80} personaje="basica-azul" className="mx-auto" decorativa/><p className="font-bold">Tú</p></div><span className="font-display text-3xl font-black" style={{color:escena.color}}>VS</span><div><Aguila tamano={80} personaje="basica-morada" className="mx-auto" decorativa/><p className="font-bold">Rival de prueba</p></div></div><Fila titulo="Duelo de inglés" detalle="Ronda de demostración"/><Accion onClick={avanzar}>Probar duelo</Accion></div>:fase===1?<Pregunta titulo="¿Qué significa Thank you?" opciones={["Buenos días","Gracias","Adiós"]} correcta={1} avanzar={avanzar} equivocar={equivocar}/>:<Resultado reducir={reducir}><Fila titulo="Respuesta correcta" detalle="Puntuación de ejemplo" extra={<span className="text-xl font-bold">1 / 1</span>}/></Resultado>;
  if(id==="tienda") return fase===0?<div className="grid gap-3"><div className="grid grid-cols-2 gap-3"><div className="grid justify-items-center rounded-2xl bg-sol-claro p-3"><Aguila tamano={85} decorativa/><p className="font-bold">Tu estilo</p></div><div className="grid justify-items-center rounded-2xl bg-menta-claro p-3"><Aguila tamano={85} personaje="tienda-esmeralda" decorativa/><p className="font-bold">Esmeralda</p></div></div><Accion onClick={avanzar}>Ver Esmeralda</Accion></div>:fase===1?<div className="grid justify-items-center gap-3"><Aguila tamano={134} personaje="tienda-esmeralda" animo="feliz" decorativa/><p className="text-xl font-bold">Águila Esmeralda</p><Accion onClick={avanzar}>Probar apariencia</Accion></div>:<Resultado reducir={reducir}><Aguila tamano={116} personaje="tienda-esmeralda" animo="celebra" className="mx-auto" decorativa/><p className="text-center font-semibold">Vista previa aplicada</p></Resultado>;
  if(id==="perfil") return fase===0?<div className="grid gap-4"><div className="flex items-center gap-4"><Aguila tamano={75} decorativa/><div><p className="text-xl font-bold">Mi perfil</p><p className="text-tinta-suave">Estudiante de ejemplo</p></div></div><div className="grid grid-cols-2 gap-2"><Fila titulo="120 XP" detalle="Experiencia"/><Fila titulo="3 días" detalle="Racha"/></div><Accion onClick={avanzar}>Ver logros</Accion></div>:fase===1?<div className="grid gap-3"><Fila titulo="Primer paso" detalle="Completa una lección"/><Fila titulo="Constancia" detalle="Aprende varios días"/><Accion onClick={avanzar}>Ver Primer paso</Accion></div>:<Resultado reducir={reducir}><div className="rounded-2xl bg-sol-claro p-5 text-center"><span className="text-4xl font-black">✓</span><p className="text-xl font-bold">Primer paso</p><p className="text-sm">Logro de ejemplo</p></div></Resultado>;
