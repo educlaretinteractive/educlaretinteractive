@@ -41,7 +41,7 @@ import {
   useRelojInicial,
   type EstadoRankedPerfil,
 } from "@/lib/ranked";
-import { obtenerRankingRP, type AlcanceRanking, type FilaRankingRP } from "@/lib/resumen";
+import { obtenerRankingRP, type AlcanceRankingRP, type FilaRankingRP } from "@/lib/resumen";
 import { refrescarInventario } from "@/lib/tienda";
 import { unir } from "@/lib/tema";
 import { usePerfil } from "@/lib/usePerfil";
@@ -777,9 +777,10 @@ function Historial({ panel, alAbrir }: { panel: PanelRanked | null | undefined; 
 // Podio y tabla de XP
 // ─────────────────────────────────────────────────────────────
 
-const ALCANCES: { valor: AlcanceRanking; etiqueta: string }[] = [
+const ALCANCES: { valor: AlcanceRankingRP; etiqueta: string }[] = [
   { valor: "salon", etiqueta: "Mi salón" },
   { valor: "grado", etiqueta: "Mi grado" },
+  { valor: "colegio", etiqueta: "Colegio" },
 ];
 
 /** Orden visual del podio: segundo, primero, tercero. */
@@ -793,7 +794,7 @@ const PODIO = [
 const PUESTOS_VISIBLES = 8;
 
 function TablaRanking({ sinSalon, sinGrado }: { sinSalon: boolean; sinGrado: boolean }) {
-  const [alcance, setAlcance] = useState<AlcanceRanking>("salon");
+  const [alcance, setAlcance] = useState<AlcanceRankingRP>(sinSalon ? (sinGrado ? "colegio" : "grado") : "salon");
   const [filas, setFilas] = useState<FilaRankingRP[] | null | undefined>(undefined);
 
   useEffect(() => {
@@ -806,19 +807,20 @@ function TablaRanking({ sinSalon, sinGrado }: { sinSalon: boolean; sinGrado: boo
     };
   }, [alcance]);
 
-  function elegirAlcance(a: AlcanceRanking) {
+  function elegirAlcance(a: AlcanceRankingRP) {
     if (a === alcance) return;
     setFilas(undefined);
     setAlcance(a);
   }
 
+  const puestosVisibles = alcance === "colegio" ? 10 : PUESTOS_VISIBLES;
   const podio = (filas ?? []).filter((f) => f.puesto <= 3);
-  const resto = (filas ?? []).filter((f) => f.puesto > 3 && f.puesto <= PUESTOS_VISIBLES);
-  const fueraDelTop = (filas ?? []).find((f) => f.esYo && f.puesto > PUESTOS_VISIBLES);
-  const libres = Array.from({ length: Math.max(0, PUESTOS_VISIBLES - Math.max(3, ...(filas ?? []).map((f) => Math.min(f.puesto, PUESTOS_VISIBLES)))) }, (_, i) =>
-    Math.max(3, ...(filas ?? []).map((f) => Math.min(f.puesto, PUESTOS_VISIBLES))) + 1 + i
+  const resto = (filas ?? []).filter((f) => f.puesto > 3 && f.puesto <= puestosVisibles);
+  const fueraDelTop = (filas ?? []).find((f) => f.esYo && f.puesto > puestosVisibles);
+  const libres = Array.from({ length: Math.max(0, puestosVisibles - Math.max(3, ...(filas ?? []).map((f) => Math.min(f.puesto, puestosVisibles)))) }, (_, i) =>
+    Math.max(3, ...(filas ?? []).map((f) => Math.min(f.puesto, puestosVisibles))) + 1 + i
   );
-  const sinGrupo = alcance === "salon" ? sinSalon : sinGrado;
+  const sinGrupo = alcance === "salon" ? sinSalon : alcance === "grado" ? sinGrado : false;
 
   return (
     <section aria-labelledby="titulo-tabla" className="min-w-0 rounded-[1.6rem] bg-tarjeta p-4 shadow-plana sm:p-6">
@@ -828,11 +830,13 @@ function TablaRanking({ sinSalon, sinGrado }: { sinSalon: boolean; sinGrado: boo
             Clasificación
           </h2>
           <p className="mt-1 text-[0.9rem] text-tinta-suave">
-            Quienes más RP han ganado en la Arena {alcance === "salon" ? "en tu salón" : "en tu grado"}.
+            Quienes más RP han ganado en la Arena {alcance === "salon" ? "en tu salón" : alcance === "grado" ? "en tu grado" : "en todo el colegio"}.
           </p>
         </div>
         <Selector opciones={ALCANCES} valor={alcance} alCambiar={elegirAlcance} nombre="alcance" />
       </div>
+
+      {alcance === "colegio" && <p className="mt-3 flex items-center gap-2 rounded-xl bg-papel px-3 py-2 text-xs font-medium text-tinta-suave"><Icono nombre="candado" tamano={15}/> Top 10 y tu puesto. Los demás aparecen con alias.</p>}
 
       {filas === undefined ? (
         <p className="mt-6 text-tinta-suave" role="status">
@@ -883,7 +887,7 @@ function TablaRanking({ sinSalon, sinGrado }: { sinSalon: boolean; sinGrado: boo
             {resto.map((f, i) => (
               <FilaRP key={`${f.puesto}-${f.nombre}`} f={f} indice={i} />
             ))}
-            {libres
+            {(alcance === "colegio" ? [] : libres)
               .filter((puesto) => puesto > 3)
               .map((puesto, i) => (
                 <ItemAnimado key={`libre-${puesto}`} indice={resto.length + i} className="flex items-center gap-3 px-3 py-2.5 opacity-60 sm:gap-4 sm:px-4">
@@ -893,7 +897,7 @@ function TablaRanking({ sinSalon, sinGrado }: { sinSalon: boolean; sinGrado: boo
                   <span className="numeros text-right font-display text-[1.05rem] font-semibold text-tinta-tenue">— RP</span>
                 </ItemAnimado>
               ))}
-            {fueraDelTop && <FilaRP f={fueraDelTop} indice={PUESTOS_VISIBLES} />}
+            {fueraDelTop && <FilaRP f={fueraDelTop} indice={puestosVisibles} />}
           </ol>
 
           {sinGrupo && (
@@ -941,14 +945,14 @@ function Selector<T extends string>({
   nombre: string;
 }) {
   return (
-    <div className="relative flex rounded-lg bg-tinta/[0.05] p-0.5" role="group" aria-label={nombre}>
+    <div className="relative flex w-full rounded-lg bg-tinta/[0.05] p-0.5 sm:w-auto" role="group" aria-label={nombre}>
       {opciones.map((o) => (
         <button
           key={o.valor}
           type="button"
           onClick={() => alCambiar(o.valor)}
           aria-pressed={valor === o.valor}
-          className={unir("relative z-[1] rounded-md px-3 py-1.5 font-display text-[0.88rem] font-medium transition-colors", valor === o.valor ? "text-tinta" : "text-tinta-suave hover:text-tinta")}
+          className={unir("relative z-[1] min-w-0 flex-1 rounded-md px-2 py-2 font-display text-[0.8rem] sm:px-3 sm:text-[0.88rem] font-medium transition-colors", valor === o.valor ? "text-tinta" : "text-tinta-suave hover:text-tinta")}
         >
           {valor === o.valor && (
             <motion.span

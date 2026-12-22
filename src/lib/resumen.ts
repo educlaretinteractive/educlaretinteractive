@@ -257,6 +257,7 @@ export function diasActivosSemana(resumen: ResumenEstudiante): boolean[] {
 // ─────────────────────────────────────────────────────────────
 
 export type AlcanceRanking = "salon" | "grado";
+export type AlcanceRankingRP = AlcanceRanking | "colegio";
 export type PeriodoRanking = "total" | "semana";
 
 export interface FilaRanking {
@@ -296,8 +297,8 @@ export interface FilaRankingRP {
   esYo: boolean;
 }
 
-/** Los diez con más RP del salón o del grado, más tú si quedas fuera. */
-export async function obtenerRankingRP(alcance: AlcanceRanking): Promise<FilaRankingRP[] | null> {
+/** Los diez con más RP del salón, grado o colegio, más tú si quedas fuera. */
+export async function obtenerRankingRP(alcance: AlcanceRankingRP): Promise<FilaRankingRP[] | null> {
   const { data, error } = await supabase.rpc("ranking_rp", { p_alcance: alcance });
   if (error) return null;
   return ((data ?? []) as Record<string, unknown>[]).map((fila) => ({
