@@ -10,7 +10,6 @@ import { Aguila } from "../Aguila";
 import { Boton } from "../Boton";
 import { PantallaCarga } from "../Cargando";
 import { Icono } from "../Icono";
-import { MiniProducto } from "../GraficosProducto";
 import { DueloBot, SEGUNDOS_POR_PREGUNTA, type Desenlace, type MarcadorDuelo } from "./DueloBot";
 import { DueloEnLinea } from "./DueloEnLinea";
 import { crearBotRanked, type BotRanked } from "@/lib/botRanked";
@@ -478,7 +477,7 @@ function Arena({ rango, rp, restantes, panel, alBuscar, alCrearSala, alUnirse, a
               disabled={ocupado}
               className="tactil relative flex min-h-20 items-center gap-3 overflow-hidden rounded-2xl bg-sol p-4 text-left text-tinta [--alto:4px] [--hondo:var(--color-sol-hondo)] disabled:opacity-70"
             >
-              <span className="block w-14 shrink-0 sm:w-24"><MiniProducto escena="duelo" /></span>
+              <span aria-hidden className="grid size-12 shrink-0 place-items-center rounded-xl bg-tinta/10 sm:size-16"><Icono nombre="grupo" tamano={28}/></span>
               <span>
                 <span className="block font-display text-[1.45rem] font-semibold leading-tight tracking-[-0.03em]">
                   {ocupado ? "Conectando…" : "Buscar rival"}
