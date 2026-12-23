@@ -1,0 +1,10 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/block.gd" id="1"]
+
+[node name="Block" type="RigidBody2D"]
+max_contacts_reported = 8
+script = ExtResource("1")
+
+[node name="Collider" type="CollisionShape2D" parent="."]
+

@@ -1,0 +1,14 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/cracker.gd" id="1"]
+
+[sub_resource type="RectangleShape2D" id="Box"]
+size = Vector2(56, 56)
+
+[node name="Cracker" type="RigidBody2D"]
+mass = 3.0
+max_contacts_reported = 8
+script = ExtResource("1")
+
+[node name="Collider" type="CollisionShape2D" parent="."]
+shape = SubResource("Box")
