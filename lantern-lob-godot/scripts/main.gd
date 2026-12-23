@@ -6,6 +6,7 @@ const NIGHTS := preload("res://scenes/NightSelect.tscn")
 const GAME := preload("res://scenes/Game.tscn")
 
 var _busy := false
+var _last_night := 0
 var _fade: Tween
 
 @onready var _stage: Node = $Stage
@@ -27,6 +28,8 @@ func show_title() -> void:
 
 func show_nights() -> void:
 	var screen := NIGHTS.instantiate()
+	screen.chapter = Levels.chapter_of(_last_night)
+	screen.chapter_shown.connect(func(chapter: int) -> void: _backdrop.deep = chapter == 1)
 	screen.night_chosen.connect(play)
 	screen.back_requested.connect(show_title)
 	_change_to(screen)
@@ -39,6 +42,7 @@ func play(night: int) -> void:
 	game.menu_requested.connect(show_nights)
 	game.retry_requested.connect(play.bind(night))
 	game.next_requested.connect(play.bind(mini(night + 1, Levels.NIGHTS.size() - 1)))
+	_last_night = night
 	_change_to(game)
 
 
@@ -64,6 +68,7 @@ func _change_to(screen: Node) -> void:
 	for i in Levels.NIGHTS.size():
 		won += 1 if Progress.best(i) > 0 else 0
 	_backdrop.festival = 0.15 + 0.75 * won / Levels.NIGHTS.size()
+	_backdrop.deep = Levels.chapter_of(_last_night) == 1 and screen is Game
 	_stage.add_child(screen)
 	_busy = false
 	_fade_to(0.0, 0.25)

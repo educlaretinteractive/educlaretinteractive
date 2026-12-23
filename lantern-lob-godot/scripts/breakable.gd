@@ -32,6 +32,8 @@ func _integrate_forces(state: PhysicsDirectBodyState2D) -> void:
 		if impulse > hardest:
 			hardest = impulse
 			culprit = state.get_contact_collider_object(i)
+	if culprit is FlungSeed and culprit.ablaze:
+		hardest *= 3.0
 	if hardest > toughness:
 		knocked(hardest)
 		_smashed_by = culprit as FlungSeed
@@ -55,6 +57,6 @@ func knocked(_impulse: float) -> void:
 
 func _break() -> void:
 	if is_instance_valid(_smashed_by) and give > 0.0:
-		_smashed_by.punch_through(give)
+		_smashed_by.punch_through(maxf(give, 0.8) if _smashed_by.ablaze else give)
 	broken.emit(self)
 	queue_free()

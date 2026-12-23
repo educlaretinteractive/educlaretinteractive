@@ -84,6 +84,12 @@ def effects():
         n = noise(0.03) * np.exp(-t(0.03) * 160) * rng.uniform(0.3, 0.9)
         b[at:at + len(n)] += n
     save("cracker", b, 0.85)
+    save("drum", sweep(150, 82, 0.5) * np.exp(-t(0.5) * 9) + 0.3 * lowpass(noise(0.5), 1800) * np.exp(-t(0.5) * 60), 0.8)
+    gift = np.zeros(int(RATE * 1.1))
+    for i, n in enumerate((69, 74, 78, 81)):
+        p = pluck(440 * 2 ** ((n - 69) / 12), 0.8)
+        gift[int(i * 0.06 * RATE):int(i * 0.06 * RATE) + len(p)] += p
+    save("gift", gift, 0.55)
     save("click", pluck(660, 0.16), 0.35)
     # Win and lose stings use the same scale as the music.
     for name, notes, gap in (("win", [57, 62, 64, 69, 71, 76], 0.13), ("lose", [64, 62, 59, 57], 0.24)):

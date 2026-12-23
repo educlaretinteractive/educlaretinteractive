@@ -3,12 +3,25 @@ extends RefCounted
 ## Every night in the game, as plain data.
 ##
 ## "build" entries are listed bottom to top. x is the centre, bottom is height above the ground:
-##   ["reed" | "clay" | "glass", x, bottom, width, height]   a block
+##   ["reed" | "clay" | "glass" | "iron", x, bottom, width, height]   a block
 ##   ["wheel", x, bottom, diameter]                          a round clay wheel
 ##   ["snuff" | "big" | "cracker", x, bottom]                a Snuff, a big Snuff, firecrackers
 ##   ["rock", x, bottom, width, height]                      solid stone that never moves
 ##
+## Gadgets. Here the height is the centre, and angles are 0 right, 90 up, 180 left, 270 down:
+##   ["wells", x, height, angle, x, height, angle]           a pair of moon wells and the way each faces
+##   ["gust", x, height, width, tall, angle, strength]       wind; gravity is 980, for comparison
+##   ["drum", x, height, width, angle]                       a bouncy drum and the way its skin faces
+##   ["drift", x, height, width, tall, dx, dy, seconds]      a stone swaying dx, dy each way
+##   ["mote", "ember" | "echo", x, height]                   a power-up to fly through
+##
+## "charms" fills the satchel ("sight", "band", "giant"), and "tip" is shown with the first seed.
 ## "par" is the number of seeds that earns three lanterns. One more earns two, any more earns one.
+
+const CHAPTERS: Array[Dictionary] = [
+	{"name": "Dusk", "first": 0, "count": 10},
+	{"name": "Deep Night", "first": 10, "count": 10},
+]
 
 const NIGHTS: Array[Dictionary] = [
 	{
@@ -100,7 +113,126 @@ const NIGHTS: Array[Dictionary] = [
 			["big", 1380, 174],
 		],
 	},
+	{
+		"name": "Moon Wells", "seeds": ["burr", "burr", "burr"], "par": 2, "charms": {"sight": 1},
+		"tip": "Whatever falls into one moon well leaves by the other",
+		"build": [
+			["rock", 900, 0, 70, 430], ["rock", 1190, 330, 500, 40],
+			["wells", 800, 260, 180, 1540, 200, 180],
+			["reed", 1060, 0, 24, 110], ["reed", 1200, 0, 24, 110], ["snuff", 1130, 0], ["reed", 1130, 110, 190, 24], ["snuff", 1130, 134],
+			["clay", 1350, 0, 44, 100], ["snuff", 1350, 100],
+		],
+	},
+	{
+		"name": "The Bellows", "seeds": ["burr", "samara", "cobble", "burr"], "par": 3, "charms": {"band": 1},
+		"tip": "Gusts bend a seed's path. Lean on them",
+		"build": [
+			["gust", 760, 420, 180, 840, 90, 2300],
+			["rock", 1040, 0, 60, 300],
+			["snuff", 1150, 0],
+			["rock", 1260, 0, 130, 330], ["glass", 1215, 330, 20, 80], ["glass", 1305, 330, 20, 80], ["snuff", 1260, 330], ["reed", 1260, 410, 130, 20],
+			["rock", 1450, 0, 110, 470], ["snuff", 1450, 470],
+		],
+	},
+	{
+		"name": "Festival Drums", "seeds": ["burr", "burr", "kernel", "burr"], "par": 3, "charms": {"sight": 1},
+		"tip": "Drums bounce a seed and keep its trick ready",
+		"build": [
+			["rock", 980, 0, 60, 330], ["rock", 1120, 330, 340, 40],
+			["drum", 1500, 260, 190, 180],
+			["snuff", 1050, 0], ["clay", 1110, 0, 34, 120], ["snuff", 1110, 120], ["big", 1190, 0], ["iron", 1265, 0, 30, 110],
+		],
+	},
+	{
+		"name": "Ember Road", "seeds": ["burr", "samara", "burr", "burr"], "par": 3, "charms": {"giant": 1},
+		"tip": "Fly through the Ember to set a seed ablaze",
+		"build": [
+			["mote", "ember", 640, 260], ["mote", "ember", 760, 400],
+			["reed", 1020, 0, 40, 150], ["reed", 1064, 0, 40, 150], ["iron", 1330, 0, 34, 150],
+			["snuff", 1160, 0], ["big", 1250, 0],
+			["iron", 1170, 150, 380, 30], ["snuff", 1100, 180], ["snuff", 1240, 180],
+		],
+	},
+	{
+		"name": "Three Voices", "seeds": ["burr", "samara", "burr"], "par": 2, "charms": {"sight": 1, "band": 1},
+		"tip": "An Echo turns one seed into three",
+		"build": [
+			["mote", "echo", 620, 330],
+			["rock", 1030, 0, 90, 130], ["snuff", 1030, 130],
+			["rock", 1200, 0, 90, 230], ["snuff", 1200, 230],
+			["rock", 1370, 0, 90, 330], ["snuff", 1370, 330],
+			["glass", 1500, 0, 22, 90], ["snuff", 1545, 0],
+		],
+	},
+	{
+		"name": "Pendulum", "seeds": ["burr", "cobble", "kernel", "burr"], "par": 3, "charms": {"sight": 1, "giant": 1},
+		"tip": "Drifting stones keep a steady beat. Time your launch",
+		"build": [
+			["drift", 860, 270, 60, 190, 0, 150, 3.4],
+			["rock", 1040, 0, 60, 170], ["rock", 1040, 330, 60, 260], ["rock", 1230, 590, 440, 40],
+			["reed", 1160, 0, 24, 150], ["reed", 1330, 0, 24, 150], ["big", 1245, 0], ["reed", 1245, 150, 220, 26], ["snuff", 1200, 176], ["snuff", 1290, 176],
+		],
+	},
+	{
+		"name": "Round the Back", "seeds": ["cobble", "burr", "burr", "samara", "burr"], "par": 3, "charms": {"sight": 2},
+		"tip": "Two pairs of wells. Match the colours",
+		"build": [
+			["rock", 1100, 0, 50, 380], ["rock", 1260, 0, 50, 380], ["snuff", 1150, 0], ["snuff", 1210, 0], ["glass", 1180, 380, 170, 18],
+			["wells", 820, 430, 180, 1180, 560, 270],
+			["wells", 940, 130, 180, 1560, 130, 180],
+			["iron", 1340, 0, 30, 130], ["iron", 1395, 130, 170, 26], ["reed", 1450, 0, 24, 130], ["snuff", 1395, 0], ["snuff", 1395, 156],
+		],
+	},
+	{
+		"name": "Iron Cellar", "seeds": ["burr", "cobble", "kernel", "burr"], "par": 3, "charms": {"giant": 1, "band": 1},
+		"tip": "Iron never breaks, but it can be moved",
+		"build": [
+			["iron", 1000, 0, 30, 140], ["iron", 1120, 0, 30, 140], ["snuff", 1060, 0], ["reed", 1060, 140, 170, 24], ["iron", 1060, 164, 130, 26], ["snuff", 1060, 190],
+			["iron", 1250, 0, 30, 170], ["iron", 1450, 0, 30, 170], ["big", 1350, 0],
+			["reed", 1350, 170, 240, 26], ["iron", 1350, 196, 120, 26], ["snuff", 1350, 222], ["big", 1545, 0],
+		],
+	},
+	{
+		"name": "Clockwork Green", "seeds": ["burr", "samara", "kernel", "burr", "cobble"], "par": 3, "charms": {"sight": 1, "band": 1},
+		"tip": "Nothing here holds still",
+		"build": [
+			["drift", 800, 330, 180, 40, 150, 0, 3.0],
+			["drum", 820, 17, 200, 90],
+			["drift", 1130, 200, 50, 160, 0, 120, 2.6],
+			["rock", 1010, 0, 100, 120], ["snuff", 1010, 120],
+			["wells", 1330, 560, 180, 1555, 330, 200],
+			["rock", 1330, 0, 220, 200], ["glass", 1250, 200, 20, 90], ["big", 1330, 200], ["reed", 1410, 200, 22, 90], ["reed", 1330, 290, 210, 22], ["snuff", 1330, 312],
+			["snuff", 1500, 0],
+		],
+	},
+	{
+		"name": "The Longest Night", "seeds": ["burr", "samara", "kernel", "cobble", "burr", "cobble"], "par": 4,
+		"charms": {"sight": 1, "band": 1, "giant": 1},
+		"tip": "Everything you have learned",
+		"build": [
+			["mote", "ember", 560, 420], ["mote", "echo", 700, 250],
+			["drift", 900, 260, 50, 170, 0, 140, 3.2],
+			["clay", 1010, 0, 40, 140], ["clay", 1170, 0, 40, 140], ["big", 1090, 0], ["iron", 1090, 140, 220, 28],
+			["reed", 1030, 168, 24, 90], ["reed", 1150, 168, 24, 90], ["snuff", 1090, 168], ["reed", 1090, 258, 170, 22], ["snuff", 1090, 280],
+			["wells", 830, 520, 180, 1565, 240, 180],
+			["rock", 1270, 0, 50, 420],
+			["reed", 1350, 0, 24, 130], ["reed", 1470, 0, 24, 130], ["snuff", 1410, 0], ["reed", 1410, 130, 170, 24], ["big", 1410, 154],
+		],
+	},
 ]
+
+
+static func chapter_of(night: int) -> int:
+	return 1 if night >= int(CHAPTERS[1].first) else 0
+
+
+static func starts_chapter(night: int) -> bool:
+	return CHAPTERS.any(func(c: Dictionary) -> bool: return c.first == night)
+
+
+static func ends_chapter(night: int) -> bool:
+	return CHAPTERS.any(func(c: Dictionary) -> bool: return c.first + c.count - 1 == night)
+
 
 
 static func lanterns_for(night: int, seeds_used: int) -> int:

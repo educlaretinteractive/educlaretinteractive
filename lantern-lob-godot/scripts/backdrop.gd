@@ -10,6 +10,13 @@ var festival := 0.25:
 		festival = value
 		_village.queue_redraw()
 
+## Deep Night cools and darkens the whole scene.
+var deep := false:
+	set(value):
+		deep = value
+		for layer: Node2D in [_sky, _far, _village, _near]:
+			layer.modulate = Color(0.46, 0.55, 0.92) if deep else Color.WHITE
+
 var _time := 0.0
 var _flies: Array[Vector3] = []
 

@@ -5,11 +5,14 @@ extends CanvasLayer
 signal menu_pressed
 signal retry_pressed
 signal next_pressed
+signal charm_pressed(charm: String)
 
 const LANTERN := 40.0
 
 var _total := 0
 var _freed := 0
+var _night_tip := ""
+var _seed_tip := ""
 var _lit: Array[float] = []
 var _card_lanterns: Array[float] = [0.0, 0.0, 0.0]
 
@@ -39,7 +42,16 @@ func _ready() -> void:
 	_shade.hide()
 
 
-func setup(night: int, snuffs: int) -> void:
+func setup(night: int, snuffs: int, charms: Dictionary) -> void:
+	_night_tip = Levels.NIGHTS[night].get("tip", "")
+	for charm in CharmButton.ORDER:
+		if charms.has(charm):
+			var button := CharmButton.new()
+			button.charm = charm
+			button.count = charms[charm]
+			button.tooltip_text = "%s: %s" % [CharmButton.CHARMS[charm].title, CharmButton.CHARMS[charm].about]
+			button.pressed.connect(charm_pressed.emit.bind(charm))
+			$Root/Charms.add_child(button)
 	_total = snuffs
 	_lit.resize(snuffs)
 	_lit.fill(0.0)
@@ -50,9 +62,28 @@ func setup(night: int, snuffs: int) -> void:
 func show_seed(kind: String) -> void:
 	var spec: Dictionary = FlungSeed.KINDS[kind]
 	var trick: String = spec.trick if spec.trick != "" else "Drag back, aim, let go"
-	_tip_label.text = "%s.  %s" % [spec.title, trick]
+	_seed_tip = "%s.  %s" % [spec.title, trick]
+	# A night's own tip is shown for its first seed only.
+	_show_tip(_night_tip if _night_tip != "" else _seed_tip)
+	_night_tip = ""
+
+
+func _show_tip(text: String) -> void:
+	_tip_label.text = text
 	_tip.reset_size()
 	_tip.show()
+
+
+func show_charms(charms: Dictionary, active: Dictionary) -> void:
+	for button: CharmButton in $Root/Charms.get_children():
+		if active.has(button.charm) and not button.active:
+			var info: Dictionary = CharmButton.CHARMS[button.charm]
+			_show_tip("%s %s" % [info.title, info.about])
+		elif button.active and not active.has(button.charm):
+			_show_tip(_seed_tip)
+		button.active = active.has(button.charm)
+		button.count = charms[button.charm]
+		button.disabled = button.count == 0 and not button.active
 
 
 func hide_tip() -> void:
@@ -109,7 +140,7 @@ func show_result(won: bool, lanterns: int, used: int) -> void:
 	var is_last := night == Levels.NIGHTS.size() - 1
 	var par: int = Levels.NIGHTS[night].par
 	if won:
-		_card_title.text = "The festival is lit!" if is_last else "The green is lit"
+		_card_title.text = "Dawn at last" if is_last else ("The festival is lit!" if Levels.ends_chapter(night) else "The green is lit")
 		var count := "1 seed" if used == 1 else "%d seeds" % used
 		if lanterns == 3:
 			_card_note.text = "You did it with %s." % count

@@ -68,14 +68,73 @@ func _ready() -> void:
 	card = _game().get_node("Hud/Root/Shade")
 	_expect("running out of seeds loses", card.visible and not card.get_node("Card/Box/Buttons/Next").visible and Progress.best(1) == 0)
 
+	await _check_gadgets()
+
 	await _key(KEY_ESCAPE)
 	await _wait(0.8)
 	_expect("Esc returns to the night picker", _screen().name == "NightSelect")
 	var lanterns := _screen().get_node("Ui/Root/Cords").get_children()
+	_expect("Deep Night opens on its own", _screen().chapter == 1 and lanterns[0].night == 10 and not lanterns[0].disabled and lanterns[1].disabled)
+	await _click(_screen().get_node("Ui/Root/Tabs").get_child(0))
+	await _wait(0.2)
+	lanterns = _screen().get_node("Ui/Root/Cords").get_children()
 	_expect("night 2 is open and night 3 is locked", not lanterns[1].disabled and lanterns[2].disabled)
 
 	print("%d problem(s)" % _failed)
 	get_tree().quit(1 if _failed else 0)
+
+
+## Moon wells, charms and motes. Real flights must match the path the aiming dots promise.
+func _check_gadgets() -> void:
+	_main.play(10)
+	await _wait(1.8)
+	var game := _game()
+	await _click(game.get_node("Hud/Root/Charms").get_child(0))
+	_expect("clicking a charm switches it on", game.launcher.far_sight and game.charms.sight == 0)
+	await _key(KEY_1)
+	_expect("1 puts it back", not game.launcher.far_sight and game.charms.sight == 1)
+	await _key(KEY_1)
+
+	var entry := _shot_through_well(game)
+	var path := game.field.trace(game.launcher.kind, game.launcher.position + entry, -entry * Launcher.POWER, game.launcher.seed_radius(), 3.0)
+	game.launcher.fling(entry)
+	_expect("launching uses up the charm", not game.launcher.far_sight and game.charms.sight == 0)
+	var worst := 0.0
+	var jumped := false
+	for i in range(1, path.size() - 8):
+		await get_tree().physics_frame
+		if game._flying.has_hit:
+			break
+		jumped = jumped or path[i][2]
+		# This loop can run a few ticks ahead or behind, so accept the nearest step close by.
+		var miss := INF
+		for near in range(maxi(0, i - 5), mini(path.size(), i + 6)):
+			miss = minf(miss, game._flying.position.distance_to(path[near][1]))
+		worst = maxf(worst, miss)
+	_expect("a seed leaves by the other moon well, as predicted (off by %.1f px)" % worst, jumped and worst < 14.0)
+
+	for night: int in [13, 14]:
+		_main.play(night)
+		await _wait(1.8)
+		game = _game()
+		game.launcher.fling(Vector2(-130, 60))
+		await get_tree().physics_frame
+		game._flying.position = game.field.motes[0].position
+		game._collect_motes()
+		await _wait(0.1)
+		if night == 13:
+			_expect("an Ember sets the seed ablaze", game._flying.ablaze and game.field.motes.size() == 1)
+		else:
+			_expect("an Echo makes three seeds", game._echoes.size() == 2 and game.field.motes.is_empty())
+
+
+func _shot_through_well(game: Game) -> Vector2:
+	for degrees in range(5, 60):
+		var pull := Vector2.from_angle(PI - deg_to_rad(degrees)) * 130.0
+		for step: Array in game.field.trace(game.launcher.kind, game.launcher.position + pull, -pull * Launcher.POWER, game.launcher.seed_radius(), 3.0):
+			if step[2]:
+				return pull
+	return Vector2(-130, 0)
 
 
 func _screen() -> Node:

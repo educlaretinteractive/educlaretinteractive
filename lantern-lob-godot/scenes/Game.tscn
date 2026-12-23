@@ -10,6 +10,8 @@ script = ExtResource("1")
 
 [node name="Ground" parent="." instance=ExtResource("2")]
 
+[node name="Gadgets" type="Node2D" parent="."]
+
 [node name="SeedLine" type="Node2D" parent="."]
 
 [node name="Bodies" type="Node2D" parent="."]

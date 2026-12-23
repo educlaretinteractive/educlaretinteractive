@@ -13,7 +13,7 @@ const FLOOR := 900.0
 const CENTER_X := 800.0
 const REST_HEIGHT := 150.0
 const QUEUE_X := 146.0
-const QUEUE_GAP := 36.0
+const QUEUE_WIDTH := 112.0
 const SETTLE_TIME := 0.8
 
 const BLOCK := preload("res://scenes/Block.tscn")
@@ -26,7 +26,12 @@ var backdrop: Backdrop
 var phase := Phase.INTRO
 var seeds_used := 0
 var snuffs_left := 0
+var field := Field.new()
+## Charms left in the satchel, and the ones switched on for the next launch.
+var charms := {}
+var active := {}
 var _queue: Array[String] = []
+var _echoes: Array[FlungSeed] = []
 var _flying: FlungSeed
 var _phase_time := 0.0
 var _calm := 0.0
@@ -46,12 +51,16 @@ func _ready() -> void:
 	var data := Levels.NIGHTS[night]
 	launcher.position = Vector2(250, Ground.TOP - REST_HEIGHT)
 	launcher.ground_y = Ground.TOP
+	launcher.field = field
 	launcher.released.connect(_on_released)
+	charms = data.get("charms", {}).duplicate()
 	_line.draw.connect(_draw_line_of_seeds)
 	for entry: Array in data.build:
 		_place(entry)
+	field.rocks = ground.rocks
 	_queue.assign(data.seeds)
-	_hud.setup(night, snuffs_left)
+	_hud.setup(night, snuffs_left, charms)
+	_hud.charm_pressed.connect(toggle_charm)
 	_hud.menu_pressed.connect(menu_requested.emit)
 	_hud.retry_pressed.connect(retry_requested.emit)
 	_hud.next_pressed.connect(next_requested.emit)
@@ -67,6 +76,9 @@ func _place(entry: Array) -> void:
 	match kind:
 		"rock":
 			ground.add_rock(entry[1], entry[2], entry[3], entry[4])
+			return
+		"wells", "gust", "drum", "drift", "mote":
+			_place_gadget(entry)
 			return
 		"snuff", "big":
 			var snuff: Snuff = SNUFF.instantiate()
@@ -95,11 +107,84 @@ func _place(entry: Array) -> void:
 	bodies.add_child(body)
 
 
+func _place_gadget(entry: Array) -> void:
+	var spot := Vector2(entry[1], Ground.TOP - float(entry[2])) if entry[0] != "mote" else Vector2(entry[2], Ground.TOP - float(entry[3]))
+	var gadget: Node2D
+	match entry[0]:
+		"wells":
+			var pair: Array[Well] = [Well.new(), Well.new()]
+			for i in 2:
+				pair[i].position = Vector2(entry[1 + i * 3], Ground.TOP - float(entry[2 + i * 3]))
+				pair[i].facing = Field.heading(entry[3 + i * 3])
+				pair[i].partner = pair[1 - i]
+				pair[i].tint = Color("8fd3ff") if field.wells.size() < 2 else Color("ffa6d5")
+			field.wells.append_array(pair)
+			$Gadgets.add_child(pair[0])
+			gadget = pair[1]
+		"gust":
+			var gust := Gust.new()
+			gust.area = Rect2(spot - Vector2(entry[3], entry[4]) * 0.5, Vector2(entry[3], entry[4]))
+			gust.push = Field.heading(entry[5]) * float(entry[6])
+			field.gusts.append(gust)
+			gadget = gust
+		"drum":
+			var drum := Drum.new()
+			drum.position = spot
+			drum.width = entry[3]
+			drum.facing = Field.heading(entry[4])
+			field.drums.append(drum)
+			gadget = drum
+		"drift":
+			var drifter := Drifter.new()
+			drifter.home = spot
+			drifter.size = Vector2(entry[3], entry[4])
+			drifter.travel = Vector2(entry[5], -float(entry[6]))
+			drifter.period = entry[7]
+			drifter.field = field
+			field.drifters.append(drifter)
+			gadget = drifter
+		"mote":
+			var mote := Mote.new()
+			mote.kind = entry[1]
+			mote.position = spot
+			field.motes.append(mote)
+			gadget = mote
+	$Gadgets.add_child(gadget)
+
+
+## Switches a charm on or off for the next launch.
+func toggle_charm(charm: String) -> void:
+	if phase != Phase.AIMING:
+		return
+	if active.has(charm):
+		active.erase(charm)
+		charms[charm] += 1
+	elif charms.get(charm, 0) > 0:
+		active[charm] = true
+		charms[charm] -= 1
+	else:
+		return
+	Sfx.play("click")
+	_apply_charms()
+
+
+func _apply_charms() -> void:
+	launcher.far_sight = active.has("sight")
+	launcher.power_scale = 1.3 if active.has("band") else 1.0
+	launcher.seed_scale = 1.6 if active.has("giant") else 1.0
+	_hud.show_charms(charms, active)
+
+
 func _unhandled_input(event: InputEvent) -> void:
 	if event.is_action_pressed("ui_cancel"):
 		menu_requested.emit()
 	elif event is InputEventKey and event.pressed and not event.echo and event.physical_keycode == KEY_R:
 		retry_requested.emit()
+	elif event is InputEventKey and event.pressed and event.physical_keycode in [KEY_1, KEY_2, KEY_3]:
+		var owned: Array = CharmButton.ORDER.filter(func(c: String) -> bool: return charms.has(c))
+		var pick: int = event.physical_keycode - KEY_1
+		if pick < owned.size() and not event.echo:
+			toggle_charm(owned[pick])
 	elif phase == Phase.FLYING or phase == Phase.LAST_CHANCE:
 		var tapped: bool = event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT
 		if tapped or event.is_action_pressed("ui_accept"):
@@ -109,10 +194,15 @@ func _unhandled_input(event: InputEvent) -> void:
 func use_trick() -> void:
 	if is_instance_valid(_flying):
 		_flying.use_trick()
+	for echo in _echoes:
+		if is_instance_valid(echo):
+			echo.use_trick()
 
 
 func _physics_process(delta: float) -> void:
 	_phase_time += delta
+	field.clock += delta
+	_collect_motes()
 	if phase == Phase.INTRO and _phase_time >= SETTLE_TIME:
 		for body: Breakable in bodies.get_children():
 			body.armed = true
@@ -155,16 +245,52 @@ func _load_next() -> void:
 	_line.queue_redraw()
 
 
+func _make_seed(kind: String, from: Vector2, velocity: Vector2, scale_up: float) -> FlungSeed:
+	var flung: FlungSeed = SEED.instantiate()
+	flung.kind = kind
+	flung.position = from
+	flung.linear_velocity = velocity
+	flung.angular_velocity = velocity.x * 0.004
+	flung.scale_up = scale_up
+	flung.field = field
+	flung.tricked.connect(_on_tricked)
+	add_child(flung)
+	return flung
+
+
+func _collect_motes() -> void:
+	if not is_instance_valid(_flying):
+		return
+	for mote in field.motes.duplicate():
+		if _flying.position.distance_to(mote.position) > Mote.REACH + _flying._radius:
+			continue
+		field.motes.erase(mote)
+		Sfx.play("gift")
+		Fx.flash(self, mote.position, 110.0, Mote.KINDS[mote.kind].color)
+		if mote.kind == "ember":
+			_flying.ablaze = true
+			for echo in _echoes:
+				if is_instance_valid(echo):
+					echo.ablaze = true
+		else:
+			for turn: float in [-0.13, 0.13]:
+				var velocity := _flying.linear_velocity.rotated(turn)
+				var beside := _flying.position + velocity.orthogonal().normalized() * signf(turn) * -_flying._radius * 2.2
+				var echo := _make_seed(_flying.kind, beside, velocity, _flying.scale_up)
+				echo.ablaze = _flying.ablaze
+				echo.trick_used = _flying.trick_used
+				echo.gravity_scale = _flying.gravity_scale
+				_echoes.append(echo)
+		mote.queue_free()
+
+
 func _on_released(kind: String, from: Vector2, velocity: Vector2) -> void:
 	seeds_used += 1
-	_flying = SEED.instantiate()
-	_flying.kind = kind
-	_flying.position = from
-	_flying.linear_velocity = velocity
-	_flying.angular_velocity = velocity.x * 0.004
+	_echoes.clear()
+	_flying = _make_seed(kind, from, velocity, launcher.seed_scale)
 	_flying.spent.connect(_on_seed_spent)
-	_flying.tricked.connect(_on_tricked)
-	add_child(_flying)
+	active.clear()
+	_apply_charms()
 	_hud.hide_tip()
 	_set_phase(Phase.FLYING)
 
@@ -185,7 +311,7 @@ func _on_tricked(flung: FlungSeed) -> void:
 		"kernel":
 			Fx.flash(self, flung.position, 200.0, Color(Ink.PAPER, 0.8))
 			Fx.burst(self, flung.position, Color("fff6e0"), 14, 420.0, 7.0)
-			blast(flung.position, 200.0, 640.0, 900.0)
+			blast(flung.position, 200.0 * flung.scale_up, 640.0, 900.0 * (3.0 if flung.ablaze else 1.0))
 			_shake = 9.0
 		"samara":
 			Fx.burst(self, flung.position, Color("f2a65e"), 8, 200.0, 5.0)
@@ -267,6 +393,8 @@ func _update_camera(delta: float) -> void:
 
 
 func _draw_line_of_seeds() -> void:
+	# Waiting seeds bunch up on nights that hand out a lot of them.
+	var gap := minf(36.0, QUEUE_WIDTH / maxf(1.0, Levels.NIGHTS[night].seeds.size() - 2.0))
 	for i in _queue.size():
 		var r: float = FlungSeed.KINDS[_queue[i]].radius
-		SeedArt.draw(_line, _queue[i], Vector2(QUEUE_X - i * QUEUE_GAP, Ground.TOP - r), r * 0.86)
+		SeedArt.draw(_line, _queue[i], Vector2(QUEUE_X - i * gap, Ground.TOP - r), r * 0.86)

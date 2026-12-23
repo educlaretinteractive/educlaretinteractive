@@ -112,48 +112,32 @@ func _plan_shot(game: Game) -> Array:
 			targets.append(body.position)
 	var target: Vector2 = targets[_rng.randi() % targets.size()]
 	var kind := game.launcher.kind
+	var mote: Mote = game.field.motes[0] if not game.field.motes.is_empty() and _rng.randf() < 0.7 else null
+	for charm in game.charms.keys():
+		if charm != "sight" and game.charms[charm] > 0 and _rng.randf() < 0.4:
+			game.toggle_charm(charm)
+	var power := Launcher.POWER * game.launcher.power_scale
 	var best := [Vector2(-140, 40), -1.0]
 	var best_miss := INF
-	for i in 220:
-		var speed := _rng.randf_range(850.0, Launcher.MAX_PULL * Launcher.POWER)
-		var angle := _rng.randf_range(-0.2, 1.15)
-		var pull := Vector2(-cos(angle), sin(angle)) * speed / Launcher.POWER
-		var trick := _rng.randf_range(0.25, 1.5) if kind in ["samara", "cobble"] and _rng.randf() < 0.75 else -1.0
-		var result := _imagine(game, kind, pull, trick, target)
-		if result[0] < best_miss:
-			best_miss = result[0]
-			best = [pull, trick if kind != "kernel" else result[1]]
+	for i in 260:
+		var length := _rng.randf_range(90.0, Launcher.MAX_PULL)
+		var angle := _rng.randf_range(-0.2, 1.2)
+		var pull := Vector2(-cos(angle), sin(angle)) * length
+		var trick := _rng.randf_range(0.25, 1.8) if kind in ["samara", "cobble"] and _rng.randf() < 0.75 else -1.0
+		var miss := INF
+		var mote_miss := 0.0 if mote == null else INF
+		var when := 0.0
+		for step: Array in game.field.trace(kind, game.launcher.position + pull, -pull * power, game.launcher.seed_radius(), 3.5, 1.0 / 60.0, trick):
+			if target.distance_to(step[1]) < miss:
+				miss = target.distance_to(step[1])
+				when = step[0]
+			if mote:
+				mote_miss = minf(mote_miss, mote.position.distance_to(step[1]))
+		miss += maxf(0.0, mote_miss - 40.0)
+		if miss < best_miss:
+			best_miss = miss
+			best = [pull, trick if kind != "kernel" else when]
 		if best_miss < 14.0:
 			break
 	best[0] = best[0].rotated(_rng.randf_range(-0.015, 0.015)) * _rng.randf_range(0.99, 1.01)
 	return best
-
-
-## Follows a shot through empty air, stopping at rock or ground. Returns [closest miss, when].
-func _imagine(game: Game, kind: String, pull: Vector2, trick: float, target: Vector2) -> Array:
-	var radius: float = FlungSeed.KINDS[kind].radius
-	var p := game.launcher.position + pull
-	var v := -pull * Launcher.POWER
-	var g := 980.0
-	var miss := INF
-	var when := 0.0
-	for step in 150:
-		var now := step / 60.0
-		if trick > 0.0 and now >= trick:
-			trick = -1.0
-			if kind == "samara":
-				v = Vector2(maxf(v.x * 1.15, 620.0), -430.0)
-				g *= 0.6
-			else:
-				v = Vector2(v.x * 0.08, maxf(v.y, 0.0) + 1250.0)
-		v.y += g / 60.0
-		p += v / 60.0
-		if p.distance_to(target) < miss:
-			miss = p.distance_to(target)
-			when = now
-		if p.y > Ground.TOP - radius:
-			break
-		for rock in game.ground.rocks:
-			if rock.grow(radius).has_point(p):
-				return [miss, when]
-	return [miss, when]

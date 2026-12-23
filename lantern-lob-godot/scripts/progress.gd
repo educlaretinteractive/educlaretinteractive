@@ -23,7 +23,7 @@ func best(night: int) -> int:
 
 
 func is_open(night: int) -> bool:
-	return night == 0 or best(night - 1) > 0
+	return Levels.starts_chapter(night) or best(night - 1) > 0
 
 
 func record(night: int, lanterns: int) -> void:

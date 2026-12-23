@@ -17,6 +17,11 @@ var ground_y := 760.0
 var kind := ""
 var pull := Vector2.ZERO
 var enabled := false
+var field: Field
+## Set by charms for the next launch only.
+var power_scale := 1.0
+var seed_scale := 1.0
+var far_sight := false
 var _dragging := false
 var _keyboard := false
 var _grab := Vector2.ZERO
@@ -52,7 +57,7 @@ func fling(with_pull: Vector2) -> void:
 	pull = _limit(with_pull)
 	var flung := kind
 	var from := position + pull
-	var velocity := -pull * POWER
+	var velocity := -pull * POWER * power_scale
 	_spring = 1.0
 	_spring_dir = pull.normalized()
 	kind = ""
@@ -63,9 +68,13 @@ func fling(with_pull: Vector2) -> void:
 	released.emit(flung, from, velocity)
 
 
+func seed_radius() -> float:
+	return (FlungSeed.KINDS[kind].radius if kind != "" else 24.0) * seed_scale
+
+
 func _limit(value: Vector2) -> Vector2:
 	var limited := value.limit_length(MAX_PULL)
-	var radius: float = FlungSeed.KINDS[kind].radius if kind != "" else 24.0
+	var radius := seed_radius()
 	limited.y = minf(limited.y, ground_y - position.y - radius - 3.0)
 	return limited
 
@@ -148,7 +157,7 @@ func _draw_front() -> void:
 		Ink.shape(_front, Ink.ellipse(pouch, 9, 20, (pouch - (LEFT_TIP + RIGHT_TIP) * 0.5).angle()), Color("7a3148"))
 	if kind != "":
 		var spot := _seed_spot()
-		SeedArt.draw(_front, kind, spot, FlungSeed.KINDS[kind].radius, fmod(_time, 3.4) < 0.12)
+		SeedArt.draw(_front, kind, spot, seed_radius(), fmod(_time, 3.4) < 0.12)
 	_front.draw_polyline(Ink.curve(LEFT_TIP + Vector2(-2, 4), Vector2(-30, 40), Vector2(-4, 50), Vector2(0, 88), 14), Ink.FERN, 15.0, true)
 	_front.draw_line(Vector2(0, 82), Vector2(-2, foot + 4), Ink.FERN, 18.0, true)
 	_front.draw_line(Vector2(-4, 84), Vector2(-6, foot), Color("a8d1a3"), 4.0, true)
@@ -173,11 +182,9 @@ func _curl(ci: CanvasItem, tip: Vector2, side: float, color: Color) -> void:
 
 
 func _draw_path() -> void:
-	var velocity := -pull * POWER
-	var gravity: float = ProjectSettings.get_setting("physics/2d/default_gravity")
-	for i in range(1, 17):
-		var at := i * 0.055
-		var p := pull + velocity * at + Vector2(0, 0.5 * gravity * at * at)
-		if p.y > ground_y - position.y:
-			break
-		Ink.disc(_front, p, lerpf(6.0, 2.5, i / 16.0), Color(Ink.PAPER, lerpf(0.95, 0.25, i / 16.0)))
+	var length := 4.5 if far_sight else 0.9
+	var path := field.trace(kind, position + pull, -pull * POWER * power_scale, seed_radius(), length)
+	var color := Ink.FLAME if far_sight else Ink.PAPER
+	for i in range(6, path.size(), 7):
+		var k := float(path[i][0]) / length
+		Ink.disc(_front, path[i][1] - position, lerpf(6.0, 2.5 if not far_sight else 4.0, k), Color(color, lerpf(0.95, 0.25 if not far_sight else 0.7, k)))

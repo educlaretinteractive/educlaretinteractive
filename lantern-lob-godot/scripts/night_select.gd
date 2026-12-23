@@ -3,9 +3,11 @@ extends Node2D
 
 signal night_chosen(night: int)
 signal back_requested
+signal chapter_shown(chapter: int)
 
 const PER_ROW := 5
 
+var chapter := 0
 var _buttons: Array[NightLantern] = []
 
 @onready var _root: Control = $Ui/Root
@@ -14,21 +16,40 @@ var _buttons: Array[NightLantern] = []
 
 
 func _ready() -> void:
-	for i in Levels.NIGHTS.size():
-		var button := NightLantern.new()
-		button.night = i
-		button.pressed.connect(night_chosen.emit.bind(i))
-		button.pointed_at.connect(_describe)
-		_cords.add_child(button)
-		_buttons.append(button)
+	for i in Levels.CHAPTERS.size():
+		var tab := Button.new()
+		tab.text = Levels.CHAPTERS[i].name
+		tab.toggle_mode = true
+		tab.pressed.connect(_show_chapter.bind(i))
+		$Ui/Root/Tabs.add_child(tab)
 	_cords.draw.connect(_draw_cords)
 	$Ui/Root/Back.pressed.connect(back_requested.emit)
 	get_viewport().size_changed.connect(_fit)
-	_fit()
+	_show_chapter(chapter)
+
+
+func _show_chapter(which: int) -> void:
+	chapter = which
+	for button in _buttons:
+		button.queue_free()
+	_buttons.clear()
 	var newest := 0
-	for i in Levels.NIGHTS.size():
-		if Progress.is_open(i):
+	var info := Levels.CHAPTERS[chapter]
+	for i in info.count:
+		var button := NightLantern.new()
+		button.night = info.first + i
+		button.pressed.connect(night_chosen.emit.bind(button.night))
+		button.pointed_at.connect(_describe)
+		_cords.add_child(button)
+		_buttons.append(button)
+		if Progress.is_open(button.night):
 			newest = i
+	var tabs := $Ui/Root/Tabs.get_children()
+	for i in tabs.size():
+		tabs[i].button_pressed = i == chapter
+		tabs[i].modulate.a = 1.0 if i == chapter else 0.6
+	chapter_shown.emit(chapter)
+	_fit()
 	_buttons[newest].grab_focus()
 
 

@@ -4,6 +4,7 @@ extends Node
 const NAMES: Array[String] = [
 	"stretch", "launch", "reed", "clay", "glass", "snap", "thud", "snuff_out",
 	"whirl", "pop", "drop", "cracker", "click", "win", "lose",
+	"drum", "gift",
 ]
 ## The same sound won't restart within this many milliseconds, so a collapse isn't a wall of noise.
 const REPEAT_GAP_MS := 55

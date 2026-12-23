@@ -18,6 +18,14 @@ var kind := "burr"
 var has_hit := false
 var trick_used := false
 var popped := false
+## Set by the Giant charm.
+var scale_up := 1.0
+## Set by an Ember mote: burns through reed and hits three times as hard.
+var ablaze := false:
+	set(value):
+		ablaze = value
+		queue_redraw()
+var field: Field
 var _radius := 23.0
 var _draw_radius := 23.0
 var _age := 0.0
@@ -33,8 +41,8 @@ var _recent: Array[Vector2] = []
 
 func _ready() -> void:
 	var spec: Dictionary = KINDS[kind]
-	mass = spec.mass
-	_set_radius(spec.radius)
+	mass = spec.mass * scale_up * scale_up
+	_set_radius(spec.radius * scale_up)
 	_draw_radius = _radius
 	body_entered.connect(_on_body_entered)
 
@@ -44,6 +52,20 @@ func _set_radius(value: float) -> void:
 	var circle := CircleShape2D.new()
 	circle.radius = value
 	_collider.shape = circle
+
+
+static func trick_velocity(which: String, velocity: Vector2) -> Vector2:
+	var way := signf(velocity.x) if absf(velocity.x) > 1.0 else 1.0
+	match which:
+		"samara":
+			return Vector2(way * maxf(absf(velocity.x) * 1.15, 620.0), -430.0)
+		"cobble":
+			return Vector2(velocity.x * 0.08, maxf(velocity.y, 0.0) + 1250.0)
+	return velocity
+
+
+static func trick_gravity(which: String) -> float:
+	return 0.6 if which == "samara" else 1.0
 
 
 func can_trick() -> bool:
@@ -56,26 +78,24 @@ func use_trick() -> void:
 	if not can_trick():
 		return
 	trick_used = true
-	var heading := signf(linear_velocity.x) if absf(linear_velocity.x) > 1.0 else 1.0
+	linear_velocity = trick_velocity(kind, linear_velocity)
+	gravity_scale = trick_gravity(kind)
 	match kind:
 		"samara":
-			linear_velocity = Vector2(heading * maxf(absf(linear_velocity.x) * 1.15, 620.0), -430.0)
-			gravity_scale = 0.6
-			angular_velocity = heading * 26.0
+			angular_velocity = signf(linear_velocity.x) * 26.0
 			Sfx.play("whirl")
 		"kernel":
 			popped = true
-			_set_radius(38.0)
+			_set_radius(38.0 * scale_up)
 			Sfx.play("pop")
 		"cobble":
-			linear_velocity = Vector2(linear_velocity.x * 0.08, maxf(linear_velocity.y, 0.0) + 1250.0)
 			Sfx.play("drop")
 	tricked.emit(self)
 	queue_redraw()
 
 
-func _on_body_entered(_body: Node) -> void:
-	if has_hit:
+func _on_body_entered(body: Node) -> void:
+	if has_hit or body is Drum or body is FlungSeed:
 		return
 	has_hit = true
 	gravity_scale = 1.0
@@ -100,6 +120,8 @@ func _physics_process(delta: float) -> void:
 	_recent.append(linear_velocity)
 	if _recent.size() > 4:
 		_recent.pop_front()
+	if field:
+		_meet_gadgets(delta)
 	if has_hit:
 		_since_hit += delta
 	_still = _still + delta if linear_velocity.length() < 26.0 else 0.0
@@ -110,6 +132,22 @@ func _physics_process(delta: float) -> void:
 	if _is_spent and (gone or _still > 0.6 or _age > LIFETIME):
 		set_physics_process(false)
 		_leave()
+
+
+func _meet_gadgets(delta: float) -> void:
+	var met := field.steer(position, linear_velocity, _radius, delta)
+	if met[2] is Well:
+		# Moving only the node isn't enough: the physics server would put it straight back.
+		position = met[0]
+		PhysicsServer2D.body_set_state(get_rid(), PhysicsServer2D.BODY_STATE_TRANSFORM, global_transform)
+		_recent.clear()
+		_trail.clear()
+		met[2].ripple()
+		Sfx.play("whirl", 0.7, 1.5)
+	elif met[2] is Drum:
+		met[2].beat()
+		Sfx.play("drum")
+	linear_velocity = met[1]
 
 
 func _leave() -> void:
@@ -134,4 +172,7 @@ func _draw() -> void:
 		var k := float(i + 1) / _trail.size()
 		Ink.disc(self, _trail[i], 2.0 + 3.5 * k, Color(Ink.PAPER, 0.12 + 0.4 * k))
 	draw_set_transform_matrix(Transform2D.IDENTITY)
+	if ablaze:
+		Ink.glow(self, Vector2.ZERO, _draw_radius * 3.2, Color(1.0, 0.5, 0.2, 0.9))
+		Ink.glow(self, Vector2.ZERO, _draw_radius * 2.0, Color(Ink.FLAME, 0.9))
 	SeedArt.draw(self, kind, Vector2.ZERO, _draw_radius, false, popped)

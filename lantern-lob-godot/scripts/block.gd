@@ -5,6 +5,7 @@ extends Breakable
 const MATERIALS := {
 	"reed": {"density": 0.0009, "toughness": 520.0, "health": 1500.0, "friction": 0.8, "bounce": 0.1, "give": 0.4, "knock": "reed", "snap": "snap", "dust": Color("e0ad5f")},
 	"clay": {"density": 0.0019, "toughness": 1100.0, "health": 4200.0, "friction": 0.9, "bounce": 0.02, "give": 0.0, "knock": "clay", "snap": "clay", "dust": Color("cf6a47")},
+	"iron": {"density": 0.0032, "toughness": 1.0e9, "health": 1.0e9, "friction": 0.9, "bounce": 0.0, "give": 0.0, "knock": "clay", "snap": "clay", "dust": Color("6f7ea6")},
 	"glass": {"density": 0.0010, "toughness": 300.0, "health": 260.0, "friction": 0.5, "bounce": 0.05, "give": 0.85, "knock": "glass", "snap": "glass", "dust": Color("cdeee6")},
 }
 
@@ -64,6 +65,8 @@ func _draw() -> void:
 			_draw_clay(rect)
 		"glass":
 			_draw_glass(rect)
+		"iron":
+			_draw_iron(rect)
 	var wear := 1.0 - health / max_health
 	var shown := clampi(ceili(wear * 5.0) - 1, 0, _cracks.size())
 	for i in shown:
@@ -118,6 +121,14 @@ func _draw_clay(rect: Rect2) -> void:
 		var p := Vector2(-length * 0.5 + length * i / teeth, amp if i % 2 == 0 else -amp)
 		zig.append(p if along_x else Vector2(p.y, p.x))
 	draw_polyline(zig, Color("8f3f31"), 2.5, true)
+
+
+## Riveted plate. Nothing breaks it, so go around or knock it over.
+func _draw_iron(rect: Rect2) -> void:
+	Ink.shape(self, Ink.round_rect(rect, 4), Color("5d6b94"), Color("20244a"), 3.0)
+	draw_rect(rect.grow(-5), Color("7584ae"), false, 2.0)
+	for corner: Vector2 in [Vector2(-1, -1), Vector2(1, -1), Vector2(1, 1), Vector2(-1, 1)]:
+		Ink.disc(self, corner * (size * 0.5 - Vector2(9, 9)), 3.0, Color("c3cee8"))
 
 
 ## Oiled lantern paper in a thin frame.

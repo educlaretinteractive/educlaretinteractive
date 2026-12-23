@@ -17,6 +17,7 @@ Open `project.godot` in Godot 4.8 and press **F5**.
 | Aim | Drag the seed back | Up / Down for angle, Left / Right for power |
 | Launch | Let go | Space or Enter |
 | Use the seed's trick | Tap while it flies | Space or Enter |
+| Switch a charm on or off | Its button, top left | 1, 2, 3 |
 | Restart the night | Arrow button | R |
 | All nights | Grid button | Esc |
 
@@ -29,13 +30,28 @@ Open `project.godot` in Godot 4.8 and press **F5**.
 | **Kernel**, a corn kernel | Pops into popcorn and shoves everything nearby |
 | **Cobble**, a river stone | Drops straight down, hard |
 
-There are ten nights. Each has a par: finish within it for three lanterns, one seed over for two,
+## Nights
+
+There are twenty, in two chapters, and both chapters are open from the start. **Dusk** (1 to 10) teaches
+the seeds. **Deep Night** (11 to 20) is much harder and adds:
+
+- **Moon wells**: portals in pairs. A seed keeps its speed and leaves the way the other well faces.
+- **Gusts**, **drums** and **drifting stones**: wind, bouncy surfaces and moving obstacles.
+- **Iron**: never breaks, though it can be knocked over.
+- **Motes**, caught in flight: *Ember* sets a seed ablaze so it burns through reed and hits three times as
+  hard. *Echo* turns one seed into three.
+- **Charms**, switched on before a launch: *Far Sight* shows the whole path, *Taut Band* launches harder,
+  *Giant* makes the seed huge.
+
+Each night has a par: finish within it for three lanterns, one seed over for two,
 anything more for one.
 
 ## Changing things
 
 - **Levels** are plain data in `scripts/levels.gd`, with the format explained at the top. Add an entry
   to `NIGHTS` and it appears in the night picker.
+- **Gadgets** each have a small script (`well.gd`, `gust.gd`, `drum.gd`, `drifter.gd`, `mote.gd`). How they
+  steer a seed is in `scripts/field.gd`, which the aiming dots and the tests use too.
 - **Seeds** (size, weight) are in `KINDS` in `scripts/flung_seed.gd`; their tricks are in `use_trick()`.
 - **Materials** (weight, strength, bounce) are in `MATERIALS` in `scripts/block.gd`.
 - **Launch power** and pull length are constants at the top of `scripts/launcher.gd`.
