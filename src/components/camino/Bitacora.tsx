@@ -5,6 +5,7 @@ import { useEffect, useState } from "react";
 import { motion, useReducedMotion } from "framer-motion";
 import { Aguila } from "../Aguila";
 import { Cifra } from "../Cifra";
+import { IconoInterfaz } from "../IconoInterfaz";
 import { Icono } from "../Icono";
 import { formatearLimite, listarModulos, tareasDeLaSemana } from "@/lib/modulos";
 import { obtenerRanking, type FilaRanking, type ResumenEstudiante } from "@/lib/resumen";
@@ -66,7 +67,7 @@ export function Bitacora({ perfil, racha, resumen, pendientes, alReintentar }: P
         <dl className="grid grid-cols-2">
           <div className="border-r border-linea p-5">
             <dt className="flex items-center gap-1.5 text-[0.85rem] font-medium text-tinta-suave">
-              <Icono nombre="fuego" tamano={16} className="text-coral-hondo" />
+              <IconoInterfaz nombre="racha" tamano={19} />
               Racha
             </dt>
             <dd className="mt-1.5 font-display text-[1.9rem] font-semibold leading-none tracking-[-0.03em]">
@@ -85,7 +86,7 @@ export function Bitacora({ perfil, racha, resumen, pendientes, alReintentar }: P
           </div>
           <div className="p-5">
             <dt className="flex items-center gap-1.5 text-[0.85rem] font-medium text-tinta-suave">
-              <Icono nombre="diamante" tamano={16} className="text-turquesa-hondo" />
+              <IconoInterfaz nombre="gemas" tamano={19} />
               Diamanticos
             </dt>
             <dd className="mt-1.5 font-display text-[1.9rem] font-semibold leading-none tracking-[-0.03em]">
@@ -93,13 +94,13 @@ export function Bitacora({ perfil, racha, resumen, pendientes, alReintentar }: P
             </dd>
           </div>
           <div className="border-r border-t border-linea p-5">
-            <dt className="text-[0.85rem] font-medium text-tinta-suave">XP total</dt>
+            <dt className="flex items-center gap-1.5 text-[0.85rem] font-medium text-tinta-suave"><IconoInterfaz nombre="xp" tamano={19} />XP total</dt>
             <dd className="mt-1.5 font-display text-[1.9rem] font-semibold leading-none tracking-[-0.03em]">
               <Cifra valor={perfil.xp_total} />
             </dd>
           </div>
           <div className="border-t border-linea p-5">
-            <dt className="text-[0.85rem] font-medium text-tinta-suave">Nivel</dt>
+            <dt className="flex items-center gap-1.5 text-[0.85rem] font-medium text-tinta-suave"><IconoInterfaz nombre="nivel" tamano={19} />Nivel</dt>
             <dd className="mt-1.5 font-display text-[1.9rem] font-semibold leading-none tracking-[-0.03em]">
               <Cifra valor={perfil.nivel} />
             </dd>

@@ -7,6 +7,7 @@ import { motion, useReducedMotion } from "framer-motion";
 import { Aguila } from "../Aguila";
 import { EnlaceBoton } from "../Boton";
 import { PantallaCarga } from "../Cargando";
+import { IconoInterfaz } from "../IconoInterfaz";
 import { Icono } from "../Icono";
 import { EnlaceJuegos } from "../Juegos";
 import { Cuaderno } from "./Cuaderno";
@@ -114,7 +115,7 @@ export function VistaCamino() {
               <button type="button" aria-controls="bitacora" aria-expanded={progresoMovil}
                 className="inline-flex min-h-11 items-center gap-1.5 rounded-xl px-2 text-sm font-semibold text-cobalto-hondo lg:hidden"
                 onClick={()=>setProgresoMovil(v=>!v)}>
-                <Icono nombre={progresoMovil?"flecha-izq":"ranking"} tamano={18} className="hidden min-[360px]:block"/>
+                <span className="hidden min-[360px]:block"><IconoInterfaz nombre={progresoMovil?"flecha-izq":"progreso"} tamano={19} /></span>
                 {progresoMovil?"Camino":"Progreso"}
               </button>
               <TutorialInicio usuarioId={perfil.id} compacto />

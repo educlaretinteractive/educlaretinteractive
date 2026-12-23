@@ -6,6 +6,7 @@ import { useEffect, useRef, useState, type ReactNode } from "react";
 import { AnimatePresence, LayoutGroup, MotionConfig, motion, useReducedMotion } from "framer-motion";
 import { Aguila } from "./Aguila";
 import { AvatarVestido } from "./AvatarVestido";
+import { IconoInterfaz } from "./IconoInterfaz";
 import { Icono, type NombreIcono } from "./Icono";
 import { EnlaceJuegos } from "./Juegos";
 import { esStaff } from "@/lib/acceso";
@@ -205,7 +206,7 @@ export function Estructura({ children }: { children: ReactNode }) {
                   )}
                 >
                   <span className={unir("grid h-8 w-11 max-w-full place-items-center rounded-xl",esActivo && "bg-cobalto-claro")}>
-                    <Icono nombre={item.icono} tamano={22} grosor={esActivo?2.4:1.9} />
+                    <IconoInterfaz nombre={item.icono} tamano={25} />
                   </span>
                   <span className="max-w-full truncate">{item.corta ?? item.etiqueta}</span>
                 </Link>
@@ -215,7 +216,7 @@ export function Estructura({ children }: { children: ReactNode }) {
           <li className="min-w-0 flex-1">
             <button type="button" aria-haspopup="dialog" aria-controls="mas-opciones" onClick={()=>menu.current?.showModal()}
               className={unir("flex w-full flex-col items-center gap-0.5 py-1 text-[clamp(.68rem,3vw,.78rem)] font-semibold", enExtras?"text-cobalto-hondo":"text-tinta-suave")}>
-              <span aria-hidden className={unir("grid h-8 w-11 max-w-full place-items-center rounded-xl text-base tracking-widest",enExtras&&"bg-cobalto-claro")}>•••</span>
+              <span aria-hidden className={unir("grid h-8 w-11 max-w-full place-items-center rounded-xl",enExtras&&"bg-cobalto-claro")}><IconoInterfaz nombre="opciones" tamano={25} /></span>
               Más
             </button>
           </li>
@@ -231,7 +232,7 @@ export function Estructura({ children }: { children: ReactNode }) {
           <nav aria-label="Otras secciones" className="mt-3 grid divide-y divide-linea">
             {extras.map(item=><Link key={item.href} href={item.href} onClick={()=>menu.current?.close()} aria-current={activo(ruta,item.href)?"page":undefined}
               className="flex min-h-14 items-center gap-3 px-2 font-semibold aria-[current=page]:text-cobalto-hondo">
-              <Icono nombre={item.icono}/>{item.etiqueta}<Icono nombre="flecha-der" tamano={16} className="ml-auto"/>
+              <IconoInterfaz nombre={item.icono} tamano={22} />{item.etiqueta}<Icono nombre="flecha-der" tamano={16} className="ml-auto"/>
             </Link>)}
             {!staff&&<EnlaceJuegos className="flex min-h-14 items-center gap-3 px-2 font-semibold"><Icono nombre="play"/>Juegos</EnlaceJuegos>}
           </nav>
@@ -272,7 +273,7 @@ function EnlaceLateral({ item, esActivo, resorte }: { item: ItemNav; esActivo: b
             : undefined
         }
       >
-        <Icono nombre={item.icono} tamano={18} grosor={2.1} />
+        <IconoInterfaz nombre={item.icono} tamano={20} />
       </span>
       <span className="relative">{item.etiqueta}</span>
     </Link>
