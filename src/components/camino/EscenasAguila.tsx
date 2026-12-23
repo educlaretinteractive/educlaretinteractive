@@ -4,6 +4,7 @@ import { useRef } from "react";
 import { motion, useInView, useReducedMotion } from "framer-motion";
 import { Aguila, type AnimoAguila } from "../Aguila";
 import { unir } from "@/lib/tema";
+import { personajePorId, type PersonajeAvatar } from "@/lib/personajes";
 
 /**
  * Escenas ambientales del camino: el águila del estudiante haciendo cosas de
@@ -13,7 +14,7 @@ import { unir } from "@/lib/tema";
  * arriba para dejar sitio a notas, globos y confeti).
  */
 
-export type TipoEscena = "leyendo" | "musica" | "cocinando" | "escribiendo" | "saludando" | "celebrando" | "explorando";
+export type TipoEscena = "leyendo" | "musica" | "cocinando" | "escribiendo" | "saludando" | "celebrando" | "explorando" | "conversando" | "jardin" | "laboratorio";
 
 export const ESCENAS: readonly TipoEscena[] = [
   "leyendo",
@@ -23,11 +24,16 @@ export const ESCENAS: readonly TipoEscena[] = [
   "saludando",
   "explorando",
   "celebrando",
+  "conversando",
+  "jardin",
+  "laboratorio",
 ];
 
 /** Escena que mejor acompaña el tema de la unidad; si no hay pista, null. */
 export function escenaPorTema(tema: string): TipoEscena | null {
   const t = tema.toLowerCase();
+  if (/naturaleza|animal|clima|planta|ambiente/.test(t)) return "jardin";
+  if (/ciencia|tecnolog|investig|experimento/.test(t)) return "laboratorio";
   if (/salud|presenta|despedid|cortes|formal/.test(t)) return "saludando";
   if (/comida|pedido|restaurante|caf[eé]|mesa|menu|men[uú]|cocin|precio|compra/.test(t)) return "cocinando";
   if (/m[uú]sica|canci|gust|pasatiempo|hobby|tiempo libre/.test(t)) return "musica";
@@ -39,6 +45,15 @@ export function escenaPorTema(tema: string): TipoEscena | null {
 }
 
 const TINTA = "#171a45";
+// Los compañeros del sendero son personajes ambientales, no skins concedidas al jugador.
+const BASE = personajePorId("basica-amarilla");
+const COMPANEROS: readonly PersonajeAvatar[] = [
+  {...BASE,id:"npc-luma",nombre:"Luma",rasgo:"cresta-doble",cuerpo:"#be527c",ala:"#9d3967",pluma:"#ffd0df",pico:"#f6b950",acento:"#f079a6"},
+  {...BASE,id:"npc-nico",nombre:"Nico",rasgo:"visor",cuerpo:"#237ba3",ala:"#195979",pluma:"#bce8f8",pico:"#f6b950",acento:"#42bcc6"},
+  {...BASE,id:"npc-tilo",nombre:"Tilo",rasgo:"clasica",cuerpo:"#558c58",ala:"#356b49",pluma:"#d8efac",pico:"#f6b950",acento:"#91c86d"},
+  {...BASE,id:"npc-violeta",nombre:"Violeta",rasgo:"cresta-doble",cuerpo:"#6a58ae",ala:"#514489",pluma:"#e7d7ff",pico:"#f6b950",acento:"#a993df"},
+  {...BASE,id:"npc-cobre",nombre:"Cobre",rasgo:"clasica",cuerpo:"#b86442",ala:"#91492f",pluma:"#ffcf9a",pico:"#f7ca59",acento:"#ef9b62"}
+];
 
 const ANIMO: Record<TipoEscena, AnimoAguila> = {
   leyendo: "tranquila",
@@ -48,6 +63,9 @@ const ANIMO: Record<TipoEscena, AnimoAguila> = {
   saludando: "feliz",
   celebrando: "celebra",
   explorando: "atenta",
+  conversando: "feliz",
+  jardin: "tranquila",
+  laboratorio: "atenta",
 };
 
 /** Pieza que sube y baja despacio; con movimiento reducido se queda quieta. */
@@ -86,6 +104,10 @@ function Nota({ x, y, giro = 0 }: { x: number; y: number; giro?: number }) {
 
 function Utileria({ tipo, reducir }: { tipo: TipoEscena; reducir: boolean | null }) {
   switch (tipo) {
+    case "conversando":
+    case "jardin":
+    case "laboratorio":
+      return null;
     case "leyendo":
       return (
         <g>
@@ -250,9 +272,14 @@ function Utileria({ tipo, reducir }: { tipo: TipoEscena; reducir: boolean | null
   }
 }
 
+export function CompaneroUnidad({etapa,unidad}:{etapa:number;unidad:number}) {
+  return <Aguila personaje={COMPANEROS[(etapa+unidad-2)%COMPANEROS.length]} animo="feliz" decorativa tamano={48} className="h-auto w-full"/>;
+}
+
 interface PropsEscena {
   tipo: TipoEscena;
   personaje: string;
+  etapa: number;
   lado: "izq" | "der";
   /** Centro vertical dentro del sendero, en px. */
   y: number;
@@ -260,19 +287,22 @@ interface PropsEscena {
   indice: number;
 }
 
-export function EscenaAguila({ tipo, personaje, lado, y, indice }: PropsEscena) {
+export function EscenaAguila({ tipo, personaje, etapa, lado, y, indice }: PropsEscena) {
   const reducir = useReducedMotion();
   const ref = useRef<HTMLDivElement>(null);
   // La escena solo se monta cuando se acerca a la pantalla: así no hay decenas de
   // águilas parpadeando fuera de vista.
-  const cerca = useInView(ref, { once: true, margin: "0px 0px -8% 0px" });
+  const cerca = useInView(ref, { margin: "100px 0px 100px 0px" });
+  const principal = indice%4===0 ? personaje : COMPANEROS[(etapa+indice)%COMPANEROS.length];
+  const companero = COMPANEROS[(etapa+indice+2)%COMPANEROS.length];
+  const pareja = tipo==="conversando" || tipo==="jardin" || tipo==="laboratorio" || indice%3===1;
 
   return (
     <div
       ref={ref}
       aria-hidden
       className={unir(
-        "pointer-events-none absolute z-[1] aspect-[160/144] w-[min(8.75rem,calc(50%-0.5rem))] -translate-y-1/2",
+        "pointer-events-none absolute z-[1] aspect-[160/144] w-[min(9.5rem,43%)] sm:w-[min(11rem,42%)] -translate-y-1/2",
         lado === "izq" ? "left-0" : "right-0"
       )}
       style={{ top: y }}
@@ -291,12 +321,22 @@ export function EscenaAguila({ tipo, personaje, lado, y, indice }: PropsEscena) 
               reducir ? undefined : { duration: 5.2 + (indice % 3) * 0.7, repeat: Infinity, ease: "easeInOut" }
             }
           >
-            <div className="absolute" style={{ left: "12.5%", top: "6.94%", width: "75%" }}>
-              <Aguila personaje={personaje} animo={ANIMO[tipo]} decorativa className="block h-auto w-full" />
+            {/* Pequeñas islas de paisaje detrás de los personajes. */}
+            <div className="absolute inset-x-[5%] bottom-[4%] h-[26%] rounded-[50%] bg-(--e-claro) ring-1 ring-(--e-hondo)/15"/>
+            <div className="absolute bottom-[13%] left-[6%] size-[8%] -rotate-45 rounded-full bg-(--e)/70"/>
+            <div className="absolute bottom-[18%] right-[8%] h-[12%] w-[5%] rotate-25 rounded-full bg-(--e-hondo)/35"/>
+            <div className="absolute left-[8%] top-[12%] size-2 rotate-45 rounded-[2px] bg-(--e)/65"/>
+            <div className="absolute right-[11%] top-[19%] size-1.5 rounded-full bg-(--e-hondo)/35"/>
+            <div className={unir("absolute",pareja?"bottom-[5%] left-0 w-[78%]":"inset-0")}>
+              <div className="absolute" style={{ left: "12.5%", top: "6.94%", width: "75%" }}>
+                <Aguila personaje={principal} animo={ANIMO[tipo]} decorativa className="block h-auto w-full"/>
+              </div>
+              <svg viewBox="-20 -10 160 144" className="relative block size-full overflow-visible"><Utileria tipo={tipo} reducir={reducir}/></svg>
             </div>
-            <svg viewBox="-20 -10 160 144" className="absolute inset-0 size-full overflow-visible">
-              <Utileria tipo={tipo} reducir={reducir} />
-            </svg>
+            {pareja&&<Aguila personaje={companero} animo="feliz" decorativa className="absolute bottom-[6%] right-0 h-auto w-[42%]"/>}
+            {tipo==="conversando"&&<><span className="absolute left-[5%] top-[5%] rounded-lg bg-white px-1.5 py-1 text-[0.62rem] font-bold text-[#171a45] shadow-plana">Hi!</span><span className="absolute right-0 top-[28%] rounded-lg bg-white px-1.5 py-1 text-[0.62rem] font-bold text-[#171a45] shadow-plana">Hello!</span></>}
+            {tipo==="jardin"&&<div className="absolute bottom-[8%] left-[6%] h-[21%] w-[18%]"><div className="absolute inset-x-0 bottom-0 h-1/2 rounded-b-lg bg-[#c18564]"/><div className="absolute bottom-[43%] left-1/2 h-[65%] w-[14%] -translate-x-1/2 rounded bg-[#5a8750]"/><div className="absolute bottom-[65%] left-[15%] h-[36%] w-[44%] rotate-45 rounded-full bg-[#7ebf68]"/><div className="absolute bottom-[85%] right-[10%] h-[36%] w-[44%] -rotate-45 rounded-full bg-[#61a763]"/></div>}
+            {tipo==="laboratorio"&&<div className="absolute bottom-[10%] left-[10%] h-[27%] w-[18%] rounded-b-[45%] border-2 border-white bg-gradient-to-t from-[#75d9ce] from-55% to-white/70"><span className="absolute left-1/2 top-[25%] size-1.5 rounded-full bg-white"/></div>}
           </motion.div>
         </motion.div>
       )}

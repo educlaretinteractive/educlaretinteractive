@@ -148,7 +148,7 @@ export function VistaCamino() {
         </aside>
 
         <div className="min-w-0 space-y-3 lg:col-start-2 lg:row-start-2">
-          <div className="flex items-center justify-between gap-2"><h2 className="font-display text-lg font-semibold">Explora el camino</h2>{siguiente&&<EnlaceBoton href={`/seccion/${siguiente.id}`} tono="tinta" tamano="sm" icono="play" className="lg:hidden">{enCurso?"Continuar":"Ir a la lección"}</EnlaceBoton>}<span className="hidden text-xs font-semibold text-tinta-suave lg:block">{camino.reduce((t,e)=>t+e.completadas,0)}/400 secciones</span></div>
+          <div className="flex items-center justify-between gap-2"><h2 className="font-display text-lg font-semibold">Explora el camino</h2>{siguiente&&<a href={`#nivel-${siguiente.id}`} className="inline-flex min-h-10 items-center gap-2 rounded-xl bg-tinta px-3 text-sm font-semibold text-white"><Icono nombre="play" tamano={15}/>Mi nivel</a>}<span className="hidden text-xs font-semibold text-tinta-suave lg:block">{camino.reduce((t,e)=>t+e.completadas,0)}/400 secciones</span></div>
           <IndicadorMovil camino={camino} activa={etapaActiva} unidad={vista.unidad} />
           {camino.map((etapa) => (
             <TramoEtapa
