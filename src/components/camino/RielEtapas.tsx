@@ -75,10 +75,15 @@ export function RielEtapas({ camino, activa, unidad }: PropsRiel) {
 export function IndicadorMovil({ camino, activa, unidad }: PropsRiel) {
   const reducir=useReducedMotion();
   const etapa=camino.find(e=>e.numero===activa)??camino[0];
-  return <nav aria-label="Etapas del camino" className="sticky top-0 z-30 rounded-2xl border border-linea bg-tarjeta/95 p-2 shadow-plana backdrop-blur lg:hidden">
-    <div className="grid grid-cols-8 gap-1">
-      {camino.map(e=>{const tinta=tintaEtapa(e.numero);return <button key={e.numero} type="button" onClick={()=>irA(e.numero,!reducir)} aria-current={e.numero===activa?"step":undefined} aria-label={`Etapa ${e.numero}: ${e.titulo}${e.accesible?"":" (cerrada)"}`} className="relative grid min-h-11 min-w-0 place-items-center rounded-xl text-sm font-semibold" style={{backgroundColor:e.numero===activa?tinta.base:e.accesible?tinta.claro:"var(--color-papel-hondo)",color:e.numero===activa?tinta.texto:"var(--color-tinta)"}}><span>{e.numero}</span>{!e.accesible&&<Icono nombre="candado" tamano={9} className="absolute right-1 top-1"/>}</button>})}
+  const tinta=tintaEtapa(etapa.numero);
+  return <nav aria-label="Etapas del camino" className="sticky top-0 z-30 flex items-center gap-2 rounded-2xl border border-linea bg-tarjeta/95 px-2.5 py-1.5 shadow-plana backdrop-blur lg:hidden">
+    <span aria-hidden className="grid size-9 shrink-0 place-items-center rounded-xl" style={{backgroundColor:tinta.claro,color:tinta.hondo}}><Icono nombre="ruta" tamano={22}/></span>
+    <div className="relative flex min-h-11 min-w-0 flex-1 items-center justify-between gap-1 rounded-lg px-1 focus-within:ring-2 focus-within:ring-cobalto">
+      <span className="text-sm font-semibold" aria-hidden>Etapa {etapa.numero} de {camino.length}</span><span className="text-tinta-suave" aria-hidden>▾</span>
+      <select aria-label="Elegir etapa" value={etapa.numero} onChange={e=>irA(Number(e.target.value),!reducir)} className="absolute inset-0 size-full cursor-pointer opacity-0">
+        {camino.map(e=><option key={e.numero} value={e.numero}>Etapa {e.numero} · {e.titulo}{e.accesible?"":" (cerrada)"}</option>)}
+      </select>
     </div>
-    <div className="flex justify-between gap-2 px-1 pt-1.5 text-xs"><span className="truncate font-semibold">{etapa.titulo}</span><span className="shrink-0 text-tinta-suave">Unidad {unidad}/{etapa.unidades.length}</span></div>
+    <span className="shrink-0 border-l border-linea pl-2 text-xs font-medium text-tinta-suave">Unidad {unidad}/{etapa.unidades.length}</span>
   </nav>;
 }

@@ -49,7 +49,7 @@ const NAV_ESTUDIANTE: ItemNav[] = [
   { href: "/dashboard", etiqueta: "Camino", icono: "ruta", tinta: "sol" },
   { href: "/practica", etiqueta: "Practicar", icono: "libro", tinta: "menta" },
   { href: "/tareas", etiqueta: "Tareas", icono: "calendario", tinta: "coral" },
-  { href: "/ranked", etiqueta: "Ranking", icono: "ranking", tinta: "uva" },
+  { href: "/ranked", etiqueta: "Ranking", icono: "trofeo", tinta: "uva" },
   { href: "/tienda", etiqueta: "Tienda", icono: "tienda", tinta: "rosa" },
   { href: "/perfil", etiqueta: "Perfil", icono: "usuario", tinta: "turquesa" },
 ];
@@ -194,17 +194,17 @@ export function Estructura({ children }: { children: ReactNode }) {
                     esActivo ? "text-tinta" : "text-tinta-tenue"
                   )}
                 >
-                  <span className="relative grid h-7 w-12 place-items-center">
+                  <span className="relative grid h-8 w-9 max-w-full place-items-center">
                     {esActivo && (
                       <motion.span
                         layoutId="tinta-nav-inferior"
                         transition={resorte}
-                        className="absolute inset-0 rounded-full"
+                        className="absolute inset-0 rounded-xl"
                         style={{ backgroundColor: `var(--color-${item.tinta}-claro)` }}
                       />
                     )}
-                    <span className="relative" style={esActivo ? { color: `var(--color-${item.tinta}-hondo)` } : undefined}>
-                      <Icono nombre={item.icono} tamano={21} grosor={2} />
+                    <span className="relative grid size-7 place-items-center rounded-lg" style={{color:esActivo?`var(--color-${item.tinta}-hondo)`:"var(--color-tinta-suave)",backgroundColor:esActivo?"transparent":`var(--color-${item.tinta}-claro)`}}>
+                      <Icono nombre={item.icono} tamano={20} grosor={2.2} />
                     </span>
                   </span>
                   <span className="max-w-full truncate">{item.corta ?? item.etiqueta}</span>
@@ -324,3 +324,4 @@ function RecordatorioMeta({ usuarioId, hora }: { usuarioId: string; hora: string
     </AnimatePresence>
   );
 }
+

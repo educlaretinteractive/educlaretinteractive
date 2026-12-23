@@ -191,7 +191,7 @@ const ESTILO_MOVIL_GUIA = `
 }
 `;
 
-export function TutorialInicio({usuarioId,recorrido="estudiante",soloManual=false}:{usuarioId:string;recorrido?:Recorrido;soloManual?:boolean}) {
+export function TutorialInicio({usuarioId,recorrido="estudiante",soloManual=false,compacto=false}:{usuarioId:string;recorrido?:Recorrido;soloManual?:boolean;compacto?:boolean}) {
  const dialogo=useRef<HTMLDialogElement>(null);
  const solicitud=useRef<{clave:string;promesa:Promise<boolean>}|null>(null);
  const lanzador=useRef<HTMLButtonElement>(null);
@@ -242,7 +242,7 @@ export function TutorialInicio({usuarioId,recorrido="estudiante",soloManual=fals
  const fondo=intro||termino?"#e8edff":escena.fondo;
  const transicion={duration:reducir?0:.28};
  return <>
-  <button ref={lanzador} type="button" className={soloManual?"inline-flex min-h-12 items-center gap-2 rounded-xl bg-cobalto px-5 py-3 font-bold text-white hover:bg-cobalto-hondo focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-cobalto":"mt-3 inline-flex min-h-11 items-center gap-2 rounded-xl px-3 text-sm font-semibold text-tinta-suave hover:bg-papel-hondo focus-visible:outline-2 focus-visible:outline-cobalto"} onClick={abrir}>{soloManual?"Ver tutorial":"Ver guía de EduClaret"} <span aria-hidden="true">↗</span></button>
+  <button ref={lanzador} type="button" aria-label={compacto?"Ver guía de EduClaret":undefined} title={compacto?"Ver guía de EduClaret":undefined} className={compacto?"grid size-11 shrink-0 place-items-center rounded-xl border border-tinta/10 bg-tarjeta text-lg font-bold text-tinta shadow-plana focus-visible:outline-2 focus-visible:outline-cobalto":soloManual?"inline-flex min-h-12 items-center gap-2 rounded-xl bg-cobalto px-5 py-3 font-bold text-white hover:bg-cobalto-hondo focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-cobalto":"mt-3 inline-flex min-h-11 items-center gap-2 rounded-xl px-3 text-sm font-semibold text-tinta-suave hover:bg-papel-hondo focus-visible:outline-2 focus-visible:outline-cobalto"} onClick={abrir}>{compacto?<span aria-hidden="true">?</span>:<>{soloManual?"Ver tutorial":"Ver guía de EduClaret"} <span aria-hidden="true">↗</span></>}</button>
   <style>{ESTILO_MOVIL_GUIA}</style>
   <dialog ref={dialogo} aria-labelledby="tutorial-titulo" onCancel={e=>{e.preventDefault();cerrar(false);}} className="tutorial-viewport fixed inset-0 m-0 h-[100dvh] max-h-none w-screen max-w-none overflow-y-auto border-0 bg-tarjeta p-0 text-tinta backdrop:bg-tarjeta">
   {abierto&&<div className="tutorial-shell mx-auto flex min-h-[100dvh] max-w-[104rem] flex-col px-4 pb-[max(1.25rem,env(safe-area-inset-bottom))] pt-[max(1rem,env(safe-area-inset-top))] sm:px-8 lg:px-14">
@@ -290,5 +290,6 @@ export function TutorialInicio({usuarioId,recorrido="estudiante",soloManual=fals
   </dialog>
  </>;
 }
+
 
 

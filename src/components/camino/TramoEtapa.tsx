@@ -1,5 +1,6 @@
 "use client";
 
+import { EmblemaLeccion } from "./EmblemaLeccion";
 import { IconoUnidad } from "./IconosUnidad";
 import Link from "next/link";
 import { useEffect, useMemo, useRef, useState } from "react";
@@ -67,10 +68,11 @@ interface PropsTramo {
   mejores: Readonly<Record<string, SeccionHecha>>;
   leccionEnCurso: LeccionEnCurso | null;
   avatarId: string;
+  seccionDestacadaId?: string;
   alVerse: (etapa: number, unidad: number) => void;
 }
 
-export function TramoEtapa({ etapa, mejores, leccionEnCurso, avatarId, alVerse }: PropsTramo) {
+export function TramoEtapa({ etapa, mejores, leccionEnCurso, avatarId, seccionDestacadaId, alVerse }: PropsTramo) {
   const reducir = useReducedMotion();
   const seccionRef = useRef<HTMLElement>(null);
   const cabeceraRef = useRef<HTMLDivElement>(null);
@@ -229,7 +231,7 @@ export function TramoEtapa({ etapa, mejores, leccionEnCurso, avatarId, alVerse }
       >
         <motion.span
           aria-hidden
-          className="pointer-events-none absolute -right-4 -top-16 select-none font-display text-[clamp(10rem,26vw,16rem)] font-semibold leading-none tracking-[-0.06em] text-(--e-hondo) opacity-60 mix-blend-multiply"
+          className="pointer-events-none absolute -right-4 -top-16 hidden select-none sm:block font-display text-[clamp(10rem,26vw,16rem)] font-semibold leading-none tracking-[-0.06em] text-(--e-hondo) opacity-60 mix-blend-multiply"
           style={
             reducir
               ? { fontVariationSettings: '"wdth" 90, "opsz" 96' }
@@ -240,7 +242,7 @@ export function TramoEtapa({ etapa, mejores, leccionEnCurso, avatarId, alVerse }
         </motion.span>
 
         <div className="relative z-[2] max-w-[36rem]">
-          <div className="flex flex-wrap items-center gap-2 text-[0.82rem] font-medium">
+          <div className="flex flex-wrap items-center gap-1.5 text-xs font-medium sm:gap-2 sm:text-[0.82rem]">
             <span className="rounded-full bg-(--e-texto)/12 px-3 py-1">
               Etapa {etapa.numero} de {TOTAL_ETAPAS}
             </span>
@@ -254,7 +256,7 @@ export function TramoEtapa({ etapa, mejores, leccionEnCurso, avatarId, alVerse }
           </div>
           <h2
             id={`titulo-etapa-${etapa.numero}`}
-            className="ancho-85 mt-2 text-[clamp(1.3rem,3.6vw,2.6rem)] font-semibold"
+            className="ancho-85 mt-2 text-[clamp(1.15rem,3.6vw,2.6rem)] font-semibold leading-tight"
           >
             {etapa.titulo}
           </h2>
@@ -264,22 +266,23 @@ export function TramoEtapa({ etapa, mejores, leccionEnCurso, avatarId, alVerse }
             <span lang="en">{META_COMUNICATIVA[etapa.numero]}</span>
           </p>
 
-          <dl className="mt-2 flex flex-wrap gap-x-6 gap-y-2 sm:mt-6">
-            <div>
-              <dt className="text-[0.82rem] font-medium opacity-75">Secciones</dt>
-              <dd className="numeros font-display text-xl font-semibold tracking-[-0.03em] sm:text-3xl">
+          <dl className="mt-3 flex flex-wrap gap-x-5 gap-y-2 sm:mt-6">
+            <div className="flex items-center gap-1.5 sm:block">
+              <dt className="text-xs font-medium opacity-75 sm:text-[0.82rem]">Secciones</dt>
+              <dd className="numeros font-display text-base font-semibold tracking-[-0.03em] sm:text-3xl">
                 {etapa.completadas}
                 <span className="text-sm font-medium opacity-60 sm:text-lg">/{etapa.total}</span>
               </dd>
             </div>
-            <div>
-              <dt className="text-[0.82rem] font-medium opacity-75">Estrellas</dt>
-              <dd className="numeros flex items-center gap-1.5 font-display text-xl font-semibold tracking-[-0.03em] sm:text-3xl">
+            <div className="flex items-center gap-1.5 sm:block">
+              <dt className="text-xs font-medium opacity-75 sm:text-[0.82rem]">Estrellas</dt>
+              <dd className="numeros flex items-center gap-1.5 font-display text-base font-semibold tracking-[-0.03em] sm:text-3xl">
                 {estrellas.ganadas}
                 <span className="text-sm font-medium opacity-60 sm:text-lg">/{estrellas.posibles}</span>
               </dd>
             </div>
           </dl>
+          <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-(--e-texto)/15" role="progressbar" aria-label="Progreso de la etapa" aria-valuemin={0} aria-valuemax={etapa.total} aria-valuenow={etapa.completadas}><div className="h-full rounded-full bg-(--e-texto)/70" style={{width:`${100*etapa.completadas/Math.max(1,etapa.total)}%`}}/></div>
           {etapa.accesible&&<nav aria-label={`Unidades de la etapa ${etapa.numero}`} className="mt-3 grid grid-cols-5 gap-1.5 sm:gap-2">
             {etapa.unidades.map(u=><a key={u.numero} href={`#etapa-${etapa.numero}-unidad-${u.numero}`} aria-label={`Unidad ${u.numero}: ${u.tema}`} className="grid min-h-10 place-items-center rounded-xl bg-(--e-texto)/10 px-1 text-center text-xs font-semibold hover:bg-(--e-texto)/20"><span>U{u.numero}</span><span className="text-[0.65rem] opacity-80">{u.hechas}/{u.fin-u.inicio+1}</span></a>)}
           </nav>}
@@ -289,7 +292,7 @@ export function TramoEtapa({ etapa, mejores, leccionEnCurso, avatarId, alVerse }
       {etapa.accesible ? (
         <div
           ref={trayectoRef}
-          className="relative mx-auto -mt-2 w-full max-w-[36rem] [--amplitud:4.35rem] sm:[--amplitud:6.5rem]"
+          className="relative mx-auto mt-2 w-full max-w-[36rem] sm:mt-3 [--amplitud:4.35rem] sm:[--amplitud:6.5rem]"
           style={{ height: altura }}
         >
           <svg
@@ -359,11 +362,11 @@ export function TramoEtapa({ etapa, mejores, leccionEnCurso, avatarId, alVerse }
                 fila={fila}
                 mejor={mejores[fila.nodo.seccion.id]}
                 enCurso={leccionEnCurso?.seccionId === fila.nodo.seccion.id ? leccionEnCurso : null}
+                destacada={seccionDestacadaId===fila.nodo.seccion.id}
                 abierta={abierta === fila.nodo.seccion.id}
                 alAlternar={() =>
                   setAbierta((actual) => (actual === fila.nodo.seccion.id ? null : fila.nodo.seccion.id))
                 }
-                avatarId={avatarId}
               />
             )
           )}
@@ -386,7 +389,7 @@ function CabeceraUnidad({ unidad, etapa, y }: { unidad: UnidadCamino; etapa: num
       style={{ top: y, height: CABECERA_UNIDAD - 20 }}
     >
       <div className="flex min-w-0 items-center gap-2">
-        <span className="relative grid size-14 shrink-0 place-items-center rounded-2xl bg-(--e-claro) text-(--e-hondo)"><CompaneroUnidad etapa={etapa} unidad={unidad.numero}/><span className="absolute -bottom-1 -right-1 grid size-6 place-items-center rounded-lg bg-tarjeta shadow-plana"><IconoUnidad etapa={etapa} seccion={unidad.inicio} tamano={15} grosor={1.9}/></span></span>
+        <span className="relative grid size-14 shrink-0 place-items-center rounded-2xl bg-(--e-claro) text-(--e-hondo)"><CompaneroUnidad etapa={etapa} unidad={unidad.numero}/><span className="absolute -bottom-1 -right-1 grid size-7 place-items-center rounded-xl border border-(--e-hondo)/15 bg-tarjeta shadow-plana"><IconoUnidad etapa={etapa} seccion={unidad.inicio} tamano={18} grosor={2.1}/></span></span>
         <div className="min-w-0">
           <p className="rotulo text-tinta-tenue">Unidad {unidad.numero}</p>
           <h3 className="ancho-90 mt-0.5 line-clamp-2 text-base sm:text-[1.3rem] font-semibold">{unidad.tema}</h3>
@@ -412,15 +415,15 @@ interface PropsNodo {
   enCurso: LeccionEnCurso | null;
   abierta: boolean;
   alAlternar: () => void;
-  avatarId: string;
+  destacada: boolean;
 }
 
-function Nodo({ fila, mejor, enCurso, abierta, alAlternar, avatarId }: PropsNodo) {
+function Nodo({ fila, mejor, enCurso, abierta, alAlternar, destacada }: PropsNodo) {
   const { nodo } = fila;
   const { seccion, estado } = nodo;
   const actividad = obtenerActividadCamino(seccion);
   const esJefe = actividad.tipo === "evaluación";
-  const esActual = estado === "actual" || Boolean(enCurso && estado!=="bloqueada");
+  const esActual = destacada && estado!=="bloqueada";
   
 
   const forma = esJefe ? "rounded-[1.7rem]" : "rounded-full";
@@ -450,11 +453,7 @@ function Nodo({ fila, mejor, enCurso, abierta, alAlternar, avatarId }: PropsNodo
           aria-label={`Sección ${seccion.numero}: ${seccion.titulo}. ${TEXTO_ESTADO[estado]}`}
           className={unir("tactil grid place-items-center [--alto:5px]", forma, medida, tinta)}
         >
-          {estado === "bloqueada" || esJefe ? (
-            <Icono nombre={estado === "bloqueada" ? "candado" : "corona"} tamano={esActual ? 34 : 28} grosor={2.3} />
-          ) : (
-            <IconoUnidad etapa={seccion.etapaNumero} seccion={seccion.numero} tamano={esActual ? 36 : 30} grosor={2} />
-          )}
+          <EmblemaLeccion seccion={seccion} jefe={esJefe} bloqueada={estado==="bloqueada"}/>
         </button>
 
         {estado === "completada" && (
@@ -472,8 +471,7 @@ function Nodo({ fila, mejor, enCurso, abierta, alAlternar, avatarId }: PropsNodo
           </span>
         )}
 
-        {esActual && <div className="pointer-events-none absolute -top-8 left-1/2 -translate-x-1/2 whitespace-nowrap rounded-lg bg-tinta px-2 py-1 text-xs font-semibold text-white shadow-suave">{enCurso?"Continuar":"Sigue aquí"}</div>}
-        {esActual && <div className={unir("pointer-events-none absolute top-1/2 hidden -translate-y-1/2 sm:block",fila.x>0?"right-[calc(100%+1rem)]":"left-[calc(100%+1rem)]")}><Aguila personaje={avatarId} tamano={64} animo="atenta" decorativa/></div>}
+        {esActual && <div className={unir("pointer-events-none absolute top-1/2 -translate-y-1/2 whitespace-nowrap rounded-xl bg-tinta px-2.5 py-1.5 text-xs font-semibold text-white shadow-suave",fila.x>0?"right-[calc(100%+0.6rem)]":"left-[calc(100%+0.6rem)]")}>{enCurso?"Continuar":"Sigue aquí"}</div>}
       </div>
 
     </div>
