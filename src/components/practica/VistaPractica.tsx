@@ -54,7 +54,7 @@ export function VistaPractica() {
         </p>
       )}
 
-      <ul className="mt-6 grid gap-3 md:grid-cols-2">
+      <ul className="mt-6 grid divide-y divide-linea rounded-2xl bg-tarjeta px-4 shadow-plana md:grid-cols-2 md:gap-3 md:divide-y-0 md:bg-transparent md:px-0 md:shadow-none">
         {ORDEN_TARJETAS.map(h => (
           <TarjetaHabilidad key={h} habilidad={h} practica={practica} cargando={cargandoPractica}
             sugerida={!error && !cargandoPractica && recomendada===h && (practica.habilidades[h]?.correctas??0)<(practica.habilidades[h]?.respondidas??0)} />
@@ -89,16 +89,17 @@ function TarjetaHabilidad({
   return (
     <li className="min-w-0" style={estiloHabilidad(habilidad)}>
       <Link href={`/practica/${habilidad}`}
-        className="group flex h-full items-center gap-3 rounded-2xl border border-linea bg-tarjeta p-3 transition-colors hover:border-cobalto/50 sm:p-5">
+        className="group flex h-full items-center gap-3 py-4 transition-colors hover:border-cobalto/50 md:rounded-2xl md:border md:border-linea md:bg-tarjeta md:p-5">
         <span className="grid size-11 shrink-0 place-items-center rounded-xl bg-(--h-claro) text-tinta">
           <Icono nombre={COLOR_HABILIDAD[habilidad].icono} tamano={23}/>
         </span>
         <span className="min-w-0 flex-1">
-          <span className="flex flex-wrap items-center gap-x-3 gap-y-1 font-display text-lg font-semibold leading-tight">
-            {info.nombre}
+          <span className="flex flex-wrap items-center gap-x-3 gap-y-1 font-display text-base font-semibold leading-tight md:text-lg">
+            <span className="md:hidden">{({listening:"Escucha",speaking:"Expresión oral",reading:"Lectura",writing:"Escritura",gramatica:"Gramática y vocabulario"})[habilidad]}</span>
+            <span className="hidden md:inline">{info.nombre}</span>
             {sugerida && <span className="text-xs font-semibold text-cobalto-hondo">Recomendada</span>}
           </span>
-          <span className="mt-1 block text-sm leading-snug text-tinta-suave">{INSTRUCCIONES[habilidad]}</span>
+          <span className="mt-1 hidden text-sm leading-snug text-tinta-suave md:block">{INSTRUCCIONES[habilidad]}</span>
           {(cargando || precision!==null) && <span className="mt-2 block text-xs font-medium text-tinta-suave">
             {cargando ? "Cargando avance…" : `${precision}% de aciertos · ${dominados}/${total} dominados`}
           </span>}

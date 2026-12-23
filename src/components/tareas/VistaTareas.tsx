@@ -49,6 +49,7 @@ const SELLO: Record<Urgencia | "cumplida", string> = {
 function TareasEstudiante({ sinSalon }: { sinSalon: boolean }) {
   const reloj = useRelojInicial();
   const [tareas, setTareas] = useState<TareaEstudiante[] | null | undefined>(undefined);
+  const [calendario, setCalendario] = useState(false);
   const [semana, setSemana] = useState(0);
   const [dia, setDia] = useState<string | null>(null);
 
@@ -76,7 +77,15 @@ function TareasEstudiante({ sinSalon }: { sinSalon: boolean }) {
 
   return (
     <div className="mx-auto max-w-[64rem] px-4 pb-24 pt-6 sm:px-8 lg:pt-10">
-      <Pliega className="relative overflow-hidden rounded-3xl bg-coral p-6 text-tinta shadow-plana sm:p-9">
+      <header className="flex flex-wrap items-center justify-between gap-3 md:hidden">
+        <h1 className="text-2xl font-semibold">Tareas</h1>
+        {reloj>0 && <button type="button" aria-expanded={calendario} aria-controls="calendario-tareas"
+          onClick={()=>{if(calendario)setDia(null);setCalendario(v=>!v);}}
+          className="inline-flex min-h-11 items-center gap-2 rounded-xl bg-tarjeta px-3 text-sm font-semibold text-cobalto-hondo shadow-plana">
+          <Icono nombre="calendario" tamano={18}/>{calendario?"Ocultar":"Calendario"}
+        </button>}
+      </header>
+      <Pliega className="relative hidden overflow-hidden rounded-3xl bg-coral md:block p-6 text-tinta shadow-plana sm:p-9">
         <span aria-hidden className="pointer-events-none absolute -right-10 -top-12 size-52 rounded-full bg-white/25" />
         <span aria-hidden className="pointer-events-none absolute -bottom-16 right-24 size-40 rounded-full bg-coral-hondo/25" />
         <div className="relative z-[1] max-w-md">
@@ -111,6 +120,7 @@ function TareasEstudiante({ sinSalon }: { sinSalon: boolean }) {
       </Pliega>
 
       {reloj > 0 && (
+        <div id="calendario-tareas" className={calendario?"block":"hidden md:block"}>
         <SemanaRiel
           tareas={tareas ?? []}
           reloj={reloj}
@@ -122,6 +132,7 @@ function TareasEstudiante({ sinSalon }: { sinSalon: boolean }) {
           }}
           alElegirDia={setDia}
         />
+        </div>
       )}
 
       {tareas === undefined ? (
@@ -176,7 +187,7 @@ function TareasEstudiante({ sinSalon }: { sinSalon: boolean }) {
           </EnlaceBoton>
         </Pliega>
       ) : (
-        <div className="mt-10 flex flex-col gap-10">
+        <div className="mt-6 flex flex-col gap-8 md:mt-10 md:gap-10">
           <Grupo titulo="Por entregar" vacio="Estás al día. No tienes tareas pendientes." tareas={pendientes} reloj={reloj} />
           {vencidas.length > 0 && <Grupo titulo="Vencidas" tareas={vencidas} reloj={reloj} />}
           {cumplidas.length > 0 && <Grupo titulo="Cumplidas" tareas={cumplidas} reloj={reloj} />}
@@ -312,11 +323,11 @@ function Boleto({ tarea: t, reloj, indice }: { tarea: TareaEstudiante; reloj: nu
   return (
     <ItemAnimado
       indice={indice}
-      className="grid list-none grid-cols-[4.75rem_minmax(0,1fr)] overflow-hidden rounded-2xl bg-tarjeta shadow-plana sm:grid-cols-[6rem_minmax(0,1fr)]"
+      className="grid list-none grid-cols-1 overflow-hidden rounded-2xl bg-tarjeta shadow-plana sm:grid-cols-[6rem_minmax(0,1fr)]"
     >
       <div
         className={unir(
-          "relative flex flex-col items-center justify-center border-r border-dashed border-tinta/10 px-2 py-4 text-center",
+          "relative hidden sm:flex flex-col items-center justify-center border-r border-dashed border-tinta/10 px-2 py-4 text-center",
           SELLO[cumplida ? "cumplida" : estado]
         )}
       >
@@ -327,10 +338,11 @@ function Boleto({ tarea: t, reloj, indice }: { tarea: TareaEstudiante; reloj: nu
 
       <div className="flex min-w-0 flex-col gap-3 p-4 sm:flex-row sm:items-center sm:gap-5 sm:p-5">
         <div className="min-w-0 flex-1">
-          <h3 className="font-display text-[1.12rem] font-semibold leading-tight">{t.titulo}</h3>
+          <h3 className="break-words font-display text-[1.12rem] font-semibold leading-tight">{t.titulo}</h3>
           <p className="mt-0.5 text-[0.9rem] text-tinta-suave">
-            De {t.docente}. {cumplida ? "Meta cumplida." : `${textoUrgencia(t.fechaLimite, reloj)}, ${formatearLimite(t.fechaLimite)}.`}
+            De {t.docente}. {cumplida ? "Meta cumplida." : `${textoUrgencia(t.fechaLimite, reloj)}, ${formatearLimite(t.fechaLimite)}`}
           </p>
+          {cumplida&&<p className="text-sm text-tinta-suave sm:hidden">Entrega · {formatearLimite(t.fechaLimite)}</p>}
           <ul className="mt-2.5 flex flex-wrap gap-1.5" aria-label="Ejercicios por habilidad">
             {conteoPorHabilidad(t.items).map(([h, n]) => (
               <li
@@ -360,7 +372,7 @@ function Boleto({ tarea: t, reloj, indice }: { tarea: TareaEstudiante; reloj: nu
           href={`/tareas/${t.id}`}
           tono={cumplida ? "papel" : "tinta"}
           tamano="sm"
-          className="self-start sm:self-center"
+          className="min-h-11 w-full self-start sm:w-auto sm:self-center"
           aria-label={`${accion}: ${t.titulo}`}
         >
           {accion}
@@ -369,3 +381,4 @@ function Boleto({ tarea: t, reloj, indice }: { tarea: TareaEstudiante; reloj: nu
     </ItemAnimado>
   );
 }
+

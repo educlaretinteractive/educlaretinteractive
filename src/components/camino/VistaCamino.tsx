@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { use, useCallback, useMemo, useState } from "react";
 import { browser } from "react-dom";
 import { motion, useReducedMotion } from "framer-motion";
@@ -15,7 +16,7 @@ import { Bitacora } from "./Bitacora";
 import { CieloCamino } from "./CieloCamino";
 import { IndicadorMovil, RielEtapas } from "./RielEtapas";
 import { TramoEtapa } from "./TramoEtapa";
-import { construirCamino, etapaEnFoco } from "@/lib/camino";
+import { construirCamino, etapaEnFoco, estrellasEtapa } from "@/lib/camino";
 import { useAjustesClaret } from "@/lib/configuracion";
 import { obtenerSeccion } from "@/lib/contenidoExtendido";
 import { sincronizarSeccionesPendientes } from "@/lib/leccion";
@@ -43,6 +44,7 @@ export function VistaCamino() {
   const [ajustes] = useAjustesClaret();
   const { completadas, pendientes, hayLocales } = useSeccionesCompletadas(perfil?.id, resumen.secciones);
   const reducir = useReducedMotion();
+  const [progresoMovil, setProgresoMovil] = useState(false);
   const [vista, setVista] = useState({ etapa: 0, unidad: 1 });
   const [, setVersionCola] = useState(0);
 
@@ -80,6 +82,8 @@ export function VistaCamino() {
   const temaRepaso = Object.values(resumen.secciones).filter(x => x.total > 0 && x.mejor / x.total < .7).sort((a,b) => a.mejor/a.total - b.mejor/b.total)[0];
   const repaso = temaRepaso && obtenerSeccion(temaRepaso.id);
   const titular = "Tu camino";
+  const etapaResumen = camino.find(e=>e.numero===etapaActiva) ?? foco;
+  const estrellas = estrellasEtapa(etapaResumen);
 
   return (
     <div className="relative">
@@ -92,7 +96,7 @@ export function VistaCamino() {
       />
       <CieloCamino etapa={etapaActiva} />
 
-      <div className="relative z-[1] mx-auto grid grid-cols-1 max-w-[92rem] gap-x-6 gap-y-4 px-3 pb-28 pt-4 sm:px-6 lg:grid-cols-[3.25rem_minmax(0,1fr)_minmax(15rem,18rem)] lg:pt-7 xl:gap-x-10">
+      <div className="relative z-[1] mx-auto grid grid-cols-1 max-w-[92rem] gap-x-6 gap-y-4 px-4 pb-12 pt-4 sm:px-6 lg:pb-28 lg:grid-cols-[3.25rem_minmax(0,1fr)_minmax(15rem,18rem)] lg:pt-7 xl:gap-x-10">
         <div className="hidden lg:col-start-1 lg:row-span-2 lg:row-start-1 lg:block">
           <RielEtapas camino={camino} activa={etapaActiva} unidad={vista.unidad} />
         </div>
@@ -102,10 +106,19 @@ export function VistaCamino() {
             {saludoPorHora(ahora.getHours())}, {nombre}.
           </p>
           <div className="flex items-center justify-between gap-2">
-            <h1 className="min-w-0 font-display text-[clamp(1.3rem,3vw,2rem)] font-semibold leading-tight">{titular}</h1>
+            <h1 className="min-w-0 font-display text-2xl font-semibold leading-tight lg:text-[clamp(1.3rem,3vw,2rem)]">
+              <span className="lg:hidden">{progresoMovil?"Mi progreso":titular}</span>
+              <span className="hidden lg:inline">{titular}</span>
+            </h1>
             <div className="flex shrink-0 items-center gap-2">
+              <button type="button" aria-controls="bitacora" aria-expanded={progresoMovil}
+                className="inline-flex min-h-11 items-center gap-1.5 rounded-xl px-2 text-sm font-semibold text-cobalto-hondo lg:hidden"
+                onClick={()=>setProgresoMovil(v=>!v)}>
+                <Icono nombre={progresoMovil?"flecha-izq":"ranking"} tamano={18} className="hidden min-[360px]:block"/>
+                {progresoMovil?"Camino":"Progreso"}
+              </button>
               <TutorialInicio usuarioId={perfil.id} compacto />
-              {siguiente&&<a href={`#nivel-${siguiente.id}`} className="inline-flex min-h-11 items-center gap-1 rounded-xl bg-tinta px-2.5 text-xs font-semibold text-white sm:px-3 sm:text-sm" aria-label="Mi nivel"><Icono nombre="play" tamano={15}/>Mi nivel</a>}
+              {siguiente&&<a href={`#nivel-${siguiente.id}`} className="hidden lg:inline-flex min-h-11 items-center gap-1 rounded-xl bg-tinta px-2.5 text-xs font-semibold text-white sm:px-3 sm:text-sm" aria-label="Mi nivel"><Icono nombre="play" tamano={15}/>Mi nivel</a>}
             </div>
           </div>
           {ajustes.mensajes && (
@@ -114,16 +127,21 @@ export function VistaCamino() {
             </p>
           )}
 
-          <dl className="mt-3 flex flex-wrap items-center justify-between gap-x-2 gap-y-1 text-sm lg:hidden" aria-label="Progreso de hoy">
-            {[
-              {icono:"rayo" as const,valor:`${resumen.xpHoy}/${resumen.metaDiariaXp} XP`,etiqueta:"XP de hoy",tono:"text-sol-hondo"},
-              {icono:"fuego" as const,valor:`${racha} ${racha===1?"día":"días"}`,etiqueta:"Racha",tono:"text-coral-hondo"},
-              {icono:"diamante" as const,valor:perfil.diamanticos,etiqueta:"Diamanticos",tono:"text-turquesa-hondo"}
-            ].map(m=><div key={m.etiqueta} className="flex items-center gap-1.5 py-1">
-              <dt><Icono nombre={m.icono} tamano={19} className={m.tono}/><span className="sr-only">{m.etiqueta}</span></dt>
-              <dd className="font-semibold tabular-nums">{m.valor}</dd>
-            </div>)}
-          </dl>
+          {!progresoMovil && siguiente && (
+            <Link href={`/seccion/${siguiente.id}`} className="mt-4 flex items-center gap-4 rounded-3xl bg-tarjeta p-4 shadow-suave lg:hidden">
+              <div className="min-w-0 flex-1">
+                <p className="text-xs font-medium text-tinta-suave">
+                  {enCurso ? enCurso.indice>=16 ? "Resultado pendiente" : `Pregunta ${enCurso.indice+1} de 16` : `Etapa ${siguiente.etapaNumero} · Sección ${siguiente.numero}`}
+                </p>
+                <h2 className="mt-1.5 text-xl font-semibold leading-tight">{siguiente.titulo}</h2>
+                <span className="mt-4 inline-flex min-h-11 items-center gap-2 rounded-xl bg-tinta px-4 text-sm font-semibold text-white">
+                  <Icono nombre="play" tamano={16}/>{enCurso?enCurso.indice>=16?"Ver resultado":"Continuar":"Empezar"}
+                </span>
+              </div>
+              <Aguila personaje={avatarId} tamano={72} animo="feliz" decorativa className="shrink-0 max-[359px]:hidden"/>
+            </Link>
+          )}
+          {!progresoMovil && pendientes.length>0 && <button type="button" className="mt-2 min-h-11 text-left text-sm font-semibold text-cobalto-hondo lg:hidden" onClick={()=>setProgresoMovil(true)}>Progreso sin sincronizar · Revisar</button>}
 
           {siguiente && (
             <div className="relative mt-3 hidden overflow-hidden rounded-[1.65rem] lg:block bg-tarjeta p-3 text-tinta shadow-suave sm:p-6">
@@ -141,8 +159,17 @@ export function VistaCamino() {
           )}
         </header>
 
-        <aside aria-label="Bitácora" className="order-last lg:order-none lg:col-start-3 lg:row-span-2 lg:row-start-1">
+        <aside id="bitacora" aria-label="Bitácora" className={`${progresoMovil?"block":"hidden"} min-w-0 lg:block lg:col-start-3 lg:row-span-2 lg:row-start-1`}>
           <div className="space-y-4 lg:max-h-none lg:pb-6"><div className="flex flex-wrap gap-2"><a href="#cuaderno" className="inline-flex min-h-11 items-center gap-2 rounded-xl bg-tarjeta px-3 text-sm font-semibold shadow-plana"><Icono nombre="libro" tamano={15}/> Mis errores</a><EnlaceJuegos className="inline-flex min-h-11 items-center gap-2 rounded-xl bg-tarjeta px-3 text-sm font-semibold shadow-plana lg:hidden"><Icono nombre="play" tamano={15}/> Juegos</EnlaceJuegos></div>
+            <section className="rounded-2xl bg-tarjeta p-5 shadow-plana lg:hidden">
+              <p className="text-sm text-tinta-suave">Etapa {etapaResumen.numero} · {etapaResumen.config.etiquetaNivel}</p>
+              <h2 className="mt-2 text-xl font-semibold leading-tight">{etapaResumen.titulo}</h2>
+              <div className="mt-4 flex flex-wrap justify-between gap-2 text-sm font-medium">
+                <span>{etapaResumen.completadas}/{etapaResumen.total} secciones</span>
+                <span>{estrellas.ganadas}/{estrellas.posibles} estrellas</span>
+              </div>
+              <progress className="mt-2 block h-2 w-full accent-cobalto" aria-label="Avance de la etapa" value={etapaResumen.completadas} max={etapaResumen.total}/>
+            </section>
             <Bitacora
               perfil={perfil}
               racha={racha}
@@ -156,9 +183,9 @@ export function VistaCamino() {
           </div>
         </aside>
 
-        <div className="min-w-0 space-y-3 lg:col-start-2 lg:row-start-2">
+        <div className={`${progresoMovil?"hidden":"block"} min-w-0 lg:block lg:space-y-3 lg:col-start-2 lg:row-start-2`}>
           <div className="hidden items-center justify-between gap-2 lg:flex"><h2 className="font-display text-lg font-semibold">Explora el camino</h2><span className="text-xs font-semibold text-tinta-suave">{camino.reduce((t,e)=>t+e.completadas,0)}/400 secciones</span></div>
-          <IndicadorMovil camino={camino} activa={etapaActiva} unidad={vista.unidad} />
+          <IndicadorMovil nivel={siguiente?.id} camino={camino} activa={etapaActiva} unidad={vista.unidad} />
           {camino.map((etapa) => (
             <TramoEtapa
               key={etapa.numero}

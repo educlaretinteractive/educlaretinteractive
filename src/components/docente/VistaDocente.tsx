@@ -64,11 +64,18 @@ export function VistaDocente() {
         <TutorialInicio usuarioId={perfil.id} recorrido="docente" compacto />
       </header>
 
+      <label className="mt-5 block sm:hidden">
+        <span className="sr-only">Sección del panel</span>
+        <select value={pestana} onChange={e=>setPestana(e.target.value as Pestana)}
+          className="min-h-12 w-full rounded-xl border border-linea bg-tarjeta px-4 font-semibold">
+          {pestanas.map(p=><option key={p.id} value={p.id}>{p.nombre}</option>)}
+        </select>
+      </label>
       <div
         role="tablist"
         aria-label="Secciones del panel"
         onKeyDown={moverConTeclado}
-        className="mt-5 grid grid-cols-2 gap-1 rounded-xl bg-tinta/[0.045] p-1 sm:flex sm:flex-wrap sm:w-fit"
+        className="mt-5 hidden gap-1 rounded-xl bg-tinta/[0.045] p-1 sm:flex sm:flex-wrap sm:w-fit"
       >
         {pestanas.map((p, i) => {
           const activa = p.id === pestana;

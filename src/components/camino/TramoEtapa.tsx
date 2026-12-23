@@ -219,14 +219,15 @@ export function TramoEtapa({ etapa, mejores, leccionEnCurso, avatarId, seccionDe
       id={`etapa-${etapa.numero}`}
       aria-labelledby={`titulo-etapa-${etapa.numero}`}
       style={estiloEtapa(etapa.numero)}
-      className="relative scroll-mt-0 sm:pt-6"
+      className="relative scroll-mt-0 lg:pt-6"
     >
+      {!recta && <h2 className="sr-only lg:hidden" id={`movil-etapa-${etapa.numero}`}>{etapa.titulo}</h2>}
       {/* Losa de la etapa */}
       <div
         ref={cabeceraRef}
         className={unir(
           "relative overflow-hidden rounded-2xl border border-linea border-l-4 border-l-(--e) bg-tarjeta px-4 py-4 text-tinta sm:px-6 sm:py-6",
-          recta && "saturate-[0.55]"
+          recta ? "mt-4 saturate-[0.55] lg:mt-0" : "hidden lg:block"
         )}
       >
         <motion.span
@@ -292,7 +293,7 @@ export function TramoEtapa({ etapa, mejores, leccionEnCurso, avatarId, seccionDe
       {etapa.accesible ? (
         <div
           ref={trayectoRef}
-          className="relative mx-auto mt-2 w-full max-w-[36rem] sm:mt-3 [--amplitud:4.35rem] sm:[--amplitud:6.5rem]"
+          className="relative mx-auto w-full max-w-[36rem] lg:mt-3 [--amplitud:4.35rem] sm:[--amplitud:6.5rem]"
           style={{ height: altura }}
         >
           <svg
@@ -385,17 +386,18 @@ function CabeceraUnidad({ unidad, etapa, y }: { unidad: UnidadCamino; etapa: num
   const total = unidad.fin - unidad.inicio + 1;
   return (
     <div
-      id={`etapa-${etapa}-unidad-${unidad.numero}`} className="absolute inset-x-0 scroll-mt-0 flex items-center justify-between gap-2 rounded-2xl border border-(--e-hondo)/15 bg-tarjeta/85 px-3"
+      id={`etapa-${etapa}-unidad-${unidad.numero}`} className="absolute inset-x-0 scroll-mt-0 flex items-center justify-between gap-3 rounded-2xl px-1 lg:border lg:border-(--e-hondo)/15 lg:bg-tarjeta/85 lg:px-3"
       style={{ top: y, height: CABECERA_UNIDAD - 20 }}
     >
       <div className="flex min-w-0 items-center gap-2">
-        <span className="relative grid size-14 shrink-0 place-items-center rounded-2xl bg-(--e-claro) text-(--e-hondo)"><CompaneroUnidad etapa={etapa} unidad={unidad.numero}/><span className="absolute -bottom-1 -right-1 grid size-7 place-items-center rounded-xl border border-(--e-hondo)/15 bg-tarjeta shadow-plana"><IconoUnidad etapa={etapa} seccion={unidad.inicio} tamano={18} grosor={2.1}/></span></span>
+        <span className="relative hidden size-14 shrink-0 place-items-center rounded-2xl bg-(--e-claro) lg:grid text-(--e-hondo)"><CompaneroUnidad etapa={etapa} unidad={unidad.numero}/><span className="absolute -bottom-1 -right-1 grid size-7 place-items-center rounded-xl border border-(--e-hondo)/15 bg-tarjeta shadow-plana"><IconoUnidad etapa={etapa} seccion={unidad.inicio} tamano={18} grosor={2.1}/></span></span>
         <div className="min-w-0">
-          <p className="rotulo text-tinta-tenue">Unidad {unidad.numero}</p>
-          <h3 className="ancho-90 mt-0.5 line-clamp-2 text-base sm:text-[1.3rem] font-semibold">{unidad.tema}</h3>
+          <p className="rotulo hidden text-tinta-tenue lg:block">Unidad {unidad.numero}</p>
+          <h3 className="ancho-90 mt-0.5 line-clamp-2 text-lg sm:text-[1.3rem] font-semibold">{unidad.tema}</h3>
         </div>
       </div>
-      <p className="numeros shrink-0 rounded-full bg-tarjeta px-2 py-1 text-xs sm:text-[0.85rem] font-semibold shadow-plana">
+      <span aria-hidden className="h-px flex-1 bg-tinta/15 lg:hidden"/>
+      <p className="numeros shrink-0 rounded-full py-1 text-sm font-medium text-tinta-suave lg:bg-tarjeta lg:px-2 lg:font-semibold lg:shadow-plana">
         {unidad.hechas} de {total}
       </p>
     </div>

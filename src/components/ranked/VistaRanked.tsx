@@ -361,12 +361,19 @@ function HeroRango({
   avance: number;
   avatarId: string;
 }) {
+  const [ampliado,setAmpliado]=useState(false);
   const indice=Math.max(0,RANGOS.findIndex(r=>r.nombre===rango));
   const iconos=["estrella","trofeo","corona","rayo","diamante"] as const;
   const victoriasPct=victorias+derrotas>0?Math.round(100*victorias/(victorias+derrotas)):null;
   return (
-    <Pliega aria-labelledby="titulo-rango" style={estiloRango(rango)} className="relative overflow-hidden rounded-[1.8rem] bg-tarjeta p-4 text-tinta shadow-plana sm:p-6">
+    <Pliega aria-labelledby="titulo-rango" style={estiloRango(rango)} className="relative overflow-hidden rounded-2xl bg-tarjeta px-4 py-1.5 text-tinta shadow-plana sm:rounded-[1.8rem] sm:p-6">
       <div aria-hidden className="pointer-events-none absolute -right-9 -top-16 size-64 rounded-full bg-(--e)/5 blur-xl"/>
+      <button type="button" className="relative flex min-h-11 w-full flex-wrap items-center justify-between gap-2 text-left sm:hidden"
+        aria-expanded={ampliado} aria-controls="datos-liga" onClick={()=>setAmpliado(v=>!v)}>
+        <span className="inline-flex items-center gap-2 font-semibold"><Icono nombre={iconos[indice]} tamano={21}/>{rango} · {rp} RP</span>
+        <span className="text-sm font-semibold text-cobalto-hondo">{ampliado?"Ocultar":"Mi liga"} {ampliado?"▴":"▾"}</span>
+      </button>
+      <div id="datos-liga" className={ampliado?"block":"hidden sm:block"}>
       <div className="relative flex items-center gap-4">
         <div className="relative grid size-[4.4rem] shrink-0 place-items-center sm:size-28" aria-hidden>
           <div className="absolute inset-0 bg-(--e-hondo) [clip-path:polygon(50%_0,93%_20%,93%_68%,50%_100%,7%_68%,7%_20%)]"/>
@@ -387,6 +394,7 @@ function HeroRango({
       <dl className="relative mt-3 grid grid-cols-3 gap-2 border-t border-linea pt-2">
         {[["Victorias",victorias],["Derrotas",derrotas],["% victorias",victoriasPct===null?"—":`${victoriasPct}%`]].map(([label,value])=><div key={label} title={label==="% victorias"?"Victorias entre partidas ganadas y perdidas":undefined} className="min-w-0 px-1 py-1"><dt className="text-xs font-semibold text-tinta-suave">{label}</dt><dd className="numeros mt-0.5 font-display text-lg font-semibold">{value}</dd></div>)}
       </dl>
+      </div>
     </Pliega>
   );
 }
@@ -410,6 +418,7 @@ interface PropsArena {
 function Arena({ rango, rp, restantes, panel, alBuscar, alCrearSala, alUnirse, alAbrir, alRetarBot }: PropsArena) {
   const [modo, setModo] = useState<"online" | "bot">("online");
   const [codigo, setCodigo] = useState("");
+  const [privada,setPrivada]=useState(false);
   const [ocupado, setOcupado] = useState(false);
   const [botElegido, setBotElegido] = useState(rango);
   const abiertos = (panel?.historial ?? []).filter((d) => d.modalidad === "online" && (d.estado === "buscando" || d.estado === "jugando"));
@@ -437,16 +446,16 @@ function Arena({ rango, rp, restantes, panel, alBuscar, alCrearSala, alUnirse, a
         aria-controls={`panel-arena-${id}`}
         onClick={() => setModo(id)}
         className={unir(
-          "relative flex min-w-0 items-center gap-2 rounded-xl p-2.5 text-left transition-colors sm:p-3",
+          "relative flex min-h-12 min-w-0 items-center gap-2 rounded-xl p-2 text-center transition-colors sm:p-3 sm:text-left",
           activo ? "bg-white text-tinta shadow-plana" : "bg-white/[0.06] text-white ring-1 ring-inset ring-white/15 hover:bg-white/10"
         )}
       >
-        <span className={unir("grid size-9 shrink-0 place-items-center rounded-xl", activo ? "bg-sol" : "bg-white/10")}>
+        <span className={unir("hidden size-9 shrink-0 place-items-center rounded-xl sm:grid", activo ? "bg-sol" : "bg-white/10")}>
           <Icono nombre={icono} tamano={22} />
         </span>
         <span className="min-w-0 flex-1">
-          <span className="block font-display text-[1.02rem] font-semibold leading-tight">{texto}</span>
-          <span className={unir("block text-[0.8rem] leading-snug", activo ? "text-tinta-suave" : "text-white/65")}>{detalle}</span>
+          <span className="block font-display text-sm font-semibold leading-tight sm:text-[1.02rem]">{texto}</span>
+          <span className={unir("hidden sm:block text-[0.8rem] leading-snug", activo ? "text-tinta-suave" : "text-white/65")}>{detalle}</span>
         </span>
         <span
           aria-hidden
@@ -492,8 +501,10 @@ function Arena({ rango, rp, restantes, panel, alBuscar, alCrearSala, alUnirse, a
                 <span className="block text-xs font-medium opacity-75">De {rango} o una liga vecina</span>
               </span>
             </button>
-            <div className="flex flex-col gap-2 rounded-2xl bg-white/[0.06] p-3 ring-1 ring-inset ring-white/10">
-              <p className="font-display font-semibold">Reta a un compañero</p>
+            <div className="rounded-2xl bg-white/[0.06] p-3 ring-1 ring-inset ring-white/10">
+              <button type="button" className="flex min-h-11 w-full items-center justify-between gap-2 text-left text-sm font-semibold sm:hidden" aria-expanded={privada} aria-controls="sala-privada" onClick={()=>setPrivada(v=>!v)}>Reta a un compañero <span aria-hidden>{privada?"▴":"▾"}</span></button>
+              <div id="sala-privada" className={unir("flex-col gap-2 sm:flex",privada?"flex":"hidden")}>
+              <p className="hidden font-display font-semibold sm:block">Reta a un compañero</p>
               <Boton
                 tono="papel"
                 tamano="sm"
@@ -520,6 +531,7 @@ function Arena({ rango, rp, restantes, panel, alBuscar, alCrearSala, alUnirse, a
                   Unirme
                 </Boton>
               </form>
+              </div>
             </div>
           </div>
 
