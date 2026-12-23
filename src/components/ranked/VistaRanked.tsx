@@ -86,6 +86,7 @@ export function VistaRanked() {
   const [duelo, setDuelo] = useState<DueloContraBot | null>(null);
   const [online, setOnline] = useState<VistaDuelo | null>(null);
   const [panel, setPanel] = useState<PanelRanked | null | undefined>(undefined);
+  const [vista, setVista] = useState<"jugar"|"tabla"|"historial">("jugar");
   const [versionPanel, setVersionPanel] = useState(0);
   const [aviso, setAviso] = useState<{ tipo: "ok" | "error"; texto: string } | null>(null);
   const perfilId = perfil?.id;
@@ -274,9 +275,16 @@ export function VistaRanked() {
 
   return (
     <div className="mx-auto max-w-[88rem] px-3 pb-28 pt-4 sm:px-6 lg:pt-8">
-      <header className="mb-4 flex flex-wrap items-end justify-between gap-3 sm:mb-6">
-        <div><p className="text-xs font-semibold text-tinta-suave">Competición de inglés</p><h1 className="font-display text-3xl font-semibold leading-tight sm:text-4xl">Arena Ranked</h1></div>
-        <nav className="flex flex-wrap gap-2 text-xs font-semibold" aria-label="Secciones de Ranked"><a href="#titulo-arena" className="rounded-full bg-tinta px-3 py-2 text-white">Jugar</a><a href="#titulo-tabla" className="rounded-full bg-tarjeta px-3 py-2 shadow-plana">Clasificación</a><a href="#titulo-historial" className="rounded-full bg-tarjeta px-3 py-2 shadow-plana">Historial</a></nav>
+      <header className="mb-5">
+        <h1 className="font-display text-2xl font-semibold sm:text-3xl">Ranking</h1>
+        <div role="group" aria-label="Secciones de Ranking" className="mt-4 flex rounded-xl bg-tinta/[0.05] p-1 sm:w-fit">
+          {([["jugar","Duelos"],["tabla","Clasificación"],["historial","Historial"]] as const).map(([id,titulo])=>(
+            <button key={id} type="button" aria-pressed={vista===id} onClick={()=>setVista(id)}
+              className={unir("min-h-11 flex-auto rounded-lg px-1.5 text-xs font-semibold sm:px-6 sm:text-sm",vista===id?"bg-tarjeta text-tinta shadow-plana":"text-tinta-suave hover:text-tinta")}>
+              {titulo}
+            </button>
+          ))}
+        </div>
       </header>
       {aviso && (
         <p
@@ -290,7 +298,7 @@ export function VistaRanked() {
         </p>
       )}
 
-      <div className="grid grid-cols-1 items-start gap-4 xl:grid-cols-[minmax(0,0.85fr)_minmax(0,1.15fr)] xl:gap-6">
+      {vista==="jugar"&&<div className="grid grid-cols-1 items-start gap-4 xl:grid-cols-[minmax(0,0.85fr)_minmax(0,1.15fr)] xl:gap-6">
         <div className="min-w-0">
           <HeroRango
             rango={rango}
@@ -316,15 +324,14 @@ export function VistaRanked() {
           alAbrir={(v) => setOnline(v)}
           alRetarBot={empezarBot}
         />
-      </div>
-
-      <div className="mt-5 grid grid-cols-1 gap-4 xl:grid-cols-[minmax(0,1.15fr)_minmax(0,0.85fr)] xl:gap-6">
+      </div>}
+      {vista==="tabla"&&<div className="mx-auto max-w-3xl">
         <TablaRanking sinSalon={!perfil.salon_id} sinGrado={perfil.grado == null} />
-        <div className="flex min-w-0 flex-col gap-4">
-          <Historial panel={panel} alAbrir={(v) => setOnline(v)} />
-          <TarjetaTemporada panel={panel} rpActual={estado.rp} rango={rango} reloj={reloj} alReclamar={() => void reclamar()} />
-        </div>
-      </div>
+      </div>}
+      {vista==="historial"&&<div className="grid min-w-0 items-start gap-4 lg:grid-cols-2">
+        <Historial panel={panel} alAbrir={(v) => setOnline(v)} />
+        <TarjetaTemporada panel={panel} rpActual={estado.rp} rango={rango} reloj={reloj} alReclamar={() => void reclamar()} />
+      </div>}
     </div>
   );
 }
@@ -358,8 +365,8 @@ function HeroRango({
   const iconos=["estrella","trofeo","corona","rayo","diamante"] as const;
   const victoriasPct=victorias+derrotas>0?Math.round(100*victorias/(victorias+derrotas)):null;
   return (
-    <Pliega aria-labelledby="titulo-rango" style={estiloRango(rango)} className="relative overflow-hidden rounded-[1.8rem] bg-tinta p-4 text-white shadow-suave sm:p-6">
-      <div aria-hidden className="pointer-events-none absolute -right-9 -top-16 size-64 rounded-full bg-(--e)/15 blur-xl"/>
+    <Pliega aria-labelledby="titulo-rango" style={estiloRango(rango)} className="relative overflow-hidden rounded-[1.8rem] bg-tarjeta p-4 text-tinta shadow-plana sm:p-6">
+      <div aria-hidden className="pointer-events-none absolute -right-9 -top-16 size-64 rounded-full bg-(--e)/5 blur-xl"/>
       <div className="relative flex items-center gap-4">
         <div className="relative grid size-[4.4rem] shrink-0 place-items-center sm:size-28" aria-hidden>
           <div className="absolute inset-0 bg-(--e-hondo) [clip-path:polygon(50%_0,93%_20%,93%_68%,50%_100%,7%_68%,7%_20%)]"/>
@@ -367,18 +374,18 @@ function HeroRango({
           <div className="relative grid size-11 place-items-center rounded-full bg-(--e-texto)/12 text-(--e-texto) sm:size-14"><Icono nombre={iconos[indice]} tamano={32} relleno={indice===0}/></div>
         </div>
         <div className="min-w-0 flex-1">
-          <p className="text-xs font-semibold text-white/65">Liga actual{prestigio>1?` · Prestigio ${prestigio}`:""}</p>
+          <p className="text-xs font-semibold text-tinta-suave">Liga actual{prestigio>1?` · Prestigio ${prestigio}`:""}</p>
           <h2 id="titulo-rango" className="font-display text-2xl font-semibold leading-tight sm:text-4xl">{rango}</h2>
-          <p className="numeros font-display text-xl font-semibold text-(--e)">{rp} <span className="text-sm text-white/65">RP</span></p>
+          <p className="numeros font-display text-xl font-semibold text-tinta">{rp} <span className="text-sm text-tinta-suave">RP</span></p>
         </div>
         <Aguila personaje={avatarId} tamano={76} animo="feliz" decorativa className="hidden shrink-0 sm:block"/>
       </div>
       <div className="relative mt-3">
-        <div className="mb-1.5 flex justify-between gap-2 text-xs font-medium text-white/80"><span>{siguiente?`Próxima liga: ${siguiente}`:"Liga máxima"}</span><span className="numeros">{siguiente?`Faltan ${faltan} RP`:"¡Completada!"}</span></div>
-        <div role="progressbar" aria-label="Progreso hacia la siguiente liga" aria-valuenow={Math.round(avance*100)} className="h-2.5 overflow-hidden rounded-full bg-white/15"><motion.div initial={false} animate={{width:`${avance*100}%`}} className="h-full rounded-full bg-(--e)"/></div>
+        <div className="mb-1.5 flex justify-between gap-2 text-xs font-medium text-tinta-suave"><span>{siguiente?`Próxima liga: ${siguiente}`:"Liga máxima"}</span><span className="numeros">{siguiente?`Faltan ${faltan} RP`:"¡Completada!"}</span></div>
+        <div role="progressbar" aria-label="Progreso hacia la siguiente liga" aria-valuenow={Math.round(avance*100)} className="h-2.5 overflow-hidden rounded-full bg-papel-hondo"><motion.div initial={false} animate={{width:`${avance*100}%`}} className="h-full rounded-full bg-(--e)"/></div>
       </div>
-      <dl className="relative mt-3 grid grid-cols-3 gap-2 border-t border-white/10 pt-2">
-        {[["Victorias",victorias],["Derrotas",derrotas],["% victorias",victoriasPct===null?"—":`${victoriasPct}%`]].map(([label,value])=><div key={label} title={label==="% victorias"?"Victorias entre partidas ganadas y perdidas":undefined} className="min-w-0 rounded-xl bg-white/[0.07] p-2"><dt className="text-[0.68rem] font-semibold text-white/70">{label}</dt><dd className="numeros mt-0.5 font-display text-lg font-semibold">{value}</dd></div>)}
+      <dl className="relative mt-3 grid grid-cols-3 gap-2 border-t border-linea pt-2">
+        {[["Victorias",victorias],["Derrotas",derrotas],["% victorias",victoriasPct===null?"—":`${victoriasPct}%`]].map(([label,value])=><div key={label} title={label==="% victorias"?"Victorias entre partidas ganadas y perdidas":undefined} className="min-w-0 px-1 py-1"><dt className="text-xs font-semibold text-tinta-suave">{label}</dt><dd className="numeros mt-0.5 font-display text-lg font-semibold">{value}</dd></div>)}
       </dl>
     </Pliega>
   );
@@ -796,16 +803,17 @@ const PUESTOS_VISIBLES = 8;
 function TablaRanking({ sinSalon, sinGrado }: { sinSalon: boolean; sinGrado: boolean }) {
   const [alcance, setAlcance] = useState<AlcanceRankingRP>(sinSalon ? (sinGrado ? "colegio" : "grado") : "salon");
   const [filas, setFilas] = useState<FilaRankingRP[] | null | undefined>(undefined);
+  const [intento, setIntento] = useState(0);
 
   useEffect(() => {
     let activo = true;
     void obtenerRankingRP(alcance).then((f) => {
       if (activo) setFilas(f);
-    });
+    },()=>{if(activo)setFilas(null);});
     return () => {
       activo = false;
     };
-  }, [alcance]);
+  }, [alcance,intento]);
 
   function elegirAlcance(a: AlcanceRankingRP) {
     if (a === alcance) return;
@@ -817,9 +825,6 @@ function TablaRanking({ sinSalon, sinGrado }: { sinSalon: boolean; sinGrado: boo
   const podio = (filas ?? []).filter((f) => f.puesto <= 3);
   const resto = (filas ?? []).filter((f) => f.puesto > 3 && f.puesto <= puestosVisibles);
   const fueraDelTop = (filas ?? []).find((f) => f.esYo && f.puesto > puestosVisibles);
-  const libres = Array.from({ length: Math.max(0, puestosVisibles - Math.max(3, ...(filas ?? []).map((f) => Math.min(f.puesto, puestosVisibles)))) }, (_, i) =>
-    Math.max(3, ...(filas ?? []).map((f) => Math.min(f.puesto, puestosVisibles))) + 1 + i
-  );
   const sinGrupo = alcance === "salon" ? sinSalon : alcance === "grado" ? sinGrado : false;
 
   return (
@@ -844,8 +849,10 @@ function TablaRanking({ sinSalon, sinGrado }: { sinSalon: boolean; sinGrado: boo
         </p>
       ) : filas === null ? (
         <p className="mt-6 font-medium text-error-hondo" role="alert">
-          No pudimos cargar la tabla. Revisa la conexión y vuelve a intentarlo.
+          No pudimos cargar la tabla. <button type="button" className="min-h-11 underline" onClick={()=>{setFilas(undefined);setIntento(v=>v+1)}}>Reintentar</button>
         </p>
+      ) : !filas.length ? (
+        <p role="status" className="mt-5 text-sm text-tinta-suave">{sinGrupo?`Aún no tienes ${alcance==="salon"?"salón":"grado"} asignado.`:"Todavía no hay resultados en esta clasificación."}</p>
       ) : (
         <>
           <ol className="mt-4 grid grid-cols-3 items-end gap-2 sm:gap-4" aria-label="Podio">
@@ -887,16 +894,6 @@ function TablaRanking({ sinSalon, sinGrado }: { sinSalon: boolean; sinGrado: boo
             {resto.map((f, i) => (
               <FilaRP key={`${f.puesto}-${f.nombre}`} f={f} indice={i} />
             ))}
-            {(alcance === "colegio" ? [] : libres)
-              .filter((puesto) => puesto > 3)
-              .map((puesto, i) => (
-                <ItemAnimado key={`libre-${puesto}`} indice={resto.length + i} className="flex items-center gap-3 px-3 py-2.5 opacity-60 sm:gap-4 sm:px-4">
-                  <span className="numeros w-7 shrink-0 text-center font-display font-semibold text-tinta-tenue">{puesto}</span>
-                  <Aguila personaje={null} tamano={36} decorativa className="opacity-40 grayscale" />
-                  <span className="min-w-0 flex-1 font-display font-semibold text-tinta-tenue">Puesto libre</span>
-                  <span className="numeros text-right font-display text-[1.05rem] font-semibold text-tinta-tenue">— RP</span>
-                </ItemAnimado>
-              ))}
             {fueraDelTop && <FilaRP f={fueraDelTop} indice={puestosVisibles} />}
           </ol>
 

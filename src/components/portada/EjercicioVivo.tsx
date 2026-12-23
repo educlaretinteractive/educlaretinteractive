@@ -48,21 +48,12 @@ export function EjercicioVivo() {
   const animo = resultado === true ? "celebra" : resultado === false ? "triste" : "atenta";
 
   return (
-    <div className="relative mx-auto w-full max-w-[33rem] pb-16 pl-6 pt-10 lg:mr-0">
-      <div
-        aria-hidden
-        className="grano absolute right-0 bottom-24 left-0 top-0 -rotate-[5deg] rounded-3xl bg-sol shadow-alta"
-      >
-        <span className="numeros ancho-60 absolute -top-4 right-7 font-display text-[10rem] font-semibold leading-none text-sol-hondo mix-blend-multiply">
-          1
-        </span>
-      </div>
-
+    <div className="relative mx-auto min-w-0 w-full max-w-[33rem] pb-20 pt-3 sm:pl-6 sm:pt-10 lg:mr-0">
       <motion.div
-        initial={reducir ? false : { y: 24, rotate: 4, opacity: 0 }}
-        animate={{ y: 0, rotate: 1.5, opacity: 1 }}
+        initial={reducir ? false : { y: 12, rotate: 0, opacity: 0 }}
+        animate={{ y: 0, rotate: 0, opacity: 1 }}
         transition={{ type: "spring", stiffness: 160, damping: 20, delay: 0.25 }}
-        className="relative rounded-3xl bg-tarjeta p-6 shadow-alta sm:p-8"
+        className="relative rounded-3xl border border-linea bg-tarjeta p-4 shadow-suave sm:p-8"
       >
         <div className="flex items-center gap-3">
           <ol className="flex min-w-0 flex-1 gap-0.5 sm:gap-1" aria-label={`Pregunta ${indice+1} de ${PREGUNTAS.length}`}>
@@ -92,7 +83,7 @@ export function EjercicioVivo() {
           <Boton tono="papel" onClick={volver}>Volver a practicar</Boton>
         </div> : <>
         <p className="mt-6 font-display font-bold text-tinta-suave">Pregunta {indice+1} de {PREGUNTAS.length} · {indice===3?"Escribe tu respuesta":"Elige la respuesta"}</p>
-        <h2 className="ancho-90 mt-1 text-[1.75rem] font-semibold leading-[1.05]">{pregunta.enunciado}</h2>
+        <h2 className="ancho-90 mt-2 text-[1.35rem] sm:text-[1.75rem] font-semibold leading-[1.05]">{pregunta.enunciado}</h2>
 
         {indice===3 ? <div className="mt-5"><label className="block font-semibold text-sm" htmlFor="demo-respuesta">Tu respuesta en inglés</label><input id="demo-respuesta" autoComplete="off" value={elegida??""} disabled={resultado!==null} onChange={e=>setElegida(e.target.value)} onKeyDown={e=>{if(e.key==="Enter")comprobar();}} className="mt-2 block w-full rounded-xl border-2 border-linea bg-papel p-3 text-tinta" placeholder="Escribe aquí"/></div> : <div role="radiogroup" aria-label="Opciones" className="mt-5 grid gap-2.5">
           {pregunta.opciones.map((opcion, i) => {
@@ -186,8 +177,9 @@ export function EjercicioVivo() {
         </>}
       </motion.div>
 
-      <Aguila tamano={128} animo={animo} decorativa className="absolute -bottom-2 -left-4 sm:-left-10" />
+      <Aguila tamano={128} animo={animo} decorativa className="pointer-events-none absolute bottom-0 left-0 max-w-20 sm:-left-10 sm:max-w-28" />
     </div>
   );
 }
+
 

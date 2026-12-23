@@ -76,14 +76,22 @@ export function IndicadorMovil({ camino, activa, unidad }: PropsRiel) {
   const reducir=useReducedMotion();
   const etapa=camino.find(e=>e.numero===activa)??camino[0];
   const tinta=tintaEtapa(etapa.numero);
-  return <nav aria-label="Etapas del camino" className="sticky top-0 z-30 flex items-center gap-2 rounded-2xl border border-linea bg-tarjeta/95 px-2.5 py-1.5 shadow-plana backdrop-blur lg:hidden">
-    <span aria-hidden className="grid size-9 shrink-0 place-items-center rounded-xl" style={{backgroundColor:tinta.claro,color:tinta.hondo}}><Icono nombre="ruta" tamano={22}/></span>
+  return <nav aria-label="Etapas del camino" className="sticky top-0 z-30 flex items-center gap-2 rounded-2xl border border-linea bg-tarjeta/95 px-2.5 py-1 shadow-plana backdrop-blur lg:hidden">
+    <span aria-hidden className="hidden size-9 shrink-0 min-[360px]:grid place-items-center rounded-xl" style={{backgroundColor:tinta.claro,color:tinta.hondo}}><Icono nombre="ruta" tamano={22}/></span>
     <div className="relative flex min-h-11 min-w-0 flex-1 items-center justify-between gap-1 rounded-lg px-1 focus-within:ring-2 focus-within:ring-cobalto">
       <span className="text-sm font-semibold" aria-hidden>Etapa {etapa.numero} de {camino.length}</span><span className="text-tinta-suave" aria-hidden>▾</span>
       <select aria-label="Elegir etapa" value={etapa.numero} onChange={e=>irA(Number(e.target.value),!reducir)} className="absolute inset-0 size-full cursor-pointer opacity-0">
         {camino.map(e=><option key={e.numero} value={e.numero}>Etapa {e.numero} · {e.titulo}{e.accesible?"":" (cerrada)"}</option>)}
       </select>
     </div>
-    <span className="shrink-0 border-l border-linea pl-2 text-xs font-medium text-tinta-suave">Unidad {unidad}/{etapa.unidades.length}</span>
+    {etapa.accesible ? <div className="relative flex min-h-11 shrink-0 items-center gap-1 rounded-lg px-1 text-sm font-semibold focus-within:ring-2 focus-within:ring-cobalto">
+      <span aria-hidden>Unidad {unidad} ▾</span>
+      <select aria-label="Elegir unidad" value="" onChange={e=>{
+        if(e.target.value) document.getElementById(`etapa-${etapa.numero}-unidad-${e.target.value}`)?.scrollIntoView({behavior:reducir?"auto":"smooth",block:"start"});
+      }} className="absolute inset-0 size-full cursor-pointer opacity-0">
+        <option value="" disabled>Unidad {unidad} de {etapa.unidades.length}</option>
+        {etapa.unidades.map(u=><option key={u.numero} value={u.numero}>Unidad {u.numero} · {u.tema} ({u.hechas}/{u.fin-u.inicio+1})</option>)}
+      </select>
+    </div> : <span className="text-xs font-semibold text-tinta-suave">Cerrada</span>}
   </nav>;
 }

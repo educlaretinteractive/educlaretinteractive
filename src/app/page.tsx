@@ -34,7 +34,7 @@ export default function Portada() {
           <span className="font-display text-[1.06rem] font-semibold tracking-tight sm:text-xl">EduClaret</span>
         </Link>
         <nav className="pointer-events-auto flex items-center gap-0.5 rounded-full bg-white/85 p-1 shadow-sm backdrop-blur-md sm:gap-1.5" aria-label="Cuenta">
-          <EnlaceJuegos className="rounded-full px-2 py-2 font-display text-xs font-bold hover:bg-tinta/5 sm:px-4 sm:text-sm">Juegos</EnlaceJuegos>
+          <a href="#docentes" className="rounded-full px-2 py-2 font-display text-xs font-semibold hover:bg-tinta/5 sm:px-4 sm:text-sm">Docentes</a>
           <Link href="/login" className="rounded-full px-2 py-2 font-display text-xs font-bold hover:bg-tinta/5 sm:px-4 sm:text-sm">Entrar</Link>
           <EnlaceBoton href="/login?modo=registro" tono="tinta" tamano="sm" className="max-sm:hidden">Crear cuenta</EnlaceBoton>
         </nav>
@@ -42,15 +42,14 @@ export default function Portada() {
       </VueloPortada>
 
         <section id="inicio-aprender" tabIndex={-1} aria-labelledby="titulo-prueba"
-          className="mx-auto grid max-w-7xl gap-12 px-5 pb-20 pt-14 outline-none sm:px-10 sm:pb-24 sm:pt-20 lg:grid-cols-[minmax(0,1fr)_minmax(0,0.92fr)] lg:items-center lg:gap-16">
+          className="mx-auto grid grid-cols-1 max-w-7xl gap-6 px-5 pb-12 pt-10 outline-none sm:px-10 sm:pb-24 sm:pt-20 lg:grid-cols-[minmax(0,1fr)_minmax(0,0.92fr)] lg:items-center lg:gap-16">
           <div>
             <p className="font-display text-sm font-bold text-cobalto-hondo">Prueba sin registrarte</p>
-            <h2 id="titulo-prueba" className="mt-3 max-w-[15ch] font-display text-[clamp(2.6rem,5.2vw,4.8rem)] font-semibold leading-[1.02] tracking-tight">
-              Tu primera actividad está a un clic.
+            <h2 id="titulo-prueba" className="mt-3 max-w-[15ch] font-display text-[clamp(2rem,4vw,3.5rem)] font-semibold leading-[1.02] tracking-tight">
+              ¿Cómo pedirías agua en inglés?
             </h2>
             <p className="mt-5 max-w-[33rem] text-[1.13rem] leading-relaxed text-tinta-suave">
-              ¿Sabrías pedir un vaso de agua en inglés? Resuelve esta pregunta de ejemplo y descubre cómo recibes retroalimentación al responder.
-              No necesitas una cuenta para probarla.
+              Prueba cuatro ejercicios sin crear una cuenta. Si te equivocas, verás una pista para el siguiente intento.
             </p>
             <div className="mt-7 flex flex-wrap gap-3">
               <EnlaceBoton href="/login?modo=registro" tono="tinta" tamano="lg">Crear mi cuenta</EnlaceBoton>
@@ -135,7 +134,7 @@ export default function Portada() {
           </div>
         </section>
 
-        <section aria-labelledby="titulo-docentes" className="rounded-t-[2rem] bg-tinta text-white sm:rounded-t-[3rem]">
+        <section id="docentes" tabIndex={-1} aria-labelledby="titulo-docentes" className="scroll-mt-[-6rem] rounded-t-[2rem] bg-tinta text-white sm:rounded-t-[3rem]">
           <div className="mx-auto grid max-w-7xl gap-12 px-5 py-16 sm:px-10 sm:py-20 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] lg:items-start">
             <div>
               <p className="font-display text-sm font-bold text-sol">Para docentes</p>
@@ -143,15 +142,18 @@ export default function Portada() {
                 Acompaña a tu grupo dentro y fuera del aula.
               </h2>
               <p className="mt-5 max-w-md text-[1.08rem] text-white/75">
-                El panel de EduClaret reúne las herramientas para organizar la práctica, gestionar el acceso y consultar el avance de tus estudiantes.
+                Consulta los aciertos por tema y prepara actividades de refuerzo. El panel muestra cuántas respuestas sustentan cada resultado y avisa cuando hay pocas.
               </p>
-              <EnlaceBoton href="/login" tono="sol" tamano="lg" className="mt-7">Entrar como docente</EnlaceBoton>
+              <div className="mt-6 flex flex-wrap items-center gap-4">
+                <EnlaceBoton href="/login" tono="sol" tamano="lg">Entrar como docente</EnlaceBoton>
+                <Link href="/terminos" className="py-2 text-sm font-semibold underline underline-offset-4">Uso de datos personales</Link>
+              </div>
             </div>
             <ul className="space-y-3">
               {([
                 ["acceso", "Gestiona el acceso", "Genera los códigos de cada salón y revócalos cuando haga falta."],
                 ["tareas", "Organiza las actividades", "Publica tareas semanales y ejercicios de práctica libre."],
-                ["progreso", "Sigue el progreso", "Consulta quién practicó, los aciertos y cómo va su racha."],
+                ["progreso", "Revisa el aprendizaje", "Filtra por salón y consulta los resultados de cada estudiante por código."],
               ] as const).map(([escena, titulo, texto]) => (
                 <li key={titulo} className="grid items-center gap-4 rounded-2xl bg-white/7 p-5 ring-1 ring-white/10 sm:grid-cols-[minmax(0,0.85fr)_minmax(0,1fr)]">
                   <MiniProducto escena={escena} />
@@ -166,6 +168,7 @@ export default function Portada() {
           <footer className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-4 border-t border-white/10 px-5 py-8 text-[0.95rem] text-white/70 sm:px-10">
             <p>EduClaret Interactive, Colegio Claret de Cali.</p>
             <nav className="flex flex-wrap gap-5" aria-label="Enlaces del pie">
+              <EnlaceJuegos className="hover:text-white">Juegos</EnlaceJuegos>
               <Link href="/terminos" className="hover:text-white">Términos y datos personales</Link>
               <Link href="/login" className="hover:text-white">Entrar</Link>
               <Link href="#presentacion" className="hover:text-white">Ver presentación</Link>
@@ -175,3 +178,4 @@ export default function Portada() {
     </main>
   );
 }
+

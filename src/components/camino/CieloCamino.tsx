@@ -10,7 +10,7 @@ import { tintaEtapa } from "@/lib/tema";
  * Es solo ambiente: no recibe clics y con movimiento reducido queda quieto.
  */
 
-const NUBES = 26;
+const NUBES = 16;
 
 function Nube({ i, reducir }: { i: number; reducir: boolean | null }) {
   const { scrollY } = useScroll();
@@ -71,7 +71,7 @@ export function CieloCamino({ etapa }: { etapa: number }) {
         animate={{ backgroundColor: tinta.base }}
         transition={{ duration: reducir ? 0 : 1.4, ease: "easeOut" }}
         style={{
-          opacity: 0.32,
+          opacity: 0.09,
           maskImage: "radial-gradient(60rem 36rem at 88% -6%, #000 0%, transparent 70%)",
           WebkitMaskImage: "radial-gradient(60rem 36rem at 88% -6%, #000 0%, transparent 70%)",
         }}
@@ -83,7 +83,7 @@ export function CieloCamino({ etapa }: { etapa: number }) {
         animate={{ backgroundColor: tinta.hondo }}
         transition={{ duration: reducir ? 0 : 1.4, ease: "easeOut" }}
         style={{
-          opacity: 0.12,
+          opacity: 0.04,
           maskImage: "radial-gradient(48rem 30rem at 0% 108%, #000 0%, transparent 70%)",
           WebkitMaskImage: "radial-gradient(48rem 30rem at 0% 108%, #000 0%, transparent 70%)",
         }}

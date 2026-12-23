@@ -29,7 +29,7 @@ import type { LeccionEnCurso, SeccionHecha } from "@/lib/resumen";
 import { estiloEtapa, unir } from "@/lib/tema";
 
 const FILA = 116;
-const CABECERA_UNIDAD = 112;
+const CABECERA_UNIDAD = 96;
 
 interface FilaNodo {
   tipo: "nodo";
@@ -219,19 +219,19 @@ export function TramoEtapa({ etapa, mejores, leccionEnCurso, avatarId, seccionDe
       id={`etapa-${etapa.numero}`}
       aria-labelledby={`titulo-etapa-${etapa.numero}`}
       style={estiloEtapa(etapa.numero)}
-      className="relative scroll-mt-0 pt-2 sm:pt-10"
+      className="relative scroll-mt-0 sm:pt-6"
     >
       {/* Losa de la etapa */}
       <div
         ref={cabeceraRef}
         className={unir(
-          "relative overflow-hidden rounded-3xl bg-(--e) px-4 pb-4 pt-4 text-(--e-texto) sm:px-10 sm:pb-10 sm:pt-9",
+          "relative overflow-hidden rounded-2xl border border-linea border-l-4 border-l-(--e) bg-tarjeta px-4 py-4 text-tinta sm:px-6 sm:py-6",
           recta && "saturate-[0.55]"
         )}
       >
         <motion.span
           aria-hidden
-          className="pointer-events-none absolute -right-4 -top-16 hidden select-none sm:block font-display text-[clamp(10rem,26vw,16rem)] font-semibold leading-none tracking-[-0.06em] text-(--e-hondo) opacity-60 mix-blend-multiply"
+          className="pointer-events-none absolute -right-4 -top-16 hidden select-none sm:block font-display text-[clamp(10rem,26vw,16rem)] font-semibold leading-none tracking-[-0.06em] text-(--e-hondo) opacity-10 mix-blend-multiply"
           style={
             reducir
               ? { fontVariationSettings: '"wdth" 90, "opsz" 96' }
@@ -243,10 +243,10 @@ export function TramoEtapa({ etapa, mejores, leccionEnCurso, avatarId, seccionDe
 
         <div className="relative z-[2] max-w-[36rem]">
           <div className="flex flex-wrap items-center gap-1.5 text-xs font-medium sm:gap-2 sm:text-[0.82rem]">
-            <span className="rounded-full bg-(--e-texto)/12 px-3 py-1">
-              Etapa {etapa.numero} de {TOTAL_ETAPAS}
+            <span className="hidden text-tinta-suave lg:inline">
+              Etapa {etapa.numero} de {TOTAL_ETAPAS} ·
             </span>
-            <span className="rounded-full bg-(--e-texto)/12 px-3 py-1">{etapa.config.etiquetaNivel}</span>
+            <span className="font-semibold text-tinta-suave">{etapa.config.etiquetaNivel}</span>
             {recta && (
               <span className="inline-flex items-center gap-1.5 rounded-full bg-tinta px-3 py-1 text-white">
                 <Icono nombre="candado" tamano={15} grosor={2.4} />
@@ -256,12 +256,12 @@ export function TramoEtapa({ etapa, mejores, leccionEnCurso, avatarId, seccionDe
           </div>
           <h2
             id={`titulo-etapa-${etapa.numero}`}
-            className="ancho-85 mt-2 text-[clamp(1.15rem,3.6vw,2.6rem)] font-semibold leading-tight"
+            className="ancho-85 mt-2 text-[clamp(1.15rem,2.4vw,1.65rem)] font-semibold leading-tight"
           >
             {etapa.titulo}
           </h2>
           <p className="mt-3 hidden max-w-[30rem] opacity-85 sm:block">{etapa.config.situacionPrincipal}.</p>
-          <p className="mt-5 hidden max-w-[30rem] border-l-2 sm:block border-(--e-texto)/30 pl-4 font-display text-[1.08rem] font-medium">
+          <p className="mt-4 hidden max-w-[30rem] border-l-2 sm:block border-(--e) pl-4 font-display text-[1.08rem] font-medium">
             <span className="rotulo block opacity-70">Al terminar podrás decir</span>
             <span lang="en">{META_COMUNICATIVA[etapa.numero]}</span>
           </p>
@@ -282,9 +282,9 @@ export function TramoEtapa({ etapa, mejores, leccionEnCurso, avatarId, seccionDe
               </dd>
             </div>
           </dl>
-          <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-(--e-texto)/15" role="progressbar" aria-label="Progreso de la etapa" aria-valuemin={0} aria-valuemax={etapa.total} aria-valuenow={etapa.completadas}><div className="h-full rounded-full bg-(--e-texto)/70" style={{width:`${100*etapa.completadas/Math.max(1,etapa.total)}%`}}/></div>
-          {etapa.accesible&&<nav aria-label={`Unidades de la etapa ${etapa.numero}`} className="mt-3 grid grid-cols-5 gap-1.5 sm:gap-2">
-            {etapa.unidades.map(u=><a key={u.numero} href={`#etapa-${etapa.numero}-unidad-${u.numero}`} aria-label={`Unidad ${u.numero}: ${u.tema}`} className="grid min-h-10 place-items-center rounded-xl bg-(--e-texto)/10 px-1 text-center text-xs font-semibold hover:bg-(--e-texto)/20"><span>U{u.numero}</span><span className="text-[0.65rem] opacity-80">{u.hechas}/{u.fin-u.inicio+1}</span></a>)}
+          <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-papel-hondo" role="progressbar" aria-label="Progreso de la etapa" aria-valuemin={0} aria-valuemax={etapa.total} aria-valuenow={etapa.completadas}><div className="h-full rounded-full bg-(--e)" style={{width:`${100*etapa.completadas/Math.max(1,etapa.total)}%`}}/></div>
+          {etapa.accesible&&<nav aria-label={`Unidades de la etapa ${etapa.numero}`} className="mt-3 hidden grid-cols-5 gap-1.5 sm:gap-2 lg:grid">
+            {etapa.unidades.map(u=><a key={u.numero} href={`#etapa-${etapa.numero}-unidad-${u.numero}`} aria-label={`Unidad ${u.numero}: ${u.tema}`} className="grid min-h-11 place-items-center rounded-xl bg-papel px-1 text-center text-xs font-semibold hover:bg-(--e-claro)"><span>U{u.numero}</span><span className="text-[0.65rem] opacity-80">{u.hechas}/{u.fin-u.inicio+1}</span></a>)}
           </nav>}
         </div>
       </div>
@@ -307,7 +307,7 @@ export function TramoEtapa({ etapa, mejores, leccionEnCurso, avatarId, seccionDe
               d={trazar(puntos)}
               fill="none"
               stroke="var(--color-papel-hondo)"
-              strokeWidth={18}
+              strokeWidth={12}
               strokeLinecap="round"
               vectorEffect="non-scaling-stroke"
             />
@@ -315,7 +315,7 @@ export function TramoEtapa({ etapa, mejores, leccionEnCurso, avatarId, seccionDe
               d={trazar(puntosHechos)}
               fill="none"
               stroke="var(--e)"
-              strokeWidth={18}
+              strokeWidth={12}
               strokeLinecap="round"
               vectorEffect="non-scaling-stroke"
               initial={reducir ? false : { pathLength: 0 }}
@@ -385,7 +385,7 @@ function CabeceraUnidad({ unidad, etapa, y }: { unidad: UnidadCamino; etapa: num
   const total = unidad.fin - unidad.inicio + 1;
   return (
     <div
-      id={`etapa-${etapa}-unidad-${unidad.numero}`} className="absolute inset-x-0 scroll-mt-0 flex items-center justify-between gap-2 rounded-2xl border border-(--e-hondo)/15 bg-tarjeta/95 px-3 shadow-plana"
+      id={`etapa-${etapa}-unidad-${unidad.numero}`} className="absolute inset-x-0 scroll-mt-0 flex items-center justify-between gap-2 rounded-2xl border border-(--e-hondo)/15 bg-tarjeta/85 px-3"
       style={{ top: y, height: CABECERA_UNIDAD - 20 }}
     >
       <div className="flex min-w-0 items-center gap-2">
@@ -443,7 +443,7 @@ function Nodo({ fila, mejor, enCurso, abierta, alAlternar, destacada }: PropsNod
       style={{ top: fila.y, left: `calc(50% + var(--amplitud) * ${fila.x.toFixed(4)})` }}
     >
       <div className="relative -translate-x-1/2 -translate-y-1/2">
-        {esActual && <span aria-hidden className={unir("absolute -inset-1 border-2 border-(--e-hondo) bg-(--e-claro) motion-safe:animate-latido", forma)} />}
+        {esActual && <span aria-hidden className={unir("absolute -inset-1 border-2 border-(--e-hondo) bg-(--e-claro) ", forma)} />}
         <button
           type="button"
           onClick={alAlternar}

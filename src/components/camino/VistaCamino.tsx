@@ -79,20 +79,20 @@ export function VistaCamino() {
   const ahora = new Date();
   const temaRepaso = Object.values(resumen.secciones).filter(x => x.total > 0 && x.mejor / x.total < .7).sort((a,b) => a.mejor/a.total - b.mejor/b.total)[0];
   const repaso = temaRepaso && obtenerSeccion(temaRepaso.id);
-  const titular = seccionEnCurso ? "Retoma tu lección" : "Tu camino en inglés";
+  const titular = "Tu camino";
 
   return (
     <div className="relative">
       <motion.div
         aria-hidden
-        className="pointer-events-none fixed inset-0 -z-10"
+        className="pointer-events-none fixed inset-0 -z-10 opacity-40"
         initial={false}
         animate={{ backgroundColor: tintaEtapa(etapaActiva).claro }}
         transition={{ duration: reducir ? 0 : 0.9, ease: "easeOut" }}
       />
       <CieloCamino etapa={etapaActiva} />
 
-      <div className="relative z-[1] mx-auto grid grid-cols-1 max-w-[92rem] gap-x-10 gap-y-4 px-3 pb-28 pt-4 sm:px-6 lg:grid-cols-[3.25rem_minmax(0,1fr)_minmax(16rem,20rem)] lg:pt-7 xl:gap-x-10">
+      <div className="relative z-[1] mx-auto grid grid-cols-1 max-w-[92rem] gap-x-6 gap-y-4 px-3 pb-28 pt-4 sm:px-6 lg:grid-cols-[3.25rem_minmax(0,1fr)_minmax(15rem,18rem)] lg:pt-7 xl:gap-x-10">
         <div className="hidden lg:col-start-1 lg:row-span-2 lg:row-start-1 lg:block">
           <RielEtapas camino={camino} activa={etapaActiva} unidad={vista.unidad} />
         </div>
@@ -102,7 +102,7 @@ export function VistaCamino() {
             {saludoPorHora(ahora.getHours())}, {nombre}.
           </p>
           <div className="flex items-center justify-between gap-2">
-            <h1 className="min-w-0 font-display text-[clamp(1.25rem,4vw,2.8rem)] font-semibold leading-tight">{titular}</h1>
+            <h1 className="min-w-0 font-display text-[clamp(1.3rem,3vw,2rem)] font-semibold leading-tight">{titular}</h1>
             <div className="flex shrink-0 items-center gap-2">
               <TutorialInicio usuarioId={perfil.id} compacto />
               {siguiente&&<a href={`#nivel-${siguiente.id}`} className="inline-flex min-h-11 items-center gap-1 rounded-xl bg-tinta px-2.5 text-xs font-semibold text-white sm:px-3 sm:text-sm" aria-label="Mi nivel"><Icono nombre="play" tamano={15}/>Mi nivel</a>}
@@ -114,13 +114,20 @@ export function VistaCamino() {
             </p>
           )}
 
-          <div className="mt-3 grid grid-cols-3 divide-x divide-tinta/10 rounded-2xl border border-tinta/8 bg-tarjeta/95 py-2 shadow-plana lg:py-3" aria-label="Progreso de hoy">
-            {[{icono:"rayo" as const,valor:`${resumen.xpHoy}/${resumen.metaDiariaXp}`,etiqueta:"XP hoy",tono:"bg-sol-claro text-sol-hondo"},{icono:"fuego" as const,valor:`${racha}`,etiqueta:"Racha · días",tono:"bg-coral-claro text-coral-hondo"},{icono:"diamante" as const,valor:`${perfil.diamanticos}`,etiqueta:"Diamanticos",tono:"bg-turquesa-claro text-turquesa-hondo"}].map(m=><div key={m.etiqueta} className="flex min-w-0 flex-col items-center gap-1 px-1.5 text-center sm:flex-row sm:justify-center sm:gap-2"><span className={`grid size-8 shrink-0 place-items-center rounded-xl ${m.tono}`}><Icono nombre={m.icono} tamano={20} grosor={2.2}/></span><div className="min-w-0"><p className="numeros font-display text-base font-semibold leading-tight sm:text-xl">{m.valor}</p><p className="text-[0.65rem] font-medium text-tinta-suave sm:text-xs">{m.etiqueta}</p></div></div>)}
-          </div>
+          <dl className="mt-3 flex flex-wrap items-center justify-between gap-x-2 gap-y-1 text-sm lg:hidden" aria-label="Progreso de hoy">
+            {[
+              {icono:"rayo" as const,valor:`${resumen.xpHoy}/${resumen.metaDiariaXp} XP`,etiqueta:"XP de hoy",tono:"text-sol-hondo"},
+              {icono:"fuego" as const,valor:`${racha} ${racha===1?"día":"días"}`,etiqueta:"Racha",tono:"text-coral-hondo"},
+              {icono:"diamante" as const,valor:perfil.diamanticos,etiqueta:"Diamanticos",tono:"text-turquesa-hondo"}
+            ].map(m=><div key={m.etiqueta} className="flex items-center gap-1.5 py-1">
+              <dt><Icono nombre={m.icono} tamano={19} className={m.tono}/><span className="sr-only">{m.etiqueta}</span></dt>
+              <dd className="font-semibold tabular-nums">{m.valor}</dd>
+            </div>)}
+          </dl>
 
           {siguiente && (
-            <div className="relative mt-3 hidden overflow-hidden rounded-[1.65rem] lg:block bg-(--e) p-3 text-(--e-texto) shadow-suave sm:p-6">
-              <div aria-hidden className="pointer-events-none absolute -right-10 -top-14 size-56 rounded-full border-[28px] border-(--e-texto)/10"/>
+            <div className="relative mt-3 hidden overflow-hidden rounded-[1.65rem] lg:block bg-tarjeta p-3 text-tinta shadow-suave sm:p-6">
+              <div aria-hidden className="pointer-events-none absolute -right-10 -top-14 size-56 rounded-full border-[28px] border-(--e)/15"/>
               <div className="relative flex items-center gap-3">
                 <div className="min-w-0 flex-1">
                   <p className="text-xs font-semibold opacity-80">{enCurso?enCurso.indice>=16?"Resultado pendiente":`Pregunta ${enCurso.indice+1}/16 · ${enCurso.vidas} vidas`:`Etapa ${siguiente.etapaNumero} · Sección ${siguiente.numero}`}</p>
@@ -132,11 +139,10 @@ export function VistaCamino() {
               <EnlaceBoton href={`/seccion/${siguiente.id}`} tono="tinta" tamano="lg" icono="play" ancho className="relative mt-3">{enCurso?"Continuar lección":"Empezar lección"}</EnlaceBoton>
             </div>
           )}
-          <div className="mt-3 hidden flex-wrap gap-2 lg:flex"><EnlaceBoton href="/tareas" tono="papel" tamano="sm" icono="calendario">Mis tareas</EnlaceBoton><a href="#cuaderno" className="inline-flex min-h-9 items-center gap-2 rounded-xl bg-tarjeta px-3 text-sm font-semibold shadow-plana"><Icono nombre="libro" tamano={15}/> Mis errores</a><EnlaceJuegos className="inline-flex min-h-9 items-center gap-2 rounded-xl bg-tarjeta px-3 text-sm font-semibold shadow-plana"><Icono nombre="play" tamano={15}/> Juegos</EnlaceJuegos></div>
         </header>
 
         <aside aria-label="Bitácora" className="order-last lg:order-none lg:col-start-3 lg:row-span-2 lg:row-start-1">
-          <div className="space-y-4 lg:max-h-none lg:pb-6"><div className="flex flex-wrap gap-2 lg:hidden"><a href="#cuaderno" className="inline-flex min-h-11 items-center gap-2 rounded-xl bg-tarjeta px-3 text-sm font-semibold shadow-plana"><Icono nombre="libro" tamano={15}/> Mis errores</a><EnlaceJuegos className="inline-flex min-h-11 items-center gap-2 rounded-xl bg-tarjeta px-3 text-sm font-semibold shadow-plana"><Icono nombre="play" tamano={15}/> Juegos</EnlaceJuegos></div>
+          <div className="space-y-4 lg:max-h-none lg:pb-6"><div className="flex flex-wrap gap-2"><a href="#cuaderno" className="inline-flex min-h-11 items-center gap-2 rounded-xl bg-tarjeta px-3 text-sm font-semibold shadow-plana"><Icono nombre="libro" tamano={15}/> Mis errores</a><EnlaceJuegos className="inline-flex min-h-11 items-center gap-2 rounded-xl bg-tarjeta px-3 text-sm font-semibold shadow-plana lg:hidden"><Icono nombre="play" tamano={15}/> Juegos</EnlaceJuegos></div>
             <Bitacora
               perfil={perfil}
               racha={racha}

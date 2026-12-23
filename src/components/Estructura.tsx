@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useEffect, useState, type ReactNode } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import { AnimatePresence, LayoutGroup, MotionConfig, motion, useReducedMotion } from "framer-motion";
 import { Aguila } from "./Aguila";
 import { AvatarVestido } from "./AvatarVestido";
@@ -72,7 +72,17 @@ export function Estructura({ children }: { children: ReactNode }) {
   const reducir = useReducedMotion();
   const staff = esStaff(perfil);
   const items = staff ? NAV_DOCENTE : NAV_ESTUDIANTE;
-  const itemsMovil = [...items, ITEM_CONFIGURACION];
+  const itemsMovil = staff ? [...items, ITEM_CONFIGURACION] : items.slice(0,4);
+  const extras = staff ? [ITEM_SOPORTE] : [...items.slice(4), ITEM_CONFIGURACION, ITEM_SOPORTE];
+  const menu = useRef<HTMLDialogElement>(null);
+  const enExtras = extras.some(item => activo(ruta, item.href));
+  useEffect(() => {
+    const ancho = window.matchMedia("(min-width: 64rem)");
+    const cerrar = () => menu.current?.close();
+    cerrar();
+    ancho.addEventListener("change", cerrar);
+    return () => ancho.removeEventListener("change", cerrar);
+  }, [ruta]);
   const estudianteId = perfil && !staff ? perfil.id : undefined;
   const [ajustes] = useAjustesClaret();
   const { inventario } = useInventario(estudianteId);
@@ -171,7 +181,7 @@ export function Estructura({ children }: { children: ReactNode }) {
         </div>
       </nav>
 
-      <div className="min-h-dvh pb-24 lg:pb-0 lg:pl-60">{children}</div>
+      <div className="min-h-dvh pb-20 lg:pb-0 lg:pl-60">{children}</div>
 
       {estudianteId && ajustes.recordatorio && (
         <RecordatorioMeta usuarioId={estudianteId} hora={ajustes.horaRecordatorio} />
@@ -190,30 +200,43 @@ export function Estructura({ children }: { children: ReactNode }) {
                   href={item.href}
                   aria-current={esActivo ? "page" : undefined}
                   className={unir(
-                    "flex w-full flex-col items-center gap-1 px-0 py-1 text-[0.66rem] font-semibold",
-                    esActivo ? "text-tinta" : "text-tinta-tenue"
+                    "flex w-full flex-col items-center gap-0.5 px-0 py-1 text-[clamp(.68rem,3vw,.78rem)] font-semibold",
+                    esActivo ? "text-cobalto-hondo" : "text-tinta-suave"
                   )}
                 >
-                  <span className="relative grid h-8 w-9 max-w-full place-items-center">
-                    {esActivo && (
-                      <motion.span
-                        layoutId="tinta-nav-inferior"
-                        transition={resorte}
-                        className="absolute inset-0 rounded-xl"
-                        style={{ backgroundColor: `var(--color-${item.tinta}-claro)` }}
-                      />
-                    )}
-                    <span className="relative grid size-7 place-items-center rounded-lg" style={{color:esActivo?`var(--color-${item.tinta}-hondo)`:"var(--color-tinta-suave)",backgroundColor:esActivo?"transparent":`var(--color-${item.tinta}-claro)`}}>
-                      <Icono nombre={item.icono} tamano={20} grosor={2.2} />
-                    </span>
+                  <span className={unir("grid h-8 w-11 max-w-full place-items-center rounded-xl",esActivo && "bg-cobalto-claro")}>
+                    <Icono nombre={item.icono} tamano={22} grosor={esActivo?2.4:1.9} />
                   </span>
                   <span className="max-w-full truncate">{item.corta ?? item.etiqueta}</span>
                 </Link>
               </li>
             );
           })}
+          <li className="min-w-0 flex-1">
+            <button type="button" aria-haspopup="dialog" aria-controls="mas-opciones" onClick={()=>menu.current?.showModal()}
+              className={unir("flex w-full flex-col items-center gap-0.5 py-1 text-[clamp(.68rem,3vw,.78rem)] font-semibold", enExtras?"text-cobalto-hondo":"text-tinta-suave")}>
+              <span aria-hidden className={unir("grid h-8 w-11 max-w-full place-items-center rounded-xl text-base tracking-widest",enExtras&&"bg-cobalto-claro")}>•••</span>
+              Más
+            </button>
+          </li>
         </ul>
       </nav>
+      <dialog id="mas-opciones" ref={menu} aria-labelledby="titulo-mas" onClick={e=>{if(e.target===e.currentTarget)menu.current?.close()}}
+        className="fixed inset-x-0 bottom-0 top-auto m-0 mx-auto max-h-[85dvh] w-full max-w-md overflow-y-auto rounded-t-3xl bg-tarjeta text-tinta shadow-alta backdrop:bg-tinta/40">
+        <div className="p-4 pb-[max(1rem,env(safe-area-inset-bottom))]">
+          <div className="flex items-center justify-between px-2">
+            <h2 id="titulo-mas" className="text-xl font-semibold">Más opciones</h2>
+            <button type="button" aria-label="Cerrar menú" onClick={()=>menu.current?.close()} className="grid size-11 place-items-center rounded-xl bg-papel"><Icono nombre="x" /></button>
+          </div>
+          <nav aria-label="Otras secciones" className="mt-3 grid divide-y divide-linea">
+            {extras.map(item=><Link key={item.href} href={item.href} onClick={()=>menu.current?.close()} aria-current={activo(ruta,item.href)?"page":undefined}
+              className="flex min-h-14 items-center gap-3 px-2 font-semibold aria-[current=page]:text-cobalto-hondo">
+              <Icono nombre={item.icono}/>{item.etiqueta}<Icono nombre="flecha-der" tamano={16} className="ml-auto"/>
+            </Link>)}
+            {!staff&&<EnlaceJuegos className="flex min-h-14 items-center gap-3 px-2 font-semibold"><Icono nombre="play"/>Juegos</EnlaceJuegos>}
+          </nav>
+        </div>
+      </dialog>
     </LayoutGroup>
     </MotionConfig>
   );
