@@ -15,7 +15,7 @@ import {
 import { Aguila } from "../Aguila";
 import { EnlaceBoton } from "../Boton";
 import { alternativas, dialogos, type Dialogo } from "./DialogosCamino";
-import { ESCENAS, EscenaAguila, CompaneroUnidad, escenaPorTema, type TipoEscena } from "./EscenasAguila";
+import { EscenaAguila, CompaneroUnidad, escenaDelCamino, type TipoEscena } from "./EscenasAguila";
 import { Icono } from "../Icono";
 import { desgloseEjercicios, obtenerActividadCamino } from "@/lib/actividadCamino";
 import {
@@ -114,10 +114,7 @@ export function TramoEtapa({ etapa, mejores, leccionEnCurso, avatarId, seccionDe
     // de unidad y sin invadir los controles.
     const escenas: { y: number; lado: "izq" | "der"; tipo: TipoEscena; dialogo?: Dialogo; clave: string }[] = [];
     let ultima = -9;
-    let enUnidad = 0;
-    let unidadPrevia = 0;
     let temaPrevio = "";
-    let previa: TipoEscena | null = null;
     nodos.forEach((f, k) => {
       const ant = nodos[k - 1];
       const sig = nodos[k + 1];
@@ -130,21 +127,11 @@ export function TramoEtapa({ etapa, mejores, leccionEnCurso, avatarId, seccionDe
       if (f.nodo.estado === "actual" || leccionEnCurso?.seccionId===f.nodo.seccion.id) return;
       if (k - ultima < 2) return;
       ultima = k;
-      if (unidad.numero !== unidadPrevia) {
-        unidadPrevia = unidad.numero;
-        enUnidad = 0;
-      }
-      const base = escenaPorTema(unidad.tema);
-      const inicio = base ? ESCENAS.indexOf(base) : (etapa.numero * 2 + unidad.numero) % ESCENAS.length;
-      let tipo = enUnidad===0&&unidad.numero%2===1?"conversando":ESCENAS[(inicio + enUnidad*2) % ESCENAS.length];
-      // Nunca la misma escena dos veces seguidas.
-      if (tipo === previa) tipo = ESCENAS[(ESCENAS.indexOf(tipo) + 1) % ESCENAS.length];
-      previa = tipo;
+      const tipo = escenaDelCamino(etapa.numero, escenas.length);
       const { tema } = f.nodo.seccion;
       const dialogo = tema === temaPrevio ? alternativas[tema] ?? dialogos[tema] : dialogos[tema];
       temaPrevio = tema;
       escenas.push({ dialogo, y: f.y, lado: signo > 0 ? "izq" : "der", tipo, clave: f.nodo.seccion.id });
-      enUnidad += 1;
     });
 
     return {

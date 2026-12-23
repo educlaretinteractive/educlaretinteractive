@@ -1,5 +1,6 @@
 "use client";
 
+import { actividades, ActividadesAve, type Actividad } from "./ActividadesAve";
 import type { Dialogo } from "./DialogosCamino";
 import { useRef } from "react";
 import { motion, useInView, useReducedMotion } from "framer-motion";
@@ -15,34 +16,29 @@ import { personajePorId, type PersonajeAvatar } from "@/lib/personajes";
  * arriba para dejar sitio a notas, globos y confeti).
  */
 
-export type TipoEscena = "leyendo" | "musica" | "cocinando" | "escribiendo" | "saludando" | "celebrando" | "explorando" | "conversando" | "jardin" | "laboratorio";
+type Clasica = "leyendo" | "musica" | "cocinando" | "escribiendo" | "saludando" | "celebrando" | "explorando" | "conversando" | "jardin" | "laboratorio";
 
-export const ESCENAS: readonly TipoEscena[] = [
-  "leyendo",
-  "musica",
-  "escribiendo",
-  "cocinando",
-  "saludando",
-  "explorando",
-  "celebrando",
-  "conversando",
-  "jardin",
-  "laboratorio",
+export type TipoEscena = Clasica | Actividad;
+
+function esActividad(tipo: TipoEscena): tipo is Actividad {
+  return actividades.some(nombre => nombre === tipo);
+}
+
+// El sendero deja entre 13 y 15 huecos por etapa. Cada fila sigue el orden de sus unidades.
+const recorridos: readonly (readonly TipoEscena[])[] = [
+  ["conversando","bicicleta","computador","saludando","paracaidas","escribiendo","desayuno","compras","pintura","futbol","musica","videollamada","leyendo","patineta","riego"],
+  ["desayuno","compras","helado","pizza","cocinando","jardin","autobus","conversando","patines","escribiendo","velero","fotografia","limpieza","baloncesto","globo"],
+  ["explorando","fotografia","bicicleta","patineta","autobus","cometa","saludando","velero","globo","paracaidas","lluvia","patines","pesca","conversando","surf"],
+  ["dormir","desayuno","bicicleta","limpieza","leyendo","futbol","piano","lavadora","riego","computador","bateria","yoga","pesas","baloncesto","jardin"],
+  ["compras","escribiendo","conversando","videollamada","laboratorio","lavadora","computador","fotografia","autobus","patines","limpieza","helado","saludando","pizza","musica"],
+  ["pintura","musica","bateria","piano","surf","pesca","cometa","conversando","bicicleta","cocinando","explorando","baloncesto","escribiendo","jardin","celebrando"],
+  ["paracaidas","globo","telescopio","lluvia","conversando","laboratorio","leyendo","videollamada","velero","pintura","computador","yoga","patineta","pesas","cocinando"],
+  ["surf","musica","pesca","telescopio","bateria","fotografia","conversando","piano","saludando","escribiendo","videollamada","paracaidas","celebrando","globo","laboratorio"],
 ];
 
-/** Escena que mejor acompaña el tema de la unidad; si no hay pista, null. */
-export function escenaPorTema(tema: string): TipoEscena | null {
-  const t = tema.toLowerCase();
-  if (/naturaleza|animal|clima|planta|ambiente/.test(t)) return "jardin";
-  if (/ciencia|tecnolog|investig|experimento/.test(t)) return "laboratorio";
-  if (/salud|presenta|despedid|cortes|formal/.test(t)) return "saludando";
-  if (/comida|pedido|restaurante|caf[eé]|mesa|menu|men[uú]|cocin|precio|compra/.test(t)) return "cocinando";
-  if (/m[uú]sica|canci|gust|pasatiempo|hobby|tiempo libre/.test(t)) return "musica";
-  if (/lectur|lee|histor|noticia|texto|libro/.test(t)) return "leyendo";
-  if (/escrib|correo|mensaje|carta|registro|formulario|datos/.test(t)) return "escribiendo";
-  if (/origen|viaj|direcc|ciudad|lugar|ubica|transporte|mapa|hotel/.test(t)) return "explorando";
-  if (/logro|meta|exito|éxito|fin|examen/.test(t)) return "celebrando";
-  return null;
+export function escenaDelCamino(etapa: number, indice: number): TipoEscena {
+  const recorrido = recorridos[etapa - 1] ?? actividades;
+  return recorrido[indice % recorrido.length];
 }
 
 const TINTA = "#171a45";
@@ -56,7 +52,7 @@ const COMPANEROS: readonly PersonajeAvatar[] = [
   {...BASE,id:"npc-cobre",nombre:"Cobre",rasgo:"clasica",cuerpo:"#b86442",ala:"#91492f",pluma:"#ffcf9a",pico:"#f7ca59",acento:"#ef9b62"}
 ];
 
-const ANIMO: Record<TipoEscena, AnimoAguila> = {
+const ANIMO: Record<Clasica, AnimoAguila> = {
   leyendo: "tranquila",
   musica: "feliz",
   cocinando: "feliz",
@@ -103,7 +99,7 @@ function Nota({ x, y, giro = 0 }: { x: number; y: number; giro?: number }) {
   );
 }
 
-function Utileria({ tipo, reducir }: { tipo: TipoEscena; reducir: boolean | null }) {
+function Utileria({ tipo, reducir }: { tipo: Clasica; reducir: boolean | null }) {
   switch (tipo) {
     case "conversando":
     case "jardin":
@@ -290,7 +286,7 @@ export function EscenaAguila({ dialogo, tipo, personaje, etapa, lado, y, indice 
   const cerca = useInView(ref, { margin: "100px 0px 100px 0px" });
   const principal = indice%4===0 ? personaje : COMPANEROS[(etapa+indice)%COMPANEROS.length];
   const companero = COMPANEROS[(etapa+indice+2)%COMPANEROS.length];
-  const pareja = tipo==="conversando" || tipo==="jardin" || tipo==="laboratorio" || indice%3===1;
+  const pareja = !esActividad(tipo) && (tipo==="conversando" || tipo==="jardin" || tipo==="laboratorio" || indice%3===1);
 
   return (
     <div
@@ -322,12 +318,16 @@ export function EscenaAguila({ dialogo, tipo, personaje, etapa, lado, y, indice 
             <div className="absolute bottom-[18%] right-[8%] h-[12%] w-[5%] rotate-25 rounded-full bg-(--e-hondo)/35"/>
             <div className="absolute left-[8%] top-[12%] size-2 rotate-45 rounded-[2px] bg-(--e)/65"/>
             <div className="absolute right-[11%] top-[19%] size-1.5 rounded-full bg-(--e-hondo)/35"/>
+            {esActividad(tipo) ? (
+              <ActividadesAve tipo={tipo} personaje={principal} reducir={reducir} izquierda={lado === "der"} />
+            ) : (
             <div className={unir("absolute",pareja?"bottom-[5%] left-0 w-[78%]":"inset-0")}>
               <div className="absolute" style={{ left: "12.5%", top: "6.94%", width: "75%" }}>
                 <Aguila personaje={principal} animo={ANIMO[tipo]} decorativa className="block h-auto w-full"/>
               </div>
               <svg aria-hidden viewBox="-20 -10 160 144" className="relative block size-full overflow-visible"><Utileria tipo={tipo} reducir={reducir}/></svg>
             </div>
+            )}
             {pareja&&<Aguila personaje={companero} animo="feliz" decorativa className="absolute bottom-[6%] right-0 h-auto w-[42%]"/>}
             {dialogo && (
               <div lang="en" className={unir(
