@@ -14,6 +14,7 @@ import {
 } from "framer-motion";
 import { Aguila } from "../Aguila";
 import { EnlaceBoton } from "../Boton";
+import { alternativas, dialogos, type Dialogo } from "./DialogosCamino";
 import { ESCENAS, EscenaAguila, CompaneroUnidad, escenaPorTema, type TipoEscena } from "./EscenasAguila";
 import { Icono } from "../Icono";
 import { desgloseEjercicios, obtenerActividadCamino } from "@/lib/actividadCamino";
@@ -111,10 +112,11 @@ export function TramoEtapa({ etapa, mejores, leccionEnCurso, avatarId, seccionDe
     // Escenas del águila en el hueco que deja el vaivén: del lado contrario al
     // nodo, en los extremos de cada curva, lejos de las cabeceras
     // de unidad y sin invadir los controles.
-    const escenas: { y: number; lado: "izq" | "der"; tipo: TipoEscena; clave: string }[] = [];
+    const escenas: { y: number; lado: "izq" | "der"; tipo: TipoEscena; dialogo?: Dialogo; clave: string }[] = [];
     let ultima = -9;
     let enUnidad = 0;
     let unidadPrevia = 0;
+    let temaPrevio = "";
     let previa: TipoEscena | null = null;
     nodos.forEach((f, k) => {
       const ant = nodos[k - 1];
@@ -138,7 +140,10 @@ export function TramoEtapa({ etapa, mejores, leccionEnCurso, avatarId, seccionDe
       // Nunca la misma escena dos veces seguidas.
       if (tipo === previa) tipo = ESCENAS[(ESCENAS.indexOf(tipo) + 1) % ESCENAS.length];
       previa = tipo;
-      escenas.push({ y: f.y, lado: signo > 0 ? "izq" : "der", tipo, clave: f.nodo.seccion.id });
+      const { tema } = f.nodo.seccion;
+      const dialogo = tema === temaPrevio ? alternativas[tema] ?? dialogos[tema] : dialogos[tema];
+      temaPrevio = tema;
+      escenas.push({ dialogo, y: f.y, lado: signo > 0 ? "izq" : "der", tipo, clave: f.nodo.seccion.id });
       enUnidad += 1;
     });
 
@@ -351,7 +356,7 @@ export function TramoEtapa({ etapa, mejores, leccionEnCurso, avatarId, seccionDe
 
           {filas.filter((f):f is FilaNodo=>f.tipo==="nodo").filter(f=>Math.abs(f.x)>.78&&!escenas.some(e=>Math.abs(e.y-f.y)<FILA)).map(f=><div key={`paisaje-${f.nodo.seccion.id}`} aria-hidden className={unir("pointer-events-none absolute z-[1] flex h-10 w-16 items-end gap-1 opacity-60",f.x>0?"left-2":"right-2")} style={{top:f.y+8}}><span className="h-4 w-7 rounded-[50%] bg-(--e)/25"/><span className="h-8 w-3 -rotate-24 rounded-full bg-(--e-hondo)/25"/><span className="h-5 w-3 rotate-24 rounded-full bg-(--e)/50"/></div>)}
           {escenas.map((e, i) => (
-            <EscenaAguila key={`e-${e.clave}`} tipo={e.tipo} personaje={avatarId} etapa={etapa.numero} lado={e.lado} y={e.y} indice={i} />
+            <EscenaAguila key={`e-${e.clave}`} tipo={e.tipo} dialogo={e.dialogo} personaje={avatarId} etapa={etapa.numero} lado={e.lado} y={e.y} indice={i} />
           ))}
 
           {filas.map((fila) =>

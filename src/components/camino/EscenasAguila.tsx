@@ -1,5 +1,6 @@
 "use client";
 
+import type { Dialogo } from "./DialogosCamino";
 import { useRef } from "react";
 import { motion, useInView, useReducedMotion } from "framer-motion";
 import { Aguila, type AnimoAguila } from "../Aguila";
@@ -210,13 +211,6 @@ function Utileria({ tipo, reducir }: { tipo: TipoEscena; reducir: boolean | null
     case "saludando":
       return (
         <g>
-          <path
-            d="M96 -4h30a8 8 0 0 1 8 8v10a8 8 0 0 1-8 8h-22l-9 8v-9a8 8 0 0 1-7-7V4a8 8 0 0 1 8-8z"
-            fill="#fff"
-          />
-          <text x="115" y="18" textAnchor="middle" fontSize="14" fontWeight="700" fill={TINTA} fontFamily="inherit">
-            Hi!
-          </text>
           <motion.g
             animate={reducir ? undefined : { opacity: [0.25, 1, 0.25] }}
             transition={reducir ? undefined : { duration: 1.8, repeat: Infinity, ease: "easeInOut" }}
@@ -277,6 +271,7 @@ export function CompaneroUnidad({etapa,unidad}:{etapa:number;unidad:number}) {
 }
 
 interface PropsEscena {
+  dialogo?: Dialogo;
   tipo: TipoEscena;
   personaje: string;
   etapa: number;
@@ -287,7 +282,7 @@ interface PropsEscena {
   indice: number;
 }
 
-export function EscenaAguila({ tipo, personaje, etapa, lado, y, indice }: PropsEscena) {
+export function EscenaAguila({ dialogo, tipo, personaje, etapa, lado, y, indice }: PropsEscena) {
   const reducir = useReducedMotion();
   const ref = useRef<HTMLDivElement>(null);
   // La escena solo se monta cuando se acerca a la pantalla: así no hay decenas de
@@ -300,12 +295,12 @@ export function EscenaAguila({ tipo, personaje, etapa, lado, y, indice }: PropsE
   return (
     <div
       ref={ref}
-      aria-hidden
+      aria-hidden={!dialogo}
       className={unir(
         "pointer-events-none absolute z-[1] aspect-[160/144] w-[min(9.5rem,43%)] sm:w-[min(11rem,42%)] -translate-y-1/2",
         lado === "izq" ? "left-0" : "right-0"
       )}
-      style={{ top: y }}
+      style={{ top: y + (dialogo ? 18 : 0) }}
     >
       {cerca && (
         <motion.div
@@ -331,10 +326,24 @@ export function EscenaAguila({ tipo, personaje, etapa, lado, y, indice }: PropsE
               <div className="absolute" style={{ left: "12.5%", top: "6.94%", width: "75%" }}>
                 <Aguila personaje={principal} animo={ANIMO[tipo]} decorativa className="block h-auto w-full"/>
               </div>
-              <svg viewBox="-20 -10 160 144" className="relative block size-full overflow-visible"><Utileria tipo={tipo} reducir={reducir}/></svg>
+              <svg aria-hidden viewBox="-20 -10 160 144" className="relative block size-full overflow-visible"><Utileria tipo={tipo} reducir={reducir}/></svg>
             </div>
             {pareja&&<Aguila personaje={companero} animo="feliz" decorativa className="absolute bottom-[6%] right-0 h-auto w-[42%]"/>}
-            {tipo==="conversando"&&<><span className="absolute left-[5%] top-[5%] rounded-lg bg-white px-1.5 py-1 text-[0.62rem] font-bold text-[#171a45] shadow-plana">Hi!</span><span className="absolute right-0 top-[28%] rounded-lg bg-white px-1.5 py-1 text-[0.62rem] font-bold text-[#171a45] shadow-plana">Hello!</span></>}
+            {dialogo && (
+              <div lang="en" className={unir(
+                "absolute inset-x-0 flex flex-col gap-1 text-center text-[0.72rem] font-semibold leading-tight text-[#171a45] sm:text-xs",
+                pareja ? "bottom-[78%]" : "bottom-full items-center"
+              )}>
+                <span className={unir("max-w-full rounded-xl bg-white px-2 py-1 shadow-plana", pareja && "self-start rounded-bl-sm")}>
+                  {dialogo[0]}
+                </span>
+                {pareja && (
+                  <span className="max-w-full self-end rounded-xl rounded-br-sm bg-white px-2 py-1 shadow-plana">
+                    {dialogo[1]}
+                  </span>
+                )}
+              </div>
+            )}
             {tipo==="jardin"&&<div className="absolute bottom-[8%] left-[6%] h-[21%] w-[18%]"><div className="absolute inset-x-0 bottom-0 h-1/2 rounded-b-lg bg-[#c18564]"/><div className="absolute bottom-[43%] left-1/2 h-[65%] w-[14%] -translate-x-1/2 rounded bg-[#5a8750]"/><div className="absolute bottom-[65%] left-[15%] h-[36%] w-[44%] rotate-45 rounded-full bg-[#7ebf68]"/><div className="absolute bottom-[85%] right-[10%] h-[36%] w-[44%] -rotate-45 rounded-full bg-[#61a763]"/></div>}
             {tipo==="laboratorio"&&<div className="absolute bottom-[10%] left-[10%] h-[27%] w-[18%] rounded-b-[45%] border-2 border-white bg-gradient-to-t from-[#75d9ce] from-55% to-white/70"><span className="absolute left-1/2 top-[25%] size-1.5 rounded-full bg-white"/></div>}
           </motion.div>
