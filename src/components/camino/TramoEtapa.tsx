@@ -219,7 +219,7 @@ export function TramoEtapa({ etapa, mejores, leccionEnCurso, avatarId, seccionDe
       id={`etapa-${etapa.numero}`}
       aria-labelledby={`titulo-etapa-${etapa.numero}`}
       style={estiloEtapa(etapa.numero)}
-      className="relative scroll-mt-28 pt-2 sm:pt-10"
+      className="relative scroll-mt-0 pt-2 sm:pt-10"
     >
       {/* Losa de la etapa */}
       <div
@@ -385,7 +385,7 @@ function CabeceraUnidad({ unidad, etapa, y }: { unidad: UnidadCamino; etapa: num
   const total = unidad.fin - unidad.inicio + 1;
   return (
     <div
-      id={`etapa-${etapa}-unidad-${unidad.numero}`} className="absolute inset-x-0 scroll-mt-28 flex items-center justify-between gap-2 rounded-2xl border border-(--e-hondo)/15 bg-tarjeta/95 px-3 shadow-plana"
+      id={`etapa-${etapa}-unidad-${unidad.numero}`} className="absolute inset-x-0 scroll-mt-0 flex items-center justify-between gap-2 rounded-2xl border border-(--e-hondo)/15 bg-tarjeta/95 px-3 shadow-plana"
       style={{ top: y, height: CABECERA_UNIDAD - 20 }}
     >
       <div className="flex min-w-0 items-center gap-2">
@@ -439,7 +439,7 @@ function Nodo({ fila, mejor, enCurso, abierta, alAlternar, destacada }: PropsNod
     <div
       data-nodo-camino
       id={`nivel-${seccion.id}`}
-      className={unir("absolute scroll-mt-32", abierta ? "z-30" : "z-[5]")}
+      className={unir("absolute scroll-mt-4", abierta ? "z-30" : "z-[5]")}
       style={{ top: fila.y, left: `calc(50% + var(--amplitud) * ${fila.x.toFixed(4)})` }}
     >
       <div className="relative -translate-x-1/2 -translate-y-1/2">
