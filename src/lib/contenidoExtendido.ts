@@ -1,3 +1,4 @@
+import { enriquecerIntento } from "./misionesCamino";
 import { letraDuplicada } from "./calidadLeccion";
 import { CONTEXTOS, CONTEXTOS_EXTRA, IMAGENES_VOCABULARIO } from "./contextosLeccion";
 import type { VocabularioItem } from "./rutaDuolingoClaret";
@@ -19,6 +20,7 @@ export interface EjercicioExtendido {
   opciones?: string[];
   explicacion: string;
   saltable: boolean;
+  idiomaOpciones?: "en" | "es";
   formato?: "traduccion" | "completar_traduccion" | "ordenar" | "ordenar_traduccion" | "leer_contexto" | "elegir_hueco" | "significado" | "pronunciar" | "dictado" | "transcripcion" | "significado_audio" | "traduccion_oral" | "pares" | "imagen";
   fichas?: string[];
   pares?: { ingles: string; espanol: string }[];
@@ -2992,6 +2994,7 @@ function construirEjercicios(
 export const SEMILLA_LECCION_V2 = 2147483648;
 export const SEMILLA_LECCION_V3 = 4294967296;
 export const SEMILLA_LECCION_V4 = 6442450944;
+export const SEMILLA_LECCION_V5 = 10000000000;
 
 // Contextos originales: comprensión de intención y producción de una frase completa.
 const RETOS_CONTEXTO: Record<string, [string,string,string,string[],string,string,string[]]> = {
@@ -3164,6 +3167,7 @@ export function ejerciciosDeIntento(seccion: SeccionExtendida, semilla: number):
     return construirSeccion(seccion.etapaNumero, seccion.numero, true).ejercicios;
   }
   const ejercicios=construirEjerciciosVariados(seccion, crearPrng((semilla ^ (seccion.etapaNumero * 100003 + seccion.numero * 7919)) >>> 0), semilla >= SEMILLA_LECCION_V3);
+  if (semilla >= SEMILLA_LECCION_V5 && semilla < SEMILLA_LECCION_V5 + 2147483648) return enriquecerIntento(seccion, mejorarIntento(ejercicios,seccion),semilla,crearPrng((semilla ^ seccion.numero * 127 ^ seccion.etapaNumero * 3011) >>> 0));
   return semilla>=SEMILLA_LECCION_V4&&semilla<10000000000?mejorarIntento(ejercicios,seccion):ejercicios;
 }
 

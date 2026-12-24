@@ -8,7 +8,7 @@ import {
   esIdSeccionValido,
   ejerciciosDeIntento,
   SEMILLA_LECCION_V3,
-  SEMILLA_LECCION_V4,
+  SEMILLA_LECCION_V5,
   type EjercicioExtendido,
   type SeccionExtendida,
 } from "./contenidoExtendido";
@@ -61,7 +61,7 @@ export function prepararIntento(seccion: SeccionExtendida, semilla: number, banc
 }
 
 export function nuevaSemillaLeccion(): number {
-  return SEMILLA_LECCION_V4 + nuevaSemilla();
+  return SEMILLA_LECCION_V5 + nuevaSemilla();
 }
 
 export function nuevaSemilla(): number {

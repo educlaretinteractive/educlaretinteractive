@@ -1,5 +1,7 @@
 "use client";
 
+import { tituloMision } from "@/lib/misionesCamino";
+
 import { use, useMemo, useRef, useState } from "react";
 import { browser } from "react-dom";
 import Link from "next/link";
@@ -155,6 +157,7 @@ function Entrada({ seccion, etapaTitulo, completada, mejor, enCurso, avatarId, a
               </p>
               <h1 className="ancho-85 mt-1 text-[clamp(2.08rem,3.72vw,2.85rem)] font-semibold">{seccion.titulo}</h1>
               <p className="mt-3 max-w-xl text-lg text-tinta-suave">{seccion.tema}</p>
+              {tituloMision(seccion.etapaNumero,seccion.numero) && <div className="mt-4 rounded-2xl border border-linea bg-tarjeta px-4 py-3"><p className="text-xs font-bold uppercase tracking-wide text-tinta-suave">Misión final de la unidad</p><p className="mt-1 font-display font-bold">{tituloMision(seccion.etapaNumero,seccion.numero)}</p></div>}
             </div>
           </div>
 

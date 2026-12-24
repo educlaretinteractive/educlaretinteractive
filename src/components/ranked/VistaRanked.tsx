@@ -26,7 +26,7 @@ import {
   type VistaDuelo,
 } from "@/lib/duelosRanked";
 import { nuevaSemilla } from "@/lib/leccion";
-import { obtenerPreguntasRanked, type PreguntaRanked } from "@/lib/preguntasRanked";
+import { SEMILLA_RANKED_V2, obtenerPreguntasRanked, type PreguntaRanked } from "@/lib/preguntasRanked";
 import { refrescarProgresoRemoto, useAvatarId, useEstadoRankedSincronizado } from "@/lib/progreso";
 import { RANGOS, RP_VICTORIA, estiloRango, progresoRango, rpDerrota } from "@/lib/rangos";
 import {
@@ -140,7 +140,7 @@ export function VistaRanked() {
     }
     setAviso(null);
     guardarReglas({ ...r, botPartidasEnVentana: r.botPartidasEnVentana + 1 });
-    const semilla = nuevaSemilla();
+    const semilla = SEMILLA_RANKED_V2 + nuevaSemilla();
     const { ganar, perder } = rpContraBot(estado.rp, rango, rangoBot);
     setDuelo({
       preguntas: obtenerPreguntasRanked(rangoBot, PREGUNTAS_POR_DUELO, semilla),

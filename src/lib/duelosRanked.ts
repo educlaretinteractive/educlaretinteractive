@@ -91,6 +91,7 @@ export function parsearVista(datos: unknown): VistaDuelo | null {
 export function mensajeErrorDuelo(error: unknown): string {
   const m =
     error && typeof error === "object" && "message" in error ? String((error as { message: unknown }).message) : "";
+  if (/actualiza EduClaret/i.test(m)) return "Actualiza EduClaret para unirte a esta sala.";
   if (/3 retos/i.test(m)) return "Ya tienes 3 retos esperando rival. Juega uno de esos o espera a que alguien los acepte.";
   if (/solo los estudiantes/i.test(m)) return "Los duelos ranked son solo para estudiantes.";
   if (/llena/i.test(m)) return "Esa sala ya tiene dos jugadores.";
@@ -110,9 +111,9 @@ async function rpcVista(nombre: string, args?: Record<string, unknown>): Promise
 }
 
 /** Retoma un duelo a medias, se une al reto de alguien de tu liga o abre uno nuevo. */
-export const buscarDuelo = () => rpcVista("buscar_duelo_ranked");
-export const crearSala = () => rpcVista("crear_sala_ranked");
-export const unirseSala = (codigo: string) => rpcVista("unirse_sala_ranked", { p_codigo: codigo.trim().toUpperCase() });
+export const buscarDuelo = () => rpcVista("buscar_duelo_ranked_v2");
+export const crearSala = () => rpcVista("crear_sala_ranked_v2");
+export const unirseSala = (codigo: string) => rpcVista("unirse_sala_ranked_v2", { p_codigo: codigo.trim().toUpperCase() });
 export const estadoDuelo = (id: string) => rpcVista("estado_duelo_ranked", { p_duelo: id });
 export const abandonarDuelo = (id: string) => rpcVista("abandonar_duelo_ranked", { p_duelo: id });
 

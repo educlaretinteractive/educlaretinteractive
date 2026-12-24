@@ -1,3 +1,5 @@
+import { construirBancoNuevo } from "./bancoRankedNuevo";
+
 export type RangoPreguntaRanked =
   | "Bronce"
   | "Plata"
@@ -175,7 +177,7 @@ const DIAMANTE: PreguntaRanked[] = [
   p("Diamante", 24, "Guilty of", "The company was found ___ of fraud.", ["guilty", "guilt", "guiltily", "guiltless"], "guilty", "El adjetivo guilty va seguido de of: guilty of fraud.", 4),
 ];
 
-export const BANCOS_RANKED: Record<RangoPreguntaRanked, PreguntaRanked[]> = {
+const BANCOS_ANTERIORES: Record<RangoPreguntaRanked, PreguntaRanked[]> = {
   Bronce: BRONCE,
   Plata: PLATA,
   Oro: ORO,
@@ -190,6 +192,9 @@ export const RANGOS_RANKED_PREGUNTAS: RangoPreguntaRanked[] = [
   "Platino",
   "Diamante",
 ];
+
+export const SEMILLA_RANKED_V2 = 4294967296;
+export const BANCOS_RANKED = Object.fromEntries(RANGOS_RANKED_PREGUNTAS.map(r => [r,[...BANCOS_ANTERIORES[r],...construirBancoNuevo(r)]])) as Record<RangoPreguntaRanked, PreguntaRanked[]>;
 
 export const TOTAL_PREGUNTAS_RANKED = RANGOS_RANKED_PREGUNTAS.reduce(
   (suma, rango) => suma + BANCOS_RANKED[rango].length,
@@ -243,9 +248,29 @@ export function obtenerPreguntasRanked(
   const resultado: PreguntaRanked[] = [];
   const usadas = new Set<string>();
 
-  while (resultado.length < cantidad && usadas.size < TOTAL_PREGUNTAS_RANKED) {
+  if (semilla >= SEMILLA_RANKED_V2) {
     for (const nivel of orden) {
-      const banco = BANCOS_RANKED[RANGOS_RANKED_PREGUNTAS[nivel]];
+      const mezcladas = mezclarRanked(BANCOS_RANKED[RANGOS_RANKED_PREGUNTAS[nivel]], prng);
+      const categorias = new Set<string>();
+      for (const pregunta of mezcladas) {
+        if (resultado.length >= cantidad) return resultado;
+        if (categorias.has(pregunta.categoria)) continue;
+        categorias.add(pregunta.categoria);
+        resultado.push(pregunta);
+        usadas.add(pregunta.id);
+      }
+      for (const pregunta of mezcladas) {
+        if (resultado.length >= cantidad) return resultado;
+        if (!usadas.has(pregunta.id)) resultado.push(pregunta);
+      }
+    }
+    return resultado;
+  }
+
+  const totalAnterior = RANGOS_RANKED_PREGUNTAS.reduce((n,r)=>n+BANCOS_ANTERIORES[r].length,0);
+  while (resultado.length < cantidad && usadas.size < totalAnterior) {
+    for (const nivel of orden) {
+      const banco = BANCOS_ANTERIORES[RANGOS_RANKED_PREGUNTAS[nivel]];
       for (const pregunta of mezclarRanked(banco, prng)) {
         if (usadas.has(pregunta.id)) continue;
         usadas.add(pregunta.id);

@@ -1,5 +1,7 @@
 "use client";
 
+import { tituloMision } from "@/lib/misionesCamino";
+
 import { EmblemaLeccion } from "./EmblemaLeccion";
 import { IconoUnidad } from "./IconosUnidad";
 import Link from "next/link";
@@ -486,6 +488,7 @@ function FichaSeccion({
         <span className="numeros rounded-full bg-(--e-claro) px-2.5 py-0.5 text-tinta">+{seccion.xp} XP</span>
       </div>
       <h4 className="ancho-90 mt-2 text-[1.3rem] font-semibold">{seccion.titulo}</h4>
+      {tituloMision(seccion.etapaNumero,seccion.numero) && <p className="mt-2 text-sm font-bold text-tinta">Misión final · {tituloMision(seccion.etapaNumero,seccion.numero)}</p>}
       <p className="mt-1 text-[0.98rem] text-tinta-suave">
         {seccion.tema}. <span lang="en">{seccion.habilidad}</span>
       </p>

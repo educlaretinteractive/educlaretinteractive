@@ -1,5 +1,7 @@
 "use client";
 
+import { tituloMision } from "@/lib/misionesCamino";
+
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
@@ -72,7 +74,7 @@ function enunciadoDestacado(ejercicio: EjercicioExtendido) {
   return <>{texto.slice(0,i)}<mark className="rounded bg-sol-claro px-1 text-tinta">{texto.slice(i,i+palabra.length)}</mark>{texto.slice(i+palabra.length)}</>;
 }
 
-const ELOGIOS = ["¡Bien hecho!", "¡Exacto!", "¡Así se dice!", "¡Perfecto!", "¡Eso es!"];
+const ELOGIOS = ["¡Bien hecho!", "¡Exacto!", "¡Así se dice!", "¡Perfecto!", "¡Eso es!", "¡Buena elección!", "¡Lo entendiste!", "¡Vas muy bien!", "¡Buen trabajo!", "¡Qué precisión!", "¡Frase correcta!", "¡Otro acierto!", "¡Buen avance!", "¡Muy claro!", "¡Excelente respuesta!"];
 
 interface PropsMotor {
   seccion: SeccionExtendida;
@@ -97,6 +99,7 @@ export function MotorLeccion({
   const [ajustes] = useAjustesClaret();
   const [etapaDesbloqueada, cambiarEtapa] = useEtapaDesbloqueada();
 
+  const mision = !partida.bancoPublicado && partida.semilla >= 10000000000 && partida.semilla < 12147483648 ? tituloMision(seccion.etapaNumero,seccion.numero) : undefined;
   const ejercicios = useMemo(() => prepararIntento(seccion, partida.semilla, partida.bancoPublicado), [seccion, partida.semilla, partida.bancoPublicado]);
   const [indice, setIndice] = useState(() => Math.min(partida.indice, ejercicios.length));
   const [aciertos, setAciertos] = useState(partida.aciertos);
@@ -401,6 +404,7 @@ export function MotorLeccion({
             className="grid grid-cols-1 gap-8 lg:col-span-2 lg:grid-cols-[minmax(0,0.95fr)_minmax(0,1.05fr)] lg:gap-14"
           >
             <div className="lg:pt-6">
+              {mision && <p className="mb-2 text-sm font-bold text-tinta-suave">Misión final · {mision}</p>}
               <p className="numeros font-display text-lg font-bold text-tinta-suave">
                 {ejercicio.formato ? CONSIGNA_FORMATO[ejercicio.formato] : CONSIGNA[ejercicio.tipo]}{" "}
                 <span className="text-tinta-tenue">
@@ -512,7 +516,7 @@ export function MotorLeccion({
                             {i + 1}
                           </span>
                           {ejercicio.imagenes?.[opcion] && <span aria-hidden="true" className="text-4xl leading-none">{ejercicio.imagenes[opcion]}</span>}
-                          <span lang={ejercicio.formato === "significado" || ejercicio.formato === "leer_contexto" || ejercicio.formato === "significado_audio" ? "es" : "en"} className="flex-1">
+                          <span lang={ejercicio.idiomaOpciones ?? (ejercicio.formato === "significado" || ejercicio.formato === "leer_contexto" || ejercicio.formato === "significado_audio" ? "es" : "en")} className="flex-1">
                             {opcion}
                           </span>
                           {estado === "correcta" && <Icono nombre="check" tamano={24} grosor={3} />}
@@ -643,7 +647,7 @@ export function MotorLeccion({
                   </span>
                   <div className="max-w-2xl">
                     <p className="font-display text-2xl font-semibold">
-                      {resultado && esErrataLeccion(ejercicio, respuesta) ? "¡Casi perfecto! Una letra de más." : resultado ? ELOGIOS[indice % ELOGIOS.length] : "Casi. Así era:"}
+                      {resultado && esErrataLeccion(ejercicio, respuesta) ? "¡Casi perfecto! Una letra de más." : resultado ? ELOGIOS[(indice + seccion.numero + seccion.etapaNumero) % ELOGIOS.length] : "Casi. Así era:"}
                     </p>
                     {(!resultado || esErrataLeccion(ejercicio, respuesta)) && (
                       <p lang="en" className="mt-1 font-display text-xl font-bold text-error-hondo">
