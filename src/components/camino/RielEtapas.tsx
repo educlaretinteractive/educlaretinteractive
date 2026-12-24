@@ -1,6 +1,6 @@
 "use client";
 
-import { motion, useReducedMotion } from "framer-motion";
+import { motion, useReducedMotionConfig } from "framer-motion";
 import { Icono } from "../Icono";
 import type { EtapaCamino } from "@/lib/camino";
 import { tintaEtapa, unir } from "@/lib/tema";
@@ -17,7 +17,7 @@ function irA(numero: number, suave: boolean) {
 
 /** Riel vertical de etapas (escritorio): la etapa activa sigue al scroll. */
 export function RielEtapas({ camino, activa, unidad }: PropsRiel) {
-  const reducir = useReducedMotion();
+  const reducir = useReducedMotionConfig();
   const tActiva = tintaEtapa(activa);
   return (
     <nav aria-label="Etapas del camino" className="sticky top-10">
@@ -73,7 +73,7 @@ export function RielEtapas({ camino, activa, unidad }: PropsRiel) {
 
 /** Selector compacto de etapas: permite saltar directamente a cada una. */
 export function IndicadorMovil({ camino, activa, unidad, nivel }: PropsRiel & { nivel?: string }) {
-  const reducir = useReducedMotion();
+  const reducir = useReducedMotionConfig();
   const etapa = camino.find(e=>e.numero===activa) ?? camino[0];
   const control = "relative inline-flex min-h-11 min-w-0 items-center gap-1 rounded-lg px-1 font-semibold focus-within:ring-2 focus-within:ring-cobalto";
   return (

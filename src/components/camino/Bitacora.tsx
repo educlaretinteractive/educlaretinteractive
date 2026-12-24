@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
-import { motion, useReducedMotion } from "framer-motion";
+import { motion, useReducedMotionConfig } from "framer-motion";
 import { Aguila } from "../Aguila";
 import { Cifra } from "../Cifra";
 import { IconoInterfaz } from "../IconoInterfaz";
@@ -143,7 +143,7 @@ export function Bitacora({ perfil, racha, resumen, pendientes, alReintentar }: P
 }
 
 function MetaDelDia({ resumen }: { resumen: ResumenEstudiante }) {
-  const reducir = useReducedMotion();
+  const reducir = useReducedMotionConfig();
   const meta = Math.max(1, resumen.metaDiariaXp);
   const hoy = resumen.xpHoy;
   const fraccion = Math.min(1, hoy / meta);
@@ -195,7 +195,7 @@ function MetaDelDia({ resumen }: { resumen: ResumenEstudiante }) {
 }
 
 function Semana({ resumen }: { resumen: ResumenEstudiante }) {
-  const reducir = useReducedMotion();
+  const reducir = useReducedMotionConfig();
   const dias = resumen.semana.length ? resumen.semana : [];
   const meta = Math.max(1, resumen.metaDiariaXp);
   const maximo = Math.max(meta * 1.15, ...dias.map((d) => d.xp));

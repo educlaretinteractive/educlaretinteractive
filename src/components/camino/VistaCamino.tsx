@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { use, useCallback, useMemo, useState } from "react";
 import { browser } from "react-dom";
-import { motion, useReducedMotion } from "framer-motion";
+import { motion, useReducedMotionConfig } from "framer-motion";
 import { Aguila } from "../Aguila";
 import { EnlaceBoton } from "../Boton";
 import { PantallaCarga } from "../Cargando";
@@ -44,7 +44,7 @@ export function VistaCamino() {
   const [avatarId] = useAvatarId();
   const [ajustes] = useAjustesClaret();
   const { completadas, pendientes, hayLocales } = useSeccionesCompletadas(perfil?.id, resumen.secciones);
-  const reducir = useReducedMotion();
+  const reducir = useReducedMotionConfig();
   const [progresoMovil, setProgresoMovil] = useState(false);
   const [vista, setVista] = useState({ etapa: 0, unidad: 1 });
   const [, setVersionCola] = useState(0);

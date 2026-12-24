@@ -8,7 +8,7 @@ import {
   motion,
   useMotionValue,
   useMotionValueEvent,
-  useReducedMotion,
+  useReducedMotionConfig,
   useScroll,
   useTransform,
 } from "framer-motion";
@@ -75,7 +75,7 @@ interface PropsTramo {
 }
 
 export function TramoEtapa({ etapa, mejores, leccionEnCurso, avatarId, seccionDestacadaId, alVerse }: PropsTramo) {
-  const reducir = useReducedMotion();
+  const reducir = useReducedMotionConfig();
   const seccionRef = useRef<HTMLElement>(null);
   const cabeceraRef = useRef<HTMLDivElement>(null);
   const trayectoRef = useRef<HTMLDivElement>(null);
@@ -113,7 +113,7 @@ export function TramoEtapa({ etapa, mejores, leccionEnCurso, avatarId, seccionDe
     // Escenas del águila en el hueco que deja el vaivén: del lado contrario al
     // nodo, en los extremos de cada curva, lejos de las cabeceras
     // de unidad y sin invadir los controles.
-    const escenas: { y: number; lado: "izq" | "der"; tipo: TipoEscena; dialogo?: Dialogo; clave: string }[] = [];
+    const escenas: { y: number; lado: "izq" | "der"; tipo: TipoEscena; indice: number; dialogo?: Dialogo; clave: string }[] = [];
     // Tres huecos por unidad. El índice se mantiene al abrir o reanudar una lección.
     const posiciones = [[2,6,9],[13,15,18],[22,25,29],[32,34,37],[42,45,48]];
     let temaPrevio = "";
@@ -126,7 +126,7 @@ export function TramoEtapa({ etapa, mejores, leccionEnCurso, avatarId, seccionDe
         const { tema } = f.nodo.seccion;
         const dialogo = tema === temaPrevio ? alternativas[tema] ?? dialogos[tema] : dialogos[tema];
         temaPrevio = tema;
-        escenas.push({ dialogo, y: f.y, lado: signo > 0 ? "izq" : "der", tipo, clave: f.nodo.seccion.id });
+        escenas.push({ indice: (unidad.numero - 1) * 3 + puesto, dialogo, y: f.y, lado: signo > 0 ? "izq" : "der", tipo, clave: f.nodo.seccion.id });
       });
     }
 
@@ -338,8 +338,8 @@ export function TramoEtapa({ etapa, mejores, leccionEnCurso, avatarId, seccionDe
           )}
 
           {filas.filter((f):f is FilaNodo=>f.tipo==="nodo").filter(f=>Math.abs(f.x)>.78&&!escenas.some(e=>Math.abs(e.y-f.y)<FILA)).map(f=><div key={`paisaje-${f.nodo.seccion.id}`} aria-hidden className={unir("pointer-events-none absolute z-[1] flex h-10 w-16 items-end gap-1 opacity-60",f.x>0?"left-2":"right-2")} style={{top:f.y+8}}><span className="h-4 w-7 rounded-[50%] bg-(--e)/25"/><span className="h-8 w-3 -rotate-24 rounded-full bg-(--e-hondo)/25"/><span className="h-5 w-3 rotate-24 rounded-full bg-(--e)/50"/></div>)}
-          {escenas.map((e, i) => (
-            <EscenaAguila key={`e-${e.clave}`} tipo={e.tipo} dialogo={e.dialogo} personaje={avatarId} etapa={etapa.numero} lado={e.lado} y={e.y} indice={i} />
+          {escenas.map((e) => (
+            <EscenaAguila key={`e-${e.clave}`} tipo={e.tipo} dialogo={e.dialogo} personaje={avatarId} etapa={etapa.numero} lado={e.lado} y={e.y} indice={e.indice} />
           ))}
 
           {filas.map((fila) =>
@@ -429,10 +429,10 @@ function Nodo({ fila, mejor, enCurso, abierta, alAlternar, destacada }: PropsNod
     <div
       data-nodo-camino
       id={`nivel-${seccion.id}`}
-      className={unir("absolute scroll-mt-4", abierta ? "z-30" : "z-[5]")}
+      className={unir("absolute w-px scroll-mt-4", abierta ? "z-30" : "z-[5]")}
       style={{ top: fila.y, left: `calc(50% + var(--amplitud) * ${fila.x.toFixed(4)})` }}
     >
-      <div className="relative -translate-x-1/2 -translate-y-1/2">
+      <div className="relative w-max -translate-x-1/2 -translate-y-1/2">
         {esActual && <span aria-hidden className={unir("absolute -inset-1 border-2 border-(--e-hondo) bg-(--e-claro) ", forma)} />}
         <button
           type="button"
@@ -440,7 +440,7 @@ function Nodo({ fila, mejor, enCurso, abierta, alAlternar, destacada }: PropsNod
           aria-expanded={abierta}
           aria-haspopup="dialog"
           aria-current={esActual?"step":undefined}
-          aria-label={`Sección ${seccion.numero}: ${seccion.titulo}. ${TEXTO_ESTADO[estado]}`}
+          aria-label={`Sección ${seccion.numero}: ${seccion.titulo}. ${TEXTO_ESTADO[estado]}${estado === "completada" ? `. ${nodo.estrellas} de 3 estrellas` : ""}`}
           className={unir("tactil grid place-items-center [--alto:5px]", forma, medida, tinta)}
         >
           <EmblemaLeccion seccion={seccion} jefe={esJefe} bloqueada={estado==="bloqueada"}/>

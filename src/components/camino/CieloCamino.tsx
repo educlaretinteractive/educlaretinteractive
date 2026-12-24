@@ -1,6 +1,6 @@
 "use client";
 
-import { motion, useReducedMotion, useScroll, useTransform } from "framer-motion";
+import { motion, useReducedMotionConfig, useScroll, useTransform } from "framer-motion";
 import { tintaEtapa } from "@/lib/tema";
 
 /**
@@ -56,7 +56,7 @@ function Destello({ i, reducir }: { i: number; reducir: boolean | null }) {
 }
 
 export function CieloCamino({ etapa }: { etapa: number }) {
-  const reducir = useReducedMotion();
+  const reducir = useReducedMotionConfig();
   const tinta = tintaEtapa(etapa);
   const { scrollYProgress } = useScroll();
   const lunas = useTransform(scrollYProgress, [0.55, 0.9], [0, 1]);

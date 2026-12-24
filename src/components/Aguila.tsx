@@ -1,6 +1,6 @@
 "use client";
 
-import { motion, useReducedMotion } from "framer-motion";
+import { motion, useReducedMotionConfig } from "framer-motion";
 import { personajePorId, type PersonajeAvatar } from "@/lib/personajes";
 
 export type AnimoAguila = "tranquila" | "feliz" | "celebra" | "triste" | "atenta";
@@ -33,7 +33,7 @@ export function Aguila({
 }: PropsAguila) {
   const p =
     personaje && typeof personaje === "object" ? personaje : personajePorId(personaje ?? null);
-  const reducir = useReducedMotion();
+  const reducir = useReducedMotionConfig();
   const alas = animo === "celebra" ? -32 : animo === "triste" ? 9 : 0;
   const ojosFelices = animo === "feliz" || animo === "celebra";
   const transicionAlas = reducir
@@ -182,3 +182,4 @@ export function Aguila({
     </motion.svg>
   );
 }
+

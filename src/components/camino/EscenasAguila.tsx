@@ -5,7 +5,7 @@ import { VidaCotidiana } from "./VidaCotidiana";
 import type { TipoEscena, Clasica } from "./Reparto";
 import type { Dialogo } from "./DialogosCamino";
 import { useRef } from "react";
-import { motion, useInView, useReducedMotion } from "framer-motion";
+import { motion, useInView, useReducedMotionConfig } from "framer-motion";
 import { Aguila, type AnimoAguila } from "../Aguila";
 import { unir } from "@/lib/tema";
 import { personajePorId, type PersonajeAvatar } from "@/lib/personajes";
@@ -260,7 +260,7 @@ interface PropsEscena {
 }
 
 export function EscenaAguila({ dialogo, tipo, personaje, etapa, lado, y, indice }: PropsEscena) {
-  const reducir = useReducedMotion();
+  const reducir = useReducedMotionConfig();
   const ref = useRef<HTMLDivElement>(null);
   // La escena solo se monta cuando se acerca a la pantalla: así no hay decenas de
   // águilas parpadeando fuera de vista.
@@ -275,10 +275,10 @@ export function EscenaAguila({ dialogo, tipo, personaje, etapa, lado, y, indice 
       ref={ref}
       aria-hidden={!dialogo}
       className={unir(
-        "pointer-events-none absolute z-[1] aspect-[160/144] w-[min(9.5rem,43%)] sm:w-[min(11rem,42%)] -translate-y-1/2",
+        "pointer-events-none absolute z-[1] aspect-[160/144] w-[min(9.5rem,36%)] min-[400px]:w-[min(9.5rem,41%)] sm:w-[min(11rem,42%)] -translate-y-1/2",
         lado === "izq" ? "left-0" : "right-0"
       )}
-      style={{ top: y + (dialogo ? 18 : 0) }}
+      style={{ top: y + (dialogo ? 24 : 0) }}
     >
       {cerca && (
         <motion.div
