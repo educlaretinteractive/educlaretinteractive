@@ -15,7 +15,8 @@ import {
 import { Aguila } from "../Aguila";
 import { EnlaceBoton } from "../Boton";
 import { alternativas, dialogos, type Dialogo } from "./DialogosCamino";
-import { EscenaAguila, CompaneroUnidad, escenaDelCamino, type TipoEscena } from "./EscenasAguila";
+import { EscenaAguila, CompaneroUnidad } from "./EscenasAguila";
+import { escenaDelCamino, type TipoEscena } from "./Reparto";
 import { Icono } from "../Icono";
 import { desgloseEjercicios, obtenerActividadCamino } from "@/lib/actividadCamino";
 import {
@@ -113,26 +114,21 @@ export function TramoEtapa({ etapa, mejores, leccionEnCurso, avatarId, seccionDe
     // nodo, en los extremos de cada curva, lejos de las cabeceras
     // de unidad y sin invadir los controles.
     const escenas: { y: number; lado: "izq" | "der"; tipo: TipoEscena; dialogo?: Dialogo; clave: string }[] = [];
-    let ultima = -9;
+    // Tres huecos por unidad. El índice se mantiene al abrir o reanudar una lección.
+    const posiciones = [[2,6,9],[13,15,18],[22,25,29],[32,34,37],[42,45,48]];
     let temaPrevio = "";
-    nodos.forEach((f, k) => {
-      const ant = nodos[k - 1];
-      const sig = nodos[k + 1];
-      if (!ant || !sig) return;
-      const numero = f.nodo.seccion.numero;
-      const unidad = etapa.unidades.find((u) => numero >= u.inicio && numero <= u.fin);
-      if (!unidad || numero === unidad.inicio || numero === unidad.fin) return;
-      const signo = Math.sign(f.x);
-      if (Math.abs(f.x) < 0.56) return;
-      if (f.nodo.estado === "actual" || leccionEnCurso?.seccionId===f.nodo.seccion.id) return;
-      if (k - ultima < 2) return;
-      ultima = k;
-      const tipo = escenaDelCamino(etapa.numero, escenas.length);
-      const { tema } = f.nodo.seccion;
-      const dialogo = tema === temaPrevio ? alternativas[tema] ?? dialogos[tema] : dialogos[tema];
-      temaPrevio = tema;
-      escenas.push({ dialogo, y: f.y, lado: signo > 0 ? "izq" : "der", tipo, clave: f.nodo.seccion.id });
-    });
+    for (const unidad of etapa.unidades) {
+      posiciones[unidad.numero - 1].forEach((numero, puesto) => {
+        const f = nodos[numero - 1];
+        if (!f || f.nodo.estado === "actual" || leccionEnCurso?.seccionId === f.nodo.seccion.id) return;
+        const signo = Math.sign(f.x);
+        const tipo = escenaDelCamino(etapa.numero, unidad.numero, puesto, unidad.hechas);
+        const { tema } = f.nodo.seccion;
+        const dialogo = tema === temaPrevio ? alternativas[tema] ?? dialogos[tema] : dialogos[tema];
+        temaPrevio = tema;
+        escenas.push({ dialogo, y: f.y, lado: signo > 0 ? "izq" : "der", tipo, clave: f.nodo.seccion.id });
+      });
+    }
 
     return {
       escenas,

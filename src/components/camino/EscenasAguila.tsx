@@ -1,6 +1,8 @@
 "use client";
 
 import { actividades, ActividadesAve, type Actividad } from "./ActividadesAve";
+import { VidaCotidiana } from "./VidaCotidiana";
+import type { TipoEscena, Clasica } from "./Reparto";
 import type { Dialogo } from "./DialogosCamino";
 import { useRef } from "react";
 import { motion, useInView, useReducedMotion } from "framer-motion";
@@ -16,29 +18,8 @@ import { personajePorId, type PersonajeAvatar } from "@/lib/personajes";
  * arriba para dejar sitio a notas, globos y confeti).
  */
 
-type Clasica = "leyendo" | "musica" | "cocinando" | "escribiendo" | "saludando" | "celebrando" | "explorando" | "conversando" | "jardin" | "laboratorio";
-
-export type TipoEscena = Clasica | Actividad;
-
-function esActividad(tipo: TipoEscena): tipo is Actividad {
+function esActividad(tipo: Clasica | Actividad): tipo is Actividad {
   return actividades.some(nombre => nombre === tipo);
-}
-
-// El sendero deja entre 13 y 15 huecos por etapa. Cada fila sigue el orden de sus unidades.
-const recorridos: readonly (readonly TipoEscena[])[] = [
-  ["conversando","bicicleta","computador","saludando","paracaidas","escribiendo","desayuno","compras","pintura","futbol","musica","videollamada","leyendo","patineta","riego"],
-  ["desayuno","compras","helado","pizza","cocinando","jardin","autobus","conversando","patines","escribiendo","velero","fotografia","limpieza","baloncesto","globo"],
-  ["explorando","fotografia","bicicleta","patineta","autobus","cometa","saludando","velero","globo","paracaidas","lluvia","patines","pesca","conversando","surf"],
-  ["dormir","desayuno","bicicleta","limpieza","leyendo","futbol","piano","lavadora","riego","computador","bateria","yoga","pesas","baloncesto","jardin"],
-  ["compras","escribiendo","conversando","videollamada","laboratorio","lavadora","computador","fotografia","autobus","patines","limpieza","helado","saludando","pizza","musica"],
-  ["pintura","musica","bateria","piano","surf","pesca","cometa","conversando","bicicleta","cocinando","explorando","baloncesto","escribiendo","jardin","celebrando"],
-  ["paracaidas","globo","telescopio","lluvia","conversando","laboratorio","leyendo","videollamada","velero","pintura","computador","yoga","patineta","pesas","cocinando"],
-  ["surf","musica","pesca","telescopio","bateria","fotografia","conversando","piano","saludando","escribiendo","videollamada","paracaidas","celebrando","globo","laboratorio"],
-];
-
-export function escenaDelCamino(etapa: number, indice: number): TipoEscena {
-  const recorrido = recorridos[etapa - 1] ?? actividades;
-  return recorrido[indice % recorrido.length];
 }
 
 const TINTA = "#171a45";
@@ -286,7 +267,8 @@ export function EscenaAguila({ dialogo, tipo, personaje, etapa, lado, y, indice 
   const cerca = useInView(ref, { margin: "100px 0px 100px 0px" });
   const principal = indice%4===0 ? personaje : COMPANEROS[(etapa+indice)%COMPANEROS.length];
   const companero = COMPANEROS[(etapa+indice+2)%COMPANEROS.length];
-  const pareja = !esActividad(tipo) && (tipo==="conversando" || tipo==="jardin" || tipo==="laboratorio" || indice%3===1);
+  const dupla = typeof tipo !== "string" && (tipo[0] === "pareja" || tipo[0] === "conversar");
+  const pareja = typeof tipo === "string" && !esActividad(tipo) && (tipo==="conversando" || tipo==="jardin" || tipo==="laboratorio" || indice%3===1);
 
   return (
     <div
@@ -318,7 +300,9 @@ export function EscenaAguila({ dialogo, tipo, personaje, etapa, lado, y, indice 
             <div className="absolute bottom-[18%] right-[8%] h-[12%] w-[5%] rotate-25 rounded-full bg-(--e-hondo)/35"/>
             <div className="absolute left-[8%] top-[12%] size-2 rotate-45 rounded-[2px] bg-(--e)/65"/>
             <div className="absolute right-[11%] top-[19%] size-1.5 rounded-full bg-(--e-hondo)/35"/>
-            {esActividad(tipo) ? (
+            {typeof tipo !== "string" ? (
+              <VidaCotidiana escena={tipo} etapa={etapa} principal={principal} amigo={companero} reducir={reducir} espejo={lado==="der" && !dupla}/>
+            ) : esActividad(tipo) ? (
               <ActividadesAve tipo={tipo} personaje={principal} reducir={reducir} izquierda={lado === "der"} />
             ) : (
             <div className={unir("absolute",pareja?"bottom-[5%] left-0 w-[78%]":"inset-0")}>
@@ -332,12 +316,12 @@ export function EscenaAguila({ dialogo, tipo, personaje, etapa, lado, y, indice 
             {dialogo && (
               <div lang="en" className={unir(
                 "absolute inset-x-0 flex flex-col gap-1 text-center text-[0.72rem] font-semibold leading-tight text-[#171a45] sm:text-xs",
-                pareja ? "bottom-[78%]" : "bottom-full items-center"
+                pareja || dupla ? "bottom-[78%]" : "bottom-full items-center"
               )}>
-                <span className={unir("max-w-full rounded-xl bg-white px-2 py-1 shadow-plana", pareja && "self-start rounded-bl-sm")}>
+                <span className={unir("max-w-full rounded-xl bg-white px-2 py-1 shadow-plana", (pareja || dupla) && "self-start rounded-bl-sm")}>
                   {dialogo[0]}
                 </span>
-                {pareja && (
+                {(pareja || dupla) && (
                   <span className="max-w-full self-end rounded-xl rounded-br-sm bg-white px-2 py-1 shadow-plana">
                     {dialogo[1]}
                   </span>
