@@ -23,7 +23,8 @@ func _make(what: String) -> void:
 	v.add_child(pivot)
 	var m := _painted(what) if what in ["kart", "driver"] else _model(what); var box := _bounds(m, Transform3D.IDENTITY); if what == "driver": box.position.y += box.size.y * 0.42; box.size.y *= 0.58       # the face is what tells drivers apart
 	var k := 1.7 / maxf(maxf(box.size.x, box.size.z) * 0.85, box.size.y)
-	var fit := Node3D.new(); fit.scale = Vector3.ONE * k; fit.position = -box.get_center() * k; fit.add_child(m); pivot.add_child(fit)
+	var fit := Node3D.new(); fit.scale = Vector3.ONE * k; fit.rotation.y = PI if what == "driver" else 0.0; fit.position = -(fit.basis * box.get_center());      # drivers are built facing down the road, away from this camera
+	fit.add_child(m); pivot.add_child(fit)
 
 func _process(dt: float) -> void:
 	t += dt
