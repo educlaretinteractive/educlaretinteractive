@@ -15,7 +15,7 @@ var used: Array[String] = []
 ## Candidates are built and test-driven several at a time; the lowest passing seed wins, so a spec always
 ## gives the same course whatever the machine.
 static func generate(want: Dictionary, progress := Callable()) -> Track:
-	var why := {}; var batch := clampi(OS.get_processor_count() - 2, 2, 6)
+	var why := {}; var batch := 1 if OS.has_feature("web") else clampi(OS.get_processor_count() - 2, 2, 6)
 	for start in range(0, TRIES, batch):
 		if progress.is_valid(): progress.call(start)
 		var got := []; got.resize(batch); var bad := []; bad.resize(batch)
