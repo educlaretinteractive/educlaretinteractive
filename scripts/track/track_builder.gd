@@ -299,7 +299,7 @@ func _box(L: Loft, c: Vector3, h: Vector3, yaw: float, col: Color) -> void:
 		L.ix.append_array([o, o + 2, o + 1, o, o + 3, o + 2])
 
 func _tunnels() -> void:
-	var cave: ShaderMaterial = _mats["land"].duplicate(); cave.set_shader_parameter("cave", 1.0); cave.set_shader_parameter("clouds", 0.0); var lamp := OmniLight3D.new(); lamp.light_color = Color("ffb45e") if t.spec.biome != "hollow" else Color("7ff6e4"); lamp.light_energy = 2.6; lamp.omni_range = 15.0; lamp.distance_fade_enabled = true; lamp.distance_fade_begin = 70.0; lamp.distance_fade_length = 25.0; lamp.visible = RenderingServer.get_current_rendering_method() != "gl_compatibility"      # browsers: a lamp redraws everything it lights, and stalls to build that
+	var cave: ShaderMaterial = _mats["land"].duplicate(); cave.set_shader_parameter("cave", 1.0); cave.set_shader_parameter("clouds", 0.0); var lamp := OmniLight3D.new(); lamp.light_color = Color("ffb45e") if t.spec.biome != "hollow" else Color("7ff6e4"); lamp.light_energy = 2.6; lamp.omni_range = 15.0; lamp.distance_fade_enabled = true; lamp.distance_fade_begin = 70.0; lamp.distance_fade_length = 25.0
 	for p in t.paths:
 		var i := 0
 		while i < p.p.size():
