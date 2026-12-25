@@ -14,6 +14,7 @@ func _go() -> void:
 	for i in range(from, from + count):
 		var sp := Planner.read(prompts[i % prompts.size()]); sp.seed = i * 101 + 7; var t0 := Time.get_ticks_msec(); var t := TrackGen.generate(sp); var ms := Time.get_ticks_msec() - t0; slow = maxi(slow, ms)
 		if t == null: print("FAIL ", i, " ", sp); continue
+		for q in range(1, t.paths.size()): if TrackCheck.parts_at(t, t.paths[q]) > TrackCheck.ENTRANCE: wrong += 1; print("FAIL split entrance: ", t.paths[q].kind, " on course ", i)
 		ok += 1; var r := t.report; var c := ""; for x in r.shortcuts: c += " %s -%d%% %.1fs w%.1f" % [x.kind, x.saved * 100, x.seconds, x.width]
 		print("%d %s %s %s %dm drop%d %.0fs/%.0fs top%d w%.1f-%.1f spread%d%% squeeze%d kinds%d/%d falls%d hits%d items%d rej%d %s %dms |%s" % [i, sp.biome, sp.feel, t.mood, r.length, r.drop, r.time, r.best, r.top, r.narrow, r.wide, r.shape.spread * 100, r.shape.squeezes, r.features.size(), t.features.size(), r.falls, r.hits, t.items.size(), r.rejected, r.reasons, ms, c])
 		var off := _pack(t); sums["pack falls"] = sums.get("pack falls", 0.0) + off.size(); if off.size() > 6: wrong += 1; print("FAIL ", off.size(), " karts fell in one race at ", off)

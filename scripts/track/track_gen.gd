@@ -122,7 +122,7 @@ func _cut(m: Track.Path, sp: Dictionary, kind: String) -> Track.Path:
 	var pts := PackedVector3Array(); var acc := 0.0; var last := A; pts.append(A); var C := (A + B).lerp(m.p[(a + b) / 2] * 2.0, 0.35) * 0.5; var tc := (B - A).normalized() * L * 0.55
 	for i in range(1, 1201):
 		var u := i / 1200.0; var q := _hermite(A, ta, B, tb, u); var mid := smoothstep(0.2, 0.36, u) * smoothstep(0.8, 0.64, u)
-		if kind == "skyway": q += side * away * (sin(u * TAU) * 14.0 * mid + 11.0 * smoothstep(0.0, 0.14, u) * smoothstep(0.7, 0.45, u))      # the top road peels off beside the mine from the first metres, then crosses over it
+		if kind == "skyway": q += side * away * (sin(u * TAU) * 14.0 * mid + 18.0 * smoothstep(0.0, 0.15, u) * smoothstep(0.7, 0.45, u))      # the top road peels off wide of the mine from the first metres, then crosses over it
 		elif sp.rank == 1: q = _hermite(A, ta * 0.55, C, tc, u * 2.0) if u < 0.5 else _hermite(C, tc, B, tb * 0.55, u * 2.0 - 1.0)
 		if kind == "slot": q += side * sin(u * TAU * 2.0) * 2.4 * mid
 		if kind == "dive": q.y -= minf(8.0, L * 0.05) * pow(sin(PI * u), 2.0)
@@ -134,8 +134,9 @@ func _cut(m: Track.Path, sp: Dictionary, kind: String) -> Track.Path:
 		var near := INF; var k := a; for j in range(a, b + 1): var d2 := Vector2(m.p[j].x - pts[i].x, m.p[j].z - pts[i].z).length_squared(); if d2 < near: near = d2; k = j
 		var v := float(i) / (pts.size() - 1); var both := m.hw[k] + lerpf(lerpf(m.hw[a], m.hw[b], v), CUTS[kind] + 0.7 * sp.rank, smoothstep(0.0, 0.2, v) * smoothstep(1.0, 0.8, v))
 		var bank := m.r[k].y * smoothstep(13.0, 20.0, float(mini(k - a, b - k))) * ((pts[i].x - m.p[k].x) * cos(m.yaw[k]) - (pts[i].z - m.p[k].z) * sin(m.yaw[k]))
-		var lift: float = clampf(L * 0.065, 12.0, 19.0) * smoothstep(0.05, 0.36, v) * smoothstep(0.95, 0.64, v) * (1.0 + 0.8 * sp.rank) if kind == "skyway" else -10.0 * smoothstep(0.08, 0.34, v) * smoothstep(0.92, 0.66, v) if kind == "mine" else 0.0
-		ys.append(lerpf(m.p[k].y + bank, pts[i].y, smoothstep(both - 1.0, both + 11.0, sqrt(near))) + lift)
+		var lift: float = clampf(L * 0.065, 12.0, 19.0) * smoothstep(0.13, 0.4, v) * smoothstep(0.95, 0.64, v) * (1.0 + 0.8 * sp.rank) if kind == "skyway" else -10.0 * smoothstep(0.22, 0.42, v) * smoothstep(0.92, 0.66, v) if kind == "mine" else 0.0
+		var own := smoothstep(both - 1.0, both + 11.0, sqrt(near)) * (smoothstep(0.1, 0.24, v) if kind == "mine" or kind == "skyway" else 1.0)      # the mine's fork is one flat apron, or the three decks cut through each other
+		ys.append(lerpf(m.p[k].y + bank, pts[i].y, own) + lift)
 	for i in range(1, pts.size() - 1): var sum := 0.0; var r := mini(3, mini(i, pts.size() - 1 - i)); for j in range(i - r, i + r + 1): sum += ys[j]; pts[i].y = sum / (2 * r + 1)
 	var n := pts.size(); var yw := PackedFloat32Array(); var cv := PackedFloat32Array(); var w := PackedFloat32Array(); var fl := PackedInt32Array(); var li := PackedFloat32Array(); var bk := PackedFloat32Array()
 	for i in n:
@@ -144,7 +145,7 @@ func _cut(m: Track.Path, sp: Dictionary, kind: String) -> Track.Path:
 		var f := 0; var inner := u > 0.29 and u < 0.73
 		match kind:
 			"burrow", "dive": if inner: f = Track.TUNNEL
-			"mine": if u > 0.16 and u < 0.8: f = Track.TUNNEL
+			"mine": if u > 0.19 and u < 0.8: f = Track.TUNNEL
 			"plank": if inner: f = Track.BRIDGE | Track.OPEN_L | Track.OPEN_R
 			"stones": if inner: f = Track.BRIDGE
 			"skyway": if u > 0.16 and u < 0.84: f = Track.BRIDGE

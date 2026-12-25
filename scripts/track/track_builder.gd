@@ -225,10 +225,18 @@ class Loft:
 func _road(p: Track.Path) -> void:
 	if not _mats.has("road" + t.spec.biome): _mats["road" + t.spec.biome] = shader("road", {road_c = tex(B.road + "_c"), road_n = tex(B.road + "_n"), plank_c = tex("planks_c"), plank_n = tex("planks_n"), noise = tex("noise"), tint = B.road_c, verge = B.g1.lerp(B.dirt, 0.45) if t.spec.biome != "canyon" else B.dirt.lerp(B.road_c, 0.35), paint = B.paint, paint_glow = 0.0, wet = 1.0 if t.spec.biome == "frost" else 0.0, snowed = 1.0 if t.spec.biome == "frost" else 0.0, wood = Color("9a8f98") if t.spec.biome == "frost" else Color("b87845"), grit = {canyon = 0.4, hollow = 0.85, frost = 0.7}.get(t.spec.biome, 1.0), tuft = {meadow = 1.0, hollow = 0.7, canyon = 0.25}.get(t.spec.biome, 0.0), rut = {frost = 0.14, hollow = 0.2}.get(t.spec.biome, 0.26), kerb = Color(B.kerb)})
 	var road: Material = _mats["road" + t.spec.biome]; var n := p.p.size(); var posts: Array[Transform3D] = []; var piers := Loft.new(); var i0 := 0
+	var m0 := -1; var m1 := -1; var dirt: ShaderMaterial = null
+	if p.kind == "mine":                                                      # dark packed earth with a cart track, only around the tunnel and its two mouths
+		for i in n: if p.flags[i] & Track.TUNNEL: if m0 < 0: m0 = maxi(0, i - 5)
+		for i in range(4, maxi(4, m0)): if p.flags[i] & (Track.OPEN_L | Track.OPEN_R) != (Track.OPEN_L | Track.OPEN_R): m0 = i; break      # start where its own fence meets the high road's
+		print_verbose("mine floor from row ", m0)
+		for i in n: if p.flags[i] & Track.TUNNEL: m1 = mini(n - 1, i + 5)
+		dirt = road.duplicate(); for q in [["tint", Color("b08460")], ["verge", Color("7a5a40")], ["paint", Color("b08460")], ["kerb", Color("7a5a40")], ["tuft", 0.0]]: dirt.set_shader_parameter(q[0], q[1])
+		_cart_track(p, m0, m1)
 	while i0 < n - 1:
 		var gap := p.flags[i0] & Track.GAP != 0
 		if gap: i0 += 1; continue
-		var i1 := i0; while i1 < n - 1 and i1 - i0 < 40 and not p.flags[i1 + 1] & Track.GAP and (i1 == i0 or not p.flags[i1] & Track.LIP): i1 += 1
+		var i1 := i0; while i1 < n - 1 and i1 - i0 < 40 and not p.flags[i1 + 1] & Track.GAP and (i1 == i0 or (not p.flags[i1] & Track.LIP and i1 != m0 and i1 != m1)): i1 += 1
 		if i1 == i0: i0 += 1; continue
 		var L := Loft.new(); var wood := Loft.new(); var j0 := i0
 		while j0 < i1:                                                     # whole deck and holed deck are drawn in turns
@@ -252,24 +260,34 @@ func _road(p: Track.Path) -> void:
 				if p.flags[i] & Track.HOLE and sd * p.hw[i] > p.ca[i] and sd * p.hw[i] < p.cb[i]: continue
 				var top := p.p[i] + p.r[i] * sd * p.hw[i]; var gg := _road_under(top); var g := ground(top.x, top.z).x; if gg and top.y - g > 1.0: _box(piers, Vector3(top.x, (top.y + g) * 0.5 - 0.8, top.z), Vector3(0.24, (top.y - g) * 0.5 + 0.4, 0.24), p.yaw[i], Color(0.42, 0.24, 0.12, 0.0))
 			var mid := p.p[i] + Vector3.DOWN * 0.95; _box(piers, mid, Vector3(p.hw[i] + 0.2, 0.16, 0.2), p.yaw[i], Color(0.36, 0.2, 0.1, 0.0))
-		_keep(L.arrays(), road, "", 0.0, true); if wood.v.size() > 0: _keep(wood.arrays(), timber(), "", 260.0, true)
+		_keep(L.arrays(), dirt if m0 >= 0 and i0 >= m0 and i0 < m1 else road, "", 0.0, true); if wood.v.size() > 0: _keep(wood.arrays(), timber(), "", 260.0, true)
 		i0 = i1 if not p.flags[i1] & Track.LIP else i1 + 1
 	if piers.v.size() > 0: _keep(piers.arrays(), clay(), "", 0.0, true)
 	_many(mesh("post"), skin("post"), posts, 170.0, 60.0)
+func _cart_track(p: Track.Path, from: int, end: int) -> void:
+	var L := Loft.new()
+	for i in range(from, end): _box(L, p.p[i] + Vector3.UP * 0.17, Vector3(1.9, 0.03, 0.24), p.yaw[i], Color(0.36, 0.19, 0.08, 0))
+	for sd: float in [-1.2, 1.2]:
+		var ls := []; var us := []; var cs := []
+		for q: Vector2 in [Vector2(-0.08, 0.14), Vector2(-0.08, 0.28), Vector2(0.08, 0.28), Vector2(0.08, 0.14)]: _line(p, from, end, func(i: int) -> Array: return [p.p[i] + p.r[i] * (sd + q.x) + Vector3.UP * q.y, Vector2.ZERO, Color(0.55, 0.58, 0.64, 0)], ls, us, cs)
+		for k in 4: L.strip(ls[k], ls[(k + 1) % 4], us[k], us[k], cs[k], cs[k])
+	_keep(L.arrays(), clay(), "", 0.0, true)
 ## The surface from row a to row b with its sides. part: 0 the whole width, -1 what is left of a hole, 1 what is right of it.
 func _deck(p: Track.Path, a: int, b: int, L: Loft, part: int) -> void:
 	var mid := (a + b) / 2; if part != 0 and (p.ca[mid] + p.hw[mid] < 0.3 if part < 0 else p.hw[mid] - p.cb[mid] < 0.3): return
-	var low := Vector3.UP * (0.03 if p.id > 0 else 0.0); var cols := [0.0, 0.19, 0.4, 0.6, 0.81, 1.0] if part == 0 else [0.0, 0.5, 1.0]; var lines := []; var uvs := []; var cs := []
+	var low := Vector3.UP * ((0.0 if p.kind == "mine" else 0.03) if p.id > 0 else 0.0); var cols := [0.0, 0.19, 0.4, 0.6, 0.81, 1.0] if part == 0 else [0.0, 0.5, 1.0]; var lines := []; var uvs := []; var cs := []
+	if part == 0 and t.paths.any(func(m: Track.Path) -> bool: return m.kind == "mine" and p.p[a].distance_to(m.p[12]) < 110.0): cols = range(17).map(func(k: int) -> float: return k / 16.0)      # fine enough to dip cleanly under a mine floor
 	var span := func(i: int) -> Vector2:
-		var h := p.hw[i] + 0.3; var j := i if part == 0 or p.flags[i] & Track.HOLE else i - 1
+		var h := (minf(p.hw[i], TrackPieces.CUTS.mine) if p.kind == "mine" else p.hw[i]) + 0.3; var j := i if part == 0 or p.flags[i] & Track.HOLE else i - 1
 		return Vector2(-h if part <= 0 else p.cb[j], h if part >= 0 else p.ca[j])
-	for x: float in cols: _line(p, a, b, func(i: int) -> Array: var e: Vector2 = span.call(i); var l := lerpf(e.x, e.y, x); return [p.p[i] + p.r[i] * l - low, Vector2(l, i * Track.STEP), Color(1.0 if absf(l) > p.hw[i] + 0.2 and not p.flags[i] & (Track.BRIDGE | Track.FORK) else 0.0, 1.0 if p.flags[i] & Track.BRIDGE or _near_lip(p, i) else 0.0, p.hw[i] / 24.0, clampf((absf(p.curv[i]) - 0.017) * 90.0, 0.0, 1.0))], lines, uvs, cs)
+	for x: float in cols: _line(p, a, b, func(i: int) -> Array: var e: Vector2 = span.call(i); var l := lerpf(e.x, e.y, x); return [p.p[i] + p.r[i] * l - low, Vector2(l, i * Track.STEP), _unpainted(p, p.p[i] + p.r[i] * l, Color(1.0 if absf(l) > p.hw[i] + 0.2 and not p.flags[i] & (Track.BRIDGE | Track.FORK) else 0.0, 1.0 if p.flags[i] & Track.BRIDGE or _near_lip(p, i) else 0.0, p.hw[i] / 24.0, clampf((absf(p.curv[i]) - 0.017) * 90.0, 0.0, 1.0)))], lines, uvs, cs)
 	for k in cols.size() - 1: L.strip(lines[k], lines[k + 1], uvs[k], uvs[k + 1], cs[k], cs[k + 1])
 	for sd: float in [-1.0, 1.0]:                                          # verge down into the ground, or the thickness of a bridge
 		var rim := part != 0 and signf(part) != sd; var ln := []; var u2 := []; var c2 := []
 		for lower in 2: _line(p, a, b, func(i: int) -> Array:
 			var e: Vector2 = span.call(i); var l := e.x if sd < 0.0 else e.y; var br := p.flags[i] & Track.BRIDGE != 0; var cliff := p.flags[i] & Track.LEDGE and not p.flags[i] & (Track.WALL_L if sd < 0.0 else Track.WALL_R)
-			var out := 0.0 if br or rim else 0.5 if cliff else 3.1; var down := 0.7 if br or rim else 2.4 if cliff else 1.5
+			var bare := p.kind == "skyway" and i < p.p.size() / 6      # near the fork its grass bank would lie across the way into the mine
+			var out := 0.0 if br or rim or bare or p.kind == "mine" else 0.5 if cliff else 3.1; var down := 0.1 if bare else 0.7 if br or rim else 2.4 if cliff else 1.5
 			return [p.p[i] + p.r[i] * (l + sd * out * lower) + (Vector3.DOWN * down if lower else -low), Vector2(l + sd * (out + 0.8) * lower, i * 2.0), Color(1, 1.0 if br else 0.0, p.hw[i] / 24.0, 0.0)], ln, u2, c2)
 		if sd > 0: L.strip(ln[0], ln[1], u2[0], u2[1], c2[0], c2[1])
 		else: L.strip(ln[1], ln[0], u2[1], u2[0], c2[1], c2[0])
@@ -282,8 +300,25 @@ func _near_lip(p: Track.Path, i: int) -> bool:
 	return false
 func _line(p: Track.Path, a: int, b: int, f: Callable, l: Array, u: Array, c: Array) -> void:
 	var v := PackedVector3Array(); var uv := PackedVector2Array(); var cc := PackedColorArray()
-	for i in range(a, b + 1): var q: Array = f.call(i); v.append(p.warp(i * Track.STEP) * q[0]); uv.append(q[1]); cc.append(q[2])
+	for i in range(a, b + 1): var q: Array = f.call(i); v.append(_under_mine(p, p.warp(i * Track.STEP) * q[0])); uv.append(q[1]); cc.append(q[2])
 	l.append(v); u.append(uv); c.append(cc)
+## Where two roads lie on each other neither paints its edge line, kerb or grass shoulder across the other.
+func _unpainted(p: Track.Path, v: Vector3, c: Color) -> Color:
+	var near := false; for m in t.paths: if m.id > 0 and (v.distance_squared_to(m.p[0]) < 8100.0 or v.distance_squared_to(m.p[m.p.size() - 1]) < 8100.0): near = true; break
+	if near:
+		for q in t.paths:
+			if q == p: continue
+			var at := q.locate(v); q.at(at.x)
+			if at.x > 0.5 and at.x < q.length - 0.5 and absf(at.y) < q.W and absf(q.P.y - v.y) < 3.0: return Color(0.0, c.g, c.b, 0.025)      # 0.025: just enough to switch the shader's edge line off
+	return c
+## The mine floor wins where the other roads cross it: their surface there is drawn just below, or it lies across the way in.
+func _under_mine(p: Track.Path, v: Vector3) -> Vector3:
+	if p.kind == "mine": return v
+	for m in t.paths:
+		if m.kind != "mine" or v.distance_squared_to(m.p[12]) > 2500.0: continue
+		var at := m.locate(v); m.at(at.x)
+		if at.x > 2.0 and at.x < 48.0 and absf(at.y) < 8.0: v.y = minf(v.y, m.P.y - 0.1 + maxf(0.0, absf(at.y) - TrackPieces.CUTS.mine - 0.8) * 0.5)      # a gentle shoulder, or the edge saws
+	return v
 func _rail(p: Track.Path, a: int, b: int, sd: float, y: float, L: Loft) -> void:
 	var quad := [Vector2(-0.05, -0.085), Vector2(0.05, -0.085), Vector2(0.05, 0.085), Vector2(-0.05, 0.085)]; var ls := []; var us := []; var cs := []
 	for q: Vector2 in quad: _line(p, a, b, func(i: int) -> Array:
@@ -443,7 +478,7 @@ func _start_finish() -> void:
 func _taken(q: Vector3, r: float) -> bool:
 	for s in spots: if Vector2(s.x - q.x, s.y - q.z).length() < s.z + r: return true
 	return false
-func _mines() -> void:                                                     ## a timbered mouth with lamps and a board, so the way down reads as a mine from far off
+func _mines() -> void:                                                     ## a timbered mouth with lamps, so the way down reads as a mine from far off
 	for p in t.paths:
 		if p.kind != "mine": continue
 		var i := 0; while i < p.p.size() - 1 and not p.flags[i] & Track.TUNNEL: i += 1
@@ -454,9 +489,18 @@ func _mines() -> void:                                                     ## a 
 			_box(L, c + Vector3.UP * 6.0, Vector3(w + 1.0, 0.55, 0.55), yaw, dark)
 		var front := p.p[i] + back * 3.4
 		for sd: float in [-1.0, 1.0]: _one("lantern", Transform3D(Basis(Vector3.UP, yaw + (PI if sd > 0 else 0.0)).scaled(Vector3.ONE * 1.6), front + R * sd * (w - 0.6) + Vector3.UP * 3.0), skin("lantern", 0, 1.6), 0.0)
-		_box(L, front + Vector3.UP * 7.7, Vector3(3.2, 1.1, 0.2), yaw, Color(0.72, 0.5, 0.2, 0.2))
 		_keep(L.arrays(), timber(), "", 0.0, true)
-		var lb := Label3D.new(); lb.text = "MINE"; lb.font = load("res://assets/fonts/Rattlebox-Black.ttf"); lb.font_size = 220; lb.pixel_size = 0.0085; lb.outline_size = 40; lb.outline_modulate = Color("3a1d0a"); lb.modulate = Color("ffd23c"); root.add_child(lb); lb.transform = Transform3D(Basis(Vector3.UP, yaw), front + Vector3.UP * 7.7 + back * 0.3)
+## Standing rule: every branch has an entrance of its own, stood where it has parted from the other roads. The mine's portal is its own.
+func _gateways() -> void:
+	for p in t.paths:
+		if p.id == 0 or p.kind == "mine": continue
+		var i := mini(int(TrackCheck.parts_at(t, p) / Track.STEP), p.p.size() - 2); if p.flags[i] & Track.TUNNEL: continue
+		var L := Loft.new(); var yaw := p.yaw[i]; var R := Vector3(cos(yaw), 0, -sin(yaw)); var w := p.hw[i] + 0.8
+		for sd: float in [-1.0, 1.0]:
+			_box(L, p.p[i] + R * sd * w + Vector3.UP * 2.4, Vector3(0.3, 3.6, 0.3), yaw, Color(0.4, 0.22, 0.11, 0))
+			_one("lantern", Transform3D(Basis(Vector3.UP, yaw + (PI if sd > 0 else 0.0)).scaled(Vector3.ONE * 1.4), p.p[i] + R * sd * (w - 0.6) + Vector3.UP * 3.4), skin("lantern", 0, 1.4), 0.0)
+		_box(L, p.p[i] + Vector3.UP * 6.0, Vector3(w + 0.5, 0.45, 0.35), yaw, Color(0.72, 0.09, 0.04, 0.3))
+		_keep(L.arrays(), timber(), "", 0.0, true)
 func _arch(m: Track.Path, s: float, text: String, col: Color, line := true) -> void:
 	m.at(s); var hub := Node3D.new(); root.add_child(hub); hub.transform = Transform3D(Basis(Vector3.UP, m.Y), m.P); var w := m.W + 1.0
 	for sd: float in [-1.0, 1.0]: var p := MeshInstance3D.new(); p.mesh = mesh("totem"); p.material_override = skin("totem"); p.position = Vector3(sd * w, 0, 0); p.scale = Vector3.ONE * 1.25; hub.add_child(p)
@@ -472,6 +516,7 @@ func _signs() -> void:
 		var a := int(p.from_s / 2.0); var out := (m.p[a + int((p.to_s - p.from_s) / 8.0)] - m.p[a]).dot(Vector3(cos(m.yaw[a]), 0, -sin(m.yaw[a])))      # which way the road itself turns
 		_arch(m, p.from_s - 40.0, "< HIGH   MINE   ROAD >" if out > 0.0 else "< ROAD   MINE   HIGH >", Color("8a4a1e"), false)
 	_mines()
+	_gateways()
 	for p in t.paths:
 		if p.id == 0 or p.kind == "mine" or p.kind == "skyway": continue
 		var side := 0.0; for i in range(8, 40): var j := int(p.from_s / 2) + i; if j < m.curv.size(): side += m.curv[j]

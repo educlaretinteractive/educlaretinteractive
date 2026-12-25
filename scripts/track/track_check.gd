@@ -7,6 +7,17 @@ const MIN_SAVING := 0.15         ## a shortcut must be this much shorter
 const MIN_METRES := 30.0
 const MIN_SECONDS := 0.7         ## and really win this much time
 const KART := 1.44
+const CLEAR := 2.0               ## standing rule: at every split the roads part, with this much open ground between them...
+const ENTRANCE := 60.0           ## ...within this many metres, so each way in can be seen and taken
+
+## Metres along shortcut c until it is clear of every road it divides from, or INF.
+static func parts_at(t: Track, c: Track.Path) -> float:
+	for i in c.p.size():
+		if t.paths.all(func(q: Track.Path) -> bool:
+				if q == c or (q.id > 0 and absf(q.from_s - c.from_s) > 1.0): return true
+				var at := q.locate(c.p[i]); q.at(at.x)
+				return absf(at.y) - q.W - c.hw[i] >= CLEAR or absf(q.P.y - c.p[i].y) >= 3.0): return i * Track.STEP
+	return INF
 
 static func lap(t: Track, cut: int, limit := 150.0) -> Dictionary:
 	var sim := RaceSim.new(); sim.track = t; var r := Racer.new(); r.id = "test"; var d := Driver.new(); d.skill = 0.9
@@ -45,6 +56,7 @@ static func shape(t: Track) -> Dictionary:
 static func check(t: Track) -> String:
 	var m := t.main(); var q := shape(t); var len := t.finish_s - t.start_s
 	if t.paths.size() < 2: return "choice"
+	for i in range(1, t.paths.size()): if parts_at(t, t.paths[i]) > ENTRANCE: return "split entrance"
 	for a in TrackPieces.ASK: if TrackPieces.ASK[a].reduce(func(n, k): return n + q.kinds.get(k, 0), 0) < int(t.spec.get(a, 0)): return "feature"
 	for k in t.spec.get("extras", {}): if q.kinds.get(k, 0) < t.spec.extras[k]: return "feature"
 	if q.narrow < KART + 0.7 or q.narrow > 4.0 or q.wide < 24.0 or q.spread < 0.38 or q.squeezes < 1 or q.classes < 5: return "width"
