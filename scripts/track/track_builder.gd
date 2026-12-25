@@ -443,18 +443,37 @@ func _start_finish() -> void:
 func _taken(q: Vector3, r: float) -> bool:
 	for s in spots: if Vector2(s.x - q.x, s.y - q.z).length() < s.z + r: return true
 	return false
-func _arch(m: Track.Path, s: float, text: String, col: Color) -> void:
+func _mines() -> void:                                                     ## a timbered mouth with lamps and a board, so the way down reads as a mine from far off
+	for p in t.paths:
+		if p.kind != "mine": continue
+		var i := 0; while i < p.p.size() - 1 and not p.flags[i] & Track.TUNNEL: i += 1
+		var L := Loft.new(); var yaw := p.yaw[i]; var R := Vector3(cos(yaw), 0, -sin(yaw)); var back := Vector3(sin(yaw), 0, cos(yaw)); var w := p.hw[i] + 0.9; var wood := Color(0.4, 0.22, 0.11, 0); var dark := Color(0.26, 0.15, 0.08, 0)
+		for d: float in [3.4, 1.6]:
+			var c := p.p[i] + back * d
+			for sd: float in [-1.0, 1.0]: _box(L, c + R * sd * w + Vector3.UP * 2.6, Vector3(0.5, 3.4, 0.5), yaw, wood); _box(L, c + R * sd * (w - 0.9) + Vector3.UP * 5.3, Vector3(0.8, 0.3, 0.35), yaw, dark)
+			_box(L, c + Vector3.UP * 6.0, Vector3(w + 1.0, 0.55, 0.55), yaw, dark)
+		var front := p.p[i] + back * 3.4
+		for sd: float in [-1.0, 1.0]: _one("lantern", Transform3D(Basis(Vector3.UP, yaw + (PI if sd > 0 else 0.0)).scaled(Vector3.ONE * 1.6), front + R * sd * (w - 0.6) + Vector3.UP * 3.0), skin("lantern", 0, 1.6), 0.0)
+		_box(L, front + Vector3.UP * 7.7, Vector3(3.2, 1.1, 0.2), yaw, Color(0.72, 0.5, 0.2, 0.2))
+		_keep(L.arrays(), timber(), "", 0.0, true)
+		var lb := Label3D.new(); lb.text = "MINE"; lb.font = load("res://assets/fonts/Rattlebox-Black.ttf"); lb.font_size = 220; lb.pixel_size = 0.0085; lb.outline_size = 40; lb.outline_modulate = Color("3a1d0a"); lb.modulate = Color("ffd23c"); root.add_child(lb); lb.transform = Transform3D(Basis(Vector3.UP, yaw), front + Vector3.UP * 7.7 + back * 0.3)
+func _arch(m: Track.Path, s: float, text: String, col: Color, line := true) -> void:
 	m.at(s); var hub := Node3D.new(); root.add_child(hub); hub.transform = Transform3D(Basis(Vector3.UP, m.Y), m.P); var w := m.W + 1.0
 	for sd: float in [-1.0, 1.0]: var p := MeshInstance3D.new(); p.mesh = mesh("totem"); p.material_override = skin("totem"); p.position = Vector3(sd * w, 0, 0); p.scale = Vector3.ONE * 1.25; hub.add_child(p)
 	var L := Loft.new(); _box(L, Vector3(0, 6.0, 0), Vector3(w, 1.0, 0.14), 0.0, Color(col.srgb_to_linear(), 0.3)); _box(L, Vector3(0, 7.05, 0), Vector3(w + 0.3, 0.12, 0.24), 0.0, Color(0.95, 0.68, 0.12, 0.4)); _box(L, Vector3(0, 4.95, 0), Vector3(w + 0.3, 0.12, 0.24), 0.0, Color(0.95, 0.68, 0.12, 0.4))
-	for i in 16: for j in 2: _box(L, Vector3((i - 7.5) * m.W / 8.0, 0.03, (j - 0.5) * 0.9), Vector3(m.W / 16.0, 0.02, 0.45), 0.0, Color(0.95, 0.92, 0.85, 0) if (i + j) % 2 == 0 else Color(0.03, 0.05, 0.06, 0))
+	for i in (16 if line else 0): for j in 2: _box(L, Vector3((i - 7.5) * m.W / 8.0, 0.03, (j - 0.5) * 0.9), Vector3(m.W / 16.0, 0.02, 0.45), 0.0, Color(0.95, 0.92, 0.85, 0) if (i + j) % 2 == 0 else Color(0.03, 0.05, 0.06, 0))
 	var mi := MeshInstance3D.new(); var am := ArrayMesh.new(); am.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, L.arrays()); mi.mesh = am; mi.material_override = clay(); hub.add_child(mi)
 	var lb := Label3D.new(); lb.text = text; lb.font = load("res://assets/fonts/Rattlebox-Black.ttf"); lb.font_size = 220; lb.pixel_size = minf(0.0075, m.W * 1.75 / (text.length() * 118.0)); lb.outline_size = 30; lb.outline_modulate = Color("12323a"); lb.modulate = Color("fff3d6"); lb.position = Vector3(0, 6.0, 0.2); hub.add_child(lb)
 
 func _signs() -> void:
 	var m := t.main()
 	for p in t.paths:
-		if p.id == 0: continue
+		if p.kind != "mine": continue
+		var a := int(p.from_s / 2.0); var out := (m.p[a + int((p.to_s - p.from_s) / 8.0)] - m.p[a]).dot(Vector3(cos(m.yaw[a]), 0, -sin(m.yaw[a])))      # which way the road itself turns
+		_arch(m, p.from_s - 40.0, "< HIGH   MINE   ROAD >" if out > 0.0 else "< ROAD   MINE   HIGH >", Color("8a4a1e"), false)
+	_mines()
+	for p in t.paths:
+		if p.id == 0 or p.kind == "mine" or p.kind == "skyway": continue
 		var side := 0.0; for i in range(8, 40): var j := int(p.from_s / 2) + i; if j < m.curv.size(): side += m.curv[j]
 		for i in range(8, p.p.size() / 2):                                # the island where the roads part gets a board pointing each way
 			var a := p.p[i]; var q := m.locate(a); m.at(q.x); if absf(q.y) < m.W + p.hw[i] + 2.4: continue

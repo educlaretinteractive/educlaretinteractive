@@ -57,7 +57,7 @@ const CATALOG := {
 ## What a player can ask for, and the pieces that honour it.
 const ASK := {forks = ["fork", "detour", "trident", "skyway"], gaps = ["gap", "leap", "stones"], tunnels = ["tunnel", "bore"], ramps = ["ramp", "stairs"], drops = ["drop", "plunge", "dip"], pinchs = ["pinch", "whip", "pulse", "zigzag"], spirals = ["spiral"], plazas = ["plaza", "bowl"]}
 ## The shortcuts, by half width.
-const CUTS := {burrow = 2.5, plank = 2.3, chute = 3.1, stones = 2.9, slot = 1.8, shelf = 2.3, dive = 2.1, catwalk = 1.7, skyway = 2.6}
+const CUTS := {burrow = 2.5, plank = 2.3, chute = 3.1, stones = 2.9, slot = 1.8, shelf = 2.3, dive = 2.1, catwalk = 1.7, skyway = 2.6, mine = 3.6}
 
 var rng := RandomNumberGenerator.new()
 var spec: Dictionary

@@ -85,13 +85,13 @@ func _shuffle(a: Array) -> void:
 func _finish(sd: int) -> Track:
 	var t := Track.new(); t.spec = spec; t.seed = sd; t.mood = mood
 	var m := _path(P, YW, CV, HW, FL, LI, BK); m.ca = CA; m.cb = CB; t.paths.append(m); t.finish_s = m.length - 74.0
-	var kinds := CUTS.keys(); kinds.erase(&"skyway"); _shuffle(kinds); var cuts: Array[Dictionary] = []
+	var kinds := CUTS.keys(); kinds.erase(&"skyway"); kinds.erase(&"mine"); _shuffle(kinds); var cuts: Array[Dictionary] = []
 	for sp in spans:
 		if sp.kind != "_cut": sp.fam = CATALOG[sp.kind].fam; t.features.append(sp); continue
 		var kind := ""                                                 # the bowed way has no jumps: it bends too much to land one
 		for q in kinds: if sp.rank == 0 or q in ["burrow", "chute", "slot", "shelf", "dive"]: kind = q; break
 		kinds.erase(kind); kinds.append(kind)
-		if sp.get("sky", false): kinds.pop_back(); kind = "skyway"
+		if sp.get("sky", false): kinds.pop_back(); kind = "skyway" if sp.rank == 1 else "mine"      # the split under the high road goes down a mine
 		var b := _cut(m, sp, kind); b.id = t.paths.size(); b.rank = sp.rank; t.paths.append(b); cuts.append(sp)
 	for i in cuts.size():
 		var sp := cuts[i]; var b := t.paths[i + 1]; _flatten(m, sp.a, sp.b); _flatten(b, 0, b.p.size() - 1)
@@ -118,10 +118,11 @@ func _path(p: PackedVector3Array, yw: PackedFloat32Array, cv: PackedFloat32Array
 func _cut(m: Track.Path, sp: Dictionary, kind: String) -> Track.Path:
 	var a: int = sp.a; var b: int = sp.b; var A := m.p[a]; var B := m.p[b]; var L := Vector2(B.x - A.x, B.z - A.z).length()
 	var ta := Vector3(-sin(m.yaw[a]), m.slope[a], -cos(m.yaw[a])) * L; var tb := Vector3(-sin(m.yaw[b]), m.slope[b], -cos(m.yaw[b])) * L; var side := Vector3(cos(m.yaw[a]), 0, -sin(m.yaw[a]))
+	var away := -signf((m.p[a + (b - a) / 4] - A).dot(side))      # the side the road itself does not turn to
 	var pts := PackedVector3Array(); var acc := 0.0; var last := A; pts.append(A); var C := (A + B).lerp(m.p[(a + b) / 2] * 2.0, 0.35) * 0.5; var tc := (B - A).normalized() * L * 0.55
 	for i in range(1, 1201):
 		var u := i / 1200.0; var q := _hermite(A, ta, B, tb, u); var mid := smoothstep(0.2, 0.36, u) * smoothstep(0.8, 0.64, u)
-		if kind == "skyway": q += side * sin(u * TAU) * 14.0 * mid * sp.rank      # the top road crosses back and forth over the one below
+		if kind == "skyway": q += side * away * (sin(u * TAU) * 14.0 * mid + 11.0 * smoothstep(0.0, 0.14, u) * smoothstep(0.7, 0.45, u))      # the top road peels off beside the mine from the first metres, then crosses over it
 		elif sp.rank == 1: q = _hermite(A, ta * 0.55, C, tc, u * 2.0) if u < 0.5 else _hermite(C, tc, B, tb * 0.55, u * 2.0 - 1.0)
 		if kind == "slot": q += side * sin(u * TAU * 2.0) * 2.4 * mid
 		if kind == "dive": q.y -= minf(8.0, L * 0.05) * pow(sin(PI * u), 2.0)
@@ -133,7 +134,7 @@ func _cut(m: Track.Path, sp: Dictionary, kind: String) -> Track.Path:
 		var near := INF; var k := a; for j in range(a, b + 1): var d2 := Vector2(m.p[j].x - pts[i].x, m.p[j].z - pts[i].z).length_squared(); if d2 < near: near = d2; k = j
 		var v := float(i) / (pts.size() - 1); var both := m.hw[k] + lerpf(lerpf(m.hw[a], m.hw[b], v), CUTS[kind] + 0.7 * sp.rank, smoothstep(0.0, 0.2, v) * smoothstep(1.0, 0.8, v))
 		var bank := m.r[k].y * smoothstep(13.0, 20.0, float(mini(k - a, b - k))) * ((pts[i].x - m.p[k].x) * cos(m.yaw[k]) - (pts[i].z - m.p[k].z) * sin(m.yaw[k]))
-		var lift: float = clampf(L * 0.065, 12.0, 19.0) * smoothstep(0.05, 0.36, v) * smoothstep(0.95, 0.64, v) * (1.0 + 0.8 * sp.rank) if kind == "skyway" else 0.0
+		var lift: float = clampf(L * 0.065, 12.0, 19.0) * smoothstep(0.05, 0.36, v) * smoothstep(0.95, 0.64, v) * (1.0 + 0.8 * sp.rank) if kind == "skyway" else -10.0 * smoothstep(0.08, 0.34, v) * smoothstep(0.92, 0.66, v) if kind == "mine" else 0.0
 		ys.append(lerpf(m.p[k].y + bank, pts[i].y, smoothstep(both - 1.0, both + 11.0, sqrt(near))) + lift)
 	for i in range(1, pts.size() - 1): var sum := 0.0; var r := mini(3, mini(i, pts.size() - 1 - i)); for j in range(i - r, i + r + 1): sum += ys[j]; pts[i].y = sum / (2 * r + 1)
 	var n := pts.size(); var yw := PackedFloat32Array(); var cv := PackedFloat32Array(); var w := PackedFloat32Array(); var fl := PackedInt32Array(); var li := PackedFloat32Array(); var bk := PackedFloat32Array()
@@ -143,6 +144,7 @@ func _cut(m: Track.Path, sp: Dictionary, kind: String) -> Track.Path:
 		var f := 0; var inner := u > 0.29 and u < 0.73
 		match kind:
 			"burrow", "dive": if inner: f = Track.TUNNEL
+			"mine": if u > 0.16 and u < 0.8: f = Track.TUNNEL
 			"plank": if inner: f = Track.BRIDGE | Track.OPEN_L | Track.OPEN_R
 			"stones": if inner: f = Track.BRIDGE
 			"skyway": if u > 0.16 and u < 0.84: f = Track.BRIDGE
