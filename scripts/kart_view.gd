@@ -29,7 +29,7 @@ var sm := Vector3.UP; var body := Node3D.new(); var tilt := Node3D.new(); var pe
 var tuck := 0.0; var ears: Array[Node3D] = []; var tail: Node3D; var eyes: Node3D; var wings: Array[Node3D] = []; var parts: Array[MeshInstance3D] = []
 var roll := 0.0; var squash := 0.0; var squash_v := 0.0; var lean := 0.0; var pitch := 0.0; var skid := 0.0; var spin := 0.0; var blink := 2.0; var look := 0.0; var ear_a := Vector2.ZERO; var ear_v := Vector2.ZERO; var clock := randf() * 9.0; var cheer := 0.0; var last_v := 0.0
 var dust: GPUParticles3D; var sparks: Array[GPUParticles3D] = []; var blob := MeshInstance3D.new(); var hedge: MeshInstance3D; var shell: MeshInstance3D; var spark_mat: Array[StandardMaterial3D] = []
-var mat: ShaderMaterial; var kart_mat: ShaderMaterial; var eye_mat: ShaderMaterial; var skel: Skeleton3D; var bones := {}; var grips := {}; var lid := 0.0; var ghost := 0.0          ## 1 = see-through: a rival standing in front of the camera
+var bind: Skin; var mat: ShaderMaterial; var kart_mat: ShaderMaterial; var eye_mat: ShaderMaterial; var skel: Skeleton3D; var bones := {}; var grips := {}; var lid := 0.0; var ghost := 0.0          ## 1 = see-through: a rival standing in front of the camera
 
 var doubles: Array[Node3D] = []; var bubble: MeshInstance3D
 var wing: MeshInstance3D                                                  ## opens on long flights
@@ -51,6 +51,7 @@ func _ready() -> void:
 func _figure() -> void:
 	var c: Node3D = load("res://assets/models/ch_%s.glb" % driver).instantiate(); person.add_child(c); skel = c.find_children("*", "Skeleton3D", true, false)[0]
 	mat = TrackBuilder.skin("ch_" + driver).duplicate(); mat.set_shader_parameter("rim", 0.42); var m: MeshInstance3D = c.find_children("*", "MeshInstance3D", true, false)[0]; m.material_override = mat; m.extra_cull_margin = 0.5; parts.append(m)
+	if RenderingServer.get_current_rendering_method() == "gl_compatibility": bind = m.skin; m.skeleton = NodePath(); mat.set_shader_parameter("own_bones", true)
 	person.add_child(head)
 	for i in skel.get_bone_count():
 		var n := skel.get_bone_name(i); if n == "root": continue
@@ -64,6 +65,7 @@ func _figure() -> void:
 	var e: Array = EYES[driver]; eye_mat = TrackBuilder.shader("eye", {iris = e[2], lid_color = e[3], size = e[5]}); var ball := SphereMesh.new(); ball.radius = 1.0; ball.height = 2.0; ball.radial_segments = 28; ball.rings = 14
 	eyes = Node3D.new(); head.add_child(eyes)
 	mark = Sprite3D.new(); mark.billboard = BaseMaterial3D.BILLBOARD_ENABLED; mark.shaded = false; mark.pixel_size = 0.0058; mark.visible = false; person.add_child(mark)
+	_bend()
 	for sd: float in [-1.0, 1.0]: var b := MeshInstance3D.new(); b.mesh = ball; b.material_override = eye_mat; eyes.add_child(b); b.set_instance_shader_parameter("side", sd); b.position = e[0] * Vector3(sd, 1, 1) - head.position; b.scale = Vector3.ONE * e[1]; b.rotation.y = -atan(e[4]) * sd; parts.append(b)
 ## Every driver's own move, `k` 0..1 through it: [left hand, right hand, head turn, body turn, hop]. All zero at both ends.
 static func move(who: String, k: float) -> Array:
@@ -94,6 +96,15 @@ func _act(dt: float) -> void:
 func _pose() -> void:
 	for h: Node3D in grips: h.transform = person.transform.affine_inverse() * steer.transform * Transform3D(Basis.IDENTITY.scaled(person.scale), grips[h]); h.position += reach[0 if (grips[h] as Vector3).x < 0.0 else 1]
 	for i: int in bones: skel.set_bone_pose(i, bones[i].transform)
+	_bend()
+## Only where `bind` is set (see _figure): hand the shader what the skeleton would have done.
+func _bend() -> void:
+	if bind == null: return
+	var list: Array[Transform3D] = []
+	for i in bind.get_bind_count():
+		var bone := bind.get_bind_bone(i); if bone < 0: bone = skel.find_bone(bind.get_bind_name(i))
+		list.append(skel.get_bone_global_pose(bone) * bind.get_bind_pose(i))
+	mat.set_shader_parameter("bones", list)
 const JETS := {crate = [Vector3(0.32, 0.5, 1.1)], tub = [Vector3(0.24, 0.62, 1.15)], kettle = [Vector3(0.36, 0.78, 1.2)], log = [Vector3(0.25, 0.5, 1.18)], barrow = [Vector3(0.24, 0.52, 1.02)], comet = [Vector3(0, 0.68, 1.14)]}
 const LAMPS := {crate = Vector3(0.42, 0.82, 0.88), tub = Vector3(0.42, 0.8, 1.0), kettle = Vector3(0.5, 0.55, 0.82), log = Vector3(0.4, 0.82, 1.1), barrow = Vector3(0.4, 0.9, 0.9), comet = Vector3(0.8, 0.72, 1.07)}
 static var _flame_mesh: ArrayMesh; static var _scarf_mesh: ArrayMesh
