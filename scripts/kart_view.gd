@@ -135,6 +135,8 @@ func lighten(mine: bool) -> void:                                               
 	if mine or not OS.has_feature("web"): return
 	for m: MeshInstance3D in parts: m.lod_bias = 0.15; m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	clods.visible = false
+func sharpen() -> void:                                                               ## the podium holds still, so everyone on it gets every triangle and a shadow
+	for m: MeshInstance3D in parts: m.lod_bias = 16.0; m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON
 func fade(to: float) -> void:
 	if to == ghost or (to > 0.0 and absf(to - ghost) < 0.02): return     # zero always lands: a leftover 0.01 gets blurred away by depth of field
 	ghost = to; eyes.visible = to < 0.05; for p in parts: p.transparency = to

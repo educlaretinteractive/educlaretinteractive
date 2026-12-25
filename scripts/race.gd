@@ -32,6 +32,7 @@ func _make() -> void:                                                    # off t
 	while Time.get_ticks_msec() - t0 < 1200: OS.delay_msec(20)
 	made = true
 func _exit_tree() -> void:
+	Game.apply()
 	if thread and thread.is_started(): thread.wait_to_finish()
 	if level and not level.is_inside_tree(): level.free()
 
@@ -457,7 +458,8 @@ func _podium() -> void:
 	for r: Racer in views:
 		var v: KartView = views[r]; for k in ["speed", "steer", "boost", "active", "drift_dir", "stun", "dazed", "bubble", "safe", "sticky", "icy", "draft", "fallen"]: r.set(k, 0.0)
 		r.vel = Vector3.ZERO; r.grounded = true; r.brake = false; v.fade(0.0); v.trick = ""; v.spin = 0.0; v.visible = false; v.blob.visible = false
-		var i := r.place - 1 if sim.racers.size() > 1 else 3 - won; if i < 3 or r == sim.hero: climbers.append([r, mini(i, 3), false])
+		var i := r.place - 1 if sim.racers.size() > 1 else 3 - won; if i < 3 or r == sim.hero: climbers.append([r, mini(i, 3), false]); v.sharpen()
+	get_viewport().scaling_3d_scale = 1.0; get_viewport().mesh_lod_threshold = 0.0      # full resolution while nothing is racing; _exit_tree puts the settings back
 	if sim.racers.size() == 1: for i in 3: if i != 3 - won: for j in 3: var fan := MeshInstance3D.new(); fan.mesh = TrackBuilder.mesh("fan%d" % j); fan.material_override = Roadside.hop("fan%d" % j); stand.add_child(fan); fan.position = STEPS[i] + Vector3(j - 1.0, 0, 0.5 if j == 1 else -0.3) * 0.95; fan.scale = Vector3.ONE * 1.25      # nobody to race: the crowd takes the other steps
 	Sfx.song("menu"); await Game._iris(1.0, 0.0); Game.busy = false
 func _show(dt: float) -> void:
