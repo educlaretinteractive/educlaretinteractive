@@ -84,7 +84,7 @@ s = s.replace("</body>", """<script>
 if (!matchMedia('(pointer: coarse)').matches || !d.requestFullscreen) return;
 const b = document.createElement('button'); let out = false;
 b.id = 'fs';
-b.style.cssText = 'position:fixed;top:max(6px,env(safe-area-inset-top));left:50%;transform:translateX(-50%);z-index:10;width:44px;height:36px;border:2px solid #fff;border-radius:10px;background:rgba(18,51,58,.7);color:#fff;font:700 20px sans-serif';
+b.style.cssText = 'position:fixed;top:max(6px,env(safe-area-inset-top));left:calc(50% + 8vh);z-index:10;width:44px;height:36px;border:2px solid #fff;border-radius:10px;background:rgba(18,51,58,.7);color:#fff;font:700 20px sans-serif';
 const paint = () => { const on = !!document.fullscreenElement; b.textContent = on ? '\\u2715' : '\\u26F6'; b.setAttribute('aria-label', on ? 'Exit full screen' : 'Full screen'); };
 const enter = () => d.requestFullscreen({ navigationUI: 'hide' }).catch(() => {});
 b.addEventListener('click', () => { out = !!document.fullscreenElement; if (out) document.exitFullscreen(); else enter(); });
