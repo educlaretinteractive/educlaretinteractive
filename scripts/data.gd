@@ -8,11 +8,11 @@ const CAST := {
 	rook = {name = "Rook", title = "Clockwork tinkerer", power = "Ricochet", does = "Armours up: walls fling him faster", color = Color("6b8599"), pitch = 0.85},
 	tack = {name = "Tack", title = "Scrapyard king", power = "Junk Drop", does = "Dumps bouncing tyres on whoever is behind", color = Color("e2542f"), pitch = 1.0},
 	luma = {name = "Luma", title = "Lamplighter", power = "Moonglide", does = "Spreads her wings, floats and pulls in screws", color = Color("a57fd6"), pitch = 1.55},
-	bruno = {name = "Bruno", title = "Quarry cub", power = "Big Bang", does = "Blows up and flings nearby rivals away", color = Color("e8503a"), pitch = 0.8, cost = 500},
-	trix = {name = "Trix", title = "Stage magician", power = "Triple Trick", does = "Splits into three and sweeps the road", color = Color("46c46a"), pitch = 1.35, cost = 800},
-	olli = {name = "Olli", title = "River diver", power = "Bubble Up", does = "Lifts the rivals ahead in bubbles", color = Color("4ab8e8"), pitch = 1.15, cost = 1100},
-	kiko = {name = "Kiko", title = "Jungle postman", power = "Boomerang", does = "Throws one that clears the way and comes back", color = Color("f2b01e"), pitch = 1.3, cost = 1500},
-	dot = {name = "Dot", title = "Iceberg nanny", power = "Egg Drop", does = "Leaves bursting eggs on the road behind", color = Color("7a8ae8"), pitch = 1.5, cost = 2000},
+	bruno = {name = "Bruno", title = "Quarry cub", power = "Big Bang", does = "Blows up and flings nearby rivals away", color = Color("e8503a"), pitch = 0.8},
+	trix = {name = "Trix", title = "Stage magician", power = "Triple Trick", does = "Splits into three and sweeps the road", color = Color("46c46a"), pitch = 1.35},
+	olli = {name = "Olli", title = "River diver", power = "Bubble Up", does = "Lifts the rivals ahead in bubbles", color = Color("4ab8e8"), pitch = 1.15},
+	kiko = {name = "Kiko", title = "Jungle postman", power = "Boomerang", does = "Throws one that clears the way and comes back", color = Color("f2b01e"), pitch = 1.3},
+	dot = {name = "Dot", title = "Iceberg nanny", power = "Egg Drop", does = "Leaves bursting eggs on the road behind", color = Color("7a8ae8"), pitch = 1.5},
 }
 const KARTS := {   # seven per world; each world's first one is free
 	crate = {name = "Special Delivery", env = "meadow", cost = 0, stats = [1.0, 1.0, 1.0, 1.0], note = "A fruit crate with ambition"},
@@ -59,7 +59,7 @@ const UPGRADE_GAIN := [1.0, 2.2, 1.4, 3.0]
 ## Achievements: id, name, how to get it.
 const AWARDS := [["win", "First Past the Post", "Win a race"], ["perfect", "Three of a Kind", "Earn three stars on an event"], ["wrecker", "Sorry About That", "Knock out a rival"], ["show", "Show Off", "Land five tricks in one event"],
 	["smash", "Demolition Crew", "Score 8000 in one smash event"], ["rich", "Screw Loose", "Hold 2000 screws"], ["garage", "Collector", "Own ten karts"], ["daily", "Regular", "Win stars on the daily course three days running"], ["tour", "World Tour", "Earn a star in all five worlds"], ["cup", "Champion", "Win the Rattlebox Cup"]]
-const CUP := ["m1", "c1", "h1", "f1", "a1"]          # one race in each world
+const CUP := ["meadow1", "canyon1", "hollow1", "frost1", "sky1"]          # one race in each world
 const POINTS := [10, 7, 4, 2]
 const BIOMES := {
 	meadow = {phys = {grip = 1.25, drag = 0.9, turn = 1.0, g = 1.0, air = 1.0, glide = 0, brake = 1.0, drift = 1.0, bump = 0, trick = 1.0}, width = 1.15, pitch = 1.3, must = ["skyway", "tunnel"], pieces = {turn = 1.0, holes = 0.0, air = 0.3, edge = 0.4, roof = 1.4}, kerb = "8a5a9a", name = "Speedway", rule = "A wide smooth road by the sea: full speed, sharp grip", ground = "grass", cliff = "rock", road = "soil",
@@ -83,28 +83,50 @@ const BIOMES := {
 		top = Color("1c5fd0"), hor = Color("bfe0ff"), low = Color("eaf4ff"), sun = Color("fff0cf"), sun_e = 2.0, amb = 0.85, fog = Color("dcecff"), fog_d = 0.0009, grade = [Color("2f6f8f"), Color("ffe6bf")], sun_dir = Vector3(-34, 128, 0), cloud = 0.7, stars = 0.0, aurora = 0.0, ridge = Color("7fb3a6"),
 		amp = 15.0, rise = 24.0, terrace = 0.0, music = "race_day", trees = [["pillar", 0.14, 28.0], ["airship", 0.025, 30.0], ["rock_e", 1.0, 0.0]], small = ["rock_e"], big = ["airship"], grass = 0.0}
 }
-## Each biome has two courses and four events. A course is only its words and its seed.
-const EVENTS := [
-	{id = "m1", biome = "meadow", kind = "race", name = "Clover Dash", seed = 11, prompt = "easy sunny honey meadow with a smash field, a squeeze and a shortcut", rivals = 0.30, prize = 150},
-	{id = "m2", biome = "meadow", kind = "smash", name = "Hay Day", seed = 11, prompt = "easy sunny honey meadow with a smash field, a squeeze and a shortcut", goals = [4000, 7000, 10000], prize = 160},
-	{id = "m3", biome = "meadow", kind = "race", name = "Windmill Mile", seed = 23, prompt = "flowing honey meadow with windmill, a tunnel, rollers, a bowl and two shortcuts", rivals = 0.24, prize = 200},
-	{id = "m4", biome = "meadow", kind = "duel", name = "Duel: Pipa", foe = "pipa", seed = 23, prompt = "flowing honey meadow with windmill, a tunnel, rollers, a bowl and two shortcuts", rivals = 0.36, prize = 250},
-	{id = "c1", biome = "canyon", kind = "race", name = "Red Rattle", seed = 31, prompt = "red canyon with a chasm, a gorge, a ledge and two shortcuts", rivals = 0.55, prize = 220},
-	{id = "c2", biome = "canyon", kind = "rush", name = "Beat the Dust", seed = 31, prompt = "red canyon with a chasm, a gorge, a ledge and two shortcuts", goals = [4, 14, 22], prize = 240},
-	{id = "c3", biome = "canyon", kind = "race", name = "Mesa Breaker", seed = 47, prompt = "wild canyon with two chasms, two drops, a rope bridge and two shortcuts", rivals = 0.46, prize = 280},
-	{id = "c4", biome = "canyon", kind = "duel", name = "Duel: Tack", foe = "tack", seed = 47, prompt = "wild canyon with two chasms, two drops, a rope bridge and two shortcuts", rivals = 0.46, prize = 320},
-	{id = "h1", biome = "hollow", kind = "race", name = "Sporelight", seed = 53, prompt = "rocky mushroom valley with an arch, stepping stones and two shortcuts", rivals = 0.54, prize = 300},
-	{id = "h2", biome = "hollow", kind = "smash", name = "Crystal Crash", seed = 53, prompt = "rocky mushroom valley with an arch, stepping stones and two shortcuts", goals = [2500, 4500, 7000], prize = 320},
-	{id = "h3", biome = "hollow", kind = "race", name = "Boulder Run", seed = 61, prompt = "technical mushroom forest with a spiral, a tunnel, a twist, a broken deck and two shortcuts", rivals = 0.52, prize = 360},
-	{id = "h4", biome = "hollow", kind = "duel", name = "Duel: Luma", foe = "luma", seed = 61, prompt = "technical mushroom forest with a spiral, a tunnel, a twist, a broken deck and two shortcuts", rivals = 0.85, prize = 420},
-	{id = "f1", biome = "frost", kind = "race", name = "Lantern Run", seed = 71, prompt = "snowy mountain with lanterns, a drop tunnel, a ridge and two shortcuts", rivals = 0.74, prize = 400},
-	{id = "f2", biome = "frost", kind = "rush", name = "Cold Snap", seed = 71, prompt = "snowy mountain with lanterns, a drop tunnel, a ridge and two shortcuts", goals = [1, 10, 17], prize = 420},
-	{id = "f3", biome = "frost", kind = "race", name = "Avalanche Alley", seed = 8008, prompt = "wild snow mountain with three drops, two ramps, a rope bridge, a funnel and three shortcuts", rivals = 0.62, prize = 480},
-	{id = "f4", biome = "frost", kind = "duel", name = "Duel: Rook", foe = "rook", seed = 8008, prompt = "wild snow mountain with three drops, two ramps, a rope bridge, a funnel and three shortcuts", rivals = 0.60, prize = 600},
-	{id = "a1", biome = "sky", kind = "race", name = "Cloud Hop", seed = 71, prompt = "flowing sky with two chasms, two ramps and a shortcut", rivals = 0.30, prize = 320},
-	{id = "a2", biome = "sky", kind = "smash", name = "Kite Smash", seed = 71, prompt = "flowing sky with two chasms, two ramps and a shortcut", goals = [2500, 4500, 6500], prize = 320},
-	{id = "a3", biome = "sky", kind = "rush", name = "Jet Stream", seed = 83, prompt = "wild sky with three drops, two ramps and two shortcuts", goals = [12.0, 8.0, 4.0], prize = 360},
+## The season: ten chapters, two to a world. Five events, then the chapter's boss, who joins you once beaten.
+## Each event's course is its world's words and its own seed. Ids are the world and a count.
+const CHAPTERS := [
+	{biome = "meadow", boss = "moss", names = ["Clover Dash", "Hay Day", "Picket Sprint", "Honey Rush", "Barn Door"]},
+	{biome = "meadow", boss = "pipa", names = ["Windmill Mile", "Cart Smash", "Pond Loop", "Pollen Run", "Meadow Crown"]},
+	{biome = "hollow", boss = "luma", names = ["Sporelight", "Crystal Crash", "Root Tangle", "Glow Dash", "Cap Hopper"]},
+	{biome = "hollow", boss = "bruno", names = ["Boulder Run", "Quarry Smash", "Broken Deck", "Rockfall", "Deep Cut"]},
+	{biome = "sky", boss = "trix", names = ["Cloud Hop", "Kite Smash", "Feather Glide", "Jet Stream", "Updraft"]},
+	{biome = "sky", boss = "olli", names = ["High Wire", "Balloon Pop", "Thin Air", "Tailwind", "Sky Ladder"]},
+	{biome = "frost", boss = "rook", names = ["Lantern Run", "Ice Break", "Ridge Line", "Cold Snap", "Sleet Street"]},
+	{biome = "frost", boss = "dot", names = ["Avalanche Alley", "Snowman Smash", "Black Ice", "Frostbite", "Summit Drop"]},
+	{biome = "canyon", boss = "tack", names = ["Red Rattle", "Scrap Smash", "Loop de Dust", "Beat the Dust", "Gorge Jump"]},
+	{biome = "canyon", boss = "kiko", names = ["Mesa Breaker", "Cactus Crunch", "Twin Chasm", "Sundown", "Last Stunt"]},
 ]
+const PROMPTS := {   # one for each world's first chapter, one for its second
+	meadow = ["easy sunny honey meadow with a smash field, a squeeze and a shortcut", "flowing honey meadow with windmill, a tunnel, rollers, a bowl and two shortcuts"],
+	hollow = ["rocky mushroom valley with an arch, stepping stones and two shortcuts", "technical mushroom forest with a spiral, a tunnel, a twist, a broken deck and two shortcuts"],
+	sky = ["flowing sky with two chasms, two ramps and a shortcut", "wild sky with three drops, two ramps and two shortcuts"],
+	frost = ["snowy mountain with lanterns, a drop tunnel, a ridge and two shortcuts", "wild snow mountain with three drops, two ramps, a rope bridge, a funnel and three shortcuts"],
+	canyon = ["red canyon with a chasm, a gorge, a ledge and two shortcuts", "wild canyon with two chasms, two drops, a rope bridge and two shortcuts"],
+}
+const SEEDS := [11, 23, 53, 61, 71, 83, 171, 8008, 31, 47]     # first course of each chapter; the rest count up in hundreds
+const KINDS := ["race", "smash", "race", "rush", "race", "duel"]
+# Smash scores and rush seconds-left for one, two and three stars, measured with tools/season.gd -- goals.
+const GOALS := {
+	meadow2 = [7000, 10000, 12500], meadow4 = [1, 6, 10], meadow8 = [9500, 13000, 16000], meadow10 = [1, 13, 20],
+	hollow2 = [3000, 4500, 5500], hollow4 = [1, 13, 20], hollow8 = [4500, 6500, 8000], hollow10 = [1, 9, 15],
+	sky2 = [2500, 3500, 4500], sky4 = [1, 12, 20], sky8 = [10000, 14000, 17500], sky10 = [1, 20, 30],
+	frost2 = [4000, 6000, 7500], frost4 = [1, 7, 12], frost8 = [9000, 12500, 15500], frost10 = [1, 21, 31],
+	canyon2 = [10500, 15000, 18500], canyon4 = [1, 16, 25], canyon8 = [9500, 13500, 16500], canyon10 = [1, 14, 22],
+}
+var EVENTS := _season()
+func _season() -> Array:
+	var out := []
+	for c in CHAPTERS.size():
+		var ch: Dictionary = CHAPTERS[c]; var b: String = ch.biome; var half := c % 2; var hard := 0.2 + 0.065 * c
+		for i in KINDS.size():
+			var kind: String = KINDS[i]; var id: String = b + str(half * KINDS.size() + i + 1)
+			var e := {id = id, chapter = c, biome = b, kind = kind, seed = SEEDS[c] + 100 * i, prompt = PROMPTS[b][half], rivals = hard + (0.08 if kind == "duel" else 0.0), prize = 150 + 45 * c + (100 if kind == "duel" else 0)}
+			e.name = "Boss: " + CAST[ch.boss].name if kind == "duel" else ch.names[i]
+			if kind == "duel": e.foe = ch.boss
+			if GOALS.has(id): e.goals = GOALS[id]
+			out.append(e)
+	return out
 ## One new course a day, the same for everybody: the place, the words and the kind all come out of the date.
 static func daily(day: int) -> Dictionary:
 	var r := RandomNumberGenerator.new(); r.seed = day * 7919; var b: String = BIOMES.keys()[day % 5]; var kind: String = ["race", "smash", "rush"][day % 3]

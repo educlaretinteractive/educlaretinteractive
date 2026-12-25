@@ -21,9 +21,13 @@ func _go() -> void:
 	ok("an old save keeps its kart and gets one per world", G.data.kart_for == {meadow = "crate", hollow = "log", canyon = "wedge", frost = "snowmobile", sky = "biplane"} and G.data.karts.log == [2, 0, 0, 0] and G.data.karts.has("jeep"))
 	G.dry = true; G.data = G.fresh(); var E: Array = D.EVENTS
 	ok("only the first event is open at the start", G.unlocked(0) and not G.unlocked(1))
-	var t := TrackGen.generate(D.course(E[3])); var cfg: Dictionary = G.event_cfg(E[3]); var sim := RaceSim.make(t, cfg); sim.hero.finished = true; sim.hero.buttons = 10
-	var one: Dictionary = G.award(cfg, sim, 3); ok("a won duel pays, unlocks the driver and the next event", one.prize == 250 and one.unlock == "pipa" and G.data.cast.has("pipa") and G.unlocked(4) and G.data.buttons == 150 + 260)
-	var two: Dictionary = G.award(cfg, sim, 1); ok("a repeat pays less and keeps the best stars", two.prize < one.prize and two.unlock == "" and int(G.data.stars.m4) == 3)
+	ok("only one driver is awake at the start", G.data.cast == ["juno"] and not G.has_driver("moss"))
+	var bosses: Array = E.filter(func(e): return e.kind == "duel").map(func(e): return e.foe)
+	ok("every other driver is one chapter's boss", bosses.size() == D.CAST.size() - 1 and D.CAST.keys().all(func(c): return c == "juno" or c in bosses))
+	ok("worlds open in order", E.map(func(e): return e.biome).reduce(func(a, b): return a if a.back() == b else a + [b], ["meadow"]) == ["meadow", "hollow", "sky", "frost", "canyon"])
+	var t := TrackGen.generate(D.course(E[5])); var cfg: Dictionary = G.event_cfg(E[5]); var sim := RaceSim.make(t, cfg); sim.hero.finished = true; sim.hero.buttons = 10
+	var one: Dictionary = G.award(cfg, sim, 3); ok("a won duel pays, unlocks the driver and the next event", one.prize == 250 and one.unlock == "moss" and G.data.cast.has("moss") and G.unlocked(6) and G.data.buttons == 150 + 260)
+	var two: Dictionary = G.award(cfg, sim, 1); ok("a repeat pays less and keeps the best stars", two.prize < one.prize and two.unlock == "" and int(G.data.stars.meadow6) == 3)
 	var day: Dictionary = G.daily_cfg(); sim = RaceSim.make(t, G.event_cfg(E[0])); sim.hero.finished = true; sim.hero.buttons = 0; day.kind = "race"
 	var d1: Dictionary = G.award(day, sim, 1); var d2: Dictionary = G.award(day, sim, 3); var d3: Dictionary = G.award(day, sim, 3); ok("the daily pays each star once", d1.prize == 120 and d2.prize == day.prize - 120 and d3.prize == 0 and int(G.data.daily.stars) == 3 and not G.data.stars.has("daily"))
 	day.day += 1; var d4: Dictionary = G.award(day, sim, 1); day.day += 2; var d5: Dictionary = G.award(day, sim, 1); ok("days in a row pay a bonus and a missed day starts over", d4.streak == 2 and d4.prize == 140 and d5.streak == 1 and d5.prize == 120)

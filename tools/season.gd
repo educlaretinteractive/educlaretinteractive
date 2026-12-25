@@ -17,7 +17,7 @@ func _go() -> void:
 		print(line)
 	quit()
 func _one(D: Node, t: Track, e: Dictionary, q: Array, i: int, go: int) -> Array:
-	var own := int(i * q[1]); var st := []; for k in 4: st.append(D.CAST.juno.stats[k] + own * D.UPGRADE_STEP * D.UPGRADE_GAIN[k])
+	var own := mini(5, int(i * q[1] * 0.4)); var st := []; for k in 4: st.append(D.KARTS.crate.stats[k] + own * D.UPGRADE_STEP * D.UPGRADE_GAIN[k])
 	var sim := RaceSim.make(t, {kind = e.kind, driver = "juno", kart = "crate", stats = st, rivals = e.get("rivals", 0.5), foe = e.get("foe", "")}); var bot := Driver.new(); bot.skill = q[0]; bot.tricks = true; bot.setup(sim.hero, 3 + go * 7); sim.running = true; sim.hero.pace = q[2]
 	for r in sim.racers: sim.launch(r, 0.55 + q[0] * 0.33 if r == sim.hero else sim.rival_pull(r))
 	var sum := 0.0; var n := 0; var boost := 0

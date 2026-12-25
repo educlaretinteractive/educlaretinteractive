@@ -26,7 +26,7 @@ platform="Web"
 runnable=true
 export_filter="all_resources"
 include_filter="*.json"
-exclude_filter=""
+exclude_filter="assets/video/*"
 
 [preset.0.options]
 variant/thread_support=false
@@ -43,6 +43,10 @@ os.makedirs(out, exist_ok=True)
 subprocess.run([godot, "--headless", "--path", work, "--import"], check=True, timeout=900)
 subprocess.run([godot, "--headless", "--path", work, "--export-release", "Web", os.path.join(out, "index.html")], check=True, timeout=900)
 # loading screen: real race footage (tools/record.gd) behind the bar; Godot removes #status when the game starts
+# boss films: a lighter copy beside the game, fetched when a chapter is opened
+os.makedirs(os.path.join(out, "video"), exist_ok=True)
+for f in glob.glob(os.path.join(SRC, "assets", "video", "*.ogv")):
+    subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", f, "-vf", "scale=1280:-2", "-an", "-c:v", "libtheora", "-q:v", "6", os.path.join(out, "video", os.path.basename(f))], check=True, timeout=300)
 for f in ("loading.mp4", "loading.jpg"):
     shutil.copy(os.path.join(HERE, "web", f), out)
 page = os.path.join(out, "index.html")

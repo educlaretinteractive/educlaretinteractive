@@ -15,7 +15,7 @@ func _go() -> void:
 		if Time.get_ticks_msec() > until: print("FAIL nobody joined: ", net.note); quit(1); return
 	await create_timer(2.0).timeout
 	if shots != "": root.get_texture().get_image().save_jpg(shots + "/room.jpg")
-	if net.host(): net.start("m1")
+	if net.host(): net.start("meadow1")
 	until = Time.get_ticks_msec() + 200000
 	while not (G.screen and G.screen.get("cfg") is Dictionary and G.screen.cfg.has("grid")):
 		await process_frame

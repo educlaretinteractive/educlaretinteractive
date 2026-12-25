@@ -24,7 +24,7 @@ const EDGE := {meadow = [["flowers", 0.8], ["rock_e", 0.8], ["bush", 0.6], ["flo
 const ARCH := {meadow = "flowerarch", canyon = "rockarch", hollow = "rootarch", frost = "icearch"}
 const FLAGS := {meadow = ["e2542f", "fff3d6", "f5b82e", "3aa6a8"], canyon = ["2f9c95", "fff3d6", "e2542f", "f5b82e"], hollow = ["7ff6e4", "ff8ae0", "ffe08a", "9a8cff"], frost = ["ffcf6b", "ff6a5a", "8fe0ff", "ffcf6b"]}
 const BLOOMS := {meadow = [["ff6f91", "ffd23c"], ["fff6e2", "ffb52e"], ["ffc93c", "a5562a"]], canyon = [["ff8a4a", "ffe08a"], ["ffd23c", "a5562a"]], hollow = [["7ff6e4", "fff0b0"], ["d98cff", "ffe08a"]], frost = []}
-const HOP := ["puffin", "fan0", "fan1", "fan2"]
+const HOP := ["puffin", "fan0", "fan1", "fan2", "fan3", "fan4", "fan5"]
 const SWAY := {tree_c = 0.02, poplar = 0.02, sunflower = 0.05, flowers = 0.02, bush = 0.02, fern = 0.05, bellflower = 0.02, tree_a = 0.02, sage = 0.02}
 const LAMP := {meadow = 0.7, canyon = 0.7, hollow = 1.35, frost = 1.5}      ## how hard windows and lamps burn
 const BUSY := Track.TUNNEL | Track.BRIDGE | Track.GAP | Track.LEDGE | Track.WALL_L | Track.WALL_R | Track.ARCH | Track.ROPE | Track.HOLE | Track.FORK
@@ -40,7 +40,7 @@ static func hop(id: String) -> ShaderMaterial:
 	var k := "hop " + id
 	if not TrackBuilder._mats.has("hop"):
 		var h := ShaderMaterial.new(); h.shader = Shader.new(); TrackBuilder._mats["hop"] = h
-		h.shader.code = load("res://shaders/figure.gdshader").code.replace("void vertex() {", "void vertex() { float hp = abs(sin(TIME * 5.5 + MODEL_MATRIX[3].x * 3.1 + MODEL_MATRIX[3].z * 1.7)); VERTEX.y = VERTEX.y * (0.94 + 0.1 * hp) + hp * 0.34;")
+		h.shader.code = load("res://shaders/figure.gdshader").code.replace("void vertex() {", "void vertex() { float hp = abs(sin(TIME * 5.5 + MODEL_MATRIX[3].x * 3.1 + MODEL_MATRIX[3].z * 1.7)); VERTEX.y = VERTEX.y * (0.96 + 0.07 * hp) + hp * 0.15;")
 	if not TrackBuilder._mats.has(k): var m: ShaderMaterial = TrackBuilder.skin(id).duplicate(); m.shader = TrackBuilder._mats["hop"].shader; TrackBuilder._mats[k] = m
 	return TrackBuilder._mats[k]
 func put(id: String, at: Vector3, yaw: float, s: float) -> void:

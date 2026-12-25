@@ -471,10 +471,10 @@ func _tuft() -> ArrayMesh:
 
 func _start_finish() -> void:
 	var m := t.main(); _arch(m, t.start_s + 5.0, "RATTLEBOX RALLY", Color("1f8f8a"))
-	_arch(m, t.finish_s, "FINISH", Color("e2542f")); var crowd := [[], [], []]
+	_arch(m, t.finish_s, "FINISH", Color("e2542f")); var crowd := [[], [], [], [], [], []]
 	for s0 in [t.start_s - 14.0, t.finish_s - 30.0]:
-		for k in 90: var s: float = s0 + rng.randf() * 52.0; var sd := 1.0 if k % 2 == 0 else -1.0; m.at(s); var q := m.P + m.R * sd * (m.W + 1.5 + rng.randf() * 4.5); var g := ground(q.x, q.z); if not _taken(q, 0.8): crowd[k % 3].append(Transform3D(Basis(Vector3.UP, m.Y + sd * (PI * 0.5) + rng.randf_range(-0.4, 0.4)).scaled(Vector3.ONE * rng.randf_range(1.1, 1.5)), Vector3(q.x, maxf(g.x, m.P.y - 1.2), q.z)))
-	for i in 3: var g: Array[Transform3D] = []; g.assign(crowd[i]); _many(mesh("fan%d" % i), Roadside.hop("fan%d" % i), g, 160.0, 60.0)
+		for k in 90: var s: float = s0 + rng.randf() * 52.0; var sd := 1.0 if k % 2 == 0 else -1.0; m.at(s); var q := m.P + m.R * sd * (m.W + 1.5 + rng.randf() * 4.5); var g := ground(q.x, q.z); if not _taken(q, 0.8): crowd[k % 6].append(Transform3D(Basis(Vector3.UP, m.Y + sd * (PI * 0.5) + rng.randf_range(-0.4, 0.4)).scaled(Vector3.ONE * rng.randf_range(1.1, 1.5)), Vector3(q.x, maxf(g.x, m.P.y - 1.2), q.z)))
+	for i in 6: var g: Array[Transform3D] = []; g.assign(crowd[i]); _many(mesh("fan%d" % i), Roadside.hop("fan%d" % i), g, 160.0, 60.0)
 func _taken(q: Vector3, r: float) -> bool:
 	for s in spots: if Vector2(s.x - q.x, s.y - q.z).length() < s.z + r: return true
 	return false
@@ -541,7 +541,7 @@ func _signs() -> void:
 	if pools: var gm := Fx.soft("glow", Color(1.0, 0.72, 0.34, 0.5 if t.spec.biome == "hollow" else 0.26), true); gm.billboard_mode = BaseMaterial3D.BILLBOARD_DISABLED; var pl := PlaneMesh.new(); pl.size = Vector2.ONE; _many(pl, gm, pools, 150.0, 40.0, false)   # each lantern lights its patch of road
 
 func _items() -> void:
-	var pad := shader("pad", {}); var gold := StandardMaterial3D.new(); gold.albedo_color = Color("ff2f9e"); gold.metallic = 0.35; gold.roughness = 0.25; gold.emission_enabled = true; gold.emission = Color("d4107a"); gold.rim_enabled = true; gold.rim = 1.0; var ice := shader("puddle", {tint = Color("8fd0f2"), ice = 1.0, noise = tex("noise")}); var plane := PlaneMesh.new(); plane.size = Vector2.ONE
+	var pad := shader("pad", {}); var gold := StandardMaterial3D.new(); gold.albedo_color = Color("cdc4b6"); gold.metallic = 0.6; gold.roughness = 0.25; gold.emission_enabled = true; gold.emission = Color("39332b"); gold.rim_enabled = true; gold.rim = 1.0; var ice := shader("puddle", {tint = Color("8fd0f2"), ice = 1.0, noise = tex("noise")}); var plane := PlaneMesh.new(); plane.size = Vector2.ONE
 	for it in t.items:
 		var p := t.paths[it.path]; var b := p.basis_at(it.s); var n := MeshInstance3D.new(); n.visibility_range_end = 210.0; n.visibility_range_end_margin = 10.0; var at := p.P + p.R * it.lat; var s := Vector3.ONE
 		match it.kind:

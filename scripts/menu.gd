@@ -1,7 +1,7 @@
 class_name Menu extends Control
 ## Title, season, garage and Track Lab. One page at a time over a postcard, all of it reachable with a stick and one button.
-const UP := {season = "title", drivers = "title", garage = "title", lab = "title", settings = "title", cup = "title", awards = "title", online = "title"}
-const KIND := {race = "Race three rivals", duel = "One on one", smash = "Break everything", rush = "Beat the clock"}
+const UP := {chapter = "season", season = "title", drivers = "title", garage = "title", lab = "title", settings = "title", cup = "title", awards = "title", online = "title"}
+const KIND := {race = "Race three rivals", duel = "Boss race", smash = "Break everything", rush = "Beat the clock"}
 var page := "title"; var bg := TextureRect.new(); var bg2 := TextureRect.new(); var shade := ColorRect.new(); var body: Control; var clock := 0.0; var world := MenuWorld.new(); var tags := {}; var purse: Label; var purse_box: Control
 var words := {biome = "meadow"}; var prompt: LineEdit; var course: Track; var spec := {}; var lab_kind := "race"; var lab_right: Control; var job: Thread; var job_done := false; var job_try := 0; var lab_note: Label; var http: HTTPRequest; var build_btn: Button; var building := false
 
@@ -35,9 +35,9 @@ func go(to: String) -> void:
 	if is_instance_valid(body): body.queue_free()
 	var riding := (page == "garage") != (to == "garage") and to in MenuWorld.VIEWS
 	page = to; body = Control.new(); body.modulate.a = 0.0 if riding else 1.0; UI.full(body); body.mouse_filter = MOUSE_FILTER_IGNORE; add_child(body); tags = {}; world.hover = ""; _seat(Game.data.kart, Game.data.driver)
-	for t in [bg, bg2]: t.visible = to in ["season", "lab"]
+	for t in [bg, bg2]: t.visible = to in ["season", "chapter", "lab"]
 	if to in MenuWorld.VIEWS: world.look(to)
-	purse_box.visible = to in ["season", "drivers", "garage", "lab"]; shade.create_tween().tween_property(shade, "color:a", {title = 0.0, drivers = 0.0, season = 0.5, garage = 0.0, lab = 0.5, settings = 0.5, cup = 0.5, awards = 0.5, online = 0.5}[to], 0.25)
+	purse_box.visible = to in ["season", "chapter", "drivers", "garage", "lab"]; shade.create_tween().tween_property(shade, "color:a", {title = 0.0, drivers = 0.0, season = 0.5, chapter = 0.0, garage = 0.0, lab = 0.5, settings = 0.5, cup = 0.5, awards = 0.5, online = 0.5}[to], 0.25)
 	purse_box.move_to_front(); call("_" + to)
 func _title_bar(text: String) -> void:
 	var r := UI.row(20); r.position = Vector2(48, 26); body.add_child(r); var b := UI.button("Back", func() -> void: if not building: go(UP[page]), "cream", 28); r.add_child(b); r.add_child(UI.label(text, 72, UI.CREAM, true, 20))
@@ -101,18 +101,58 @@ func _awards() -> void:
 
 # ---------------------------------------------------------------- season
 func _season() -> void:
-	_title_bar("Season"); var g := UI.row(16); body.add_child(g); g.set_anchors_and_offsets_preset(PRESET_CENTER); g.grow_horizontal = GROW_DIRECTION_BOTH; g.grow_vertical = GROW_DIRECTION_BOTH; g.position.y -= 26; var info := UI.panel("felt"); info.set_anchors_and_offsets_preset(PRESET_CENTER_BOTTOM); info.grow_horizontal = GROW_DIRECTION_BOTH; info.grow_vertical = GROW_DIRECTION_BEGIN; body.add_child(info); info.position.y -= 26; var line := UI.label("", 30, UI.CREAM); line.custom_minimum_size.x = 1500; line.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER; info.add_child(line); var want: Button; var i := 0
-	for b in Data.BIOMES:
-		var p := UI.panel(); g.add_child(p); var v := UI.col(12); v.custom_minimum_size.x = 292; p.add_child(v); var im := TextureRect.new(); im.texture = _card(b); im.expand_mode = TextureRect.EXPAND_IGNORE_SIZE; im.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED; im.custom_minimum_size = Vector2(292, 146); im.clip_contents = true; v.add_child(im); v.add_child(UI.label(Data.BIOMES[b].name, 32, UI.INK, true))
-		for e in Data.EVENTS:
-			if e.biome != b: continue
-			var open := Game.unlocked(i); var n := int(Game.data.stars.get(e.id, 0)); var bt := UI.button(e.name if e.kind != "duel" else "Duel " + Data.CAST[e.foe].name, _start.bind(e), "gold" if open and n == 0 else "cream", 24, e.kind if open else "lock"); bt.alignment = HORIZONTAL_ALIGNMENT_LEFT; bt.custom_minimum_size.y = 82; bt.set_meta("open", open); v.add_child(bt); if not open: bt.modulate = Color(0.72, 0.78, 0.8)
-			if n > 0: var sr := UI.row(0); sr.set_anchors_and_offsets_preset(PRESET_CENTER_RIGHT); sr.grow_horizontal = GROW_DIRECTION_BEGIN; sr.grow_vertical = GROW_DIRECTION_BOTH; sr.position = Vector2(-10, -22); sr.mouse_filter = MOUSE_FILTER_IGNORE; bt.add_child(sr); for k in n: sr.add_child(UI.icon("star", 18))
-			var before: String = "" if i == 0 else Data.EVENTS[i - 1].name; bt.focus_entered.connect(func() -> void: _backdrop(b); line.text = ("%s. %s  Prize: %d screws.%s" % [KIND[e.kind], Race.goal_text(Game.event_cfg(e)), e.prize, _best(e)]) if open else "Locked. Earn a star in %s first." % before)
-			if open and (want == null or n == 0 and not want.has_meta("fresh")): want = bt; if n == 0: bt.set_meta("fresh", 1)
-			if Game.focus.get("event", "") == e.id and open and n == 0: want = bt
-			i += 1
+	_title_bar("Season"); var g := UI.row(16); body.add_child(g); g.set_anchors_and_offsets_preset(PRESET_CENTER); g.grow_horizontal = GROW_DIRECTION_BOTH; g.grow_vertical = GROW_DIRECTION_BOTH; g.position.y -= 34; var line := _info(); var want: TextureButton; var cols := {}
+	for c in Data.CHAPTERS.size():
+		var ch: Dictionary = Data.CHAPTERS[c]; var b: String = ch.biome; var first := c * Data.KINDS.size(); var open := Game.unlocked(first)
+		if not cols.has(b):
+			var p := UI.panel(); g.add_child(p); var v := UI.col(14); v.custom_minimum_size.x = 292; p.add_child(v); cols[b] = v; var im := TextureRect.new(); im.texture = _card(b); im.expand_mode = TextureRect.EXPAND_IGNORE_SIZE; im.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED; im.custom_minimum_size = Vector2(292, 122); im.clip_contents = true; v.add_child(im); v.add_child(UI.label(Data.BIOMES[b].name, 32, UI.INK, true))
+		var won := 0; for i in Data.KINDS.size(): won += int(Game.data.stars.get(Data.EVENTS[first + i].id, 0))
+		var boss: String = Data.CAST[ch.boss].name
+		var bt := _medal("e_" + ch.boss, 196, open, func() -> void: Game.focus.chapter = c; go("chapter")); bt.name = ch.boss; bt.size_flags_horizontal = SIZE_SHRINK_CENTER; cols[b].add_child(bt)
+		var tally := UI.label("%d / %d" % [won, Data.KINDS.size() * 3], 26, UI.INK, true); tally.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER; cols[b].add_child(tally)
+		bt.focus_entered.connect(func() -> void: _backdrop(b); line.text = ("%s: five events, then race them to win them over." % boss) if open else "Locked. Beat %s first." % Data.CAST[Data.CHAPTERS[c - 1].boss].name)
+		if open and c <= Game.focus.get("chapter", 99): want = bt            # the chapter last visited, or the newest
 	_today(line); UI.enter(g); want.grab_focus.call_deferred()
+## A chapter: the boss on film behind, their crest on top and a badge for every event.
+func _chapter() -> void:
+	var c: int = Game.focus.get("chapter", 0); var ch: Dictionary = Data.CHAPTERS[c]; var b: String = ch.biome; var who: Dictionary = Data.CAST[ch.boss]; var n: int = Data.KINDS.size(); _backdrop(b); _footage(ch.boss)
+	_title_bar(Data.BIOMES[b].name)
+	var top := UI.row(36); top.alignment = BoxContainer.ALIGNMENT_CENTER; top.set_anchors_and_offsets_preset(PRESET_CENTER_TOP); top.grow_horizontal = GROW_DIRECTION_BOTH; body.add_child(top); top.position.y += 96
+	for step in [-1, 1]:
+		var to: int = c + step; var arrow := UI.button("<" if step < 0 else ">", func() -> void: Game.focus.chapter = to; go("chapter"), "cream", 44); arrow.size_flags_vertical = SIZE_SHRINK_CENTER; top.add_child(arrow); var there: bool = to >= 0 and to < Data.CHAPTERS.size() and Game.unlocked(to * n); arrow.disabled = not there; arrow.modulate.a = 1.0 if there else 0.0
+		if step < 0: var crest := _picture("e_" + ch.boss, 250); top.add_child(crest); var sway := crest.create_tween().set_loops().set_trans(Tween.TRANS_SINE); crest.pivot_offset = Vector2(125, 125); sway.tween_property(crest, "rotation", 0.035, 1.6); sway.tween_property(crest, "rotation", -0.035, 1.6)
+	var power := UI.label("%s: %s" % [who.power, who.does.to_lower()], 34, UI.CREAM, true, 14); power.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER; power.set_anchors_and_offsets_preset(PRESET_CENTER_TOP); power.grow_horizontal = GROW_DIRECTION_BOTH; body.add_child(power); power.position.y += 344
+	var path := UI.row(14); path.alignment = BoxContainer.ALIGNMENT_CENTER; path.set_anchors_and_offsets_preset(PRESET_CENTER_TOP); path.grow_horizontal = GROW_DIRECTION_BOTH; body.add_child(path); path.position.y += 400; var line := _info(); var want: TextureButton
+	for i in range(c * n, (c + 1) * n):
+		var e: Dictionary = Data.EVENTS[i]; var open := Game.unlocked(i); var won := int(Game.data.stars.get(e.id, 0)); var cell := UI.col(0); path.add_child(cell)
+		var bt := _medal("e_" + e.foe if e.kind == "duel" else "r_" + e.id, 250, open, _start.bind(e)); bt.name = e.id; cell.add_child(bt)
+		var sr := UI.row(2); sr.alignment = BoxContainer.ALIGNMENT_CENTER; cell.add_child(sr); for k in 3: sr.add_child(UI.icon("star" if k < won else "star_off", 46 if k == 1 else 38))
+		var before: String = "" if i == 0 else Data.EVENTS[i - 1].name; bt.focus_entered.connect(func() -> void: line.text = ("%s. %s  Prize: %d screws.%s" % [KIND[e.kind], Race.goal_text(Game.event_cfg(e)), e.prize, _best(e)]) if open else "Locked. Earn a star in %s first." % before)
+		if open and (want == null or won == 0 and not want.has_meta("fresh")): want = bt; if won == 0: bt.set_meta("fresh", 1)
+	UI.enter(top, 0.0, Vector2(0, -60)); UI.enter(path, 0.08); want.grab_focus.call_deferred()
+func _picture(id: String, px: int) -> TextureRect:
+	var t := TextureRect.new(); t.texture = load("res://assets/ui/%s.png" % id); t.expand_mode = TextureRect.EXPAND_IGNORE_SIZE; t.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED; t.custom_minimum_size = Vector2(px, px); t.mouse_filter = MOUSE_FILTER_IGNORE; return t
+## A badge that works as a button: it grows under the finger or the stick, and a locked one is dark with a padlock.
+func _medal(id: String, px: int, open: bool, press: Callable) -> TextureButton:
+	var t := TextureButton.new(); t.texture_normal = load("res://assets/ui/%s.png" % id); t.ignore_texture_size = true; t.stretch_mode = TextureButton.STRETCH_KEEP_ASPECT_CENTERED; t.custom_minimum_size = Vector2(px, px); t.focus_mode = FOCUS_ALL; t.pivot_offset = Vector2(px, px) * 0.5
+	if not open: t.self_modulate = Color(0.36, 0.4, 0.46); var lock := _picture("i_lock", px / 3); lock.position = Vector2(px, px) / 3.0; lock.size = Vector2(px, px) / 3.0; t.add_child(lock)
+	var grow := func(to: float) -> void: t.create_tween().tween_property(t, "scale", Vector2.ONE * to, 0.14).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	t.focus_entered.connect(func() -> void: Sfx.play("ui_move", 0.5); grow.call(1.14)); t.focus_exited.connect(func() -> void: grow.call(1.0)); t.mouse_entered.connect(t.grab_focus)
+	t.pressed.connect(func() -> void: if open: Sfx.play("ui_ok"); press.call() else: Sfx.play("ui_deny")); return t
+## The boss using their power, filmed by tools/record.gd. The browser build keeps the films beside the game and fetches one when asked.
+func _footage(boss: String) -> void:
+	var file := "boss_%s.ogv" % boss; var frame := AspectRatioContainer.new(); frame.ratio = 16.0 / 9.0; frame.stretch_mode = AspectRatioContainer.STRETCH_COVER; UI.full(frame); frame.mouse_filter = MOUSE_FILTER_IGNORE; body.add_child(frame)
+	var v := VideoStreamPlayer.new(); v.expand = true; v.loop = true; v.mouse_filter = MOUSE_FILTER_IGNORE; frame.add_child(v)
+	var play := func(path: String) -> void: var s := VideoStreamTheora.new(); s.file = path; v.stream = s; v.play()
+	if ResourceLoader.exists("res://assets/video/" + file): v.stream = load("res://assets/video/" + file); v.play.call_deferred()
+	elif OS.has_feature("web"):
+		var kept := "user://" + file
+		if FileAccess.file_exists(kept): play.call_deferred(kept); return
+		var get_it := HTTPRequest.new(); v.add_child(get_it); get_it.download_file = kept + ".part"; get_it.download_chunk_size = 1 << 23      # one piece a frame: the default 64 KB takes minutes on a slow screen
+		get_it.request_completed.connect(func(res: int, code: int, _h: PackedStringArray, _b: PackedByteArray) -> void: if res == HTTPRequest.RESULT_SUCCESS and code == 200: DirAccess.rename_absolute(kept + ".part", kept); play.call(kept))
+		get_it.request.call_deferred(str(JavaScriptBridge.eval("new URL('video/%s', location.href).href" % file)))
+func _info() -> Label:
+	var info := UI.panel("felt"); info.set_anchors_and_offsets_preset(PRESET_CENTER_BOTTOM); info.grow_horizontal = GROW_DIRECTION_BOTH; info.grow_vertical = GROW_DIRECTION_BEGIN; body.add_child(info); info.position.y -= 26; var line := UI.label("", 30, UI.CREAM); line.custom_minimum_size.x = 1500; line.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER; info.add_child(line); return line
 func _today(line: Label) -> void:                                          # one course a day, in the band between the cards and the notes
 	var e: Dictionary = Data.daily(Game.today()); var d: Dictionary = Game.data.daily; var won := int(d.stars) if int(d.day) == e.day else 0; var run := Game.streak()
 	var b := UI.button("Today's course: " + e.name, func() -> void: Game.race(Game.daily_cfg()), "teal" if won == 0 else "cream", 32, e.kind); body.add_child(b); b.set_anchors_and_offsets_preset(PRESET_CENTER_BOTTOM); b.grow_horizontal = GROW_DIRECTION_BOTH; b.grow_vertical = GROW_DIRECTION_BEGIN; b.position.y -= 132
@@ -133,13 +173,11 @@ func _drivers() -> void:
 	var foot := UI.label("", 30, UI.CREAM); foot.custom_minimum_size.x = 1100; foot.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER; note.add_child(foot)
 	var shop := UI.button("Workshop", func() -> void: go("garage"), "gold", 34); body.add_child(shop); shop.set_anchors_and_offsets_preset(PRESET_BOTTOM_RIGHT); shop.grow_horizontal = GROW_DIRECTION_BEGIN; shop.grow_vertical = GROW_DIRECTION_BEGIN; shop.position += Vector2(-30, -30)
 	for c: String in Data.CAST:
-		var C: Dictionary = Data.CAST[c]; var has: bool = Game.has_driver(c); var foe := ""; for e in Data.EVENTS: if e.get("foe", "") == c: foe = e.name
+		var C: Dictionary = Data.CAST[c]; var has: bool = Game.has_driver(c); var where := ""; for ch in Data.CHAPTERS: if ch.boss == c: where = Data.BIOMES[ch.biome].name
 		var b := UI.button(C.name, func() -> void: pass, "gold" if c == Game.data.driver else "cream", 30, "" if has else "lock"); body.add_child(b); tags[c] = b; b.set_meta("id", c)
-		b.focus_entered.connect(func() -> void: world.hover = c; world.cheer(c) if has else null; _seat(Game.data.kart, c if has else Game.data.driver); foot.text = "%s, %s. %s: %s." % [C.name, C.title.to_lower(), C.power, C.does.to_lower()] if has else "%s is asleep. Wake them for %d screws." % [C.name, C.cost] if C.has("cost") else "%s is asleep. Win %s to wake them." % [C.name, foe])
+		b.focus_entered.connect(func() -> void: world.hover = c; world.cheer(c) if has else null; _seat(Game.data.kart, c if has else Game.data.driver); foot.text = "%s, %s. %s: %s." % [C.name, C.title.to_lower(), C.power, C.does.to_lower()] if has else "%s is a boss. Beat them in the %s season to win them over." % [C.name, where])
 		b.pressed.connect(func() -> void:
-			if not has:
-				if not C.has("cost") or Game.data.buttons < C.cost: Sfx.play("ui_deny"); return
-				Game.data.buttons -= C.cost; Game.data.cast.append(c); purse.text = str(Game.data.buttons); Sfx.play("buy")
+			if not has: Sfx.play("ui_deny"); return
 			Game.data.driver = c; Game.save(); world.cheer(c); Sfx.voice("yay", c, 0.6, C.pitch); go.call_deferred("drivers"))
 	tags[Game.data.driver].grab_focus.call_deferred()
 

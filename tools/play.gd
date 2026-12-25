@@ -70,8 +70,8 @@ func _lens() -> void:                                                      # how
 						if hits[k] == 1: await snap("%s_lens_%s" % [A[2], k])
 	print(A[2], " lens place: ", hits, " in ", frames, " frames, ", total, " props; over the verge ", out_n, " frames, farthest %.1f m" % far); quit()
 func _menu() -> void:
-	G.data.stars = {m1 = 3, m2 = 2, m3 = 1}; G.data.buttons = 1240; G.opts.online = false; G.show_menu("title", true); await wait(1.6); await snap("menu_title"); var m: Node = G.screen
-	for p in ["season", "drivers", "garage", "settings"]: m.go(p); await wait(1.0); await snap("menu_" + p)
+	G.data.stars = {meadow1 = 3, meadow2 = 2, meadow3 = 1}; G.data.buttons = 1240; G.opts.online = false; G.show_menu("title", true); await wait(1.6); await snap("menu_title"); var m: Node = G.screen
+	for p in ["season", "chapter", "drivers", "garage", "settings"]: m.go(p); await wait(1.0); await snap("menu_" + p)
 	G.data.cast = ["juno", "moss"]; m.go("drivers"); await wait(0.5); m.tags.pipa.pressed.emit(); await wait(0.4); say("a sleeping driver cannot be picked", G.data.driver == "juno"); m.tags.moss.grab_focus(); m.tags.moss.pressed.emit(); await wait(1.0); say("picking a nest changes the driver and the kart on the stump", G.data.driver == "moss" and m.world.stump_kart.driver == "moss"); await snap("menu_pick")
 	m.go("garage"); await wait(0.5); say("the workshop opens on the picked driver", m.world.view == "garage" and m.world.shop_kart.driver == "moss")
 	m.go("lab"); await wait(0.6); m.prompt.text = "wild canyon with two chasms, a tunnel and three shortcuts"; m._build(); while m.building: await process_frame
@@ -85,7 +85,7 @@ func _lab() -> void:
 	print("place lab ", A[2], " ", Time.get_ticks_msec() - t0, " ms, planned by ", m.spec.get("source", "built-in"), ", note: ", m.lab_note.text); print("place spec ", m.spec); print("place report ", m.course.report); await wait(1.5); await snap("lab_" + A[2]); quit()
 ## post <biome> <feature> <offset m> <camera: ahead side up fov> : poses the pack there and photographs it
 func _post() -> void:
-	var id: String = {meadow = "m3", canyon = "c3", hollow = "h3", frost = "f1", sky = "a1"}[A[2]]; root.size = Vector2i(1920, 1080); G.opts.quality = 2; G.apply(); var c := _cfg(id); c.skip = true; c.driver = ["juno", "tack", "luma", "moss"][["meadow", "canyon", "hollow", "frost"].find(A[2])]; c.kart = ["crate", "comet", "kettle", "tub"][["meadow", "canyon", "hollow", "frost"].find(A[2])]; G.race(c); await wait(1.0); var r: Node = G.screen; while r.phase != 2: await process_frame
+	var id: String = {meadow = "meadow3", canyon = "canyon3", hollow = "hollow3", frost = "frost1", sky = "sky1"}[A[2]]; root.size = Vector2i(1920, 1080); G.opts.quality = 2; G.apply(); var c := _cfg(id); c.skip = true; c.driver = ["juno", "tack", "luma", "moss"][["meadow", "canyon", "hollow", "frost"].find(A[2])]; c.kart = ["crate", "comet", "kettle", "tub"][["meadow", "canyon", "hollow", "frost"].find(A[2])]; G.race(c); await wait(1.0); var r: Node = G.screen; while r.phase != 2: await process_frame
 	await wait(0.6); r.set_process(false); r.hud.visible = false
 	var at := 0.0; for f in r.track.features: if f.kind == A[3] and at == 0.0: at = (f.a + f.b) * 0.5 if A[3] == "gap" else f.a
 	at += float(A[4]); var m: RefCounted = r.track.main(); var list: Array = r.sim.racers.duplicate(); list.erase(r.sim.hero); list.push_front(r.sim.hero); var i := 0
@@ -134,7 +134,8 @@ func _flow() -> void:
 	var yes := func() -> void: await tap(KEY_ENTER, JOY_BUTTON_A)
 	var focus := func() -> String: var f := root.gui_get_focus_owner(); return f.text if f is Button else str(f)
 	change_scene_to_file("res://main.tscn"); await wait(2.0); say("title opens with Season focused", G.screen.has_method("go") and focus.call() == "Start the season"); await down.call(); say("down moves to Track Lab", focus.call() == "Track Lab"); await up.call(); await yes.call(); await wait(0.8)
-	say("season page, first event focused", G.screen.page == "season" and str(focus.call()).contains("Clover Dash")); await snap("flow_%s_season" % A[2]); await yes.call(); await wait(1.5); var r: Node = G.screen; say("the event loads", r.has_method("restart"))
+	say("season page, first boss focused", G.screen.page == "season" and str(focus.call()).contains("moss")); await snap("flow_%s_season" % A[2]); await yes.call(); await wait(0.6); await snap("flow_%s_chapter" % A[2])
+	say("chapter page, first event focused", G.screen.page == "chapter" and str(focus.call()).contains("meadow1")); await yes.call(); await wait(1.5); var r: Node = G.screen; say("the event loads", r.has_method("restart"))
 	var began := Time.get_ticks_msec()
 	while r.phase != 1:
 		await process_frame

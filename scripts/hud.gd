@@ -68,6 +68,21 @@ func headline(text: String, col := UI.GOLD, prio := 1, hold := 0.9) -> void:
 	if prio < head_p: return
 	head_p = prio; head.text = text; var fs := 124 if prio >= 9 else 84; head.position.y = 24 if prio >= 9 else 190; head.add_theme_font_size_override("font_size", fs); head.material.set_shader_parameter("px", float(fs)); head.add_theme_color_override("font_color", col); head.reset_size(); head.position.x = (size.x - head.size.x) * 0.5; head.pivot_offset = head.size * 0.5; if head_t: head_t.kill()
 	head.scale = Vector2.ONE * 0.5; head.modulate.a = 1.0; UI.knock(head); head_t = head.create_tween(); head_t.tween_property(head, "scale", Vector2.ONE, 0.24).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT); head_t.tween_interval(hold); head_t.tween_property(head, "modulate:a", 0.0, 0.2); head_t.tween_callback(func() -> void: head_p = 0)
+## The solo finish: three stars under the headline, the won ones spin in one by one and keep twinkling.
+var rating: HBoxContainer
+func stars(won: int) -> void:
+	rating = UI.row(36); add_child(rating); rating.set_anchors_and_offsets_preset(PRESET_CENTER_TOP); rating.grow_horizontal = GROW_DIRECTION_BOTH; rating.offset_top = 182; rating.alignment = BoxContainer.ALIGNMENT_CENTER
+	for i in 3:
+		var side := 156.0 if i == 1 else 126.0; var s := UI.icon("star" if i < won else "star_off", side); s.size_flags_vertical = SIZE_SHRINK_CENTER; s.pivot_offset = Vector2.ONE * side * 0.5; rating.add_child(s)
+		if i >= won: continue
+		s.scale = Vector2.ZERO; s.rotation = -TAU
+		var t := s.create_tween(); t.tween_interval(0.15 + i * 0.35); t.tween_callback(Sfx.play.bind("star", 0.7, 1.0 + 0.15 * i)); t.tween_property(s, "scale", Vector2.ONE, 0.4).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT); t.parallel().tween_property(s, "rotation", 0.0, 0.4).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+		t.tween_callback(func() -> void:
+			var w := s.create_tween().set_loops().set_trans(Tween.TRANS_SINE)
+			w.tween_property(s, "scale", Vector2.ONE * 1.14, 0.45); w.parallel().tween_property(s, "rotation", 0.14, 0.45)
+			w.tween_property(s, "scale", Vector2.ONE, 0.45); w.parallel().tween_property(s, "rotation", -0.14, 0.45))
+func end_stars() -> void:
+	if rating: rating.queue_free(); rating = null; head.modulate.a = 0.0
 func score_pop(at: Vector2, text: String) -> void:
 	if pops.size() > 7: pops.pop_front().queue_free()
 	var l := UI.label(text, 44, UI.CREAM, true, 14); add_child(l); l.position = at + Vector2(randf_range(-60, 60), randf_range(-30, 10)); pops.append(l); var t := l.create_tween(); l.scale = Vector2.ONE * 0.4; t.tween_property(l, "scale", Vector2.ONE, 0.15).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT); t.parallel().tween_property(l, "position:y", l.position.y - 90, 0.7).set_ease(Tween.EASE_OUT); t.tween_property(l, "modulate:a", 0.0, 0.2); t.tween_callback(func() -> void: pops.erase(l); l.queue_free())

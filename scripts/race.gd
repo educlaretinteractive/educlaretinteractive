@@ -8,6 +8,7 @@ const LANDS := {hay = "smash_soft", melon = "smash_soft", snowman = "smash_soft"
 const TURNS := ["", "", "Double!", "Triple!"]
 const STEPS := [Vector3(0, 1.5, 0), Vector3(3.2, 1.0, 0), Vector3(-3.2, 0.7, 0), Vector3(-5.6, 0, -3.6)]      ## first, second, third, and a place on the road for a player who missed all three
 const CLIMB := [1.5, 0.85, 0.25, 0.0]                                   ## when each of them lands
+var solo := false      ## nobody to race: stars are not places, so no podium
 const POWERS := {juno = "ab_dash", moss = "ab_hedge", pipa = "ab_tide", rook = "ab_roll", tack = "ab_junk", luma = "ab_glide", bruno = "ab_roll", trix = "ab_dash", olli = "ab_tide", kiko = "ab_glide", dot = "ab_junk"}
 var cfg := {}; var shown := false; var phase := LOAD; var track: Track; var sim: RaceSim; var builder: TrackBuilder; var level: Node3D; var world: World; var amb: Ambience; var cam := Camera3D.new(); var fx: Fx; var hud: Hud
 var views := {}; var prev := {}; var now := {}; var thread: Thread; var made := false; var tried := 0; var loader: CanvasLayer; var load_note: Label; var load_kart: Control; var ui := CanvasLayer.new(); var menu: Control
@@ -297,8 +298,8 @@ func _litter(n: MeshInstance3D, egg: bool) -> void:
 	if not egg: n.remove_meta("egg"); n.mesh = TrackBuilder.mesh("tires"); n.material_override = TrackBuilder.skin("tires"); return
 	n.set_meta("egg", true); var s := SphereMesh.new(); s.radius = 0.42; s.height = 1.1; n.mesh = s; var m := StandardMaterial3D.new(); m.albedo_color = Color("fff1d2"); m.roughness = 0.3; m.rim_enabled = true; m.emission_enabled = true; m.emission = Color("5a4a30"); n.material_override = m
 func _boom() -> Node3D:
-	var n := Node3D.new(); var m := StandardMaterial3D.new(); m.albedo_color = Color("f2b01e"); m.emission_enabled = true; m.emission = Color("c96a10")
-	for sd: float in [-1.0, 1.0]: var a := MeshInstance3D.new(); var c := CapsuleMesh.new(); c.radius = 0.17; c.height = 1.35; a.mesh = c; a.material_override = m; n.add_child(a); a.rotation = Vector3(0, sd * 0.72, PI * 0.5); a.position = Vector3(sd * 0.4, 0, 0.28)
+	var n := Node3D.new(); var m := StandardMaterial3D.new(); m.albedo_color = Color("e8342a"); m.emission_enabled = true; m.emission = Color("9a1610")      # red and big: yellow vanished on sand
+	for sd: float in [-1.0, 1.0]: var a := MeshInstance3D.new(); var c := CapsuleMesh.new(); c.radius = 0.3; c.height = 2.3; a.mesh = c; a.material_override = m; n.add_child(a); a.rotation = Vector3(0, sd * 0.72, PI * 0.5); a.position = Vector3(sd * 0.68, 0, 0.48); var tip := MeshInstance3D.new(); var w := SphereMesh.new(); w.radius = 0.34; w.height = 0.68; tip.mesh = w; var pale := StandardMaterial3D.new(); pale.albedo_color = Color.WHITE; tip.material_override = pale; a.add_child(tip); tip.position.y = sd * 0.92
 	return n
 func _pool(list: Array[Node3D], n: int, make: Callable) -> void:
 	while list.size() < n: var x: Node3D = make.call(); add_child(x); list.append(x)
@@ -397,7 +398,7 @@ func _event(e: Dictionary) -> void:
 		"back": builder.item_nodes[e.item].visible = e.item.kind != "clock" or cfg.kind == "rush"
 		"button", "spark", "clock":
 			builder.item_nodes[e.item].visible = false; if not me: return
-			chain = mini(chain + 1, 14); chain_t = 0.9; fx.burst("spark", builder.item_nodes[e.item].position, Color("ff5ab4") if e.kind == "button" else Color("8ff4e0"), 0.55); fx.burst("flash", builder.item_nodes[e.item].position, Color(1.0, 0.8, 0.35, 0.55), 0.45); if e.kind == "button": Sfx.play("coin", 0.5, 0.85 + chain * 0.04)
+			chain = mini(chain + 1, 14); chain_t = 0.9; fx.burst("spark", builder.item_nodes[e.item].position, Color("e4f0ff") if e.kind == "button" else Color("8ff4e0"), 0.55); fx.burst("flash", builder.item_nodes[e.item].position, Color(1.0, 0.8, 0.35, 0.55), 0.45); if e.kind == "button": Sfx.play("coin", 0.5, 0.85 + chain * 0.04)
 			else: Sfx.play("orb" if e.kind == "spark" else "clock", 0.8); fx.burst("star", r.pos + Vector3.UP, UI.MINT if e.kind == "spark" else UI.GOLD, 1.0); if e.kind == "clock": hud.headline("+3 seconds", UI.MINT, 1, 0.5)
 		"pad": Sfx.play("pad", 0.8 * vol); fx.burst("shock", r.pos + r.up * 0.12, Color(UI.GOLD, 0.9), 0.8, r.up); fx.burst("spark", r.pos + Vector3.UP * 0.4, UI.GOLD, 0.9); if me: kick = 0.8; _knock(Vector3(0, -1, 6), Vector3.ZERO, 150.0); _wave_glass(0.6); _rumble(0.2, 0.4, 0.2)
 		"gust": Sfx.play("pad", 0.9 * vol); fx.burst("shock", r.pos + Vector3.UP * 0.6, Color("9fefff"), 1.2, r.up); if me: kick = 0.8; _wave_glass(0.5)
@@ -452,28 +453,30 @@ func _finish(late := false) -> void:
 	if good: for i in 6: get_tree().create_timer(i * 0.22, false).timeout.connect(func() -> void: if phase == OVER: fx.confetti(sim.hero.pos + Vector3(randf_range(-4, 4), 0.5, randf_range(-4, 4)), 30); fx.burst("star", sim.hero.pos + Vector3(randf_range(-4, 4), randf_range(2, 5), randf_range(-4, 4)), [UI.GOLD, UI.RED, UI.MINT, UI.CREAM][i % 4], 2.2))
 ## Behind a closed iris everyone who counts is taken to the stumps under the finish arch. Any button skips to the results.
 func _podium() -> void:
-	Game.busy = true; await Game._iris(0.0, 1.0); var m := track.main(); m.at(track.finish_s - 8.5); phase = SHOW; phase_t = 0.0; told = -1.0; climbers.clear(); hud.tags.visible = false
-	stand = MeshInstance3D.new(); stand.mesh = TrackBuilder.mesh("podium"); stand.material_override = TrackBuilder.skin("podium"); add_child(stand); stand.transform = Transform3D(Basis(Vector3.UP, m.Y + PI), m.P)
-	for i in 3: var n := Label3D.new(); n.text = str(i + 1); n.font = UI.head(); n.font_size = 160; n.pixel_size = [0.0036, 0.0033, 0.0023][i]; n.outline_size = 26; n.modulate = UI.CREAM; n.outline_modulate = UI.INK; n.position = Vector3(STEPS[i].x, STEPS[i].y * 0.44, -2.05); n.rotation.y = PI; stand.add_child(n)
+	Game.busy = true; await Game._iris(0.0, 1.0); var m := track.main(); m.at(track.finish_s - (16.0 if sim.racers.size() == 1 else 8.5)); phase = SHOW; phase_t = 0.0; told = -1.0; climbers.clear(); hud.tags.visible = false
+	solo = sim.racers.size() == 1; stand = MeshInstance3D.new(); add_child(stand); stand.transform = Transform3D(Basis(Vector3.UP, m.Y + PI), m.P)
+	if not solo:
+		stand.mesh = TrackBuilder.mesh("podium"); stand.material_override = TrackBuilder.skin("podium")
+		for i in 3: var n := Label3D.new(); n.text = str(i + 1); n.font = UI.head(); n.font_size = 160; n.pixel_size = [0.0036, 0.0033, 0.0023][i]; n.outline_size = 26; n.modulate = UI.CREAM; n.outline_modulate = UI.INK; n.position = Vector3(STEPS[i].x, STEPS[i].y * 0.44, -2.05); n.rotation.y = PI; stand.add_child(n)
 	for r: Racer in views:
 		var v: KartView = views[r]; for k in ["speed", "steer", "boost", "active", "drift_dir", "stun", "dazed", "bubble", "safe", "sticky", "icy", "draft", "fallen"]: r.set(k, 0.0)
 		r.vel = Vector3.ZERO; r.grounded = true; r.brake = false; v.fade(0.0); v.trick = ""; v.spin = 0.0; v.visible = false; v.blob.visible = false
 		var i := r.place - 1 if sim.racers.size() > 1 else 3 - won; if i < 3 or r == sim.hero: climbers.append([r, mini(i, 3), false]); v.sharpen()
 	get_viewport().scaling_3d_scale = 1.0; get_viewport().mesh_lod_threshold = 0.0      # full resolution while nothing is racing; _exit_tree puts the settings back
-	if sim.racers.size() == 1: for i in 3: if i != 3 - won: for j in 3: var fan := MeshInstance3D.new(); fan.mesh = TrackBuilder.mesh("fan%d" % j); fan.material_override = Roadside.hop("fan%d" % j); stand.add_child(fan); fan.position = STEPS[i] + Vector3(j - 1.0, 0, 0.5 if j == 1 else -0.3) * 0.95; fan.scale = Vector3.ONE * 1.25      # nobody to race: the crowd takes the other steps
 	Sfx.song("menu"); await Game._iris(1.0, 0.0); Game.busy = false
 func _show(dt: float) -> void:
 	var T := stand.transform; for c: Array in climbers:
-		var v: KartView = views[c[0]]; var i: int = c[1]; var k: float = (phase_t - CLIMB[i]) / 0.3 + 1.0; if k <= 0.0: continue
-		var yaw := [0.0, -0.22, 0.22, -0.75][i] as float; v.transform = T * Transform3D(Basis(Vector3.UP, yaw + sin(clock * 1.3 + i) * 0.03), STEPS[i] + Vector3.UP * 3.0 * pow(1.0 - minf(k, 1.0), 2.0)); v.animate(dt); v.visible = true; c[0].pos = v.position
+		var v: KartView = views[c[0]]; var i: int = c[1]; var k: float = (phase_t - (1.4 if solo else CLIMB[i])) / 0.3 + 1.0; if k <= 0.0 and not solo: continue
+		var yaw := [0.0, -0.22, 0.22, -0.75][i] as float; v.transform = T * Transform3D(Basis(Vector3.UP, yaw + sin(clock * 1.3 + i) * 0.03), Vector3(0, 0, 7.0) * pow(1.0 - minf(phase_t / 1.4, 1.0), 2.0) if solo else STEPS[i] + Vector3.UP * 3.0 * pow(1.0 - minf(k, 1.0), 2.0)); c[0].speed = 10.0 * (1.0 - minf(phase_t / 1.4, 1.0)) if solo else 0.0; v.animate(dt); v.visible = true; c[0].pos = v.position
 		if i < 3 or won > 0: v.cheer = 1.0
 		v.emote(["love", "happy", "joy", "sad"][i], 0.1)
 		if k >= 1.0 and not c[2]:
 			c[2] = true; if i == 3: continue
 			v.squash_v -= 5.0; Sfx.play("land", 0.8, 1.0 + 0.12 * (2 - i)); Sfx.play("star", 0.6, 1.3 - 0.15 * i); fx.burst("puff", v.position + Vector3.UP * 0.2, Color(Data.BIOMES[track.spec.biome].road_c, 0.7), 0.9); fx.confetti(v.position + Vector3.UP * 1.4, 22 + 16 * (2 - i)); fx.burst("star", v.position + Vector3.UP * 1.6, Data.CAST[c[0].id].color, 1.8); _say("yay", 0.8, c[0]); _shake(0.2)
-			if i == 0 or sim.racers.size() == 1: Sfx.play("cheer", 0.9); hud.headline(["Three stars!", "Two stars!", "One star!"][i] if sim.racers.size() == 1 else "You win!" if c[0] == sim.hero else Data.CAST[c[0].id].name + " wins!", UI.GOLD, 9, 1.7)
-	trauma = maxf(0.0, trauma - dt * 1.5); var w := smoothstep(0.0, 3.8, phase_t); var from := T * Vector3(lerpf(5.0, -1.5, w), lerpf(3.6, 2.3, w), -lerpf(12.5, 11.6 if climbers.any(func(c): return c[1] == 3) else 9.8, w)); var at := T * Vector3(-0.6 * w, 2.45, 0)
-	if told >= 0.0: told += dt; var z := smoothstep(0.0, 1.1, told); var h: Vector3 = T * STEPS[climbers.filter(func(c): return c[0] == sim.hero)[0][1]]; var wide := get_viewport().get_visible_rect().size.aspect() > 1.55; from = from.lerp(h + T.basis * Vector3(-0.6, 1.5, -6.4), z); at = at.lerp(h + T.basis * Vector3(-2.7 if wide else 0.0, 1.1, 0), z)      # then a portrait of the player, with room for the panels beside it
+			if solo: hud.stars(3 - i)
+			if i == 0 or solo: Sfx.play("cheer", 0.9); hud.headline(["Three stars!", "Two stars!", "One star!"][i] if solo else "You win!" if c[0] == sim.hero else Data.CAST[c[0].id].name + " wins!", UI.GOLD, 9, 60.0 if solo else 1.7)
+	trauma = maxf(0.0, trauma - dt * 1.5); var w := smoothstep(0.0, 3.8, phase_t); var from := T * Vector3(lerpf(5.0, -1.5, w), lerpf(3.6, 2.3, w), -lerpf(12.5, 7.6 if solo else 11.6 if climbers.any(func(c): return c[1] == 3) else 9.8, w)); var at := T * Vector3(-0.6 * w, 2.45, 0)
+	if told >= 0.0: told += dt; var z := smoothstep(0.0, 1.1, told); var h: Vector3 = T.origin if solo else T * STEPS[climbers.filter(func(c): return c[0] == sim.hero)[0][1]]; var wide := get_viewport().get_visible_rect().size.aspect() > 1.55; from = from.lerp(h + T.basis * Vector3(-0.6, 1.5, -6.4), z); at = at.lerp(h + T.basis * Vector3(-2.7 if wide else 0.0, 1.1, 0), z)      # then a portrait of the player, with room for the panels beside it
 	cam.look_at_from_position(from, at); cam.rotate_object_local(Vector3.BACK, trauma * trauma * 0.09 * sin(clock * 29.0) * float(Game.opts.shake)); _focus(0.5, 15.0, 14.0); fov = 48.0; cam.fov = fov
 func _coach() -> void:                                                   # one new thing at a time, gone once done
 	var h := sim.hero; if not last and sim.time > 8.0 and h.progress() > track.finish_s - 330.0: last = true; hud.headline("Last stretch!", UI.CREAM, 2, 0.7); Sfx.play("last", 0.7); Sfx.hurry(1.07)
@@ -509,4 +512,5 @@ func _quit() -> void:
 func resume() -> void: Sfx.muffle(false); _close(); get_tree().paused = false
 func _results() -> void:
 	told = 0.0; if not stand: Sfx.song("menu")
+	hud.end_stars()
 	_close(); var r := Results.new(self, result); ui.add_child(r); menu = r

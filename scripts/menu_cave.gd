@@ -74,7 +74,7 @@ func _track() -> void:
 	for i in 30: _part(_box(Vector3(0.16, 0.07, 1.05)), wood, Vector3(-6.0 + i * 0.45, -0.46, -2.15))
 	for z in [-2.55, -1.75]: _part(_box(Vector3(13.5, 0.08, 0.07)), iron, Vector3(0.5, -0.39, z))
 	cart = Node3D.new(); add_child(cart); var c := _put("minecart", Vector3.ZERO, 0.75, PI / 2.0); c.reparent(cart, false)
-	var gold := _mat(Color("ff2f9e"), 0.35, 0.25, 0.5)
+	var gold := _mat(Color("d8d2c6"), 0.7, 0.25, 0.2)
 	for i in 14: var n := _part(TrackBuilder.mesh("screw"), gold, Vector3(rng.randf_range(-0.45, 0.45), rng.randf_range(0.85, 1.05), rng.randf_range(-0.25, 0.25)), cart); n.scale = Vector3.ONE * 0.35; n.rotation = Vector3(rng.randf() * TAU, rng.randf() * TAU, 0)
 
 func _props() -> void:

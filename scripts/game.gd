@@ -7,7 +7,7 @@ const PADS := {drift = [JOY_BUTTON_A, JOY_BUTTON_RIGHT_SHOULDER], brake = [JOY_B
 const PAD_NAME := {JOY_BUTTON_A: "A", JOY_BUTTON_B: "B", JOY_BUTTON_X: "X", JOY_BUTTON_Y: "Y", JOY_BUTTON_LEFT_SHOULDER: "LB", JOY_BUTTON_RIGHT_SHOULDER: "RB", JOY_BUTTON_BACK: "Back", JOY_BUTTON_LEFT_STICK: "LS", JOY_BUTTON_RIGHT_STICK: "RS", JOY_BUTTON_DPAD_UP: "Up", JOY_BUTTON_DPAD_DOWN: "Down", JOY_BUTTON_DPAD_LEFT: "Left", JOY_BUTTON_DPAD_RIGHT: "Right"}
 var net: Net; var data := {}; var opts := {}; var pad := false; var touch := DisplayServer.is_touchscreen_available() or OS.has_environment("RALLY_TOUCH"); var screen: Node; var stage: Node; var wipe: ColorRect; var busy := false; var toast_box: VBoxContainer; var save_ok := true; var dry := false; var last_track: Track; var last_key := ""; var focus := {}
 
-func fresh() -> Dictionary: return {version = VERSION, buttons = 150, driver = "juno", kart = "crate", cast = ["juno", "moss"], karts = starters(), kart_for = {}, stars = {}, best = {}, courses = [], seen = {}, awards = [], cup = {}, cups = 0, daily = {day = 0, stars = 0, best = -1.0, streak = 0}}
+func fresh() -> Dictionary: return {version = VERSION, buttons = 150, driver = "juno", kart = "crate", cast = ["juno"], karts = starters(), kart_for = {}, stars = {}, best = {}, courses = [], seen = {}, awards = [], cup = {}, cups = 0, daily = {day = 0, stars = 0, best = -1.0, streak = 0}}
 func starters() -> Dictionary:
 	var d := {}; for k in Data.KARTS: if Data.KARTS[k].cost == 0: d[k] = [0, 0, 0, 0]
 	return d
@@ -15,7 +15,7 @@ func starter(env: String) -> String:
 	for k in Data.KARTS: if Data.KARTS[k].env == env and Data.KARTS[k].cost == 0: return k
 	return "crate"
 func _testing() -> bool: return TEST_UNLOCK and not dry
-func owns(k: String) -> bool: return data.karts.has(k) or _testing()
+func owns(k: String) -> bool: return data.karts.has(k) or (TEST_KARTS and not dry)
 func has_driver(c: String) -> bool: return c in data.cast or _testing()
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS; net = Net.new(); add_child(net); net.go.connect(func(course: String, players: Array) -> void: race(net_cfg(course, players))); data = _load(SAVE, fresh()); opts = _load("user://settings.json", {version = VERSION, music = 0.7, sfx = 0.9, shake = 1.0, flashes = true, quality = 0 if touch else 1, assist = false, online = true, full = false, keys = {}, pads = {}}); _sane(); _bind(); apply()
@@ -31,7 +31,7 @@ func _load(path: String, base: Dictionary) -> Dictionary:
 			return j
 	return base
 func _sane() -> void:                                                    # players edit saves; content gets renamed
-	data.buttons = clampi(int(data.buttons), 0, 9999999); data.cast = data.cast.filter(func(c): return Data.CAST.has(c)); if data.cast.is_empty(): data.cast = ["juno", "moss"]
+	data.buttons = clampi(int(data.buttons), 0, 9999999); data.cast = data.cast.filter(func(c): return Data.CAST.has(c)); if data.cast.is_empty(): data.cast = ["juno"]
 	for k in data.karts.keys(): if not Data.KARTS.has(k) or not data.karts[k] is Array or data.karts[k].size() != 4: data.karts.erase(k)
 	for k in starters(): if not data.karts.has(k): data.karts[k] = [0, 0, 0, 0]
 	for k in data.karts: data.karts[k] = data.karts[k].map(func(x): return clampi(int(x), 0, 5))
@@ -107,8 +107,9 @@ func race(cfg: Dictionary) -> void:
 	swap(func() -> Node: var r := Race.new(); r.cfg = cfg; return r)
 func toast(text: String) -> void:
 	var p := UI.panel("felt"); p.add_child(UI.label(text, 28, UI.CREAM)); toast_box.add_child(p); p.modulate.a = 0; var t := p.create_tween(); t.tween_property(p, "modulate:a", 1.0, 0.2); t.tween_interval(2.8); t.tween_property(p, "modulate:a", 0.0, 0.4); t.tween_callback(p.queue_free)
-func total_stars() -> int: return data.stars.values().reduce(func(a, b): return int(a) + int(b), 0)
-const TEST_UNLOCK := true      # every season event open while testing; set false to restore the normal order
+func total_stars() -> int: return Data.EVENTS.reduce(func(a, e): return a + int(data.stars.get(e.id, 0)), 0)      # old saves hold stars for events that are gone
+const TEST_UNLOCK := false     # true opens every season event and driver for testing
+const TEST_KARTS := true       # every kart free while testing
 func unlocked(i: int) -> bool: return (TEST_UNLOCK and not dry) or i == 0 or (int(data.stars.get(Data.EVENTS[i - 1].id, 0)) > 0) or int(data.stars.get(Data.EVENTS[i].id, 0)) > 0
 func stats(kart: String) -> Array:
 	var b: Array = Data.KARTS[kart].stats; var u: Array = data.karts.get(kart, [0, 0, 0, 0])

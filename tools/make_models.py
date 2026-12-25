@@ -2,7 +2,7 @@
 import sys, os
 sys.path.insert(0, os.path.dirname(__file__))
 from sculpt import *
-out = sys.argv[sys.argv.index("--") + 1]; only = sys.argv[sys.argv.index("--") + 3:]
+out = os.path.abspath(sys.argv[sys.argv.index("--") + 1]); only = sys.argv[sys.argv.index("--") + 3:]
 def blobs(pts, cols, k=.12): c = Clay(k); [c.add(ell(p, r), cols[i % len(cols)], k=k) for i, (p, r) in enumerate(pts)]; return c
 def lump(a, f):
     return lambda P: a * (np.sin(P[:, 0] * f + 1.3) * np.sin(P[:, 1] * f * 1.1 + .4) * np.sin(P[:, 2] * f * .9 + 2.1))
@@ -61,8 +61,18 @@ def props():
     bt = Clay(.01).add(cyl((0, 0, 0), .34, .07, (90, 0, 0), .04), "ffc93c", .7).add(tor((0, 0, 0), .3, .05, (90, 0, 0)), "ffdf7a", .7); [bt.cut(cyl((x, y, 0), .055, .3, (90, 0, 0)), "a5661a", 0, .015) for x in (-.09, .09) for y in (-.09, .09)]; P2["button"] = (bt, 2600, 96)
     sp = Clay(.03).add(ell((0, 0, 0), .2), "eafff4", .8); [sp.add(cap((0, 0, 0), np.array(d) * .46, .1, .01), "5cf0b8", .8) for d in ((1, 0, 0), (-1, 0, 0), (0, 1, 0), (0, -1, 0), (0, 0, 1), (0, 0, -1))]; P2["spark"] = (sp, 1800, 80)
     ck = Clay(.012).add(cyl((0, 0, 0), .42, .12, (90, 0, 0), .05), "e2542f", .6).paint(cyl((0, 0, 0), .33, .5, (90, 0, 0)), "fff8e6", .5, .01).add(cap((0, 0, -.13), (0, .24, -.13), .025), "33302f", .4).add(cap((0, 0, -.13), (.16, -.06, -.13), .025), "33302f", .4).add(cyl((0, .5, 0), .07, .08), "8c929c", 1).add(ell((.3, .42, 0), (.13, .09, .1), (0, 0, -40)), "f3c14b", 1, .01, True); P2["clock"] = (ck, 3000, 96)
-    for i, (c1, c2) in enumerate((("f5b82e", "e2542f"), ("5cc8a1", "35506b"), ("ee6f8e", "7a4fb0"))):
-        pf = Clay(.05).add(ell((0, .35, 0), (.24, .36, .22)), c2).add(ell((0, .86, 0), (.24, .23, .22)), c1).add(ell((.09, .9, -.2), (.05, .068, .04)), "15101a", .8, .008, True).cut(ell((0, .8, -.22), (.07, .05, .05)), "7a2a2a").add(cap((.2, .52, 0), (.42, .95, -.05), .07, .06), c1, mirror=True, k=.04).add((ell((.16, 1.1, 0), (.07, .1, .05)), cap((.1, 1.02, 0), (.2, 1.3, 0), .05, .03), ell((.2, 1.02, 0), (.1, .1, .05)))[i], c1, k=.03, mirror=True); P2["fan%d" % i] = (pf, 980, 84)
+    for i, (c1, c2, light) in enumerate((("d8944c", "e2432f", "ffe6c0"), ("f2ead8", "2f9c95", "ffffff"), ("f29a3a", "7a4fb0", "fff0d6"), ("f4f1ea", "f2b51f", "ffffff"), ("f49ab0", "3a78d0", "ffd2dc"), ("9aa2b4", "5cae3c", "eef0f6"))):      # the crowd: bear, bunny, cat, panda, pig, koala
+        pf = Clay(.045).add(cap((.11, .09, 0), (.1, .34, 0), .085, .1), "3d4a66", mirror=True).add(ell((.13, .07, -.05), (.11, .075, .16)), "5a3424", .3, mirror=True).add(ell((0, .48, 0), (.23, .25, .2)), c2).add(ell((0, .94, 0), (.31, .29, .28)), c1)
+        pf.add(cap((.2, .6, 0), (.4, .86, -.04), .075, .06), c2, mirror=True).add(ell((.44, .93, -.05), (.085, .095, .075)), c1, mirror=True, k=.03).add(ell((0, .85, -.21), (.16, .11, .11)), light, k=.03).add(ell((0, .895, -.325), (.048, .034, .03)), "3a1c1c", .7, .008)
+        if i == 3: pf.paint(ell((.125, 1.005, -.24), (.105, .125, .1)), "35323a", 0, .012, True)
+        pf.cut(ell((0, .8, -.31), (.092, .05, .08)), "8a2a30").add(ell((0, .838, -.265), (.12, .032, .07)), light, k=.008).add(ell((.115, 1.02, -.245), (.072, .088, .045)), "ffffff", .7, .006, True).add(ell((.11, 1.01, -.282), (.046, .062, .022)), "2a1a14", .8, .004, True).add(ell((.128, 1.038, -.303), (.017, .021, .01)), "ffffff", .8, .002, True).paint(ell((.21, .88, -.21), (.065, .04, .09)), "ff8577", 0, .03, True)
+        if i == 0: pf.add(ell((.23, 1.19, .0), (.11, .11, .07)), c1, k=.03, mirror=True).paint(ell((.23, 1.19, -.07), (.062, .062, .05)), light, 0, .012, True)
+        elif i == 1: pf.add(cap((.11, 1.14, 0), (.2, 1.52, 0), .085, .07), c1, k=.03, mirror=True).paint(cap((.115, 1.22, -.08), (.19, 1.48, -.065), .042, .032), "ffa6b4", 0, .012, True)
+        elif i == 3: pf.add(ell((.23, 1.19, 0), (.11, .11, .07)), "35323a", k=.03, mirror=True)
+        elif i == 4: pf.add(cap((.19, 1.13, 0), (.3, 1.27, -.06), .085, .02), c1, k=.03, mirror=True).add(ell((0, .885, -.33), (.09, .06, .045)), "e87591", .3, .012).paint(ell((.033, .888, -.375), (.017, .026, .02)), "8a3048", 0, .006, True).add(cap((0, 1.17, 0), (0, 1.47, 0), .115, .008), "ffd23c", k=.02).add(ell((0, 1.48, 0), (.042, .042, .042)), "e2432f", k=.012)
+        elif i == 5: pf.add(ell((.29, 1.13, 0), (.16, .16, .08)), c1, k=.04, mirror=True).paint(ell((.3, 1.13, -.08), (.095, .095, .06)), light, 0, .02, True).add(ell((0, .91, -.32), (.062, .085, .045)), "2a2228", .5, .01)
+        else: pf.add(cap((.17, 1.12, 0), (.27, 1.38, 0), .11, .012), c1, k=.03, mirror=True).paint(cap((.18, 1.16, -.08), (.26, 1.33, -.05), .05, .008), "ffa6b4", 0, .012, True).add(cap((.1, .38, .18), (.34, .72, .24), .055, .045), c1, k=.03)
+        P2["fan%d" % i] = (pf, 1400, 104)
     bl = Clay(.08).add(ell((0, 6, 0), (2.7, 2.9, 2.7)), "e2542f").add(cap((0, 4.2, 0), (0, 2.9, 0), 1.6, .7), "e2542f", k=.8); [bl.paint(ell((3 * np.cos(a), 5.6, 3 * np.sin(a)), (1.05, 5, 1.05)), "fff2d0", 0, .04) for a in np.linspace(0, 6.283, 7)[:-1]]; bl.add(box((0, .9, 0), (.65, .5, .65), .12), "c98f52", k=.02); [bl.add(cap((x * .6, 1.3, z * .6), (x * .75, 3, z * .75), .09), "8a5a34", k=.01) for x in (1, -1) for z in (1, -1)]; P2["balloon"] = (bl, 1900, 100)
 props()
 for n, v in {**P1, **P2}.items():
