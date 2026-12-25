@@ -75,6 +75,23 @@ s = s.replace("</head>", """<style>
 #loading-text{position:absolute;bottom:calc(7% + 26px);margin:0;color:#fff;font:700 18px sans-serif;text-shadow:0 2px 4px #000}
 </style>
 </head>""")
+# Phones: full screen from the first tap (browsers allow it only on a tap), with a button to get out and back in.
+# iPhone Safari has no element fullscreen, so there the button never appears; Add to Home Screen opens it full screen.
+assert s.count("</body>") == 1
+s = s.replace("</head>", '<meta name="apple-mobile-web-app-capable" content="yes">\n</head>')
+s = s.replace("</body>", """<script>
+(() => { const d = document.documentElement;
+if (!matchMedia('(pointer: coarse)').matches || !d.requestFullscreen) return;
+const b = document.createElement('button'); let out = false;
+b.id = 'fs';
+b.style.cssText = 'position:fixed;top:max(6px,env(safe-area-inset-top));left:50%;transform:translateX(-50%);z-index:10;width:44px;height:36px;border:2px solid #fff;border-radius:10px;background:rgba(18,51,58,.7);color:#fff;font:700 20px sans-serif';
+const paint = () => { const on = !!document.fullscreenElement; b.textContent = on ? '\\u2715' : '\\u26F6'; b.setAttribute('aria-label', on ? 'Exit full screen' : 'Full screen'); };
+const enter = () => d.requestFullscreen({ navigationUI: 'hide' }).catch(() => {});
+b.addEventListener('click', () => { out = !!document.fullscreenElement; if (out) document.exitFullscreen(); else enter(); });
+addEventListener('pointerup', e => { if (e.target !== b && !out && !document.fullscreenElement) enter(); }, true);
+document.addEventListener('fullscreenchange', paint); paint(); document.body.appendChild(b); })();
+</script>
+</body>""")
 open(page, "w", encoding="utf-8", newline="\n").write(s)
 for f in sorted(os.listdir(out)):
     print("%8.1f MB  %s" % (os.path.getsize(os.path.join(out, f)) / 1e6, f))
