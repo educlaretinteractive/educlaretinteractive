@@ -51,12 +51,15 @@ func _stage() -> void:
 	fx = Fx.new(); add_child(fx); fx.floor_y = func(p: Vector3) -> float: return _floor(p)
 	for it in builder.item_nodes: if it.kind == "clock" and cfg.kind != "rush": builder.item_nodes[it].visible = false
 	_line_up(); _shots(); set_process(false); load_note.text = "Warming up the wheels"; var extra := _extras()
-	for s: Array in shots + [[track.start_s, 2.0, 0.0]]:                  # draw everything once behind the card so nothing hitches later
+	var sweep := range(16 if OS.has_feature("web") else 0).map(func(k: int) -> Array: return [lerpf(track.start_s, track.finish_s, k / 16.0), 4.0, 0.0])      # browsers build shaders on first sight, so look down the whole course now
+	for s: Array in shots + sweep + [[track.start_s, 2.0, 0.0]]:                  # draw everything once behind the card so nothing hitches later
 		_shot(s, 0.5); for id in fx.pools: fx.burst(id, cam.position - cam.basis.z * 6.0)
-		for v: KartView in views.values(): v.warm_up(true)
+		var n := 0
+		for v: KartView in views.values(): v.warm_up(true); v.global_transform = cam.global_transform * Transform3D(Basis(), Vector3((n - 1.5) * 2.2, -1.2, -7.0)); n += 1      # the grid is out of shot, so bring every kart and its effects into it
 		amb.warm(true); _focus(1.0, 6.0, 10.0); for k in 3: fx.trail("warm", cam.position - cam.basis.z * (6.0 + k * 0.5) - cam.basis.x, cam.position - cam.basis.z * (6.0 + k * 0.5) + cam.basis.x, 0.1, UI.GOLD)
-		extra.global_transform = cam.global_transform; await get_tree().process_frame; await get_tree().process_frame
+		extra.global_transform = cam.global_transform; for f in 6: await get_tree().process_frame      # particles first draw a few frames after they start
 	amb.warm(false); _focus(0.0, 6.0, 10.0); extra.visible = false; for v: KartView in views.values(): v.fade(0.0); v.warm_up(false)
+	for r in views: views[r].transform = now[r]
 	for n in tyre_nodes + wave_nodes: n.visible = false
 	set_process(true); await Game._iris(0.0, 1.0); loader.queue_free(); loader = null; phase = INTRO; phase_t = 0.0; Sfx.song(Data.BIOMES[track.spec.biome].music); _title(); if cfg.get("skip", false): _to_aim(false)
 	Game._iris(1.0, 0.0)
@@ -111,7 +114,7 @@ func _line_up() -> void:
 	sim = RaceSim.make_net(track, cfg.grid, Game.net.id) if cfg.has("grid") else RaceSim.make(track, cfg); net_t = 0; heard = {}; count = -1.0
 	if cfg.get("bot", false): bot = Driver.new(); bot.skill = cfg.get("bot_skill", 0.8); bot.setup(sim.hero, 3); bot.tricks = true
 	else: bot = null
-	for r in sim.racers: var v := KartView.new(r.kart, r.id); v.r = r; add_child(v); v.tint_dust(Data.BIOMES[track.spec.biome].road_c); views[r] = v; grid[r] = r.s; now[r] = _xform(r, v, 1.0); prev[r] = now[r]; if track.spec.biome == "frost": v.headlight(Color(1.0, 0.86, 0.6, 0.3 if track.spec.biome == "hollow" else 0.13))
+	for r in sim.racers: var v := KartView.new(r.kart, r.id); v.r = r; add_child(v); v.tint_dust(Data.BIOMES[track.spec.biome].road_c); v.lighten(r == sim.hero); views[r] = v; grid[r] = r.s; now[r] = _xform(r, v, 1.0); prev[r] = now[r]; if track.spec.biome == "frost": v.headlight(Color(1.0, 0.86, 0.6, 0.3 if track.spec.biome == "hollow" else 0.13))
 	for it in builder.item_nodes: var n: Node3D = builder.item_nodes[it]; n.visible = it.kind != "clock" or cfg.kind == "rush"
 	_rig(); hud = Hud.new(sim, cfg.get("goals", [])); ui.add_child(hud); if Game.touch: hud.add_child(preload("res://scripts/touch.gd").new(self))
 	hud.slide(false); acc = 0.0; pull = 0.0; pulling = false; pushed = false; result = {}; trauma = 0.0; steer = 0.0; chain = 0; cam_snap = true; jolt = Vector3.ZERO; jolt_v = Vector3.ZERO; tip = Vector3.ZERO; tip_v = Vector3.ZERO; zoom = 0.0; zoom_v = 0.0; swoop = 0.0; tier_was = 0; last = false; Sfx.hurry(1.0)

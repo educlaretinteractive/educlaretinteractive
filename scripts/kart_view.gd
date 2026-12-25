@@ -131,6 +131,10 @@ func warm_up(on: bool) -> void:                                            ## ev
 	for g in [dust, clods] + sparks: g.emitting = on
 	for n in flames + hot + [stars]: n.visible = on
 	flame_mat.set_shader_parameter("power", 0.8 if on else 0.0)
+func lighten(mine: bool) -> void:                                                     ## browsers: rivals get coarser meshes, no shadow of their own (the blob stays) and no flying dirt
+	if mine or not OS.has_feature("web"): return
+	for m: MeshInstance3D in parts: m.lod_bias = 0.15; m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	clods.visible = false
 func fade(to: float) -> void:
 	if to == ghost or (to > 0.0 and absf(to - ghost) < 0.02): return     # zero always lands: a leftover 0.01 gets blurred away by depth of field
 	ghost = to; eyes.visible = to < 0.05; for p in parts: p.transparency = to
