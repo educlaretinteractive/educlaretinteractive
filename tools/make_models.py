@@ -1,0 +1,69 @@
+"""blender -b --factory-startup --python make_models.py -- <out dir> all [names]"""
+import sys, os
+sys.path.insert(0, os.path.dirname(__file__))
+from sculpt import *
+out = sys.argv[sys.argv.index("--") + 1]; only = sys.argv[sys.argv.index("--") + 3:]
+def blobs(pts, cols, k=.12): c = Clay(k); [c.add(ell(p, r), cols[i % len(cols)], k=k) for i, (p, r) in enumerate(pts)]; return c
+def lump(a, f):
+    return lambda P: a * (np.sin(P[:, 0] * f + 1.3) * np.sin(P[:, 1] * f * 1.1 + .4) * np.sin(P[:, 2] * f * .9 + 2.1))
+def grad_y(c, y0, y1, dark): c.paint((lambda P: (P[:, 1] - (y0 + y1) / 2), np.zeros(3), 0), dark, 0, (y1 - y0)); return c
+P1, P2 = {}, {}
+def props():
+    r = np.random.default_rng(3)
+    def puff(n, R, y, cols, seed):
+        q = np.random.default_rng(seed); return [((R * .75 * np.cos(i * 2.4) * (.5 + .5 * q.random()), y + R * (.9 * i / n - .3), R * .75 * np.sin(i * 2.4) * (.5 + .5 * q.random())), R * (.62 - .28 * i / n)) for i in range(n)], cols
+    def tree(seed, cols, bark, R=1.5, H=2.6, dark="2f6a3a"):
+        c = Clay(.25).add(cap((0, -.4, 0), (.15, H, .05), .3, .16), bark, k=.1).add(cap((.05, H * .55, 0), (.8, H * .95, .2), .13, .08), bark, k=.1); pts, cl = puff(9, R, H + .9, cols, seed)
+        for i, (p, rr) in enumerate(pts): c.add(ell(p, (rr * 1.05, rr * .86, rr * 1.05)), cl[i % len(cl)], k=.16)
+        c.paint(ell((0, H - .1, 0), (R * 1.2, .55, R * 1.2)), dark, 0, .9); c.bump = lump(.05, 7); return c
+    P1["tree_a"] = (tree(1, ("7cc24a", "93d356", "6ab343"), "7d5638"), 1500, 64); P1["tree_b"] = (tree(5, ("f2b134", "f7c95a", "e89a2c"), "8a6248", 1.3, 3.1, "b8621f"), 1500, 64)
+    P1["bush"] = (blobs([((np.cos(a) * .5, .3 + .15 * (i % 2), np.sin(a) * .5), .42) for i, a in enumerate(np.linspace(0, 6.28, 6)[:-1])] + [((0, .62, 0), .45)], ("6ab343", "7cc24a", "93d356")), 500, 44)
+    f = Clay(.02)
+    for i in range(6):
+        x, z, h = .42 * np.cos(i * 2.4) * (.3 + i * .12), .42 * np.sin(i * 2.4) * (.3 + i * .12), .45 + .12 * (i % 3); f.add(cap((x * .6, 0, z * .6), (x, h, z), .02), "5c9a3c"); col = ("ff6f91", "fff2d0", "ffc93c")[i % 3]; [f.add(ell((x + .085 * np.cos(a), h, z + .085 * np.sin(a)), (.06, .025, .06)), col, k=.01) for a in np.linspace(0, 6.28, 6)[:-1]]; f.add(ell((x, h + .02, z), .045), "a5562a", k=.008)
+    gn = Clay(.05).add(cap((0, .12, 0), (0, .5, 0), .27, .2), "3f7dbf").add(cap((.12, .05, -.04), (.14, .05, -.14), .09), "5b3a2a", mirror=True).add(ell((0, .68, 0), (.2, .19, .19)), "f2b48c").add(cap((0, .86, .03), (.05, 1.3, .1), .2, .03), "e2542f", k=.03).add(tor((0, .84, .02), .185, .045, (-10, 0, 0)), "e2542f", k=.02)
+    gn.add(ell((0, .5, -.15), (.18, .22, .11)), "fffaf0").add(ell((.07, .63, -.18), (.09, .045, .05), (0, 0, -14)), "fffaf0", mirror=True).add(ell((0, .68, -.2), .055), "f09a78", .3, .01).add(ell((.075, .735, -.175), (.03, .04, .02)), "15101a", .8, .004, True).add(cap((.2, .48, 0), (.24, .3, -.16), .075, .065), "3f7dbf", mirror=True).add(ell((.24, .28, -.19), .065), "f2b48c", mirror=True, k=.02); P1["gnome"] = (gn, 2600, 96)
+    P1["flowers"] = (f, 900, 72)
+    hv = Clay(.05); [hv.add(tor((0, .5 + i * .42, 0), 1.55 * np.sqrt(max(.03, 1 - (i / 7.4) ** 2)), .3), ("f0b84a", "e0a238")[i % 2]) for i in range(8)]; hv.add(ell((0, 1.7, 0), (1.45, 2.0, 1.45)), "e0a238").cut(ell((0, .85, -1.75), (.5, .6, .5)), "4a2814", 0, .1).add(tor((0, .85, -1.72), .52, .1, (90, 0, 0)), "c47f22", k=.05); P1["hive"] = (hv, 2600, 80)
+    hb = Clay(.03).add(cyl((0, .62, 0), .62, .55, (0, 0, 90), .08), "edc65a"); [hb.paint(tor((s * .55, .62, 0), q, .02, (0, 0, 90)), "b98d2c", 0, .015) for q in (.14, .28, .42) for s in (1, -1)]; [hb.add(tor((x, .62, 0), .62, .025, (0, 0, 90)), "d1503a", k=.01) for x in (-.26, .26)]; P1["hay"] = (hb, 5200, 96)
+    wm = Clay(.05).add(cyl((0, 3, 0), 1.5, 3.1, (0, 0, 0), .1, 1.0), "fff0d2").add(cyl((0, 6.6, 0), 1.25, .75, (0, 0, 0), .1, .1), "d1503a", .2).cut(box((0, .9, -1.5), (.45, .95, .3), .2), "6b4226"); [wm.cut(ell((0, y, -1.3 + .1 * y * .3), (.28, .34, .3)), "3f7d8c", .7) for y in (3.0, 4.6)]; wm.paint(tor((0, 2.1, 0), 1.35, .12), "d1503a", 0, .03); P1["mill"] = (wm, 2200, 84)
+    sl = Clay(.02).add(cyl((0, 0, 0), .28, .2, (90, 0, 0)), "8a5a34"); [sl.add(cap((0, 0, 0), (3.1 * np.cos(a), 3.1 * np.sin(a), 0), .07, .05), "8a5a34").add(box((1.9 * np.cos(a) - .3 * np.sin(a), 1.9 * np.sin(a) + .3 * np.cos(a), .02), (1.15, .32, .025), .02, (0, 0, np.degrees(a))), "fff6e2") for a in np.arange(4) * np.pi / 2]; P1["mill_sails"] = (sl, 1300, 100)
+    def rock(seed, c1, c2, sz=(1, .8, .9)):
+        q = np.random.default_rng(seed); c = Clay(.1); [c.add(box(q.uniform(-.45, .45, 3) * sz + [0, .3, 0], q.uniform(.35, .7, 3) * sz, .12, q.uniform(-35, 35, 3)), (c1, c2)[i % 2]) for i in range(6)]; c.bump = lump(.04, 6); return c
+    P1["rock_a"] = (rock(2, "a49a8c", "8f867b"), 900, 60); P1["rock_c"] = (rock(5, "9aa08e", "858c80", (1.3, .6, 1)), 800, 60); P1["rock_d"] = (rock(14, "a39a90", "8a8178", (.8, 1.2, .8)), 800, 60); P1["rock_e"] = (rock(21, "a8a094", "938a80", (.6, .4, .6)), 500, 52); P1["rock_b"] = (rock(9, "c96a3c", "b45a33", (1.1, 1.5, 1)), 800, 56)
+    ms = Clay(.25); q = np.random.default_rng(4); [ms.add(cyl((q.uniform(-.7, .7), 1.2 * i, q.uniform(-.7, .7)), 2.7 - .2 * i + .5 * (i % 2), .75, (0, 0, 0), .3), ("c4623a", "e08a52", "a94f30", "d97845")[i % 4]) for i in range(9)]; ms.bump = lump(.16, 2.3); P1["mesa"] = (ms, 1800, 72)
+    dt = Clay(.1).add(cap((0, -.4, 0), (.2, 1.6, 0), .28, .17), "8f7560"); [dt.add(cap(a, b, x, y), "8f7560") for a, b, x, y in (((.2, 1.6, 0), (-.5, 2.9, .2), .16, .07), ((.2, 1.6, 0), (1.1, 2.6, -.2), .15, .07), ((1.1, 2.6, -.2), (1.2, 3.4, .1), .08, .04), ((-.5, 2.9, .2), (-1.1, 3.3, 0), .07, .03), ((-.2, 2.2, .1), (.1, 3.4, -.2), .08, .03))]; P1["deadtree"] = (dt, 700, 64)
+    sg = blobs([((.35 * np.cos(i * 2.4), .22 + .1 * (i % 3), .35 * np.sin(i * 2.4)), .24) for i in range(8)], ("a9ad62", "c2bd6a", "8f9a55"), .06); P1["sage"] = (sg, 420, 44)
+    def shroom(H, R, capc, dot, lean):
+        c = Clay(.12).add(ell((lean, H + .05, 0), (R, R * .52, R)), capc, .4, .05).cut(ell((lean, H - R * .42, 0), (R * .92, R * .5, R * .92)), "ffc9ea", 0, .06).add(cap((0, -.3, 0), (lean, H + R * .2, 0), R * .3, R * .2), "f3e3f0", k=.1); q = np.random.default_rng(int(H * 10)); [c.paint(ell((lean + R * .72 * np.cos(i * 2.4) * np.sqrt(i / 9), H + R * .42, R * .72 * np.sin(i * 2.4) * np.sqrt(i / 9)), (R * q.uniform(.1, .2),) * 3), dot, .3, .03) for i in range(9)]; return c
+    P2["shroom_a"] = (shroom(3.4, 1.9, "4b3fae", "7ff6e4", .3), 1300, 68); P2["shroom_b"] = (shroom(1.5, 1.15, "c23f8f", "ffe08a", -.15), 1000, 60)
+    cr = Clay(.015); q = np.random.default_rng(8)
+    for i in range(6): a = i * 1.05; d = np.array([np.cos(a) * .45, 1, np.sin(a) * .45]) * (1.5 if i else 2.1) * q.uniform(.7, 1); cr.add(cap(d * .05, d * .86, .2, .15), ("58e0e8", "8ff4f0", "3bb6e0")[i % 3], .8).add(cap(d * .86, d, .14, .02), "d8ffff", .8)
+    P2["crystal"] = (cr, 700, 60)
+    ht = Clay(.2).add(cap((0, -.5, 0), (.3, 3.6, 0), .55, .3), "3d3560"); [ht.add(cap(a, b, x, y), "3d3560") for a, b, x, y in (((.3, 3.6, 0), (1.9, 5, .4), .28, .1), ((.3, 3.6, 0), (-1.5, 5.1, -.3), .28, .1), ((0, 0, 0), (1.2, -.4, .5), .3, .12), ((0, 0, 0), (-1.1, -.4, .6), .3, .12), ((0, 0, 0), (.1, -.4, -1.2), .3, .12))]
+    [ht.add(ell(p, (rr, rr * .7, rr)), c_, k=.2) for p, rr, c_ in (((0, 5.3, 0), 1.6, "2f7f86"), ((1.6, 5.2, .5), 1.2, "3c9a98"), ((-1.4, 5.3, -.4), 1.3, "2a6d7c"), ((.3, 6.1, .1), 1.2, "4db5a8"))]; ht.bump = lump(.07, 5); P2["glowtree"] = (ht, 1700, 72)
+    def pine(seed, H, leaf, snow):
+        c = Clay(.08).add(cap((0, -.4, 0), (0, H, 0), .2, .05), "6b4a38"); n = 5
+        for i in range(n): y = H * (.28 + .17 * i); R = 1.35 * (1 - i / (n + .6)); c.add(cyl((0, y, 0), R, .42, (0, 0, 0), .12, R * .25), leaf, k=.06).add(cyl((0, y + .16, 0), R * .8, .3, (0, 0, 0), .1, R * .18), snow, k=.05)
+        c.bump = lump(.06, 6 + seed); return c
+    P2["pine_a"] = (pine(0, 4.2, "2f6f78", "f4fbff"), 1300, 68); P2["pine_b"] = (pine(1, 3.0, "3f8a86", "e6f4ff"), 1100, 60)
+    lp = Clay(.02).add(cap((0, -.3, 0), (0, 2.5, 0), .08, .06), "5b3a34").add(cap((0, 2.45, 0), (.6, 2.6, 0), .05), "5b3a34").add(box((.6, 2.46, 0), (.07, .16, .07), .02), "5b3a34").add(ell((.6, 2.05, 0), (.3, .32, .3)), "ff8f3a", .2, .02).add(cyl((.6, 2.36, 0), .15, .04), "8a2f2a", .3).add(cyl((.6, 1.74, 0), .15, .04), "8a2f2a", .3); [lp.paint(tor((.6, 2.05 + y, 0), .3, .014), "ffd58a", 0, .01) for y in (-.18, -.06, .06, .18)]; P2["lantern"] = (lp, 2000, 100)
+    ic = Clay(.05); q = np.random.default_rng(12); [ic.add(cap((q.uniform(-.8, .8), -.3, q.uniform(-.6, .6)), (q.uniform(-1.2, 1.2), q.uniform(1.4, 3.4), q.uniform(-.7, .7)), .42, .05), ("bfe9fb", "93d3f2", "dff6ff")[i % 3], .8) for i in range(7)]; P2["icespike"] = (ic, 800, 60)
+    sm = Clay(.03).add(ell((0, .45, 0), (.55, .5, .55)), "f6fbff").add(ell((0, 1.1, 0), .38), "f6fbff").add(ell((0, 1.58, 0), .28), "f6fbff").add(cap((0, 1.58, -.26), (0, 1.55, -.55), .05, .012), "ff8f3a").add(tor((0, 1.36, 0), .26, .06), "d1503a", k=.01).add(ell((.1, 1.66, -.25), .035), "1d1720", .8, .01, True).add(cyl((0, 1.83, 0), .32, .03), "33302f", k=.01).add(cyl((0, 2.0, 0), .2, .18), "33302f", k=.01).add(cap((.3, 1.15, 0), (.8, 1.5, 0), .03), "6b4a38", k=.01, mirror=True); P2["snowman"] = (sm, 3600, 96)
+    ct = Clay(.01).add(box((0, .5, 0), (.44, .44, .44), .03), "c98f52"); [ct.add(box((x, y, z), h, .02), "9a6636") for x, y, z, h in [(s * .45, .5, t * .45, (.06, .5, .06)) for s in (1, -1) for t in (1, -1)] + [(0, y, s * .45, (.5, .06, .06)) for y in (.06, .94) for s in (1, -1)] + [(s * .45, y, 0, (.06, .06, .5)) for y in (.06, .94) for s in (1, -1)]]; [ct.add(box((0, .5, s * .44), (.06, .52, .03), .01, (0, 0, 42)), "b87d43") for s in (1, -1)]; [ct.add(box((s * .44, .5, 0), (.03, .52, .06), .01, (42, 0, 0)), "b87d43") for s in (1, -1)]; P2["crate"] = (ct, 3600, 96)
+    br = Clay(.01).add(ell((0, .55, 0), (.44, .85, .44)), "a5562a").cut(box((0, 1.6, 0), (1, .5, 1)), "7a3d1d").cut(box((0, -.5, 0), (1, .5, 1)), "7a3d1d"); [br.add(tor((0, y, 0), r_, .032), "8c929c", 1) for y, r_ in ((.2, .4), (.55, .445), (.9, .4))]; P2["barrel"] = (br, 3200, 90)
+    ml = Clay(.02).add(ell((0, .42, 0), (.46, .42, .46)), "4fa84a", .5); [ml.paint(cap((.46 * np.cos(a), .1, .46 * np.sin(a)), (.4 * np.cos(a), .78, .4 * np.sin(a)), .05), "2f7a36", .5, .03) for a in np.linspace(0, 6.283, 9)[:-1]]; ml.add(cap((0, .82, 0), (.08, .98, 0), .03), "7a5a2c"); P2["melon"] = (ml, 2200, 72)
+    po = Clay(.02).add(cap((0, -.4, 0), (.02, .82, 0), .085, .075), "a06f42").add(ell((.02, .86, 0), (.09, .05, .09)), "d9a566", k=.01); P2["post"] = (po, 160, 36)
+    ts = Clay(.02); [ts.add(tor((.03 * (i % 2), .16 + .3 * i, 0), .33, .15), c_, .15) for i, c_ in enumerate(("2b2c33", "e2542f", "2b2c33"))]; P2["tires"] = (ts, 3000, 88)
+    for d in (1, -1):
+        ar = Clay(.015).add(cap((-.75, -.4, .08), (-.75, 1.7, .08), .07), "8a5a34").add(cap((.75, -.4, .08), (.75, 1.7, .08), .07), "8a5a34").add(box((0, 1.3, .03), (1.2, .55, .05), .04), "8a5a34").add(box((0, 1.3, -.03), (1.15, .5, .05), .04), "fff2d0"); [ar.add(cap((d * x, 1.3 + s * .3, -.07), (d * (x + .26), 1.3, -.07), .075), "e2542f", .2, .006) for x in (-.72, -.2, .32) for s in (1, -1)]; P2["arrow" if d > 0 else "arrow_l"] = (ar, 2400, 100)
+    tp = Clay(.03).add(cap((0, -.5, 0), (0, 4.6, 0), .42, .34), "8a5a34").add(tor((0, 4.1, 0), .36, .13), "f5b82e", .3); [tp.add(tor((0, y, 0), .42, .09), c_, .2, .02) for y, c_ in ((.8, "e2542f"), (2.0, "3f7d78"), (3.0, "f5b82e"))]; tp.add(ell((0, 4.85, 0), (.55, .5, .5)), "e2542f", .4).add(ell((.2, 4.95, -.42), .13), "fff6e6", .7, .01, True).paint(ell((.2, 4.95, -.54), .07), "15101a", .8, .01, True).cut(cap((-.22, 4.62, -.44), (.22, 4.62, -.44), .05), "5a1d14"); P2["totem"] = (tp, 1500, 90)
+    bt = Clay(.01).add(cyl((0, 0, 0), .34, .07, (90, 0, 0), .04), "ffc93c", .7).add(tor((0, 0, 0), .3, .05, (90, 0, 0)), "ffdf7a", .7); [bt.cut(cyl((x, y, 0), .055, .3, (90, 0, 0)), "a5661a", 0, .015) for x in (-.09, .09) for y in (-.09, .09)]; P2["button"] = (bt, 2600, 96)
+    sp = Clay(.03).add(ell((0, 0, 0), .2), "eafff4", .8); [sp.add(cap((0, 0, 0), np.array(d) * .46, .1, .01), "5cf0b8", .8) for d in ((1, 0, 0), (-1, 0, 0), (0, 1, 0), (0, -1, 0), (0, 0, 1), (0, 0, -1))]; P2["spark"] = (sp, 1800, 80)
+    ck = Clay(.012).add(cyl((0, 0, 0), .42, .12, (90, 0, 0), .05), "e2542f", .6).paint(cyl((0, 0, 0), .33, .5, (90, 0, 0)), "fff8e6", .5, .01).add(cap((0, 0, -.13), (0, .24, -.13), .025), "33302f", .4).add(cap((0, 0, -.13), (.16, -.06, -.13), .025), "33302f", .4).add(cyl((0, .5, 0), .07, .08), "8c929c", 1).add(ell((.3, .42, 0), (.13, .09, .1), (0, 0, -40)), "f3c14b", 1, .01, True); P2["clock"] = (ck, 3000, 96)
+    for i, (c1, c2) in enumerate((("f5b82e", "e2542f"), ("5cc8a1", "35506b"), ("ee6f8e", "7a4fb0"))):
+        pf = Clay(.05).add(ell((0, .35, 0), (.24, .36, .22)), c2).add(ell((0, .86, 0), (.24, .23, .22)), c1).add(ell((.09, .9, -.2), (.05, .068, .04)), "15101a", .8, .008, True).cut(ell((0, .8, -.22), (.07, .05, .05)), "7a2a2a").add(cap((.2, .52, 0), (.42, .95, -.05), .07, .06), c1, mirror=True, k=.04).add((ell((.16, 1.1, 0), (.07, .1, .05)), cap((.1, 1.02, 0), (.2, 1.3, 0), .05, .03), ell((.2, 1.02, 0), (.1, .1, .05)))[i], c1, k=.03, mirror=True); P2["fan%d" % i] = (pf, 980, 84)
+    bl = Clay(.08).add(ell((0, 6, 0), (2.7, 2.9, 2.7)), "e2542f").add(cap((0, 4.2, 0), (0, 2.9, 0), 1.6, .7), "e2542f", k=.8); [bl.paint(ell((3 * np.cos(a), 5.6, 3 * np.sin(a)), (1.05, 5, 1.05)), "fff2d0", 0, .04) for a in np.linspace(0, 6.283, 7)[:-1]]; bl.add(box((0, .9, 0), (.65, .5, .65), .12), "c98f52", k=.02); [bl.add(cap((x * .6, 1.3, z * .6), (x * .75, 3, z * .75), .09), "8a5a34", k=.01) for x in (1, -1) for z in (1, -1)]; P2["balloon"] = (bl, 1900, 100)
+props()
+for n, v in {**P1, **P2}.items():
+    if not only or n in only: write(os.path.join(out, n + ".glb"), {"mesh": (v[0], v[1], (0, 0, 0), v[2])})
