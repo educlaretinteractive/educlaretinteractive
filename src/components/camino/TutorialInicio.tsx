@@ -1,11 +1,13 @@
 "use client";
 
+import Image from "next/image";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { useAjustesClaret } from "@/lib/configuracion";
 import { supabase } from "@/lib/supabase";
 import { reproducirAcierto, reproducirError, reproducirNavegar } from "@/lib/sonido";
 import { Aguila } from "../Aguila";
+import { EnlaceRally } from "../EnlaceRally";
 import { DemoRanked, DemoTarea, DemoLogros } from "./TutorialDemostraciones";
 
 type Recorrido = "estudiante" | "docente";
@@ -36,6 +38,15 @@ const ESTUDIANTE: Escena[] = [
   {id:"perfil",nombre:"Perfil",color:"#087383",fondo:"#dff3f4",
     guia:["Mira todo lo que vas consiguiendo.","También puedes revisar tus logros.","¡Ya conoces EduClaret!"],
     texto:["Tu perfil reúne tu XP, tu racha y tus medallas. Abre la colección para explorar.","Toca cualquier medalla para ver cómo se consigue. Las medallas bloqueadas muestran tu avance.","Ya puedes continuar con tu propio camino. Puedes consultar esta guía cuando la necesites."]},
+  {
+    id: "rally", nombre: "Rattle Box Rally", color: "#9b6c00", fondo: "#fff1c7",
+    guia: ["¡Enciende tu kart!", "¡Pum! Se abrió un Power Cube", "¡Respuesta correcta, turbo listo!"],
+    texto: [
+      "Busca los Power Cubes dorados en la pista. Choca con uno para descubrir el reto.",
+      "En el juego, la carrera se pausa y empieza la cuenta regresiva. ¿Puedes acertar esta pregunta de prueba?",
+      "¡Acierta antes de que el reloj llegue a cero y vuelve a la pista con turbo!",
+    ],
+  },
 ];
 const DOCENTE: Escena[] = [
   {id:"doc-resumen",nombre:"Aprendizaje",color:"#9b6c00",fondo:"#fff1c7",
@@ -94,6 +105,21 @@ function Resultado({children,reducir}: {children:ReactNode;reducir:boolean}) {
 }
 function Demostracion({escena,fase,avanzar,equivocar,reducir}: {escena:Escena;fase:number;avanzar:()=>void;equivocar:()=>void;reducir:boolean}) {
  const id=escena.id;
+ if (id === "rally") {
+   if (fase === 0) {
+     return <div className="grid gap-3">
+       <Image src="/rally/pradera.webp" alt="Un kart en la pista de Rattle Box Rally" width={1280} height={720} className="aspect-video w-full rounded-2xl object-cover" />
+       <Accion onClick={avanzar}>Romper el Power Cube</Accion>
+     </div>;
+   }
+   if (fase === 1) {
+     return <Pregunta titulo="What does “speed up” mean?" opciones={["Ir más despacio", "Ir más rápido", "Girar a la izquierda"]} correcta={1} avanzar={avanzar} equivocar={equivocar} />;
+   }
+   return <Resultado reducir={reducir}>
+     <Image src="/rally/pregunta.webp" alt="Una pregunta de Power Cube en plena carrera" width={1280} height={720} className="aspect-video w-full rounded-2xl object-cover" />
+     <EnlaceRally className={primario + " text-center"} target="_blank" rel="noopener">Jugar Rattle Box Rally</EnlaceRally>
+   </Resultado>;
+ }
  if(id==="camino") return fase===0?<Camino completado={false} accion={avanzar} reducir={reducir}/>:fase===1?<Pregunta titulo="¿Cómo saludas por la mañana?" opciones={["Good night","Good morning","See you tomorrow"]} correcta={1} avanzar={avanzar} equivocar={equivocar}/>:<Resultado reducir={reducir}><Camino completado accion={avanzar} reducir={reducir}/></Resultado>;
  if(id==="practica") return fase===0?<div className="grid gap-3"><p className="text-xl font-bold">Elige qué quieres practicar</p><Fila titulo="Escuchar" detalle="Comprensión auditiva"/><Accion onClick={avanzar} secundaria>Vocabulario <span className="float-right">→</span></Accion><Fila titulo="Escribir" detalle="Construye frases"/></div>:fase===1?<Pregunta titulo="___ morning!" opciones={["Good","Night","Thank"]} correcta={0} avanzar={avanzar} equivocar={equivocar}/>:<Resultado reducir={reducir}><Fila titulo="Vocabulario" detalle="¡Una palabra reforzada!"/><Barra valor={75} reducir={reducir}/></Resultado>;
  if(id==="tareas") return <DemoTarea fase={fase} avanzar={avanzar} reducir={reducir}/>;

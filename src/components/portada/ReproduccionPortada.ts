@@ -1,10 +1,11 @@
-// Both directions have exactly 600 frames at 24 fps. Native decoding in both
+// Both directions have the same number of frames at 24 fps. Native decoding in both
 // directions preserves every animation frame and keeps the AAC track synchronized.
 export type EstadoSonido = "activo" | "bloqueado" | "silenciado";
 export type FormatoPortada = "desktop" | "mobile";
 const CUADRO = 1 / 24;
-export const DURACION_REAL = 25 - CUADRO;
-export const TRAMOS = [1.3, 3.6, 6.7, 8.35, 10.7, 14.9, 17.9, 21.4, DURACION_REAL] as const;
+const CUADROS = 768;
+export const DURACION_REAL = (CUADROS - 1) * CUADRO;
+export const TRAMOS = [1.3, 3.6, 6.7, 13, 15.35, 17.7, 21.9, 24.9, 28.4, DURACION_REAL] as const;
 const limitar = (t: number) => Math.min(DURACION_REAL, Math.max(0, t));
 
 export function crearReproductor(
@@ -37,7 +38,7 @@ export function crearReproductor(
   let cambio: { medio: HTMLVideoElement; tiempo: number; buscado: boolean } | null = null;
   const observadores = new Map<HTMLVideoElement, number>();
   const medios = [ida, vuelta];
-  const ruta = formato === "mobile" ? "efectos-vertical" : "efectos";
+  const ruta = formato === "mobile" ? "rally-vertical" : "rally";
   for (const m of medios) {
     m.defaultMuted = true;
     m.muted = true;
@@ -59,7 +60,7 @@ export function crearReproductor(
   function mostrar(t: number) {
     if (eliminado || !Number.isFinite(t)) return;
     posicion = limitar(t);
-    const cuadro = Math.min(599, Math.max(0, Math.round(posicion * 24)));
+    const cuadro = Math.min(CUADROS - 1, Math.max(0, Math.round(posicion / CUADRO)));
     if (cuadro === ultimoCuadro) return;
     ultimoCuadro = cuadro;
     ida.dataset.cuadro = String(cuadro);

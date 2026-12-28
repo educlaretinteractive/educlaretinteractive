@@ -1,10 +1,18 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import { EnlaceJuegos } from "@/components/Juegos";
 import { Aguila } from "@/components/Aguila";
 import { EnlaceBoton } from "@/components/Boton";
+import { EnlaceRally } from "@/components/EnlaceRally";
+import { RallyEnScroll } from "@/components/portada/RallyEnScroll";
 import { MiniProducto, type EscenaProducto } from "@/components/GraficosProducto";
 import { EjercicioVivo } from "@/components/portada/EjercicioVivo";
 import { VueloPortada } from "@/components/portada/VueloPortada";
+
+export const metadata: Metadata = {
+  title: "Inglés para el colegio y Rattle Box Rally",
+  description: "Practica inglés con EduClaret y juega Rattle Box Rally para responder los retos de los Power Cubes.",
+};
 
 type Detalle = { escena: EscenaProducto; titulo: string; texto: string };
 
@@ -34,12 +42,15 @@ export default function Portada() {
           <span className="font-display text-[1.06rem] font-semibold tracking-tight sm:text-xl">EduClaret</span>
         </Link>
         <nav className="pointer-events-auto flex items-center gap-0.5 rounded-full bg-white/85 p-1 shadow-sm backdrop-blur-md sm:gap-1.5" aria-label="Cuenta">
+          <EnlaceRally aria-label="Jugar Rattle Box Rally" className="rounded-full px-2 py-2 font-display text-xs font-bold text-cobalto-hondo hover:bg-tinta/5 sm:px-4 sm:text-sm">Rally</EnlaceRally>
           <a href="#docentes" className="rounded-full px-2 py-2 font-display text-xs font-semibold hover:bg-tinta/5 sm:px-4 sm:text-sm">Docentes</a>
           <Link href="/login" className="rounded-full px-2 py-2 font-display text-xs font-bold hover:bg-tinta/5 sm:px-4 sm:text-sm">Entrar</Link>
           <EnlaceBoton href="/login?modo=registro" tono="tinta" tamano="sm" className="max-sm:hidden">Crear cuenta</EnlaceBoton>
         </nav>
       </header>
       </VueloPortada>
+
+        <RallyEnScroll />
 
         <section id="inicio-aprender" tabIndex={-1} aria-labelledby="titulo-prueba"
           className="mx-auto grid grid-cols-1 max-w-7xl gap-6 px-5 pb-12 pt-10 outline-none sm:px-10 sm:pb-24 sm:pt-20 lg:grid-cols-[minmax(0,1fr)_minmax(0,0.92fr)] lg:items-center lg:gap-16">
@@ -178,4 +189,3 @@ export default function Portada() {
     </main>
   );
 }
-

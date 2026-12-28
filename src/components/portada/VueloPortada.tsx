@@ -1,17 +1,19 @@
 "use client";
 
 import { type MouseEvent, type ReactNode, useEffect, useRef, useState } from "react";
+import { EnlaceRally } from "../EnlaceRally";
 import { Icono } from "../Icono";
 import { crearReproductor, DURACION_REAL, TRAMOS, type FormatoPortada, type EstadoSonido } from "./ReproduccionPortada";
 
 const ESCENAS = [
   { inicio: 0, fijo: 1.3, titulo: "Bienvenida", tono: "claro" },
   { inicio: 4, fijo: 6.7, titulo: "Aprende haciendo", tono: "claro" },
-  { inicio: 8.4, fijo: 10.7, titulo: "Cuatro habilidades", tono: "oscuro" },
-  { inicio: 12.05, fijo: 14.9, titulo: "Tu camino", tono: "claro" },
-  { inicio: 16.1, fijo: 17.9, titulo: "Tu progreso", tono: "claro" },
-  { inicio: 19.55, fijo: 21.4, titulo: "Tu águila", tono: "dorado" },
-  { inicio: 23, fijo: 24.5, titulo: "Empieza a aprender", tono: "dorado" },
+  { inicio: 7.2, fijo: 13, titulo: "Rattle Box Rally", tono: "dorado" },
+  { inicio: 15.4, fijo: 17.7, titulo: "Cuatro habilidades", tono: "oscuro" },
+  { inicio: 19.05, fijo: 21.9, titulo: "Tu camino", tono: "claro" },
+  { inicio: 23.1, fijo: 24.9, titulo: "Tu progreso", tono: "claro" },
+  { inicio: 26.55, fijo: 28.4, titulo: "Tu águila", tono: "dorado" },
+  { inicio: 30, fijo: 31.5, titulo: "Empieza a aprender", tono: "dorado" },
 ] as const;
 
 const FONDOS = {
@@ -21,6 +23,7 @@ const FONDOS = {
 };
 
 const FINAL = DURACION_REAL;
+const PARADA_RALLY = 3;
 const clamp = (n: number) => Math.max(0, Math.min(1, n));
 const reducido = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches ||
   document.documentElement.dataset.movimiento === "reducido";
@@ -44,6 +47,7 @@ export function VueloPortada({ children }: { children: ReactNode }) {
   const [sonido, setSonido] = useState(false);
   const [regresando, setRegresando] = useState(false);
   const [terminada, setTerminada] = useState(false);
+  const [rally, setRally] = useState(false);
 
   useEffect(() => {
     const zona = area.current;
@@ -101,6 +105,7 @@ export function VueloPortada({ children }: { children: ReactNode }) {
       paso = Math.min(ultimo, Math.max(0, indice));
       ocupado = true;
       setTerminada(false);
+      setRally(false);
       zona!.dataset.tramo = String(paso + 1);
       zona!.dataset.reproduciendo = "true";
       if (inmediata) visor?.situar(TRAMOS[paso]);
@@ -113,6 +118,7 @@ export function VueloPortada({ children }: { children: ReactNode }) {
       ocupado = false;
       zona!.dataset.reproduciendo = "false";
       setTerminada(paso === ultimo);
+      setRally(!error && paso === PARADA_RALLY);
       if (error || !enPortada()) { cola = 0; return; }
       const proximo = paso + cola;
       cola = 0;
@@ -121,7 +127,10 @@ export function VueloPortada({ children }: { children: ReactNode }) {
 
     function movimiento(dir: number, cantidad = 1) {
       if (!puedeCapturar(dir)) return false;
-      const destino = Math.min(ultimo, Math.max(0, paso + dir * cantidad));
+      let destino = Math.min(ultimo, Math.max(0, paso + dir * cantidad));
+      if (paso < PARADA_RALLY && destino > PARADA_RALLY || paso > PARADA_RALLY && destino < PARADA_RALLY) {
+        destino = PARADA_RALLY;
+      }
       // One queued deliberate gesture at most. Touch may request several stops
       // as a single uninterrupted native playback range.
       if (ocupado) {
@@ -220,7 +229,7 @@ export function VueloPortada({ children }: { children: ReactNode }) {
       if (document.hidden) return;
       if (!presente && zona!.getBoundingClientRect().top < -3) {
         // Native scrollbar, Skip intro or a normal scroll after the last clip.
-        if (!fuera) { fuera = true; cola = 0; ocupado = false; paso = ultimo; setTerminada(true); }
+        if (!fuera) { fuera = true; cola = 0; ocupado = false; paso = ultimo; setRally(false); setTerminada(true); }
       } else if (presente && fuera) {
         fuera = false;
         reproducir(ultimo, true);
@@ -233,7 +242,7 @@ export function VueloPortada({ children }: { children: ReactNode }) {
     avanzarRef.current = () => {
       if (!sonidoActivo.current && sonidoDeseado.current && visor?.necesitaSonido()) visor.habilitarSonido();
       if (!movimiento(1) && (error || paso === ultimo && !ocupado)) {
-        document.getElementById("inicio-aprender")?.scrollIntoView({ behavior: "auto" });
+        document.getElementById("rally")?.scrollIntoView({ behavior: "auto" });
       }
     };
 
@@ -252,7 +261,7 @@ export function VueloPortada({ children }: { children: ReactNode }) {
         setRegresando(false);
         error = false;
         visor = crearReproductor(ida!, vuelta!, nuevo, mostrarTiempo, () => setCargado(true),
-          () => { error = true; setFallo(true); ocupado = false; cola = 0; zona!.dataset.reproduciendo = "false"; },
+          () => { error = true; setFallo(true); setRally(false); ocupado = false; cola = 0; zona!.dataset.reproduciendo = "false"; },
           estadoSonido, setRegresando, finalizarTramo, sonidoDeseado.current);
         controlSonido.current = visor;
         const presente = enPortada();
@@ -313,7 +322,7 @@ export function VueloPortada({ children }: { children: ReactNode }) {
   }
 
   function irAlContenido(evento: MouseEvent<HTMLAnchorElement>) {
-    const destino = document.getElementById("inicio-aprender");
+    const destino = document.getElementById(evento.currentTarget.hash.slice(1));
     if (!destino) return;
     evento.preventDefault();
     video.current?.pause();
@@ -379,6 +388,16 @@ export function VueloPortada({ children }: { children: ReactNode }) {
         </div>
 
         <div data-controles-portada hidden={fallo} className="absolute inset-x-0 bottom-0 z-20 mx-auto w-full max-w-7xl px-4 pb-[max(1rem,env(safe-area-inset-bottom))] sm:px-10">
+          {rally && (
+            <section aria-labelledby="titulo-rally-intro" className="mb-3 flex justify-center">
+              <h2 id="titulo-rally-intro" lang="en" className="sr-only">Rattle Box Rally</h2>
+              <p className="sr-only">¡Acelera y gana turbo! ¡Pum! Rompe un Power Cube y responde en inglés. ¿Acertaste a tiempo? ¡Turbo a la pista!</p>
+              <EnlaceRally className="inline-flex min-h-11 items-center gap-2 rounded-full bg-tinta px-5 font-display text-sm font-bold text-white shadow-suave hover:bg-cobalto-hondo">
+                <Icono nombre="play" tamano={17} />
+                Jugar Rattle Box Rally
+              </EnlaceRally>
+            </section>
+          )}
           <div data-progreso-portada className={"mb-3 h-0.5 w-full overflow-hidden rounded-full " + (oscuro ? "bg-white/25" : "bg-tinta/15")} aria-hidden="true">
             <div ref={barra} className={"h-full origin-left " + (oscuro ? "bg-white" : "bg-tinta")} style={{ transform: "scaleX(0)" }} />
           </div>
@@ -390,11 +409,11 @@ export function VueloPortada({ children }: { children: ReactNode }) {
             </button>
             <button type="button" onClick={() => avanzarRef.current()} aria-label={terminada ? "Ir al contenido" : "Reproducir el siguiente tramo"} className="min-h-11 min-w-0 flex-1 rounded-xl px-1 text-center focus-visible:outline-2">
               <div className="flex flex-col items-center gap-0.5">
-                <span className="max-w-full text-xs font-semibold leading-tight sm:text-sm">{terminada ? "Desliza para continuar" : capitulo === 0 ? "Desliza para ver más" : escenaActual.titulo}</span>
+                <span className="max-w-full text-xs font-semibold leading-tight sm:text-sm">{terminada ? "Desliza para continuar" : rally ? "Desliza para seguir" : capitulo === 0 ? "Desliza para ver más" : escenaActual.titulo}</span>
                 <span aria-hidden className="rotate-90"><Icono nombre="flecha-der" tamano={16} /></span>
               </div>
             </button>
-            <a href="#inicio-aprender" onClick={irAlContenido}
+            <a href="#rally" onClick={irAlContenido}
               className={"flex min-h-11 shrink-0 items-center gap-1.5 rounded-full px-3 text-sm font-semibold sm:px-4 " + (oscuro ? "bg-white text-tinta hover:bg-white/90" : "bg-tinta text-white hover:bg-cobalto-hondo")}>
               {terminada ? "Empezar" : "Saltar intro"}
               <span aria-hidden className="rotate-90"><Icono nombre="flecha-der" tamano={15}/></span>

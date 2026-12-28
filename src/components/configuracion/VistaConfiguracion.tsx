@@ -86,7 +86,7 @@ export function VistaConfiguracion() {
           <SeccionVoz ajustes={ajustes} actualizar={actualizar} />
           {!staff && <SeccionMeta ajustes={ajustes} actualizar={actualizar} usuarioId={perfil.id} />}
           <SeccionAccesibilidad ajustes={ajustes} actualizar={actualizar} />
-          <Seccion id="tutorial" titulo="Tutorial" detalle={staff ? "Vuelve a explorar el panel docente, los salones, las tareas y los módulos." : "Repasa cómo usar el camino, la práctica, las tareas, el ranking, la tienda y tu perfil."}>
+          <Seccion id="tutorial" titulo="Tutorial" detalle={staff ? "Vuelve a explorar el panel docente, los salones, las tareas y los módulos." : "Repasa las herramientas de EduClaret y prueba un Power Cube de Rattle Box Rally."}>
             <TutorialInicio usuarioId={perfil.id} recorrido={staff ? "docente" : "estudiante"} soloManual />
           </Seccion>
           <Seccion

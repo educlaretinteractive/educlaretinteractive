@@ -13,6 +13,7 @@ import { EnlaceJuegos } from "../Juegos";
 import { Cuaderno } from "./Cuaderno";
 import { Diagnostico } from "./Diagnostico";
 import { TutorialInicio } from "./TutorialInicio";
+import { EnlaceRally } from "../EnlaceRally";
 import { Bitacora } from "./Bitacora";
 import { CieloCamino } from "./CieloCamino";
 import { IndicadorMovil, RielEtapas } from "./RielEtapas";
@@ -118,6 +119,9 @@ export function VistaCamino() {
                 <span className="hidden min-[360px]:block"><IconoInterfaz nombre={progresoMovil?"flecha-izq":"progreso"} tamano={19} /></span>
                 {progresoMovil?"Camino":"Progreso"}
               </button>
+              <EnlaceRally etapa={etapaDesbloqueada} aria-label="Jugar Rattle Box Rally" className="inline-flex min-h-11 items-center gap-1 rounded-xl bg-sol px-2.5 text-xs font-bold text-tinta shadow-plana sm:px-3 sm:text-sm">
+                <Icono nombre="play" tamano={15} /> <span className="max-[359px]:hidden">Rally</span>
+              </EnlaceRally>
               <TutorialInicio usuarioId={perfil.id} compacto />
               {siguiente&&<a href={`#nivel-${siguiente.id}`} className="hidden lg:inline-flex min-h-11 items-center gap-1 rounded-xl bg-tinta px-2.5 text-xs font-semibold text-white sm:px-3 sm:text-sm" aria-label="Mi nivel"><Icono nombre="play" tamano={15}/>Mi nivel</a>}
             </div>
