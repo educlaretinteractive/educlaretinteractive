@@ -34,18 +34,31 @@ export default function Portada() {
   return (
     <main>
       <VueloPortada>
-      <header className="pointer-events-none mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-x-3 gap-y-2 px-4 py-3 sm:px-10 sm:py-4">
-        <Link href="/" className="pointer-events-auto flex shrink-0 items-center gap-2 rounded-full bg-white/85 py-1 pl-1 pr-3 shadow-sm backdrop-blur-md" aria-label="EduClaret, inicio">
-          <span className="grid size-9 place-items-center rounded-full bg-sol sm:size-10">
-            <Aguila tamano={31} decorativa />
+      <header className="pointer-events-none mx-auto flex max-w-7xl items-center justify-between gap-2 px-3 py-2 sm:gap-3 sm:px-10 sm:py-4">
+        <Link href="/" className="pointer-events-auto flex min-w-0 shrink-0 items-center gap-1.5 rounded-full bg-white/90 py-1 pl-1 pr-2.5 shadow-sm backdrop-blur-md sm:gap-2 sm:pr-3" aria-label="EduClaret, inicio">
+          <span className="grid size-8 shrink-0 place-items-center rounded-full bg-sol sm:size-10">
+            <Aguila tamano={28} decorativa />
           </span>
-          <span className="font-display text-[1.06rem] font-semibold tracking-tight sm:text-xl">EduClaret</span>
+          <span className="font-display text-sm font-semibold tracking-tight sm:text-xl">EduClaret</span>
         </Link>
-        <nav className="pointer-events-auto flex items-center gap-0.5 rounded-full bg-white/85 p-1 shadow-sm backdrop-blur-md sm:gap-1.5" aria-label="Cuenta">
-          <EnlaceRally aria-label="Jugar Rattle Box Rally" className="rounded-full px-2 py-2 font-display text-xs font-bold text-cobalto-hondo hover:bg-tinta/5 sm:px-4 sm:text-sm">Rally</EnlaceRally>
-          <a href="#docentes" className="rounded-full px-2 py-2 font-display text-xs font-semibold hover:bg-tinta/5 sm:px-4 sm:text-sm">Docentes</a>
-          <Link href="/login" className="rounded-full px-2 py-2 font-display text-xs font-bold hover:bg-tinta/5 sm:px-4 sm:text-sm">Entrar</Link>
-          <EnlaceBoton href="/login?modo=registro" tono="tinta" tamano="sm" className="max-sm:hidden">Crear cuenta</EnlaceBoton>
+        <nav className="pointer-events-auto hidden items-center gap-1.5 rounded-full bg-white/85 p-1 shadow-sm backdrop-blur-md sm:flex" aria-label="Cuenta">
+          <EnlaceRally aria-label="Jugar Rattle Box Rally" className="rounded-full px-4 py-2 font-display text-sm font-bold text-cobalto-hondo hover:bg-tinta/5">Rally</EnlaceRally>
+          <a href="#docentes" className="rounded-full px-4 py-2 font-display text-sm font-semibold hover:bg-tinta/5">Docentes</a>
+          <Link href="/login" className="rounded-full px-4 py-2 font-display text-sm font-bold hover:bg-tinta/5">Entrar</Link>
+          <EnlaceBoton href="/login?modo=registro" tono="tinta" tamano="sm">Crear cuenta</EnlaceBoton>
+        </nav>
+        <nav className="pointer-events-auto flex shrink-0 items-center gap-1.5 sm:hidden" aria-label="Cuenta móvil">
+          <Link href="/login" className="inline-flex min-h-11 items-center rounded-full bg-tinta px-3 font-display text-sm font-bold text-white">Entrar</Link>
+          <details className="group relative">
+            <summary className="flex min-h-11 cursor-pointer list-none items-center gap-1 rounded-full bg-white/90 px-3 font-display text-sm font-bold text-tinta shadow-sm [&::-webkit-details-marker]:hidden">
+              Menú <span aria-hidden="true" className="text-[0.7rem] group-open:rotate-180">▾</span>
+            </summary>
+            <div className="absolute right-0 top-full mt-2 grid w-44 gap-1 rounded-2xl border border-linea bg-white p-2 text-sm font-semibold text-tinta shadow-suave">
+              <EnlaceRally className="flex min-h-11 items-center rounded-xl px-3 text-cobalto-hondo hover:bg-papel">Rally</EnlaceRally>
+              <a href="#docentes" className="flex min-h-11 items-center rounded-xl px-3 hover:bg-papel">Docentes</a>
+              <Link href="/login?modo=registro" className="flex min-h-11 items-center rounded-xl px-3 hover:bg-papel">Crear cuenta</Link>
+            </div>
+          </details>
         </nav>
       </header>
       </VueloPortada>

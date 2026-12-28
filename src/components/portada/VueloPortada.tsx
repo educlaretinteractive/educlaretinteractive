@@ -340,26 +340,30 @@ export function VueloPortada({ children }: { children: ReactNode }) {
     <section ref={area} id="presentacion" aria-labelledby="titulo-presentacion"
       className="relative isolate" style={{ height: "100vh" }}>
       <style>{`
-        /* The portrait film has its own safe area for the top and bottom UI.
-           Using desktop padding here shrinks the entire portrait composition. */
-        @media (max-aspect-ratio: 6/7) {
+        /* Portrait and narrow screens use three independent layout regions.
+           The header and controls never sit on top of the film. */
+        @media (max-aspect-ratio: 6/7), (max-width: 639px) {
+          #presentacion [data-cabecera-portada] {
+            position: relative;
+            flex: 0 0 auto;
+          }
           #presentacion [data-lienzo-portada] {
-            inset: 0;
+            position: relative;
+            inset: auto;
+            flex: 1 1 0%;
+            min-height: 0;
+            overflow: hidden;
             mask-image: none !important;
             -webkit-mask-image: none !important;
           }
           #presentacion [data-controles-portada] {
-            padding-bottom: max(4px, env(safe-area-inset-bottom));
+            position: relative;
+            inset: auto;
+            flex: 0 0 auto;
+            padding-bottom: max(6px, env(safe-area-inset-bottom));
           }
           #presentacion [data-progreso-portada] {
-            margin-bottom: 4px;
-          }
-        }
-        /* Compact screens still need breathing room for the real controls. */
-        @media (max-aspect-ratio: 6/7) and (max-height: 560px) {
-          #presentacion [data-lienzo-portada] {
-            top: 8px;
-            bottom: 14px;
+            margin-bottom: 6px;
           }
         }
       `}</style>
@@ -367,7 +371,7 @@ export function VueloPortada({ children }: { children: ReactNode }) {
         style={{ height: "100vh", background: FONDOS[escenaActual.tono] }}>
         <h1 id="titulo-presentacion" className="sr-only">EduClaret: aprende inglés con situaciones de tu día a día.</h1>
         <p className="sr-only">Presentación interactiva. Desliza una vez hacia abajo para reproducir el siguiente tramo de la presentación, o hacia arriba para retroceder. Cada gesto reproduce una animación continua; en pantalla táctil, un deslizamiento largo reproduce varias partes seguidas. Si prefieres evitar el movimiento, puedes saltar al contenido en cualquier momento.</p>
-        <div className="pointer-events-none absolute inset-x-0 top-0 z-20 text-tinta">{children}</div>
+        <div data-cabecera-portada className="pointer-events-none absolute inset-x-0 top-0 z-20 text-tinta">{children}</div>
 
         <div data-lienzo-portada className="pointer-events-none absolute inset-x-0 bottom-[4.2rem] top-[4.3rem] grid place-items-center sm:bottom-[3.6rem] sm:top-[4.5rem]"
           style={{
@@ -387,7 +391,7 @@ export function VueloPortada({ children }: { children: ReactNode }) {
             className={"absolute inset-0 h-full w-full object-contain " + (cargado && regresando ? "opacity-100" : "opacity-0")} />
         </div>
 
-        <div data-controles-portada hidden={fallo} className="absolute inset-x-0 bottom-0 z-20 mx-auto w-full max-w-7xl px-4 pb-[max(1rem,env(safe-area-inset-bottom))] sm:px-10">
+        <div data-controles-portada hidden={fallo} className="absolute inset-x-0 bottom-0 z-20 mx-auto w-full max-w-7xl px-4 max-[340px]:px-2 pb-[max(1rem,env(safe-area-inset-bottom))] sm:px-10">
           {rally && (
             <section aria-labelledby="titulo-rally-intro" className="mb-3 flex justify-center">
               <h2 id="titulo-rally-intro" lang="en" className="sr-only">Rattle Box Rally</h2>
@@ -401,9 +405,9 @@ export function VueloPortada({ children }: { children: ReactNode }) {
           <div data-progreso-portada className={"mb-3 h-0.5 w-full overflow-hidden rounded-full " + (oscuro ? "bg-white/25" : "bg-tinta/15")} aria-hidden="true">
             <div ref={barra} className={"h-full origin-left " + (oscuro ? "bg-white" : "bg-tinta")} style={{ transform: "scaleX(0)" }} />
           </div>
-          <div className={"flex items-center justify-between gap-2 " + (oscuro ? "text-white" : "text-tinta")}>
+          <div className={"flex items-center justify-between gap-2 max-[340px]:gap-1 " + (oscuro ? "text-white" : "text-tinta")}>
             <button type="button" onClick={() => void alternarSonido()} aria-pressed={sonido}
-              className={"flex min-h-11 shrink-0 items-center gap-1.5 rounded-full border px-3 text-sm font-semibold backdrop-blur-md sm:px-4 " + (oscuro ? "border-white/35 bg-white/10 hover:bg-white/20" : "border-tinta/15 bg-white/55 hover:bg-white/90")}>
+              className={"flex min-h-11 min-w-11 shrink-0 items-center justify-center gap-1.5 rounded-full border px-3 text-sm font-semibold backdrop-blur-md sm:px-4 " + (oscuro ? "border-white/35 bg-white/10 hover:bg-white/20" : "border-tinta/15 bg-white/55 hover:bg-white/90")}>
               <span className="relative"><Icono nombre="volumen" tamano={19} />{!sonido && <span className="absolute left-0 top-1/2 h-[2px] w-full -rotate-45 rounded bg-current" />}</span>
               <span className="max-[480px]:sr-only">{sonido ? "Silenciar" : "Activar sonido"}</span>
             </button>
@@ -413,7 +417,7 @@ export function VueloPortada({ children }: { children: ReactNode }) {
                 <span aria-hidden className="rotate-90"><Icono nombre="flecha-der" tamano={16} /></span>
               </div>
             </button>
-            <nav aria-label="Saltar presentación" className="flex shrink-0 items-center gap-1.5">
+            <nav aria-label="Saltar presentación" className="flex shrink-0 items-center gap-1.5 max-[340px]:gap-1">
               <a href="#rally" onClick={irAlContenido} aria-label="Saltar intro y ver Rally"
                 className={"inline-flex min-h-11 items-center justify-center rounded-full border px-3 text-sm font-semibold sm:px-4 " + (oscuro ? "border-white/35 bg-white/10 hover:bg-white/20" : "border-tinta/15 bg-white/80 hover:bg-white")}>
                 Ver Rally
