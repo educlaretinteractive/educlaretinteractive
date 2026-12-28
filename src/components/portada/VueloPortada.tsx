@@ -405,25 +405,34 @@ export function VueloPortada({ children }: { children: ReactNode }) {
             <button type="button" onClick={() => void alternarSonido()} aria-pressed={sonido}
               className={"flex min-h-11 shrink-0 items-center gap-1.5 rounded-full border px-3 text-sm font-semibold backdrop-blur-md sm:px-4 " + (oscuro ? "border-white/35 bg-white/10 hover:bg-white/20" : "border-tinta/15 bg-white/55 hover:bg-white/90")}>
               <span className="relative"><Icono nombre="volumen" tamano={19} />{!sonido && <span className="absolute left-0 top-1/2 h-[2px] w-full -rotate-45 rounded bg-current" />}</span>
-              <span className="max-[390px]:sr-only">{sonido ? "Silenciar" : "Activar sonido"}</span>
+              <span className="max-[480px]:sr-only">{sonido ? "Silenciar" : "Activar sonido"}</span>
             </button>
-            <button type="button" onClick={() => avanzarRef.current()} aria-label={terminada ? "Ir al contenido" : "Reproducir el siguiente tramo"} className="min-h-11 min-w-0 flex-1 rounded-xl px-1 text-center focus-visible:outline-2">
+            <button type="button" onClick={() => avanzarRef.current()} aria-label={terminada ? "Ir al contenido" : "Reproducir el siguiente tramo"} className="min-h-11 min-w-11 flex-1 rounded-xl px-1 text-center focus-visible:outline-2">
               <div className="flex flex-col items-center gap-0.5">
-                <span className="max-w-full text-xs font-semibold leading-tight sm:text-sm">{terminada ? "Desliza para continuar" : rally ? "Desliza para seguir" : capitulo === 0 ? "Desliza para ver más" : escenaActual.titulo}</span>
+                <span className="max-w-full text-xs font-semibold leading-tight max-[480px]:sr-only sm:text-sm">{terminada ? "Desliza para continuar" : rally ? "Desliza para seguir" : capitulo === 0 ? "Desliza para ver más" : escenaActual.titulo}</span>
                 <span aria-hidden className="rotate-90"><Icono nombre="flecha-der" tamano={16} /></span>
               </div>
             </button>
-            <a href="#rally" onClick={irAlContenido}
-              className={"flex min-h-11 shrink-0 items-center gap-1.5 rounded-full px-3 text-sm font-semibold sm:px-4 " + (oscuro ? "bg-white text-tinta hover:bg-white/90" : "bg-tinta text-white hover:bg-cobalto-hondo")}>
-              {terminada ? "Empezar" : "Saltar intro"}
-              <span aria-hidden className="rotate-90"><Icono nombre="flecha-der" tamano={15}/></span>
-            </a>
+            <nav aria-label="Saltar presentación" className="flex shrink-0 items-center gap-1.5">
+              <a href="#rally" onClick={irAlContenido} aria-label="Saltar intro y ver Rally"
+                className={"inline-flex min-h-11 items-center justify-center rounded-full border px-3 text-sm font-semibold sm:px-4 " + (oscuro ? "border-white/35 bg-white/10 hover:bg-white/20" : "border-tinta/15 bg-white/80 hover:bg-white")}>
+                Ver Rally
+              </a>
+              <a href="#inicio-aprender" onClick={irAlContenido} aria-label="Saltar intro y probar una lección"
+                className={"inline-flex min-h-11 items-center justify-center rounded-full px-3 text-sm font-semibold sm:px-4 " + (oscuro ? "bg-white text-tinta hover:bg-white/90" : "bg-tinta text-white hover:bg-cobalto-hondo")}>
+                <span className="sm:hidden">Lección</span>
+                <span className="hidden sm:inline">Probar lección</span>
+              </a>
+            </nav>
           </div>
         </div>
         {fallo && <div className="absolute inset-0 flex flex-col items-center justify-center overflow-y-auto bg-papel px-5 pt-12 text-center text-tinta">
           <p className="max-w-[20ch] font-display text-2xl font-semibold leading-tight sm:text-4xl">Practica inglés con situaciones cotidianas</p>
           <p role="status" className="mt-3 max-w-sm text-sm text-tinta-suave">La presentación no cargó. Puedes probar una actividad sin registrarte.</p>
-          <a href="#inicio-aprender" onClick={irAlContenido} className="mt-5 rounded-xl bg-tinta px-5 py-3 font-semibold text-white">Probar actividad</a>
+          <div className="mt-5 flex flex-wrap justify-center gap-2">
+            <a href="#inicio-aprender" onClick={irAlContenido} className="inline-flex min-h-11 items-center rounded-xl bg-tinta px-4 font-semibold text-white">Probar actividad</a>
+            <a href="#rally" onClick={irAlContenido} className="inline-flex min-h-11 items-center rounded-xl border border-tinta/15 bg-white px-4 font-semibold">Ver Rally</a>
+          </div>
         </div>}
 
       </div>

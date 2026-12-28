@@ -9,11 +9,15 @@ import { VidasLeccion } from "../GraficosProducto";
 import { unir } from "@/lib/tema";
 
 const PREGUNTAS = [
-  { enunciado: "Estás en la cafetería. ¿Cómo pides agua de forma educada?", opciones: ["Give me water now.", "Can I have some water, please?", "Where water is?"], correcta: 1, pista: "Usa Can I have… please? para pedir algo.", explicacion: "Can I have… please? expresa una petición educada." },
-  { enunciado: "¿Cómo preguntas cuánto cuesta un café?", opciones: ["How many is a coffee?", "How much coffee is?", "How much is a coffee?"], correcta: 2, pista: "Para preguntar el precio usa How much is…?", explicacion: "How much is a coffee? significa ¿Cuánto cuesta un café?" },
-  { enunciado: "Completa: She ___ tea every morning.", opciones: ["drinks", "drink", "drinking"], correcta: 0, pista: "Con she añade -s al verbo en presente simple.", explicacion: "She drinks tea significa Ella toma té." },
-  { enunciado: "Escribe en inglés: «Sí, por favor.»", opciones: ["Yes, I like.", "Yes, please.", "Yes, I am."], correcta: 1, pista: "Yes, please es una respuesta educada a una oferta.", explicacion: "Yes, please significa Sí, por favor." },
+  { tipo: "opciones", enunciado: "Estás en la cafetería. ¿Cómo pides agua de forma educada?", opciones: ["Give me water now.", "Can I have some water, please?", "Where water is?"], correcta: "Can I have some water, please?", pista: "Usa Can I have… please? para pedir algo.", explicacion: "Can I have + objeto + please? convierte una orden en una petición educada." },
+  { tipo: "orden", enunciado: "Ordena las palabras: ¿Cuánto cuesta un café?", opciones: ["coffee?", "is", "How", "a", "much"], correcta: "How much is a coffee?", pista: "Empieza con How much y luego coloca is.", explicacion: "Para preguntar un precio, usa How much + is + el objeto." },
+  { tipo: "escribir", enunciado: "Completa: She ___ tea every morning. (drink)", opciones: [], correcta: "drinks", pista: "Con she añade -s al verbo en presente simple.", explicacion: "En presente simple, he, she e it llevan -s en verbos como drink." },
+  { tipo: "escribir", enunciado: "Escribe en inglés: «Sí, por favor.»", opciones: [], correcta: "Yes, please.", pista: "Yes, please es una respuesta educada a una oferta.", explicacion: "Usa Yes, please para aceptar una oferta; No, thank you para rechazarla." },
 ] as const;
+
+function normalizar(respuesta: string) {
+  return respuesta.normalize("NFKC").toLowerCase().replace(/[,.!?¿¡]/g, "").trim().replace(/\s+/g, " ");
+}
 
 /** Demostración de cuatro preguntas de nivel A1, jugable sin cuenta, distinta del video. */
 export function EjercicioVivo() {
@@ -22,14 +26,19 @@ export function EjercicioVivo() {
   const [resultado, setResultado] = useState<boolean | null>(null);
 
   const [indice,setIndice] = useState(0);
+  const [orden, setOrden] = useState<string[]>([]);
+  const [historial, setHistorial] = useState<boolean[]>([]);
   const [aciertos,setAciertos] = useState(0);
   const [vidas,setVidas] = useState(5);
   const [final,setFinal] = useState(false);
   const pregunta=PREGUNTAS[indice];
-  const correcta=pregunta.opciones[pregunta.correcta];
+  const correcta=pregunta.correcta;
+  const respuesta = pregunta.tipo === "orden" ? orden.join(" ") : elegida ?? "";
+  const puedeComprobar = respuesta.trim().length > 0 && (pregunta.tipo !== "orden" || orden.length === pregunta.opciones.length);
   function comprobar() {
-    if (!elegida || resultado !== null) return;
-    const bien=indice===3?elegida.trim().toLowerCase().replace(/[,.!?]/g,"").replace(/\s+/g," ")==="yes please":elegida===correcta;
+    if (!puedeComprobar || resultado !== null) return;
+    const bien=normalizar(respuesta)===normalizar(correcta);
+    setHistorial(h => [...h, bien]);
     setResultado(bien);
     if(bien)setAciertos(n=>n+1);
     else setVidas(n=>Math.max(0,n-1));
@@ -37,6 +46,7 @@ export function EjercicioVivo() {
 
   function reiniciar() {
     setElegida(null);
+    setOrden([]);
     setResultado(null);
   }
 
@@ -44,7 +54,7 @@ export function EjercicioVivo() {
     if(indice===PREGUNTAS.length-1 || vidas===0){setFinal(true);return;}
     setIndice(n=>n+1);reiniciar();
   }
-  function volver(){setIndice(0);setAciertos(0);setVidas(5);setFinal(false);reiniciar();}
+  function volver(){setIndice(0);setAciertos(0);setVidas(5);setFinal(false);setHistorial([]);reiniciar();}
   const animo = resultado === true ? "celebra" : resultado === false ? "triste" : "atenta";
 
   return (
@@ -62,7 +72,7 @@ export function EjercicioVivo() {
                 key={i}
                 className={unir(
                   "h-2.5 flex-1 rounded-full transition-colors duration-300",
-                  i < indice ? "bg-cobalto" : i === indice
+                  i < indice ? (historial[i] ? "bg-menta" : "bg-error") : i === indice
                     ? resultado === true
                       ? "bg-menta"
                       : resultado === false
@@ -82,10 +92,18 @@ export function EjercicioVivo() {
           <EnlaceBoton href="/login?modo=registro" tono="tinta">Crear cuenta y aprender</EnlaceBoton>
           <Boton tono="papel" onClick={volver}>Volver a practicar</Boton>
         </div> : <>
-        <p className="mt-6 font-display font-bold text-tinta-suave">Pregunta {indice+1} de {PREGUNTAS.length} · {indice===3?"Escribe tu respuesta":"Elige la respuesta"}</p>
+        <p className="mt-6 font-display font-bold text-tinta-suave">Pregunta {indice+1} de {PREGUNTAS.length} · {pregunta.tipo==="escribir"?"Escribe tu respuesta":pregunta.tipo==="orden"?"Ordena las palabras":"Elige la respuesta"}</p>
         <h2 className="ancho-90 mt-2 text-[1.35rem] sm:text-[1.75rem] font-semibold leading-[1.05]">{pregunta.enunciado}</h2>
 
-        {indice===3 ? <div className="mt-5"><label className="block font-semibold text-sm" htmlFor="demo-respuesta">Tu respuesta en inglés</label><input id="demo-respuesta" autoComplete="off" value={elegida??""} disabled={resultado!==null} onChange={e=>setElegida(e.target.value)} onKeyDown={e=>{if(e.key==="Enter")comprobar();}} className="mt-2 block w-full rounded-xl border-2 border-linea bg-papel p-3 text-tinta" placeholder="Escribe aquí"/></div> : <div role="radiogroup" aria-label="Opciones" className="mt-5 grid gap-2.5">
+        {pregunta.tipo==="escribir" ? <div className="mt-5"><label className="block font-semibold text-sm" htmlFor="demo-respuesta">Tu respuesta en inglés</label><input id="demo-respuesta" autoComplete="off" value={elegida??""} disabled={resultado!==null} onChange={e=>setElegida(e.target.value)} onKeyDown={e=>{if(e.key==="Enter")comprobar();}} className="mt-2 block w-full rounded-xl border-2 border-linea bg-papel p-3 text-tinta" placeholder="Escribe aquí" lang="en"/></div> : pregunta.tipo==="orden" ? <div className="mt-5 space-y-3">
+          <div className="min-h-24 rounded-xl border-2 border-linea bg-papel p-3 flex flex-wrap items-start gap-2" role="group" aria-label="Tu frase">
+            {orden.length===0 && <p className="text-sm text-tinta-suave">Toca las palabras para formar una frase.</p>}
+            {orden.map((palabra, i) => <button type="button" key={palabra} lang="en" disabled={resultado!==null} onClick={()=>setOrden(o=>o.filter((_,j)=>j!==i))} aria-label={`Quitar ${palabra}`} className="rounded-lg border border-linea bg-tarjeta px-3 py-2 font-semibold min-h-11">{palabra}</button>)}
+          </div>
+          <div className="flex flex-wrap gap-2" role="group" aria-label="Palabras disponibles">
+            {pregunta.opciones.map(palabra=><button type="button" key={palabra} lang="en" disabled={orden.includes(palabra)||resultado!==null} onClick={()=>setOrden(o=>[...o,palabra])} className="rounded-lg border border-linea bg-tarjeta px-3 py-2 font-semibold min-h-11 disabled:opacity-35">{palabra}</button>)}
+          </div>
+        </div> : <div role="radiogroup" aria-label="Opciones" className="mt-5 grid gap-2.5">
           {pregunta.opciones.map((opcion, i) => {
             const marcada = elegida === opcion;
             const estado =
@@ -136,7 +154,8 @@ export function EjercicioVivo() {
                   <span lang="en" className="flex-1">
                     {opcion}
                   </span>
-                  {estado === "correcta" && <Icono nombre="check" tamano={22} grosor={3} />}
+                  {estado === "correcta" && <><Icono nombre="check" tamano={22} grosor={3} /><span className="sr-only">Respuesta correcta</span></>}
+                  {estado === "fallida" && <><Icono nombre="x" tamano={22} grosor={3} /><span className="sr-only">Respuesta incorrecta</span></>}
                 </button>
               </motion.div>
             );
@@ -147,7 +166,7 @@ export function EjercicioVivo() {
           <AnimatePresence mode="wait" initial={false}>
             {resultado === null ? (
               <motion.div key="comprobar" exit={{ opacity: 0 }} className="flex justify-end">
-                <Boton tono="cobalto" onClick={comprobar} disabled={!elegida?.trim()}>
+                <Boton tono="cobalto" onClick={comprobar} disabled={!puedeComprobar}>
                   Comprobar
                 </Boton>
               </motion.div>
@@ -159,10 +178,11 @@ export function EjercicioVivo() {
                 className={unir("rounded-2xl px-4 py-3", resultado ? "bg-menta-claro" : "bg-error-claro")}
               >
                 <p className="font-display text-lg font-semibold">
-                  {resultado ? "¡Así se dice!" : pregunta.pista}
+                  {resultado ? "¡Así se dice!" : "Casi. ¡Sigue aprendiendo!"}
                 </p>
-                <p className="mt-0.5 text-[0.98rem] text-tinta-suave">
-                  {pregunta.explicacion}
+                {!resultado && <p className="mt-1 font-semibold text-tinta"><span lang="en">{correcta}</span></p>}
+                <p className="mt-1 text-[0.98rem] text-tinta-suave">
+                  {resultado ? pregunta.explicacion : pregunta.pista}
                 </p>
                 <div className="mt-3 flex flex-wrap items-center gap-3">
                   <Boton tono={resultado?"tinta":"papel"} tamano="sm" onClick={siguiente}>

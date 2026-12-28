@@ -14,6 +14,7 @@ import { accesoActivo, destinoSegunRol } from "@/lib/acceso";
 import { FORMATO_CODIGO, mensajeErrorRegistro, validarCodigo } from "@/lib/codigosAcceso";
 import { filtrarCaracteresNombre, limpiarNombre, validarContrasenia, validarNombre } from "@/lib/moderacion";
 import { supabase } from "@/lib/supabase";
+import { RECUPERACION_HABILITADA } from "@/lib/recuperacion";
 import { unir } from "@/lib/tema";
 import { perfilActual, refrescarPerfil } from "@/lib/usePerfil";
 import { mensajeErrorVerificacion, reenviarConfirmacion } from "@/lib/verificacionCorreo";
@@ -219,7 +220,7 @@ export function VistaAcceso() {
         initial={false}
         animate={{ backgroundColor: saludo.fondo }}
         transition={{ duration: reducir ? 0 : 0.5 }}
-        className="relative isolate flex min-h-[15rem] flex-col justify-between overflow-hidden px-6 pb-8 pt-6 text-white sm:px-10 lg:min-h-dvh lg:pb-14"
+        className="relative isolate flex min-h-[10rem] flex-col justify-between overflow-hidden px-5 pb-5 pt-5 text-white sm:px-10 lg:min-h-dvh lg:pb-14"
       >
         <Link href="/" className="relative z-[2] inline-flex items-center gap-2 self-start font-display text-xl font-semibold">
           <span className="grid size-10 place-items-center rounded-xl bg-sol">
@@ -234,24 +235,26 @@ export function VistaAcceso() {
             animate={{ opacity: 1, y: 0 }}
             exit={reducir ? { opacity: 0 } : { opacity: 0, y: -24 }}
             transition={{ type: "spring", stiffness: 260, damping: 28 }}
-            className="relative z-[2] mt-8 pr-24 sm:pr-36 lg:pr-0"
+            className="relative z-[2] mt-5 flex min-w-0 items-end gap-3 sm:gap-5"
           >
-            <p lang="en" className="ancho-70 max-w-[8ch] font-display text-[clamp(3rem,7.5vw,6.6rem)] font-semibold leading-[0.86]">
-              {saludo.ingles}
-            </p>
-            <p className="mt-3 max-w-[24ch] text-lg text-white/85">{saludo.espanol}</p>
+            <div className="min-w-0 flex-1">
+              <p lang="en" className="font-display text-[clamp(2rem,4.5vw,4.8rem)] font-semibold leading-[0.94] break-words">
+                {saludo.ingles}
+              </p>
+              <p className="mt-3 max-w-[24ch] text-sm sm:text-lg text-white/85">{saludo.espanol}</p>
+            </div>
+            <Aguila
+              tamano={260}
+              animo={modo === "registro" ? "feliz" : "tranquila"}
+              flotando
+              decorativa
+              className="h-auto w-[5rem] shrink-0 sm:w-[7rem] lg:w-[clamp(6rem,11vw,11rem)]"
+            />
           </motion.div>
         </AnimatePresence>
-        <Aguila
-          tamano={260}
-          animo={modo === "registro" ? "feliz" : "tranquila"}
-          flotando
-          decorativa
-          className="absolute -bottom-6 -right-10 z-[1] h-auto w-[9rem] sm:w-[12rem] lg:-right-8 lg:bottom-10 lg:w-[17rem]"
-        />
       </motion.aside>
 
-      <main className="flex items-start justify-center px-5 py-10 sm:px-10 lg:items-center lg:py-16">
+      <main className="flex items-start justify-center px-5 py-6 sm:px-10 lg:items-center lg:py-16">
         <div className="w-full max-w-[31rem]">
           <div className="relative grid grid-cols-2 rounded-full bg-papel-hondo p-1.5" aria-label="Elige una opción">
             {(["login", "registro"] as const).map((m) => (
@@ -274,7 +277,7 @@ export function VistaAcceso() {
             ))}
           </div>
 
-          <h1 className="ancho-85 mt-8 text-[clamp(1.76rem,2.76vw,1.98rem)] font-semibold">
+          <h1 className="ancho-85 mt-6 text-[clamp(1.76rem,2.76vw,1.98rem)] font-semibold">
             {modo === "login" ? "Sigue tu camino." : "Crea tu cuenta de estudiante."}
           </h1>
           <p className="mt-2 text-tinta-suave">
@@ -366,6 +369,11 @@ export function VistaAcceso() {
                 </button>
               </div>
             </div>
+            {modo === "login" && RECUPERACION_HABILITADA && (
+              <Link href="/auth/recuperar" className="flex min-h-11 w-fit items-center text-sm font-semibold text-cobalto-hondo underline underline-offset-4">
+                ¿Olvidaste tu contraseña?
+              </Link>
+            )}
             {modo === "registro" && (
               <fieldset>
                 <legend className="mb-2 block font-display font-bold">Código de salón</legend>

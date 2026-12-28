@@ -6,7 +6,7 @@ import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
 const dir = await mkdtemp(join(tmpdir(), 'educlaret-test-'));
 try {
-  for (const name of ['contenidoExtendido','contextosLeccion','calidadLeccion','rutaDuolingoClaret','versionCurso']) {
+  for (const name of ['contenidoExtendido','contextosLeccion','calidadLeccion','rutaDuolingoClaret','versionCurso','misionesCamino']) {
     const source = await readFile(new URL('../src/lib/'+name+'.ts', import.meta.url),'utf8');
     await writeFile(join(dir,name+'.ts'), source.replace(/from "(\.\/[^"]+)"/g,'from "$1.ts"'));
   }
