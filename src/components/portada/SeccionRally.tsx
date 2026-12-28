@@ -1,7 +1,8 @@
 "use client";
 
 import { useEffect, useRef, useState, type MouseEvent } from "react";
-import { Icono, type NombreIcono } from "../Icono";
+import { Icono } from "../Icono";
+import { IconoInterfaz } from "../IconoInterfaz";
 
 const RALLY_URL = "https://educlaretjuegos.vercel.app/rattlebox/index.html";
 const CLIPS = [
@@ -9,11 +10,11 @@ const CLIPS = [
   { id: "cubos", tab: "Power Cubes", titulo: "Un reto antes de la meta", src: "/rally/power-cube-hd.mp4", poster: "/rally/pregunta.webp", duracion: "6 s", texto: "Rompe un Power Cube, responde en inglés y gana turbo si aciertas a tiempo.", descripcion: "Aparece una pregunta en inglés durante la carrera. El jugador responde y continúa por la pista." },
 ] as const;
 
-const PASOS: { titulo: string; texto: string; icono: NombreIcono }[] = [
-  { titulo: "Conduce", texto: "Recorre la pista.", icono: "ruta" },
-  { titulo: "Responde", texto: "Encuentra un Power Cube.", icono: "libro" },
-  { titulo: "Acelera", texto: "Acierta y consigue turbo.", icono: "rayo" },
-];
+const PASOS = [
+  { titulo: "Conduce", texto: "Recorre la pista.", icono: "ruta", tono: "bg-sol-claro text-[#9b6500]" },
+  { titulo: "Responde", texto: "Encuentra un Power Cube.", icono: "libro", tono: "bg-cobalto-claro text-cobalto-hondo" },
+  { titulo: "Acelera", texto: "Acierta y consigue turbo.", icono: "xp", tono: "bg-sol-claro" },
+] as const;
 
 function comprobarWebGL2(): boolean | null {
   try {
@@ -44,7 +45,7 @@ function PowerCubePrueba() {
     <details id="rally-prueba" className="group overflow-hidden rounded-2xl border border-white/15 bg-white/[0.045]">
       <summary className="flex min-h-[4rem] cursor-pointer list-none items-center justify-between gap-3 px-4 py-3 text-left font-semibold focus-visible:outline-2 focus-visible:outline-offset-[-3px] focus-visible:outline-sol sm:px-5 [&::-webkit-details-marker]:hidden">
         <span className="flex min-w-0 items-center gap-3">
-          <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-sol text-tinta"><Icono nombre="rayo" tamano={22} /></span>
+          <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-sol-claro"><IconoInterfaz nombre="xp" tamano={30} /></span>
           <span className="min-w-0">
             <span className="block font-display text-base">Prueba un Power Cube</span>
             <span className="block text-sm font-normal text-white/70">Una pregunta de práctica, sin cronómetro.</span>
@@ -168,7 +169,7 @@ export function SeccionRally({ hrefJuego = RALLY_URL }: { hrefJuego?: string }) 
 
         <ol aria-label="Cómo se juega" className="mt-5 grid grid-cols-3 gap-2 sm:mt-7 sm:gap-4">
           {PASOS.map(paso => <li key={paso.titulo} className="flex min-w-0 flex-col items-center gap-1.5 rounded-xl border border-white/10 bg-white/[0.045] px-1.5 py-2 text-center sm:flex-row sm:gap-3 sm:px-4 sm:py-3 sm:text-left">
-            <span className="grid size-8 shrink-0 place-items-center rounded-lg bg-white/10 text-sol sm:size-10"><Icono nombre={paso.icono} tamano={22} /></span>
+            <span className={`grid size-8 shrink-0 place-items-center rounded-lg sm:size-10 ${paso.tono}`}><IconoInterfaz nombre={paso.icono} tamano={25} /></span>
             <div className="min-w-0"><p className="font-display text-xs font-bold leading-tight sm:text-base">{paso.titulo}</p><p className="sr-only text-sm leading-snug text-white/70 sm:not-sr-only">{paso.texto}</p></div>
           </li>)}
         </ol>
