@@ -5,20 +5,10 @@ export type FormatoPortada = "desktop" | "mobile";
 const CUADRO = 1 / 24;
 const CUADROS = 768;
 export const DURACION_REAL = (CUADROS - 1) * CUADRO;
-// Source footage has a crossfade into Rally and a second crossfade back into
-// the already completed lesson. These edit points were checked in both MP4s.
-// Keep the original media at full quality and apply the same cuts in reverse.
-export const CORTES_PORTADA = [
-  { desde: 162 * CUADRO, hasta: 178 * CUADRO },
-  { desde: 312 * CUADRO, hasta: 376 * CUADRO },
-] as const;
-export const TRAMOS = [1.3, 3.6, 159 * CUADRO, 309 * CUADRO, 16.25, 17.7, 21.9, 24.9, 28.4, DURACION_REAL] as const;
-
-export function tiempoEditado(t: number) {
-  return t - CORTES_PORTADA.reduce((total, corte) =>
-    total + Math.max(0, Math.min(t, corte.hasta) - corte.desde), 0);
-}
-export const DURACION_EDITADA = tiempoEditado(DURACION_REAL);
+// The new MP4 contains all scenes and transitions. No runtime cuts or swaps.
+export const TRAMOS = [1.3, 3.6, 7.5, 14.5, 16.25, 18.35, 21.9, 25.9, 29.4, DURACION_REAL] as const;
+export const tiempoEditado = (t: number) => t;
+export const DURACION_EDITADA = DURACION_REAL;
 const limitar = (t: number) => Math.min(DURACION_REAL, Math.max(0, t));
 
 export function crearReproductor(
@@ -51,7 +41,7 @@ export function crearReproductor(
   let cambio: { medio: HTMLVideoElement; tiempo: number; buscado: boolean } | null = null;
   const observadores = new Map<HTMLVideoElement, number>();
   const medios = [ida, vuelta];
-  const ruta = formato === "mobile" ? "rally-vertical" : "rally";
+  const ruta = formato === "mobile" ? "unificado-vertical" : "unificado";
   for (const m of medios) {
     m.defaultMuted = true;
     m.muted = true;
@@ -86,7 +76,7 @@ export function crearReproductor(
       if (eliminado) return;
       if (medio === activo && !cambio && !medio.seeking) {
         const tiempo = tiempoLogico(medio, info.mediaTime);
-        if (!saltarCorte(tiempo)) mostrar(tiempo);
+        mostrar(tiempo);
       }
       observar(medio);
     }));
@@ -117,24 +107,6 @@ export function crearReproductor(
       medio.currentTime = tiempoNativo(medio, logico);
       return true;
     } catch { return false; }
-  }
-  function saltarCorte(actual: number) {
-    if (!solicitado || instantaneo || cambio || activo.seeking) return false;
-    const regreso = activo === vuelta;
-    // Seek just before the mixed frames are decoded for display. When moving
-    // backwards, the exact same edit plays in the opposite direction.
-    const corte = CORTES_PORTADA.find(c => regreso
-      ? objetivo <= c.desde && actual <= c.hasta + CUADRO * .65 && actual > c.desde + CUADRO * .1
-      : objetivo >= c.hasta && actual >= c.desde - CUADRO * .65 && actual < c.hasta - CUADRO * .1);
-    if (!corte) return false;
-    detener();
-    const destino = regreso ? corte.desde - CUADRO : corte.hasta + CUADRO;
-    if (buscar(activo, destino)) {
-      pedir();
-      return true;
-    }
-    pedir();
-    return true;
   }
   function play(medio: HTMLVideoElement) {
     if (eliminado || !visible || document.hidden) return;
@@ -216,9 +188,6 @@ export function crearReproductor(
       if (activo.readyState >= 2) finalizar();
       return;
     }
-    // Play natively between edit points; avoid the discarded frames in both
-    // directions, including when a long swipe crosses several chapter stops.
-    if (saltarCorte(actual)) return;
     // Stop on the selected clean frame, not on a later frame from decoder drift.
     const restante = activo === vuelta ? actual - objetivo : objetivo - actual;
     if (restante <= CUADRO * .5 || activo.ended) {
