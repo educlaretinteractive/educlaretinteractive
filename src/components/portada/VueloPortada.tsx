@@ -3,13 +3,13 @@
 import { type MouseEvent, type ReactNode, useEffect, useRef, useState } from "react";
 import { EnlaceRally } from "../EnlaceRally";
 import { Icono } from "../Icono";
-import { crearReproductor, DURACION_REAL, TRAMOS, type FormatoPortada, type EstadoSonido } from "./ReproduccionPortada";
+import { crearReproductor, DURACION_EDITADA, tiempoEditado, CORTES_PORTADA, TRAMOS, type FormatoPortada, type EstadoSonido } from "./ReproduccionPortada";
 
 const ESCENAS = [
   { inicio: 0, fijo: 1.3, titulo: "Bienvenida", tono: "claro" },
-  { inicio: 4, fijo: 6.7, titulo: "Aprende haciendo", tono: "claro" },
-  { inicio: 7.2, fijo: 13, titulo: "Rattle Box Rally", tono: "dorado" },
-  { inicio: 15.4, fijo: 17.7, titulo: "Cuatro habilidades", tono: "oscuro" },
+  { inicio: 4, fijo: TRAMOS[2], titulo: "Aprende haciendo", tono: "claro" },
+  { inicio: CORTES_PORTADA[0].hasta, fijo: TRAMOS[3], titulo: "Rattle Box Rally", tono: "dorado" },
+  { inicio: CORTES_PORTADA[1].hasta, fijo: 17.7, titulo: "Cuatro habilidades", tono: "oscuro" },
   { inicio: 19.05, fijo: 21.9, titulo: "Tu camino", tono: "claro" },
   { inicio: 23.1, fijo: 24.9, titulo: "Tu progreso", tono: "claro" },
   { inicio: 26.55, fijo: 28.4, titulo: "Tu águila", tono: "dorado" },
@@ -22,7 +22,7 @@ const FONDOS = {
   dorado: "radial-gradient(ellipse at 90% 6%, #ffda71 0%, transparent 65%), radial-gradient(ellipse at 3% 97%, #ffe4a5 0%, transparent 60%), #fff8e7",
 };
 
-const FINAL = DURACION_REAL;
+const FINAL = DURACION_EDITADA;
 const PARADA_RALLY = 3;
 const clamp = (n: number) => Math.max(0, Math.min(1, n));
 const reducido = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches ||
@@ -81,7 +81,7 @@ export function VueloPortada({ children }: { children: ReactNode }) {
     }
 
     function mostrarTiempo(tiempo: number) {
-      barra.current?.style.setProperty("transform", `scaleX(${clamp(tiempo / FINAL)})`);
+      barra.current?.style.setProperty("transform", `scaleX(${clamp(tiempoEditado(tiempo) / FINAL)})`);
       let indice = 0;
       for (let i = 1; i < ESCENAS.length; i++) if (tiempo >= ESCENAS[i].inicio) indice = i;
       if (indice !== capituloActual.current) {
