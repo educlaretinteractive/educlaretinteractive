@@ -380,7 +380,8 @@ function CabeceraUnidad({ unidad, etapa, y }: { unidad: UnidadCamino; etapa: num
       style={{ top: y, height: CABECERA_UNIDAD - 20 }}
     >
       <div className="flex min-w-0 items-center gap-2">
-        <span className="relative hidden size-14 shrink-0 place-items-center rounded-2xl bg-(--e-claro) lg:grid text-(--e-hondo)"><CompaneroUnidad etapa={etapa} unidad={unidad.numero}/><span className="absolute -bottom-1 -right-1 grid size-7 place-items-center rounded-xl border border-(--e-hondo)/15 bg-tarjeta shadow-plana"><IconoUnidad etapa={etapa} seccion={unidad.inicio} tamano={18} grosor={2.1}/></span></span>
+        <span className="grid size-8 shrink-0 place-items-center rounded-xl bg-tarjeta/90 lg:hidden"><IconoUnidad etapa={etapa} seccion={unidad.inicio} tamano={29}/></span>
+        <span className="relative hidden size-14 shrink-0 place-items-center rounded-2xl bg-(--e-claro) lg:grid text-(--e-hondo)"><CompaneroUnidad etapa={etapa} unidad={unidad.numero}/><span className="absolute -bottom-1 -right-1 grid size-7 place-items-center rounded-xl border border-(--e-hondo)/15 bg-tarjeta shadow-plana"><IconoUnidad etapa={etapa} seccion={unidad.inicio} tamano={24}/></span></span>
         <div className="min-w-0">
           <p className="rotulo hidden text-tinta-tenue lg:block">Unidad {unidad.numero}</p>
           <h3 className="ancho-90 mt-0.5 line-clamp-2 text-lg sm:text-[1.3rem] font-semibold">{unidad.tema}</h3>
@@ -445,7 +446,7 @@ function Nodo({ fila, mejor, enCurso, abierta, alAlternar, destacada }: PropsNod
           aria-label={`Sección ${seccion.numero}: ${seccion.titulo}. ${TEXTO_ESTADO[estado]}${estado === "completada" ? `. ${nodo.estrellas} de 3 estrellas` : ""}`}
           className={unir("tactil grid place-items-center [--alto:5px]", forma, medida, tinta)}
         >
-          <EmblemaLeccion seccion={seccion} jefe={esJefe} bloqueada={estado==="bloqueada"}/>
+          <EmblemaLeccion enNodo seccion={seccion} jefe={esJefe} bloqueada={estado==="bloqueada"}/>
         </button>
 
         {estado === "completada" && (
