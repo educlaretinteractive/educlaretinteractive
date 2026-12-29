@@ -2,7 +2,7 @@
 
 import { tituloMision } from "@/lib/misionesCamino";
 
-import { use, useMemo, useRef, useState } from "react";
+import { use, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { browser } from "react-dom";
 import Link from "next/link";
 import { useParams } from "next/navigation";
@@ -17,11 +17,11 @@ import { construirCamino, tituloCorto } from "@/lib/camino";
 import { obtenerSeccion, obtenerSecciones, type SeccionExtendida } from "@/lib/contenidoExtendido";
 import { estrellasPorAciertos, leerEnVozAlta, nuevaSemillaLeccion, VIDAS_LECCION } from "@/lib/leccion";
 import { useAvatarId, useEtapaDesbloqueada } from "@/lib/progreso";
-import { descartarLeccionEnCurso, guardarLeccionEnCurso, useResumenEstudiante } from "@/lib/resumen";
+import { guardarLeccionEnCurso, useResumenEstudiante } from "@/lib/resumen";
 import { estiloEtapa, unir } from "@/lib/tema";
 import { useSeccionesCompletadas } from "@/lib/useCompletadas";
-import { usePerfil } from "@/lib/usePerfil";
-import { buscarVersion } from "@/lib/cursoPublicado";
+import { perfilActual, usePerfil } from "@/lib/usePerfil";
+import { buscarBancoParaLeccion, type VersionCurso } from "@/lib/cursoPublicado";
 import { semillaVersion, versionDeSemilla } from "@/lib/versionCurso";
 
 export function VistaSeccion() {
@@ -46,6 +46,13 @@ function SeccionPorId({ id }: { id: string }) {
   const [abriendo,setAbriendo] = useState(false);
   const [errorBanco,setErrorBanco] = useState("");
   const ocupado = useRef(false);
+  const montado = useRef(false);
+  const precarga = useRef<{ creada: number; promesa: Promise<{ banco: VersionCurso | null; error?: true }> } | null>(null);
+
+  useEffect(() => {
+    montado.current = true;
+    return () => { montado.current = false; };
+  }, []);
 
   const seccion = obtenerSeccion(id);
   const camino = useMemo(
@@ -53,30 +60,55 @@ function SeccionPorId({ id }: { id: string }) {
     [completadas, etapaDesbloqueada, resumen.secciones]
   );
 
+  const etapa = seccion ? camino[seccion.etapaNumero - 1] : undefined;
+  const nodo = etapa?.nodos.find((n) => n.seccion.id === id);
+  const introduccionLista = Boolean(!cargando && perfil && (!cargandoResumen || hayLocales) && nodo && nodo.estado !== "bloqueada");
+
+  // Fetch while the student reads the introduction, instead of on their tap.
+  useEffect(() => {
+    if (!introduccionLista || partida) return;
+    const promesa = buscarBancoParaLeccion(id).then(banco => ({ banco }), () => ({ banco: null, error: true as const }));
+    precarga.current = { creada: Date.now(), promesa };
+    return () => { precarga.current = null; };
+  }, [id, perfil?.id, introduccionLista, partida]);
+
+  useLayoutEffect(() => {
+    if (partida) window.scrollTo({ top: 0, behavior: "instant" });
+  }, [partida]);
+
   if (!seccion) return <SeccionInexistente />;
   if (cargando || !perfil || (cargandoResumen && !hayLocales)) return <PantallaCarga texto="Abriendo la sección" />;
-
-  const etapa = camino[seccion.etapaNumero - 1];
-  const nodo = etapa?.nodos.find((n) => n.seccion.id === seccion.id);
 
   async function empezar(desde?: PartidaInicial) {
     if (ocupado.current) return;
     ocupado.current = true; setAbriendo(true); setErrorBanco("");
+    const propietario = perfil!.id;
     try {
       const version = desde ? versionDeSemilla(desde.semilla) : null;
-      const banco = (!desde || version) ? await buscarVersion(id, version ?? undefined) : null;
+      let banco: VersionCurso | null = null;
+      if (version) banco = await buscarBancoParaLeccion(id, version);
+      else if (!desde) {
+        const previa = precarga.current;
+        precarga.current = null;
+        if (previa && Date.now() - previa.creada < 30000) {
+          const resultado = await previa.promesa;
+          if (resultado.error) throw new Error("No se pudo cargar el banco de la sección.");
+          banco = resultado.banco;
+        } else banco = await buscarBancoParaLeccion(id);
+      }
+      if (!montado.current || perfilActual()?.id !== propietario) return;
       if (version && !banco?.ejercicios) throw new Error("No se pudo recuperar la versión de tu lección.");
       const semilla = banco?.ejercicios ? semillaVersion(banco.id, nuevaSemillaLeccion()) : nuevaSemillaLeccion();
       const inicial = desde ?? { semilla, indice: 0, aciertos: 0, vidas: VIDAS_LECCION };
       const partidaNueva = { ...inicial, bancoPublicado: banco?.ejercicios ?? undefined };
-      if (!desde && resumen.leccionEnCurso) void descartarLeccionEnCurso(perfil!.id);
-      if (!desde) void guardarLeccionEnCurso({ semilla: inicial.semilla, indice: inicial.indice, aciertos: inicial.aciertos, vidas: inicial.vidas, seccionId: id },perfil!.id);
       setPartida(partidaNueva);
       setIntento(n => n + 1);
-      window.scrollTo({ top: 0 });
+      // The save RPC replaces the old attempt atomically. Don't delete it
+      // separately or wait for the network before mounting the lesson.
+      if (!desde) void guardarLeccionEnCurso({ semilla: inicial.semilla, indice: inicial.indice, aciertos: inicial.aciertos, vidas: inicial.vidas, seccionId: id }, propietario).catch(() => {});
     } catch {
-      setErrorBanco("No pudimos cargar el contenido de esta lección. Revisa la conexión e inténtalo otra vez. Tu progreso no se ha borrado.");
-    } finally { ocupado.current = false; setAbriendo(false); }
+      if (montado.current) setErrorBanco("No pudimos cargar el contenido de esta lección. Revisa la conexión e inténtalo otra vez. Tu progreso no se ha borrado.");
+    } finally { ocupado.current = false; if (montado.current) setAbriendo(false); }
   }
 
   return (
@@ -217,8 +249,8 @@ function Entrada({ seccion, etapaTitulo, completada, mejor, enCurso, avatarId, a
 
           <div className="fixed inset-x-0 bottom-0 z-30 border-t-2 border-tinta/5 bg-(--e-claro) px-5 py-4 pb-[max(1rem,env(safe-area-inset-bottom))] lg:static lg:mt-10 lg:border-0 lg:bg-transparent lg:p-0">
             {errorBanco && <p role="alert" className="mb-3 text-error-hondo">{errorBanco}</p>}
-            {abriendo && <p role="status" className="mb-3">Cargando ejercicios…</p>}
-            <div className="mx-auto flex max-w-6xl flex-wrap items-center gap-3">
+            {abriendo && <p role="status" aria-live="polite" className="mb-3 text-sm text-tinta-suave">Preparando tus ejercicios…</p>}
+            <div className="mx-auto flex max-w-6xl flex-wrap items-center gap-3 [&>button]:max-sm:flex-1">
               {enCurso ? (
                 <>
                   <Boton
@@ -243,7 +275,7 @@ function Entrada({ seccion, etapaTitulo, completada, mejor, enCurso, avatarId, a
                 </>
               ) : (
                 <Boton tono="tinta" tamano="lg" icono={completada ? "recargar" : "play"} disabled={abriendo} onClick={() => alEmpezar()}>
-                  {completada ? "Repasar la sección" : "Empezar la sección"}
+                  {abriendo ? "Abriendo…" : completada ? "Repasar la sección" : "Empezar la sección"}
                 </Boton>
               )}
             </div>

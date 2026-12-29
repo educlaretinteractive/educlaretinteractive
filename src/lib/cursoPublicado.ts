@@ -19,12 +19,13 @@ function leerCache(seccion: string, version: number | "actual"): VersionCurso | 
     return v && v.seccion_id === seccion && (version === "actual" || v.id === version) && (v.ejercicios === null || !validarBanco(v.ejercicios)) ? v : null;
   } catch { return null; }
 }
-export async function buscarVersion(seccion: string, version?: number, permitirCache = true): Promise<VersionCurso | null> {
+export async function buscarVersion(seccion: string, version?: number, permitirCache = true, signal?: AbortSignal): Promise<VersionCurso | null> {
   if (version && permitirCache) { const v = leerCache(seccion,version); if (v) return v; }
   let query = supabase.from("curso_versiones").select("id,seccion_id,ejercicios,publicado_en").eq("seccion_id",seccion);
   query = version ? query.eq("id",version) : query.order("id",{ascending:false}).limit(1);
   try {
-    const {data,error} = await query.maybeSingle();
+    const {data,error} = await (signal ? query.abortSignal(signal) : query).maybeSingle();
+    if (signal?.aborted) throw new Error("Consulta cancelada");
     if (error) throw error;
     const v = data as VersionCurso | null;
     if (v) {
@@ -39,6 +40,37 @@ export async function buscarVersion(seccion: string, version?: number, permitirC
     throw error;
   }
 }
+// The built-in curriculum is always available locally. A slow auth or network
+// request must not leave a student trapped on the introduction screen. The
+// deadline is independent of AbortSignal because token refresh may also stall.
+export const ESPERA_BANCO_LECCION_MS = 2500;
+export async function buscarBancoParaLeccion(seccion: string, version?: number): Promise<VersionCurso | null> {
+  const controller = new AbortController();
+  let temporizador: ReturnType<typeof setTimeout> | undefined;
+  const limite = new Promise<never>((_, reject) => {
+    temporizador = setTimeout(() => {
+      reject(new Error("Tiempo de espera del banco agotado"));
+      controller.abort();
+    }, ESPERA_BANCO_LECCION_MS);
+  });
+  try {
+    return await Promise.race([buscarVersion(seccion, version, true, controller.signal), limite]);
+  } catch (error) {
+    const mensaje = error instanceof Error ? error.message :
+      error && typeof error === "object" && "message" in error ? String(error.message) : "";
+    const sinRed = controller.signal.aborted || !navigator.onLine ||
+      /failed to fetch|fetch failed|networkerror|network error|load failed|timeout|timed out|connection|aborted|502|503|504/i.test(mensaje);
+    if (!sinRed) throw error;
+    // A saved attempt may only be resumed with its original, immutable bank.
+    // Fresh attempts without cached content use the bundled curriculum.
+    const cache = leerCache(seccion, version ?? "actual");
+    if (version && !cache?.ejercicios) throw new Error("No se pudo recuperar la versión de tu lección.");
+    return cache;
+  } finally {
+    if (temporizador !== undefined) clearTimeout(temporizador);
+  }
+}
+
 export async function publicarBanco(seccion: string, ejercicios: EjercicioExtendido[] | null) {
   const problema = ejercicios && validarBanco(ejercicios);
   if (problema) throw new Error(problema);
