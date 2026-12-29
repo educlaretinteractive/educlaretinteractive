@@ -1,11 +1,12 @@
 "use client";
 
-import { use, type ReactNode } from "react";
+import { use, useState, type ReactNode } from "react";
 import { browser } from "react-dom";
 import Link from "next/link";
 import { EnlaceBoton } from "../Boton";
 import { PantallaCarga } from "../Cargando";
 import { Icono } from "../Icono";
+import { EmblemaLeccion } from "../camino/EmblemaLeccion";
 import { COLOR_HABILIDAD, estiloHabilidad } from "./estiloHabilidad";
 import { obtenerSeccion } from "@/lib/contenidoExtendido";
 import { estrellasPorAciertos } from "@/lib/leccion";
@@ -35,7 +36,7 @@ const ORDEN_TARJETAS: readonly Habilidad[] = ["listening", "speaking", "reading"
 export function VistaPractica() {
   use(browser("La práctica usa la sesión, el audio y el progreso del navegador."));
   const { perfil, cargando } = usePerfil("estudiante");
-  const { resumen } = useResumenEstudiante(perfil?.id);
+  const { resumen, cargando: cargandoSecciones, error: errorSecciones } = useResumenEstudiante(perfil?.id);
   const { resumen: practica, cargando: cargandoPractica, error } = useResumenPractica(perfil?.id);
 
   if (cargando || !perfil) return <PantallaCarga texto="Preparando la práctica" />;
@@ -69,7 +70,7 @@ export function VistaPractica() {
         ))}
       </ul>
 
-      <Repaso secciones={resumen.secciones} practica={practica} cargando={cargandoPractica} />
+      <Repaso secciones={resumen.secciones} practica={practica} cargando={cargandoPractica} cargandoSecciones={cargandoSecciones} errorSecciones={errorSecciones} />
     </div>
   );
 }
@@ -201,10 +202,14 @@ function Repaso({
   secciones,
   practica,
   cargando,
+  cargandoSecciones,
+  errorSecciones,
 }: {
   secciones: Readonly<Record<string, EstadisticaSeccion>>;
   practica: ResumenPractica;
   cargando: boolean;
+  cargandoSecciones: boolean;
+  errorSecciones?: boolean;
 }) {
   const fallados = practica.pendientes
     .map((p) => ({ pendiente: p, item: itemPorId(p.habilidad, p.item) }))
@@ -212,18 +217,12 @@ function Repaso({
     .slice(0, 6);
   const totalFallados = practica.pendientes.length;
 
-  const flojas = Object.entries(secciones)
-    .map(([id, s]) => ({ seccion: obtenerSeccion(id), ...s, estrellas: estrellasPorAciertos(s.mejor, s.total) }))
-    .filter((s): s is typeof s & { seccion: NonNullable<typeof s.seccion> } => Boolean(s.seccion) && s.estrellas < 3)
-    .sort((a, b) => a.mejor / Math.max(1, a.total) - b.mejor / Math.max(1, b.total))
-    .slice(0, 6);
-
   return (
     <section aria-labelledby="titulo-repaso" className="mt-20">
       <h2 id="titulo-repaso" className="ancho-85 text-[clamp(1.52rem,2.16vw,2.24rem)] font-semibold">
         Repasa lo que más te costó
       </h2>
-      <div className="mt-6 grid grid-cols-1 gap-x-10 gap-y-12 lg:grid-cols-2">
+      <div className={unir("mt-6 grid grid-cols-1 gap-x-10 gap-y-6", totalFallados > 0 && "lg:grid-cols-[minmax(0,1fr)_minmax(0,1.2fr)]")}>
         <div>
           <div className="flex flex-wrap items-center justify-between gap-3">
             <h3 className="flex items-center gap-2 font-display text-[1.12rem] font-semibold">
@@ -274,58 +273,111 @@ function Repaso({
           )}
         </div>
 
-        <div>
-          <h3 className="flex min-h-9 items-center gap-2 font-display text-[1.12rem] font-semibold">
-            <span aria-hidden className="size-2 rounded-full bg-sol" />
-            Secciones con menos estrellas
-          </h3>
-          {flojas.length === 0 ? (
-            <p className="mt-4 text-tinta-suave">
-              {Object.keys(secciones).length === 0
-                ? "Cuando completes secciones en el camino, las que no tengan tres estrellas aparecen aquí."
-                : "Todas tus secciones tienen tres estrellas. Impresionante."}{" "}
-              <Link href="/dashboard" className="font-medium text-cobalto hover:underline">
-                Ir al camino
-              </Link>
-            </p>
-          ) : (
-            <ul className="mt-4 divide-y divide-linea rounded-2xl bg-tarjeta shadow-plana">
-              {flojas.map(({ seccion, mejor, total, estrellas }) => (
-                <li
-                  key={seccion.id}
-                  style={estiloEtapa(seccion.etapaNumero)}
-                  className="flex items-center gap-3 px-4 py-3"
-                >
-                  <span className="numeros grid size-9 shrink-0 place-items-center rounded-lg bg-(--e) font-display font-semibold text-(--e-texto)">
-                    {seccion.etapaNumero}
-                  </span>
-                  <span className="min-w-0 flex-1">
-                    <span className="block truncate font-medium">{seccion.titulo}</span>
-                    <span className="flex items-center gap-2 text-[0.85rem] text-tinta-tenue">
-                      <span className="flex text-(--e-hondo)" aria-label={`${estrellas} de 3 estrellas`}>
-                        {[0, 1, 2].map((n) => (
-                          <Icono key={n} nombre="estrella" tamano={15} relleno={n < estrellas} grosor={1.8} />
-                        ))}
-                      </span>
-                      <span className="numeros">
-                        {mejor}/{total}
-                      </span>
-                    </span>
-                  </span>
-                  <Link
-                    href={`/seccion/${seccion.id}`}
-                    className="shrink-0 rounded-lg bg-tarjeta px-3 py-1.5 text-[0.88rem] font-semibold text-tinta ring-1 ring-inset ring-tinta/12 transition-colors hover:bg-papel"
-                  >
-                    Repetir
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          )}
-          <p className="mt-3 text-[0.85rem] text-tinta-tenue">Repetir una sección no suma XP otra vez, pero puede subir tus estrellas.</p>
-        </div>
+        <RepasoEstrellas secciones={secciones} cargando={cargandoSecciones} error={errorSecciones} />
       </div>
     </section>
   );
 }
 
+/** Usa las mismas medallas del Camino y el mejor resultado real de cada sección. */
+function RepasoEstrellas({
+  secciones,
+  cargando,
+  error,
+}: {
+  secciones: Readonly<Record<string, EstadisticaSeccion>>;
+  cargando: boolean;
+  error?: boolean;
+}) {
+  const [limite, setLimite] = useState(6);
+  const conocidas = Object.entries(secciones)
+    .map(([id, s]) => ({ seccion: obtenerSeccion(id), ...s, estrellas: estrellasPorAciertos(s.mejor, s.total) }))
+    .filter((s): s is typeof s & { seccion: NonNullable<typeof s.seccion> } => Boolean(s.seccion) && s.total > 0);
+  const porMejorar = conocidas
+    .filter(s => s.estrellas < 3)
+    .sort((a, b) => a.mejor / a.total - b.mejor / b.total || a.seccion.numero - b.seccion.numero);
+  const restantes = Math.max(0, porMejorar.length - limite);
+
+  return (
+    <section aria-labelledby="titulo-estrellas-repaso" className="@container min-w-0 overflow-hidden rounded-3xl border border-linea bg-tarjeta shadow-plana">
+      <header className="flex items-start gap-3 border-b border-linea bg-sol-claro/45 p-4 sm:p-5">
+        <span className="grid size-12 shrink-0 place-items-center rounded-2xl bg-sol-claro text-sol-hondo">
+          <Icono nombre="estrella" tamano={27} relleno />
+        </span>
+        <div className="min-w-0 flex-1">
+          <h3 id="titulo-estrellas-repaso" className="font-display text-lg font-semibold leading-tight">Secciones con menos estrellas</h3>
+          <p className="mt-1 text-sm text-tinta-suave">
+            {!cargando && !error && porMejorar.length > 0
+              ? `${porMejorar.length} ${porMejorar.length === 1 ? "sección por mejorar" : "secciones por mejorar"}`
+              : "Mejora tu mejor resultado."}
+          </p>
+        </div>
+      </header>
+
+      <div className="p-3 sm:p-4">
+        {cargando ? (
+          <p role="status" className="p-3 text-sm text-tinta-suave">Cargando tus estrellas…</p>
+        ) : error ? (
+          <p role="alert" className="p-3 text-sm text-tinta-suave">No pudimos cargar tus secciones. Revisa tu conexión y vuelve a entrar.</p>
+        ) : porMejorar.length === 0 ? (
+          <div className="flex flex-col items-center gap-3 px-3 py-6 text-center">
+            <span className="grid size-14 place-items-center rounded-2xl bg-sol-claro text-sol-hondo">
+              <Icono nombre={conocidas.length > 0 ? "trofeo" : "libro"} tamano={30} />
+            </span>
+            <div>
+              <p className="font-display text-lg font-semibold">{conocidas.length > 0 ? "¡Todas con tres estrellas!" : "Tu repaso empieza en Camino"}</p>
+              <p className="mt-1 text-sm text-tinta-suave">{conocidas.length > 0 ? "Puedes seguir practicando a tu ritmo." : "Cuando completes una sección, podrás volver a intentar las que quieras mejorar."}</p>
+            </div>
+            <EnlaceBoton href="/dashboard" tono="papel" iconoFinal="flecha-der">Ir al camino</EnlaceBoton>
+          </div>
+        ) : (
+          <>
+            <ul className={unir("grid gap-3", porMejorar.length > 1 && "@min-[42rem]:grid-cols-2")}>
+              {porMejorar.slice(0, limite).map(({ seccion, mejor, total, estrellas }) => {
+                const aciertos = Math.max(0, Math.min(total, mejor));
+                // La meta utiliza exactamente las mismas reglas que la recompensa de la lección.
+                let meta = Math.ceil(aciertos);
+                while (meta < total && estrellasPorAciertos(meta, total) <= estrellas) meta++;
+                return (
+                  <li key={seccion.id} style={estiloEtapa(seccion.etapaNumero)} className="flex min-w-0 flex-col gap-3 rounded-2xl border border-linea bg-tarjeta p-3 sm:p-4">
+                    <div className="flex items-start gap-3">
+                      <EmblemaLeccion seccion={seccion} />
+                      <div className="min-w-0 flex-1">
+                        <p className="text-xs font-medium text-tinta-tenue">Etapa {seccion.etapaNumero} · Sección {seccion.numero}</p>
+                        <h4 className="mt-0.5 break-words font-display text-base font-semibold leading-snug">{seccion.titulo}</h4>
+                        <div className="mt-2 flex flex-wrap items-center justify-between gap-2">
+                          <span role="img" aria-label={`${estrellas} de 3 estrellas`} className="flex items-center gap-1">
+                            {[0, 1, 2].map(n => <Icono key={n} nombre="estrella" tamano={21} relleno={n < estrellas} className={n < estrellas ? "text-sol-hondo" : "text-tinta-tenue/55"} />)}
+                          </span>
+                          <span className="numeros text-xs font-medium text-tinta-suave">Mejor: <strong className="text-tinta">{mejor}/{total}</strong></span>
+                        </div>
+                        <div className="relative mt-2 h-2 overflow-hidden rounded-full bg-papel-hondo" role="progressbar" aria-label="Mejor resultado" aria-valuemin={0} aria-valuemax={total} aria-valuenow={aciertos}>
+                          <span className="block h-full rounded-full bg-(--e)" style={{width: `${aciertos / total * 100}%`}} />
+                          <span aria-hidden className="absolute inset-y-0 w-0.5 bg-tinta/50" style={{left: `calc(${meta / total * 100}% - 1px)`}} />
+                        </div>
+                      </div>
+                    </div>
+                    <div className="mt-auto flex flex-wrap items-center justify-between gap-2 border-t border-linea pt-3">
+                      <p className="min-w-0 flex-1 text-xs leading-snug text-tinta-suave">Próxima estrella: <strong className="whitespace-nowrap text-tinta">{meta}/{total} aciertos</strong></p>
+                      <EnlaceBoton href={`/seccion/${seccion.id}`} tono="tinta" icono="recargar" aria-label={`Repetir ${seccion.titulo}`} className="shrink-0">Repetir</EnlaceBoton>
+                    </div>
+                  </li>
+                );
+              })}
+            </ul>
+            {restantes > 0 && (
+              <button type="button" onClick={() => setLimite(n => n + 6)} className="mt-3 flex min-h-11 w-full items-center justify-center gap-2 rounded-xl border border-linea text-sm font-semibold text-cobalto-hondo hover:bg-papel">
+                Ver {Math.min(6, restantes)} más ({restantes} pendientes)
+                <Icono nombre="flecha-der" tamano={16} />
+              </button>
+            )}
+            {limite > 6 && restantes === 0 && porMejorar.length > 6 && (
+              <button type="button" onClick={() => setLimite(6)} className="mt-3 min-h-11 w-full rounded-xl border border-linea text-sm font-semibold text-cobalto-hondo hover:bg-papel">Mostrar menos</button>
+            )}
+            <p className="mt-3 px-1 text-xs leading-relaxed text-tinta-tenue">Repetir no suma XP otra vez. Si mejoras tu resultado, puedes ganar más estrellas.</p>
+          </>
+        )}
+      </div>
+    </section>
+  );
+}
