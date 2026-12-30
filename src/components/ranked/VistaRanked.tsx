@@ -2,7 +2,7 @@
 
 import { leerAlmacenRaw } from "@/lib/almacen";
 import { reproducirRecompensa } from "@/lib/sonido";
-import { use, useEffect, useState, type FormEvent } from "react";
+import { use, useEffect, useRef, useState, type FormEvent } from "react";
 import { browser } from "react-dom";
 import { motion } from "framer-motion";
 import { CaeYFlota, Escalon, Gira, ItemAnimado, Pliega } from "./Animados";
@@ -12,11 +12,14 @@ import { PantallaCarga } from "../Cargando";
 import { Icono } from "../Icono";
 import { DueloBot, SEGUNDOS_POR_PREGUNTA, type Desenlace, type MarcadorDuelo } from "./DueloBot";
 import { DueloEnLinea } from "./DueloEnLinea";
-import { crearBotRanked, type BotRanked } from "@/lib/botRanked";
+import { crearBotRanked, decidirRespuestaBot, type BotRanked } from "@/lib/botRanked";
 import {
   PREMIOS_LIGA,
   aplicarResultado,
   buscarDuelo,
+  cerrarIntentosPreviosRanked,
+  parametrosDueloBot,
+  type DatosDueloBot,
   crearSala,
   obtenerPanel,
   reclamarTemporada,
@@ -45,11 +48,13 @@ import { obtenerRankingRP, type AlcanceRankingRP, type FilaRankingRP } from "@/l
 import { refrescarInventario } from "@/lib/tienda";
 import { unir } from "@/lib/tema";
 import { usePerfil } from "@/lib/usePerfil";
+import { rpcAlCerrar,tokenRanked } from "@/lib/salidaRanked";
 
 const PREGUNTAS_POR_DUELO = 8;
 const NOMBRES_LIGA = RANGOS.map((r) => r.nombre) as string[];
 
 interface DueloContraBot {
+  intento: string;
   preguntas: PreguntaRanked[];
   bot: BotRanked;
   semilla: number;
@@ -90,10 +95,36 @@ export function VistaRanked() {
   const [versionPanel, setVersionPanel] = useState(0);
   const [aviso, setAviso] = useState<{ tipo: "ok" | "error"; texto: string } | null>(null);
   const perfilId = perfil?.id;
+  const [listo,setListo]=useState(false);
+  const [errorInicio,setErrorInicio]=useState(false);
+  const [reintentoInicio,setReintentoInicio]=useState(0);
+  const token=useRef<string|null>(null);
+  const botPendiente=useRef<DatosDueloBot|null>(null);
+  const claveBot=perfilId ? `educlaret:ranked:bot-pendiente:${perfilId}` : null;
+
+  useEffect(()=>{
+    if(!perfilId||!claveBot)return;
+    let activo=true;
+    setListo(false);setErrorInicio(false);
+    void (async()=>{
+      token.current=await tokenRanked();
+      await cerrarIntentosPreviosRanked();
+      let previo:DatosDueloBot|null=null;
+      try {previo=JSON.parse(localStorage.getItem(claveBot)??"null");}catch{}
+      if(previo?.intento){
+        const motivo=await registrarDueloBot(previo);
+        if(motivo && !motivo.startsWith("Ya jugaste"))throw new Error(motivo);
+        try{localStorage.removeItem(claveBot);}catch{}
+        await refrescarProgresoRemoto();
+      }
+      if(activo){setListo(true);setVersionPanel(v=>v+1);}
+    })().catch(()=>{if(activo)setErrorInicio(true);});
+    return()=>{activo=false;};
+  },[perfilId,claveBot,reintentoInicio]);
 
   // Panel (historial, ligas, temporada) y resultados en línea que aún no se aplicaron.
   useEffect(() => {
-    if (!perfilId) return;
+    if (!perfilId||!listo) return;
     let activo = true;
     void obtenerPanel().then(async (p) => {
       if (!activo) return;
@@ -119,15 +150,19 @@ export function VistaRanked() {
     return () => {
       activo = false;
     };
-  }, [perfilId, versionPanel]);
+  }, [perfilId, versionPanel,listo]);
 
-  if (cargando || !perfil) return <PantallaCarga texto="Abriendo el ranking" />;
+  if (cargando || !perfil || !listo) {
+    if(errorInicio)return <div className="mx-auto max-w-xl p-6"><p role="alert">No pudimos comprobar tus partidas anteriores. Revisa tu conexión.</p><Boton className="mt-3" onClick={()=>setReintentoInicio(n=>n+1)}>Reintentar</Boton></div>;
+    return <PantallaCarga texto="Abriendo el ranking" />;
+  }
 
   const { rango, siguiente, faltan, avance } = progresoRango(estado.rp);
   const restantes = Math.max(0, MAX_PARTIDAS_BOT_POR_VENTANA - normalizarVentanaBot(reglas, reloj).botPartidasEnVentana);
   const recargarPanel = () => setVersionPanel((v) => v + 1);
 
   function empezarBot(rangoBot: string) {
+    if(botPendiente.current){setAviso({tipo:"error",texto:"Hay un resultado por confirmar. Reintentando el guardado…"});void guardarDueloBot(botPendiente.current);return;}
     const ahora = ahoraMs();
     const r = normalizarVentanaBot(reglas, ahora);
     if (r.botPartidasEnVentana >= MAX_PARTIDAS_BOT_POR_VENTANA) {
@@ -142,34 +177,43 @@ export function VistaRanked() {
     guardarReglas({ ...r, botPartidasEnVentana: r.botPartidasEnVentana + 1 });
     const semilla = SEMILLA_RANKED_V2 + nuevaSemilla();
     const { ganar, perder } = rpContraBot(estado.rp, rango, rangoBot);
-    setDuelo({
-      preguntas: obtenerPreguntasRanked(rangoBot, PREGUNTAS_POR_DUELO, semilla),
-      bot: crearBotRanked(rangoBot, RANGOS.find((x) => x.nombre === rangoBot)?.desde ?? 0),
-      semilla,
-      rpGanar: ganar,
-      rpPerder: perder,
-    });
+    const nuevo:DueloContraBot={
+      intento:crypto.randomUUID(),
+      preguntas:obtenerPreguntasRanked(rangoBot,PREGUNTAS_POR_DUELO,semilla),
+      bot:crearBotRanked(rangoBot,RANGOS.find((x)=>x.nombre===rangoBot)?.desde??0),
+      semilla,rpGanar:ganar,rpPerder:perder,
+    };
+    const decisiones=nuevo.preguntas.map((p,i)=>decidirRespuestaBot(nuevo.bot,p,semilla+i));
+    const aciertosBot=decisiones.filter(d=>d.correcta&&d.tiempoMs<=14000).length;
+    const puntosBot=decisiones.reduce((n,d)=>n+(d.correcta&&d.tiempoMs<=14000?10+Math.max(0,Math.ceil((14000-d.tiempoMs)/1000)):0),0);
+    guardarParcial(nuevo,{puntos:0,aciertos:0,puntosBot,aciertosBot,total:nuevo.preguntas.length});
+    setDuelo(nuevo);
     window.scrollTo({ top: 0 });
   }
 
-  function terminarBot(d: Desenlace, m: MarcadorDuelo) {
-    if (!duelo) return;
-    const cambio = d === "victoria" ? duelo.rpGanar : d === "derrota" ? -duelo.rpPerder : 0;
-    cambiarEstado({
-      ...estado,
-      rp: Math.max(0, estado.rp + cambio),
-      victorias: estado.victorias + (d === "victoria" ? 1 : 0),
-      derrotas: estado.derrotas + (d === "derrota" ? 1 : 0),
-    });
-    void guardarDueloBot({ bot: duelo.bot.rango, ...m, rpCambio: cambio });
+  function guardarParcial(d:DueloContraBot,m:MarcadorDuelo){
+    const cambio=m.puntos>m.puntosBot?d.rpGanar:m.puntos<m.puntosBot?-d.rpPerder:0;
+    const datos:DatosDueloBot={intento:d.intento,bot:d.bot.rango,...m,rpCambio:cambio};
+    botPendiente.current=datos;
+    try{if(claveBot)localStorage.setItem(claveBot,JSON.stringify(datos));}catch{}
+    return datos;
   }
 
-  // El RP del duelo lo aplica el servidor; el cambio local solo adelanta lo que se verá.
-  async function guardarDueloBot(datos: Parameters<typeof registrarDueloBot>[0]) {
-    const motivo = await registrarDueloBot(datos);
-    if (motivo) setAviso({ tipo: "error", texto: motivo });
-    await refrescarProgresoRemoto();
-    recargarPanel();
+  function terminarBot(_d:Desenlace,m:MarcadorDuelo) {
+    if (!duelo) return;
+    void guardarDueloBot(guardarParcial(duelo,m));
+  }
+
+  async function guardarDueloBot(datos:DatosDueloBot):Promise<boolean> {
+    try{
+      const motivo=await registrarDueloBot(datos);
+      if(motivo){setAviso({tipo:"error",texto:motivo});return false;}
+      if(botPendiente.current?.intento===datos.intento)botPendiente.current=null;
+      try{if(claveBot && JSON.parse(localStorage.getItem(claveBot)??"null")?.intento===datos.intento)localStorage.removeItem(claveBot);}catch{}
+      await refrescarProgresoRemoto();
+      recargarPanel();
+      return true;
+    }catch{return false;}
   }
 
   async function entrarEnLinea(accion: () => Promise<VistaDuelo>) {
@@ -234,23 +278,13 @@ export function VistaRanked() {
           rpPerder={duelo.rpPerder}
           alTerminar={terminarBot}
           alSalir={() => setDuelo(null)}
-          alRendirse={() => {
-            cambiarEstado({
-              ...estado,
-              rp: Math.max(0, estado.rp - duelo.rpPerder),
-              derrotas: estado.derrotas + 1,
-            });
-            void guardarDueloBot({
-              bot: duelo.bot.rango,
-              puntos: 0,
-              puntosBot: 1,
-              aciertos: 0,
-              aciertosBot: 0,
-              total: PREGUNTAS_POR_DUELO,
-              rpCambio: -duelo.rpPerder,
-            });
-            setDuelo(null);
+          alGuardarParcial={m=>{guardarParcial(duelo,m);}}
+          alRendirse={async m=>{
+            const ok=await guardarDueloBot(guardarParcial(duelo,m));
+            if(ok)setDuelo(null);
+            return ok;
           }}
+          alCerrar={()=>{if(botPendiente.current)rpcAlCerrar("registrar_duelo_bot_ranked_v2",parametrosDueloBot(botPendiente.current),token.current);}}
         />
       </div>
     );

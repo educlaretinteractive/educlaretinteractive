@@ -117,13 +117,18 @@ export const unirseSala = (codigo: string) => rpcVista("unirse_sala_ranked_v2", 
 export const estadoDuelo = (id: string) => rpcVista("estado_duelo_ranked", { p_duelo: id });
 export const abandonarDuelo = (id: string) => rpcVista("abandonar_duelo_ranked", { p_duelo: id });
 
-export const responderDuelo = (id: string, indice: number, correcta: boolean, ms: number) =>
-  rpcVista("responder_duelo_ranked", {
-    p_duelo: id,
-    p_indice: indice,
-    p_correcta: correcta,
-    p_ms: Math.max(0, Math.min(14000, Math.round(ms))),
-  });
+export async function iniciarTurnoRanked(id: string, sesion: string, indice: number) {
+  const {data,error}=await supabase.rpc("iniciar_turno_ranked",{p_duelo:id,p_sesion:sesion,p_indice:indice});
+  const vista=parsearVista(data?.vista);
+  if(error||!vista)throw new Error(mensajeErrorDuelo(error));
+  return {vista, restanteMs:Math.max(0,Math.min(14000,num(data.restante_ms)))};
+}
+export async function cerrarIntentosPreviosRanked() {
+  const {error}=await supabase.rpc("cerrar_intentos_previos_ranked");
+  if(error)throw new Error(mensajeErrorDuelo(error));
+}
+export const responderDuelo = (id: string, sesion: string, indice: number, correcta: boolean) =>
+  rpcVista("responder_duelo_ranked_v3", {p_duelo:id,p_sesion:sesion,p_indice:indice,p_correcta:correcta});
 
 /** Devuelve el cambio de RP la primera vez; null si ya se aplicó o aún no termina. */
 export async function aplicarResultado(id: string): Promise<number | null> {
@@ -133,6 +138,7 @@ export async function aplicarResultado(id: string): Promise<number | null> {
 }
 
 export interface DatosDueloBot {
+  intento: string;
   bot: string;
   puntos: number;
   puntosBot: number;
@@ -142,20 +148,17 @@ export interface DatosDueloBot {
   rpCambio: number;
 }
 
+export function parametrosDueloBot(d: DatosDueloBot) {
+  return {p_intento:d.intento,p_bot:d.bot,p_puntos:Math.max(0,Math.min(300,Math.round(d.puntos))),
+    p_puntos_bot:Math.max(0,Math.min(300,Math.round(d.puntosBot))),p_aciertos:d.aciertos,p_aciertos_bot:d.aciertosBot,
+    p_total:d.total,p_rp_cambio:Math.max(-200,Math.min(60,Math.round(d.rpCambio)))};
+}
 /**
  * Guarda el duelo contra el bot y aplica su RP en el servidor.
  * Devuelve null si quedó guardado o el motivo por el que no se aceptó.
  */
 export async function registrarDueloBot(d: DatosDueloBot): Promise<string | null> {
-  const { error } = await supabase.rpc("registrar_duelo_bot_ranked", {
-    p_bot: d.bot,
-    p_puntos: Math.max(0, Math.min(300, Math.round(d.puntos))),
-    p_puntos_bot: Math.max(0, Math.min(300, Math.round(d.puntosBot))),
-    p_aciertos: d.aciertos,
-    p_aciertos_bot: d.aciertosBot,
-    p_total: d.total,
-    p_rp_cambio: Math.max(-200, Math.min(60, Math.round(d.rpCambio))),
-  });
+  const { error } = await supabase.rpc("registrar_duelo_bot_ranked_v2", parametrosDueloBot(d));
   if (!error) return null;
   return error.message.startsWith("Ya jugaste")
     ? error.message

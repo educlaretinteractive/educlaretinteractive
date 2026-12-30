@@ -10,6 +10,7 @@ import { decidirRespuestaBot, type BotRanked } from "@/lib/botRanked";
 import { useAjustesClaret } from "@/lib/configuracion";
 import type { PreguntaRanked } from "@/lib/preguntasRanked";
 import { ahoraMs } from "@/lib/ranked";
+import { AVISO_SALIDA_RANKED, useSalidaRanked } from "@/lib/salidaRanked";
 import { reproducirTic, reproducirAcierto, reproducirDerrota, reproducirEmpate, reproducirError, reproducirVictoria } from "@/lib/sonido";
 import { unir } from "@/lib/tema";
 
@@ -45,14 +46,16 @@ interface PropsDuelo {
   rpPerder: number;
   alTerminar: (desenlace: Desenlace, marcador: MarcadorDuelo) => void;
   alSalir: () => void;
-  alRendirse: () => void;
+  alGuardarParcial: (m: MarcadorDuelo) => void;
+  alRendirse: (m: MarcadorDuelo) => Promise<boolean>;
+  alCerrar: () => void;
 }
 
 function puntos(bien: boolean, ms: number) {
   return bien ? 10 + Math.max(0, Math.ceil((LIMITE_MS - ms) / 1000)) : 0;
 }
 
-export function DueloBot({ preguntas, bot, semilla, avatarId, rpGanar, rpPerder, alTerminar, alSalir, alRendirse }: PropsDuelo) {
+export function DueloBot({ preguntas, bot, semilla, avatarId, rpGanar, rpPerder, alTerminar, alSalir, alGuardarParcial, alRendirse, alCerrar }: PropsDuelo) {
   const reducir = useReducedMotion();
   const [ajustes] = useAjustesClaret();
   const [indice, setIndice] = useState(0);
@@ -62,6 +65,8 @@ export function DueloBot({ preguntas, bot, semilla, avatarId, rpGanar, rpPerder,
   const [desenlace, setDesenlace] = useState<Desenlace | null>(null);
   const inicio = useRef(0);
   const bloqueada = useRef(-1);
+  const [saliendo,setSaliendo] = useState(false);
+  const [aviso,setAviso] = useState<string|null>(null);
 
   const pregunta = preguntas[indice];
   const ronda = rondas[indice];
@@ -75,22 +80,38 @@ export function DueloBot({ preguntas, bot, semilla, avatarId, rpGanar, rpPerder,
     { yo: 0, bot: 0 }
   );
 
+  function marcadorFinal(r: Ronda[]): MarcadorDuelo {
+    const todas=preguntas.map((p,i)=>decidirRespuestaBot(bot,p,semilla+i));
+    return {puntos:r.reduce((n,x)=>n+x.jugadorPuntos,0),aciertos:r.filter(x=>x.jugadorBien).length,
+      puntosBot:todas.reduce((n,x)=>n+puntos(x.correcta&&x.tiempoMs<=LIMITE_MS,x.tiempoMs),0),
+      aciertosBot:todas.filter(x=>x.correcta&&x.tiempoMs<=LIMITE_MS).length,total:preguntas.length};
+  }
+
+  async function finalizarSalida(){
+    setSaliendo(true);setAviso(null);
+    const ok=await alRendirse(marcadorFinal(rondas));
+    if(!ok){setSaliendo(false);setAviso("No pudimos confirmar el resultado. Revisa tu conexión y reintenta.");}
+    return ok;
+  }
+  useSalidaRanked(!desenlace,finalizarSalida,alCerrar);
   function resolver(elegida: string | null, ms: number) {
-    if (!pregunta || !decision || rondas[indice] || bloqueada.current===indice) return;
+    if (!pregunta || !decision || saliendo || rondas[indice] || bloqueada.current===indice) return;
     bloqueada.current=indice;
-    const jugadorBien = elegida === pregunta.respuesta;
+    const jugadorBien = elegida === pregunta.respuesta && ms<=LIMITE_MS;
     const botBien = decision.correcta && decision.tiempoMs <= LIMITE_MS;
-    setRondas((r) => [
-      ...r,
+    const nuevas=[
+      ...rondas,
       {
-        elegida,
+        elegida:ms>LIMITE_MS?null:elegida,
         jugadorBien,
         jugadorPuntos: puntos(jugadorBien, ms),
         botBien,
         botPuntos: puntos(botBien, decision.tiempoMs),
         botMs: decision.tiempoMs,
       },
-    ]);
+    ];
+    setRondas(nuevas);
+    alGuardarParcial(marcadorFinal(nuevas));
     if (ajustes.sonido) (jugadorBien ? reproducirAcierto : reproducirError)();
   }
 
@@ -250,7 +271,7 @@ export function DueloBot({ preguntas, bot, semilla, avatarId, rpGanar, rpPerder,
                     type="button"
                     role="radio"
                     aria-checked={ronda?.elegida === opcion}
-                    disabled={Boolean(ronda)}
+                    disabled={Boolean(ronda)||saliendo}
                     onClick={() => elegir(opcion)}
                     whileTap={reducir || ronda ? undefined : { scale: 0.96 }}
                     animate={
@@ -298,7 +319,7 @@ export function DueloBot({ preguntas, bot, semilla, avatarId, rpGanar, rpPerder,
                   </span>
                 </div>
                 <p className="mt-2 text-sm leading-snug text-tinta-suave">{pregunta.explicacion}</p>
-                <Boton tono="tinta" onClick={siguiente} iconoFinal="flecha-der" className="mt-3" ancho autoFocus>
+                <Boton tono="tinta" disabled={saliendo} onClick={siguiente} iconoFinal="flecha-der" className="mt-3" ancho autoFocus>
                   {indice + 1 >= preguntas.length ? "Ver resultado" : "Siguiente pregunta"}
                 </Boton>
               </motion.div>
@@ -307,14 +328,15 @@ export function DueloBot({ preguntas, bot, semilla, avatarId, rpGanar, rpPerder,
         </motion.div>
       </AnimatePresence>
 
-      {!ronda && (
+      {aviso&&<p role="alert" className="mt-3 text-sm">{aviso}</p>}
+      {(
         <button
           type="button"
-          onClick={alRendirse}
+          disabled={saliendo} onClick={()=>{if(window.confirm(AVISO_SALIDA_RANKED))void finalizarSalida();}}
           className="mt-2 inline-flex min-h-11 items-center gap-2 rounded-xl px-2 text-xs font-semibold text-tinta-suave underline underline-offset-4 hover:text-tinta"
         >
           <Icono nombre="x" tamano={18} />
-          Rendirse (cuenta como derrota)
+          Salir del duelo
         </button>
       )}
     </section>
