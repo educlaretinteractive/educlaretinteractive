@@ -521,12 +521,33 @@ export function useInventario(usuarioId?: string) {
 }
 
 /** Compra en el servidor; lanza un Error con mensaje legible si no se puede. */
+const comprasPendientes = new Map<string, string>();
+const comprasEnCurso = new Map<string, Promise<InventarioTienda>>();
 export async function comprarItem(item: ItemTienda): Promise<InventarioTienda> {
-  const { data, error } = await supabase.rpc("comprar_item_tienda", { p_item_id: item.id });
-  if (error) throw new Error(mensajeErrorTienda(error));
+  const {data:{session}} = await supabase.auth.getSession();
+  if (!session) throw new Error("Inicia sesión nuevamente.");
+  const key = `educlaret:compra:${session.user.id}:${item.id}`;
+  const existente = comprasEnCurso.get(key);
+  if (existente) return existente;
+  const tarea = (async () => {
+    let envio = comprasPendientes.get(key);
+    try { envio = envio ?? localStorage.getItem(key) ?? undefined; } catch {}
+    envio ??= crypto.randomUUID();
+    comprasPendientes.set(key, envio);
+    try { localStorage.setItem(key, envio); } catch {}
+    const retirar = () => { comprasPendientes.delete(key); try { localStorage.removeItem(key); } catch {} };
+    const { data, error } = await supabase.rpc("comprar_item_tienda_v2", { p_usuario:session.user.id, p_envio:envio, p_item_id:item.id });
+    if (error) {
+      if (error.code === "P0001" || error.code === "23514" || error.code === "23503") retirar();
+      throw new Error(mensajeErrorTienda(error));
+    }
+    retirar();
   const inventario = parsearInventario(data);
   poner({ inventario, cargando: false, error: null });
   return inventario;
+  })();
+  comprasEnCurso.set(key,tarea);
+  try { return await tarea; } finally { comprasEnCurso.delete(key); }
 }
 
 export async function equiparCosmetico(

@@ -106,13 +106,15 @@ export function VistaTareaEstudiante() {
       ocupada.current = true;
       setSincronizando(true);
       let ok = false;
-      try { ok = await responderTarea(tarea.id, item, pendiente.correcta); } catch { /* reintentar */ }
+      let vencida = false;
+      try { ok = await responderTarea(tarea.id, item, pendiente.correcta, pendiente.sello); } catch (e) { vencida = e instanceof Error && e.message === "Tarea vencida"; }
       if (!ok && pendiente.correcta) {
         try { const actual = await miTarea(tarea.id); ok = actual.respuestas[pendiente.clave]===true; } catch { /* sin conexión */ }
       }
       ocupada.current = false;
       if (!activo) { setSincronizando(false); setIntento(n=>n+1); return; }
       setSincronizando(false);
+      if (vencida && !ok) { setError("La entrega venció antes de sincronizar estas respuestas."); guardarCola([]); setFase("inicio"); setFalloSync(false); return; }
       setFalloSync(!ok);
       if (ok) {
         setTarea(actual => actual && actual.id===tarea.id ? {...actual,respuestas:{...actual.respuestas,[pendiente.clave]:Boolean(actual.respuestas[pendiente.clave]||pendiente.correcta)}} : actual);
@@ -154,6 +156,7 @@ export function VistaTareaEstudiante() {
   </div>;
 
   function empezar() {
+    if (Date.parse(t.fechaLimite) <= Date.now()) return;
     const lote = (pendientes.length > 0 ? pendientes : ejercicios).slice(0, PREGUNTAS_POR_RONDA);
     if (lote.length === 0) return;
     setRonda(lote);
@@ -208,7 +211,7 @@ export function VistaTareaEstudiante() {
           <div className="relative z-[2]">{estadoSync}</div>
           <div className="relative z-[2] mt-7 flex flex-wrap gap-3">
             {pendientes.length > 0 && (
-              <Boton tono="sol" tamano="lg" icono="play" onClick={empezar} disabled={cola.length>0}>
+              <Boton tono="sol" tamano="lg" icono="play" onClick={empezar} disabled={cola.length>0 || estado === "vencida"}>
                 Seguir con la tarea
               </Boton>
             )}
@@ -287,7 +290,7 @@ export function VistaTareaEstudiante() {
 
           <div className="mt-6 flex flex-wrap items-center gap-3">
             {ejercicios.length > 0 && (
-              <Boton tono={cumplida ? "papel" : "tinta"} tamano="lg" icono="play" onClick={empezar} disabled={cola.length>0}>
+              <Boton tono={cumplida ? "papel" : "tinta"} tamano="lg" icono="play" onClick={empezar} disabled={cola.length>0 || estado === "vencida"}>
                 {cumplida && pendientes.length === 0
                   ? "Repasar la tarea"
                   : aciertos > 0 || Object.keys(t.respuestas).length > 0
@@ -302,6 +305,7 @@ export function VistaTareaEstudiante() {
             </p>
           </div>
           {estadoSync}
+          {error && <p role="alert" className="mt-3 text-error-hondo">{error}</p>}
           {faltanEnBanco > 0 && (
             <p className="mt-3 text-[0.9rem] text-tinta-suave">
               {faltanEnBanco === 1 ? "Un ejercicio ya no está" : `${faltanEnBanco} ejercicios ya no están`} en el banco de práctica

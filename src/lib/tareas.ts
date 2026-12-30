@@ -201,13 +201,17 @@ export async function miTarea(id: string): Promise<TareaEstudiante> {
   return parsearTareaEstudiante(data as Crudo);
 }
 
-export async function responderTarea(tareaId: string, item: ItemPractica, correcta: boolean): Promise<boolean> {
-  const { error } = await supabase.rpc("responder_tarea_practica", {
+export async function responderTarea(tareaId: string, item: ItemPractica, correcta: boolean, envio: string): Promise<boolean> {
+  const {data:{session}}=await supabase.auth.getSession();
+  if (!session) return false;
+  const { error } = await supabase.rpc("responder_tarea_practica_v2", {
+    p_usuario:session.user.id, p_envio:envio,
     p_tarea: tareaId,
     p_habilidad: item.habilidad,
     p_item_id: item.id,
     p_correcta: correcta,
   });
+  if(error?.message.includes("Tarea vencida")) throw new Error("Tarea vencida");
   return !error;
 }
 
