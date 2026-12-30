@@ -2,7 +2,6 @@
 
 import { use, useEffect, useState } from "react";
 import { browser } from "react-dom";
-import Link from "next/link";
 import { Aguila } from "../Aguila";
 import { EnlaceBoton } from "../Boton";
 import { PantallaCarga } from "../Cargando";
@@ -11,7 +10,7 @@ import { COLOR_HABILIDAD, estiloHabilidad } from "../practica/estiloHabilidad";
 import { BarraDeslizante, CaeYFlota, ItemAnimado, Pliega } from "../ranked/Animados";
 import { VistaTareasDocente } from "./VistaTareasDocente";
 import { esStaff } from "@/lib/acceso";
-import { HABILIDADES, INFO_HABILIDAD } from "@/lib/practicaHabilidades";
+import { INFO_HABILIDAD } from "@/lib/practicaHabilidades";
 import { useRelojInicial } from "@/lib/ranked";
 import {
   aciertosTarea,
@@ -94,7 +93,7 @@ function TareasEstudiante({ sinSalon }: { sinSalon: boolean }) {
             {tareas === undefined
               ? "Buscando lo que tu docente dejó."
               : total === 0
-                ? "Tu docente aún no ha dejado nada. Es un buen momento para adelantar."
+                ? "Consulta tus tareas y fechas de entrega."
                 : pendientes.length === 0
                   ? "Estás al día. Buen trabajo."
                   : `Tienes ${pendientes.length} por entregar.`}
@@ -156,35 +155,13 @@ function TareasEstudiante({ sinSalon }: { sinSalon: boolean }) {
           </button>
         </div>
       ) : tareas.length === 0 ? (
-        <Pliega retraso={0.1} className="mt-10">
-          <h2 className="font-display text-[1.25rem] font-semibold">Mientras llegan, calienta</h2>
-          <p className="mt-1 max-w-xl text-tinta-suave">
+        <Pliega retraso={0.1} className="mt-6 rounded-2xl border border-linea bg-tarjeta p-5 sm:mt-10 sm:p-6">
+          <h2 className="font-display text-[1.25rem] font-semibold">No tienes tareas asignadas</h2>
+          <p className="mt-2 max-w-xl text-tinta-suave">
             {sinSalon
-              ? "Aún no tienes salón asignado. Cuando tu docente te agregue, sus tareas aparecen aquí."
-              : "Cuando tu docente asigne una, aparece aquí con su fecha de entrega."}{" "}
-            Cada ronda de práctica te deja listo para entregarlas.
+              ? "Aún no tienes salón asignado. Las tareas aparecerán aquí cuando tu docente te agregue."
+              : "Las actividades que asigne tu docente aparecerán aquí con su fecha de entrega."}
           </p>
-          <ul className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-3">
-            {HABILIDADES.slice(0, 3).map((h, i) => (
-              <ItemAnimado key={h} indice={i} className="list-none" style={estiloHabilidad(h)}>
-                <Link
-                  href={`/practica/${h}`}
-                  className="group flex items-center gap-3 rounded-2xl bg-(--h-claro) p-4 transition-transform hover:-translate-y-0.5"
-                >
-                  <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-tarjeta">
-                    <Icono nombre={COLOR_HABILIDAD[h].icono} tamano={20} />
-                  </span>
-                  <span className="min-w-0">
-                    <span className="block font-display font-semibold">{INFO_HABILIDAD[h].nombre}</span>
-                    <span className="block text-[0.82rem] text-tinta-suave">Una ronda de 10</span>
-                  </span>
-                </Link>
-              </ItemAnimado>
-            ))}
-          </ul>
-          <EnlaceBoton href="/practica" tono="menta" className="mt-5" icono="libro">
-            Ir a Practicar
-          </EnlaceBoton>
         </Pliega>
       ) : (
         <div className="mt-6 flex flex-col gap-8 md:mt-10 md:gap-10">
