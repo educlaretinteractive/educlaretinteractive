@@ -20,6 +20,7 @@ import { CLAVE_RUTA_PREVIA } from "@/lib/soporte";
 import { useInventario } from "@/lib/tienda";
 import { unir } from "@/lib/tema";
 import { refrescarPerfil, usePerfil } from "@/lib/usePerfil";
+import { useSincronizacionPractica } from "@/lib/colaPractica";
 
 interface ItemNav {
   href: string;
@@ -91,6 +92,7 @@ export function Estructura({ children }: { children: ReactNode }) {
   const perfilId = perfil?.id;
 
   useSincronizacionProgreso(estudianteId);
+  useSincronizacionPractica(estudianteId);
 
   // Soporte rellena «ruta donde ocurrió» con la última pantalla distinta de Soporte.
   useEffect(() => {

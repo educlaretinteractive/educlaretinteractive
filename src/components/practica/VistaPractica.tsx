@@ -1,6 +1,6 @@
 "use client";
 
-import { use, useState, type ReactNode } from "react";
+import { use, useEffect, useState, type ReactNode } from "react";
 import { browser } from "react-dom";
 import Link from "next/link";
 import { EnlaceBoton } from "../Boton";
@@ -21,6 +21,7 @@ import {
 import { useResumenEstudiante } from "@/lib/resumen";
 import { estiloEtapa, unir } from "@/lib/tema";
 import { usePerfil } from "@/lib/usePerfil";
+import { useColaPractica, sincronizarPractica } from "@/lib/colaPractica";
 
 /** Las dos primeras ocupan media fila; las otras tres, un tercio. */
 const ANCHO_TARJETA: Record<Habilidad, string> = {
@@ -37,7 +38,10 @@ export function VistaPractica() {
   use(browser("La práctica usa la sesión, el audio y el progreso del navegador."));
   const { perfil, cargando } = usePerfil("estudiante");
   const { resumen, cargando: cargandoSecciones, error: errorSecciones } = useResumenEstudiante(perfil?.id);
-  const { resumen: practica, cargando: cargandoPractica, error } = useResumenPractica(perfil?.id);
+  const { resumen: practica, cargando: cargandoPractica, error, recargar } = useResumenPractica(perfil?.id);
+
+  const cola = useColaPractica(perfil?.id);
+  useEffect(()=>{if(cola.pendientes===0)recargar();},[cola.pendientes,recargar]);
 
   if (cargando || !perfil) return <PantallaCarga texto="Preparando la práctica" />;
 
@@ -53,6 +57,7 @@ export function VistaPractica() {
         </p>
       </header>
 
+      {cola.pendientes>0 && <p role="status" className="mt-4 rounded-xl bg-sol-claro px-4 py-3 text-sm">{cola.pendientes} respuestas por sincronizar. {cola.sinPersistir>0?"Mantén abierta la página.":"Guardadas en este dispositivo."} <button className="underline" onClick={()=>void sincronizarPractica(perfil.id)}>Reintentar</button></p>}
       {error && (
         <p role="alert" className="mt-6 max-w-xl rounded-xl bg-error-claro px-4 py-3 font-medium text-error-hondo">
           No pudimos cargar tu historial de práctica. Puedes practicar igual; revisa la conexión.

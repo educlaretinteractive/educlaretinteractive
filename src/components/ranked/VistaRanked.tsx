@@ -2,7 +2,7 @@
 
 import { leerAlmacenRaw } from "@/lib/almacen";
 import { reproducirRecompensa } from "@/lib/sonido";
-import { use, useEffect, useState, type FormEvent } from "react";
+import { use, useEffect, useRef, useState, type FormEvent } from "react";
 import { browser } from "react-dom";
 import { motion } from "framer-motion";
 import { CaeYFlota, Escalon, Gira, ItemAnimado, Pliega } from "./Animados";
@@ -72,6 +72,8 @@ export function VistaRanked() {
   const [avatarId] = useAvatarId();
   const reloj = useRelojInicial();
   const [online, setOnline] = useState<VistaDuelo | null>(null);
+  const conexionActiva = useRef(false);
+  const [conectando, setConectando] = useState(false);
   const [panel, setPanel] = useState<PanelRanked | null | undefined>(undefined);
   const [vista, setVista] = useState<"jugar"|"tabla"|"historial">("jugar");
   const [versionPanel, setVersionPanel] = useState(0);
@@ -136,13 +138,16 @@ export function VistaRanked() {
   }
 
   async function entrarEnLinea(accion: () => Promise<VistaDuelo>) {
+    if (conexionActiva.current) return;
+    conexionActiva.current = true;
+    setConectando(true);
     setAviso(null);
     try {
       setOnline(await accion());
       window.scrollTo({ top: 0 });
     } catch (e) {
       setAviso({ tipo: "error", texto: e instanceof Error ? e.message : "No se pudo conectar con el duelo." });
-    }
+    } finally { conexionActiva.current = false; setConectando(false); }
   }
 
   function aplicarEnLinea(cambio: number, ganador: VistaDuelo["ganador"]) {
@@ -208,7 +213,7 @@ export function VistaRanked() {
         <h1 className="font-display text-2xl font-semibold sm:text-3xl">Ranking</h1>
         <div role="group" aria-label="Secciones de Ranking" className="mt-4 flex rounded-xl bg-tinta/[0.05] p-1 sm:w-fit">
           {([["jugar","Duelos"],["tabla","Clasificación"],["historial","Historial"]] as const).map(([id,titulo])=>(
-            <button key={id} type="button" aria-pressed={vista===id} onClick={()=>setVista(id)}
+            <button key={id} type="button" aria-pressed={vista===id} disabled={conectando} onClick={()=>{if(!conexionActiva.current)setVista(id);}}
               className={unir("min-h-11 flex-auto rounded-lg px-1.5 text-xs font-semibold sm:px-6 sm:text-sm",vista===id?"bg-tarjeta text-tinta shadow-plana":"text-tinta-suave hover:text-tinta")}>
               {titulo}
             </button>
@@ -250,7 +255,7 @@ export function VistaRanked() {
           alBuscar={() => entrarEnLinea(buscarDuelo)}
           alCrearSala={() => entrarEnLinea(crearSala)}
           alUnirse={(codigo) => entrarEnLinea(() => unirseSala(codigo))}
-          alAbrir={(v) => setOnline(v)}
+          alAbrir={(v) => { if (!conexionActiva.current) setOnline(v); }}
           alRetarBot={empezarBot}
         />
       </div>}
@@ -258,7 +263,7 @@ export function VistaRanked() {
         <TablaRanking sinSalon={!perfil.salon_id} sinGrado={perfil.grado == null} />
       </div>}
       {vista==="historial"&&<div className="grid min-w-0 items-start gap-4 lg:grid-cols-2">
-        <Historial panel={panel} alAbrir={(v) => setOnline(v)} />
+        <Historial panel={panel} alAbrir={(v) => { if (!conexionActiva.current) setOnline(v); }} />
         <TarjetaTemporada panel={panel} rpActual={estado.rp} rango={rango} reloj={reloj} alReclamar={() => void reclamar()} />
       </div>}
     </div>
@@ -349,13 +354,16 @@ function Arena({ rango, rp, restantes, panel, alBuscar, alCrearSala, alUnirse, a
   const [codigo, setCodigo] = useState("");
   const [privada,setPrivada]=useState(false);
   const [ocupado, setOcupado] = useState(false);
+  const enConexion = useRef(false);
   const [botElegido, setBotElegido] = useState(rango);
   const abiertos = (panel?.historial ?? []).filter((d) => d.modalidad === "online" && (d.estado === "buscando" || d.estado === "jugando"));
 
   /** Bloquea los botones mientras dura la llamada; si falla, vuelven a quedar activos. */
   function conectar(accion: () => Promise<void>) {
+    if (enConexion.current) return;
+    enConexion.current = true;
     setOcupado(true);
-    void accion().finally(() => setOcupado(false));
+    void accion().finally(() => { enConexion.current = false; setOcupado(false); });
   }
 
   function enviar(e: FormEvent) {
@@ -373,7 +381,8 @@ function Arena({ rango, rp, restantes, panel, alBuscar, alCrearSala, alUnirse, a
         id={`arena-${id}`}
         aria-selected={activo}
         aria-controls={`panel-arena-${id}`}
-        onClick={() => setModo(id)}
+        disabled={ocupado}
+        onClick={() => { if (!enConexion.current) setModo(id); }}
         className={unir(
           "relative flex min-h-12 min-w-0 items-center gap-2 rounded-xl p-2 text-center transition-colors sm:p-3 sm:text-left",
           activo ? "bg-white text-tinta shadow-plana" : "bg-white/[0.06] text-white ring-1 ring-inset ring-white/15 hover:bg-white/10"
@@ -473,7 +482,8 @@ function Arena({ rango, rp, restantes, panel, alBuscar, alCrearSala, alUnirse, a
                   <li key={d.id}>
                     <button
                       type="button"
-                      onClick={() => alAbrir(d)}
+                      disabled={ocupado}
+                      onClick={() => { if (!enConexion.current) alAbrir(d); }}
                       className="inline-flex items-center gap-2 rounded-full bg-white/[0.06] px-3.5 py-1.5 text-[0.9rem] font-medium ring-1 ring-inset ring-white/10 hover:bg-white/[0.12]"
                     >
                       <span className={unir("size-2.5 rounded-full", d.rival ? "bg-menta" : "bg-sol")} aria-hidden />
@@ -504,7 +514,8 @@ function Arena({ rango, rp, restantes, panel, alBuscar, alCrearSala, alUnirse, a
                   type="button"
                   role="radio"
                   aria-checked={activo}
-                  onClick={() => setBotElegido(liga)}
+                  disabled={ocupado}
+                  onClick={() => { if (!enConexion.current) setBotElegido(liga); }}
                   style={estiloRango(liga)}
                   className={unir(
                     "flex flex-col items-center rounded-2xl px-2 pb-3 pt-2 text-center transition-transform",

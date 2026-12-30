@@ -115,6 +115,7 @@ export function MotorLeccion({
   const [escuchando, setEscuchando] = useState(false);
   const [confirmarSalida, setConfirmarSalida] = useState(false);
   const reconocimiento = useRef<ReconocimientoVoz | null>(null);
+  const vozGeneracion = useRef(0);
 
   const ejercicio = ejercicios[indice];
   const total = ejercicios.length;
@@ -126,7 +127,14 @@ export function MotorLeccion({
     return () => window.clearTimeout(t);
   }, [ejercicio, fase, ajustes.audio]);
 
-  useEffect(() => () => reconocimiento.current?.stop(), []);
+  const cancelarVoz = useCallback(() => {
+    vozGeneracion.current++;
+    const anterior = reconocimiento.current;
+    reconocimiento.current = null;
+    try { anterior?.stop(); } catch {}
+  }, []);
+  useEffect(() => () => cancelarVoz(), [cancelarVoz]);
+  useEffect(() => { cancelarVoz(); setEscuchando(false); }, [indice, fase, cancelarVoz]);
   useEffect(()=>{const sync=()=>void sincronizarRespuestas(perfil.id);window.addEventListener("online",sync);return()=>window.removeEventListener("online",sync);},[perfil.id]);
 
   const finalizar = useCallback(
@@ -186,6 +194,7 @@ export function MotorLeccion({
     (aciertosAhora: number, saltadosAhora: number) => {
       if (ultimoAvance.current === indice) return;
       ultimoAvance.current = indice;
+      cancelarVoz();
       const siguiente = indice + 1;
       setRespuesta("");
       setResultado(null);
@@ -198,7 +207,7 @@ export function MotorLeccion({
       setIndice(siguiente);
 
     },
-    [indice, total, finalizar]
+    [indice, total, finalizar, cancelarVoz]
   );
 
   const seguidas = useRef(0);
@@ -207,6 +216,7 @@ export function MotorLeccion({
   const comprobar = useCallback(() => {
     if (!ejercicio || resultado !== null || !respuesta.trim() || fase !== "jugando" || ultimaCorreccion.current === indice) return;
     ultimaCorreccion.current = indice;
+    cancelarVoz(); setEscuchando(false);
     const correcto = esRespuestaCorrecta(ejercicio, respuesta);
     void registrarRespuestaCamino({usuario_id:perfil.id,seccion_id:seccion.id,semilla:partida.semilla,posicion:indice,ejercicio,resultado:correcto?"correcta":"incorrecta",respuesta:correcto||ejercicio.tipo==="hablar"?null:respuesta.slice(0,1000)}).catch(()=>{});
     void guardarLeccionEnCurso({ seccionId: seccion.id, semilla: partida.semilla, indice: indice + 1,
@@ -222,7 +232,7 @@ export function MotorLeccion({
       seguidas.current = 0;
       if (ajustes.sonido) reproducirError();
     }
-  }, [ejercicio, resultado, respuesta, fase, ajustes.sonido, seccion.id, partida.semilla, indice, aciertos, vidas, perfil.id]);
+  }, [ejercicio, resultado, respuesta, fase, ajustes.sonido, seccion.id, partida.semilla, indice, aciertos, vidas, perfil.id, cancelarVoz]);
 
   const continuar = useCallback(() => {
     if (resultado === null) return;
@@ -237,7 +247,7 @@ export function MotorLeccion({
   const saltar = useCallback(() => {
     if (resultado !== null || fase !== "jugando" || ultimaCorreccion.current === indice) return;
     ultimaCorreccion.current = indice;
-    reconocimiento.current?.stop();
+    cancelarVoz();
     if(ejercicio)void registrarRespuestaCamino({usuario_id:perfil.id,seccion_id:seccion.id,semilla:partida.semilla,posicion:indice,ejercicio,resultado:"omitida",respuesta:null}).catch(()=>{});
     setMarcas((m) => [...m, "salto"]);
     setSaltados((s) => s + 1);
@@ -286,10 +296,12 @@ export function MotorLeccion({
       reconocimiento.current?.stop();
       return;
     }
+    const generacion = ++vozGeneracion.current;
+    const vigente = () => vozGeneracion.current === generacion;
     const r = crearReconocimiento(
-      (texto) => setRespuesta(texto),
-      () => setAviso("No pudimos usar el micrófono. Revisa el permiso o salta la actividad sin penalización."),
-      () => setEscuchando(false)
+      (texto) => { if (vigente()) setRespuesta(texto); },
+      () => { if (vigente()) setAviso("No pudimos usar el micrófono. Revisa el permiso o salta la actividad sin penalización."); },
+      () => { if (vigente()) setEscuchando(false); }
     );
     if (!r) {
       setAviso("Este navegador no reconoce voz. Puedes saltar la actividad sin penalización.");

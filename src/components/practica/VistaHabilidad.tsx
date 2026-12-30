@@ -1,6 +1,6 @@
 "use client";
 
-import { use, useMemo, useState } from "react";
+import { use, useEffect, useMemo, useState } from "react";
 import { browser } from "react-dom";
 import Link from "next/link";
 import { useParams, useSearchParams } from "next/navigation";
@@ -21,7 +21,6 @@ import {
   esHabilidad,
   itemsDelNivel,
   nivelDeEtapa,
-  registrarRespuestaPractica,
   totalDelBanco,
   useResumenPractica,
   type Habilidad,
@@ -30,6 +29,7 @@ import {
 import { useResumenEstudiante } from "@/lib/resumen";
 import { unir } from "@/lib/tema";
 import { usePerfil } from "@/lib/usePerfil";
+import { encolarRespuestaPractica, sincronizarPractica, useColaPractica } from "@/lib/colaPractica";
 
 type Fase = "inicio" | "jugando" | "final";
 
@@ -49,7 +49,8 @@ export function VistaHabilidad() {
   const [nivelElegido, setNivelElegido] = useState<number | null>(null);
   const [ronda, setRonda] = useState<ItemPractica[]>([]);
   const [resultados, setResultados] = useState<ResultadoPractica[]>([]);
-  const [sinGuardar, setSinGuardar] = useState(0);
+  const cola = useColaPractica(perfil?.id);
+  useEffect(()=>{ if (fase !== "jugando" && cola.pendientes===0) recargar(); },[fase,cola.pendientes,recargar]);
 
   const itemsRepaso = useMemo(() => armarRepaso(resumen.pendientes, itemPedido), [resumen.pendientes, itemPedido]);
 
@@ -79,14 +80,11 @@ export function VistaHabilidad() {
   const items = repaso ? itemsRepaso : ronda;
 
   function registrar(item: ItemPractica, correcta: boolean) {
-    void registrarRespuestaPractica(item, correcta).then((ok) => {
-      if (!ok) setSinGuardar((n) => n + 1);
-    });
+    if (perfil) encolarRespuestaPractica(perfil.id,item,correcta);
   }
 
   function empezar(nivelRonda = nivel) {
     setResultados([]);
-    setSinGuardar(0);
     if (habilidad) {
       setNivelElegido(nivelRonda);
       setRonda(armarRonda(habilidad, nivelRonda, nuevaSemilla(), pendientesIds));
@@ -147,10 +145,12 @@ export function VistaHabilidad() {
           </div>
         </div>
 
-        {sinGuardar > 0 && (
-          <p role="alert" className="mt-6 rounded-2xl bg-sol-claro px-5 py-3 font-bold">
-            {sinGuardar === 1 ? "Una respuesta no se guardó" : `${sinGuardar} respuestas no se guardaron`} por la conexión.
-          </p>
+        {cola.pendientes > 0 && (
+          <div role="status" className="mt-6 rounded-2xl bg-sol-claro px-5 py-3 font-medium">
+            {cola.pendientes} {cola.pendientes===1?"respuesta pendiente":"respuestas pendientes"} de sincronizar.
+            {cola.sinPersistir>0 ? " No se pudo guardar en este dispositivo. Mantén la página abierta." : " Se guardaron en este dispositivo y se enviarán al recuperar la conexión."}
+            <button className="ml-2 underline" onClick={()=>{if(perfil)void sincronizarPractica(perfil.id);}}>Reintentar</button>
+          </div>
         )}
 
         {fallos.length > 0 && (

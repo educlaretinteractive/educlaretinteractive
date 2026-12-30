@@ -34,6 +34,10 @@ export function MotorPractica({ items, alResponder, alTerminar, alSalir }: Props
   const [fichas, setFichas] = useState<number[]>([]);
   const [correccion, setCorreccion] = useState<Correccion | null>(null);
   const [resultados, setResultados] = useState<ResultadoPractica[]>([]);
+  const [marcas, setMarcas] = useState<Record<number, "bien" | "mal" | "salto">>({});
+  const corregida = useRef(-1);
+  const avanzada = useRef(-1);
+  const vozGeneracion = useRef(0);
   const [escuchando, setEscuchando] = useState(false);
   const [sinMicro, setSinMicro] = useState(false);
   const [aviso, setAviso] = useState<string | null>(null);
@@ -50,7 +54,14 @@ export function MotorPractica({ items, alResponder, alTerminar, alSalir }: Props
     return () => window.clearTimeout(t);
   }, [item, ajustes.audio]);
 
-  useEffect(() => () => reconocimiento.current?.stop(), []);
+  function cancelarVoz() {
+    vozGeneracion.current++;
+    const anterior = reconocimiento.current;
+    reconocimiento.current = null;
+    try { anterior?.stop(); } catch {}
+  }
+  useEffect(() => () => cancelarVoz(), []);
+
 
   function escuchar(lento: boolean) {
     if (!item?.audio) return;
@@ -62,10 +73,14 @@ export function MotorPractica({ items, alResponder, alTerminar, alSalir }: Props
   const seguidas = useRef(0);
 
   function comprobar(valor: string) {
-    if (!item || correccion || !valor.trim()) return;
+    if (!item || correccion || !valor.trim() || corregida.current === indice || avanzada.current >= indice) return;
+    corregida.current = indice;
+    cancelarVoz();
+    setEscuchando(false);
     const c = corregir(item, valor);
     setRespuesta(valor);
     setCorreccion(c);
+    setMarcas(m => ({...m, [indice]: c.correcta ? "bien" : "mal"}));
     setResultados((r) => [...r, { item, correcta: c.correcta, respuesta: valor }]);
     seguidas.current = c.correcta ? seguidas.current + 1 : 0;
     if (ajustes.sonido) {
@@ -76,7 +91,11 @@ export function MotorPractica({ items, alResponder, alTerminar, alSalir }: Props
   }
 
   function autoevaluar(bien: boolean) {
-    if (!item || correccion) return;
+    if (!item || correccion || corregida.current === indice || avanzada.current >= indice) return;
+    corregida.current = indice;
+    cancelarVoz();
+    setEscuchando(false);
+    setMarcas(m => ({...m, [indice]: bien ? "bien" : "mal"}));
     const c = { correcta: bien, casi: false };
     setCorreccion(c);
     setResultados((r) => [...r, { item, correcta: bien, respuesta: bien ? item.respuesta : "" }]);
@@ -89,7 +108,13 @@ export function MotorPractica({ items, alResponder, alTerminar, alSalir }: Props
 
   /** Avanza; saltar sin responder no cuenta como error ni se guarda. */
   function siguiente() {
-    reconocimiento.current?.stop();
+    if (avanzada.current >= indice) return;
+    avanzada.current = indice;
+    cancelarVoz();
+    if (!correccion) {
+      setMarcas(m => ({...m, [indice]: "salto"}));
+      seguidas.current = 0;
+    }
     if (ultimo) {
       alTerminar(resultados);
       return;
@@ -108,13 +133,16 @@ export function MotorPractica({ items, alResponder, alTerminar, alSalir }: Props
       reconocimiento.current?.stop();
       return;
     }
+    const generacion = ++vozGeneracion.current;
+    const vigente = () => vozGeneracion.current === generacion && avanzada.current < indice;
     const r = crearReconocimiento(
-      (texto) => comprobar(texto),
+      (texto) => { if (vigente()) comprobar(texto); },
       () => {
+        if (!vigente()) return;
         setSinMicro(true);
         setAviso("No pudimos usar el micrófono. Dilo en voz alta y marca cómo te salió.");
       },
-      () => setEscuchando(false)
+      () => { if (vigente()) setEscuchando(false); }
     );
     if (!r) {
       setSinMicro(true);
@@ -136,8 +164,9 @@ export function MotorPractica({ items, alResponder, alTerminar, alSalir }: Props
   const teclado = useRef<(e: KeyboardEvent) => void>(() => {});
   useEffect(() => {
     teclado.current = (e: KeyboardEvent) => {
-      if (!item) return;
+      if (!item || e.repeat) return;
       if (e.key === "Enter") {
+        if ((e.target as HTMLElement | null)?.closest("button, a")) return;
         if (correccion) {
           e.preventDefault();
           siguiente();
@@ -170,7 +199,7 @@ export function MotorPractica({ items, alResponder, alTerminar, alSalir }: Props
       <div className="flex items-center gap-4">
         <button
           type="button"
-          onClick={alSalir}
+          onClick={() => { cancelarVoz(); alSalir(); }}
           className="grid size-11 shrink-0 place-items-center rounded-full bg-tarjeta shadow-plana"
           aria-label="Salir de la ronda"
         >
@@ -178,13 +207,14 @@ export function MotorPractica({ items, alResponder, alTerminar, alSalir }: Props
         </button>
         <ol className="flex flex-1 gap-1.5" aria-label={`Ejercicio ${indice + 1} de ${items.length}`}>
           {items.map((it, i) => {
-            const r = resultados[i];
+            const marca = marcas[i];
             return (
               <li
-                key={it.id}
+                key={`${it.id}-${i}`}
+                aria-label={`Ejercicio ${i+1}: ${marca === "bien" ? "correcto" : marca === "mal" ? "incorrecto" : marca === "salto" ? "omitido" : i === indice ? "actual" : "pendiente"}`}
                 className={unir(
                   "h-2.5 flex-1 rounded-full transition-colors",
-                  r ? (r.correcta ? "bg-menta" : "bg-error") : i === indice ? "bg-(--h)" : "bg-papel-hondo"
+                  marca === "bien" ? "bg-menta" : marca === "mal" ? "bg-error" : marca === "salto" ? "bg-tinta/20" : i === indice ? "bg-(--h)" : "bg-papel-hondo"
                 )}
               />
             );

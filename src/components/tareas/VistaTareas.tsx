@@ -95,7 +95,7 @@ function TareasEstudiante({ sinSalon }: { sinSalon: boolean }) {
               : total === 0
                 ? "Consulta tus tareas y fechas de entrega."
                 : pendientes.length === 0
-                  ? "Estás al día. Buen trabajo."
+                  ? vencidas.length ? `Tienes ${vencidas.length} ${vencidas.length === 1 ? "tarea vencida" : "tareas vencidas"}.` : "Estás al día. Buen trabajo."
                   : `Tienes ${pendientes.length} por entregar.`}
           </p>
           {total > 0 && (
@@ -165,7 +165,7 @@ function TareasEstudiante({ sinSalon }: { sinSalon: boolean }) {
         </Pliega>
       ) : (
         <div className="mt-6 flex flex-col gap-8 md:mt-10 md:gap-10">
-          <Grupo titulo="Por entregar" vacio="Estás al día. No tienes tareas pendientes." tareas={pendientes} reloj={reloj} />
+          <Grupo titulo="Por entregar" vacio={vencidas.length ? "No hay tareas próximas. Revisa las vencidas." : "Estás al día. No tienes tareas pendientes."} tareas={pendientes} reloj={reloj} />
           {vencidas.length > 0 && <Grupo titulo="Vencidas" tareas={vencidas} reloj={reloj} />}
           {cumplidas.length > 0 && <Grupo titulo="Cumplidas" tareas={cumplidas} reloj={reloj} />}
         </div>

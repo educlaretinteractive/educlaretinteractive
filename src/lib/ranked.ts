@@ -1,6 +1,6 @@
 "use client";
 
-import { useSyncExternalStore } from "react";
+import { useEffect, useState } from "react";
 import { useAlmacen } from "./almacen";
 
 export const STORAGE_KEY_RANKED = "educlaret_ranked_estado";
@@ -114,13 +114,22 @@ export function indiceAleatorio(total: number) {
   return Math.floor(Math.random() * total);
 }
 
-const relojInicial = typeof window === "undefined" ? 0 : Date.now();
-const sinSuscripcion = () => () => undefined;
-const obtenerRelojServidor = () => 0;
-const obtenerRelojCliente = () => relojInicial;
-
+/** Reloj de presentación: se actualiza mientras la página está abierta y al volver a ella. */
 export function useRelojInicial() {
-  return useSyncExternalStore(sinSuscripcion, obtenerRelojCliente, obtenerRelojServidor);
+  const [reloj, setReloj] = useState(0);
+  useEffect(() => {
+    const actualizar = () => setReloj(Date.now());
+    actualizar();
+    const intervalo = window.setInterval(actualizar, 1000);
+    document.addEventListener("visibilitychange", actualizar);
+    window.addEventListener("focus", actualizar);
+    return () => {
+      window.clearInterval(intervalo);
+      document.removeEventListener("visibilitychange", actualizar);
+      window.removeEventListener("focus", actualizar);
+    };
+  }, []);
+  return reloj;
 }
 
 export function useEstadoRanked() {
