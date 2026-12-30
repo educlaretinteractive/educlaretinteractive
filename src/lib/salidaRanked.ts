@@ -62,12 +62,20 @@ export function useSalidaRanked(activo: boolean, finalizar: () => Promise<boolea
         else saliendo.current=false;
       }).catch(()=>{saliendo.current=false;});
     };
+    const visibilidad=()=>{
+      if(!refs.current.activo||saliendo.current||document.visibilityState!=="hidden")return;
+      saliendo.current=true;
+      refs.current.alCerrar();
+      void refs.current.finalizar().then(ok=>{if(!ok)saliendo.current=false;}).catch(()=>{saliendo.current=false;});
+    };
+    document.addEventListener("visibilitychange",visibilidad);
     document.addEventListener("click",click,true);
     window.addEventListener("popstate",volver,true);
     window.addEventListener("beforeunload",aviso);
     window.addEventListener("pagehide",cerrar);
     return () => {
       montado.current=false;
+      document.removeEventListener("visibilitychange",visibilidad);
       document.removeEventListener("click",click,true);
       window.removeEventListener("popstate",volver,true);
       window.removeEventListener("beforeunload",aviso);

@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { Aguila } from "../Aguila";
 import { MarcadorArena, ProgresoArena } from "./MarcadorArena";
@@ -15,8 +15,10 @@ import {
   iniciarTurnoRanked,
   useDueloEnVivo,
   type VistaDuelo,
+  type PreguntaTurno,
+  type FeedbackRanked,
 } from "@/lib/duelosRanked";
-import { obtenerPreguntasRanked } from "@/lib/preguntasRanked";
+import { crearBotRanked } from "@/lib/botRanked";
 import { ahoraMs } from "@/lib/ranked";
 import { AVISO_SALIDA_RANKED, rpcAlCerrar, tokenRanked, useSalidaRanked } from "@/lib/salidaRanked";
 import { reproducirTic, reproducirAcierto, reproducirDerrota, reproducirEmpate, reproducirError, reproducirRival, reproducirVictoria } from "@/lib/sonido";
@@ -29,6 +31,7 @@ interface Respuesta {
   bien: boolean;
   puntos: number;
   ms: number;
+  feedback?: FeedbackRanked;
 }
 
 interface PropsDueloEnLinea {
@@ -38,10 +41,6 @@ interface PropsDueloEnLinea {
   /** Se llama una sola vez con el cambio de RP cuando el servidor cierra el duelo. */
   alAplicar: (cambio: number, ganador: VistaDuelo["ganador"]) => void;
   alSalir: () => void;
-}
-
-function puntosPor(bien: boolean, ms: number) {
-  return bien ? 10 + Math.max(0, Math.ceil((LIMITE_MS - ms) / 1000)) : 0;
 }
 
 export function DueloEnLinea({ inicial, avatarId, nombre, alAplicar, alSalir }: PropsDueloEnLinea) {
@@ -69,14 +68,12 @@ export function DueloEnLinea({ inicial, avatarId, nombre, alAplicar, alSalir }: 
   const enVuelo = useRef(false);
   const confirmada = vista.respondidas > indice;
 
-  const preguntas = useMemo(
-    () => obtenerPreguntasRanked(inicial.rango, inicial.total, inicial.semilla),
-    [inicial.rango, inicial.total, inicial.semilla]
-  );
-  const pregunta = preguntas[indice];
+  const [pregunta,setPregunta]=useState<PreguntaTurno|null>(null);
+  const [salidaConfirmada,setSalidaConfirmada]=useState(false);
+  const esBot=vista.modalidad==="bot";
   const terminado = vista.estado === "terminado";
   const cancelado = vista.estado === "cancelado";
-  const jugando = !terminado && !cancelado && vista.respondidas < vista.total && Boolean(pregunta) && (empezado || vista.estado === "jugando");
+  const jugando = !terminado && !cancelado && vista.respondidas < vista.total && (empezado || vista.estado === "jugando");
   const participando = !terminado && !cancelado && vista.respondidas < vista.total && (jugando || empezado);
 
   // El servidor cerró el duelo. Si falla la confirmación, permite reintentar.
@@ -85,6 +82,11 @@ export function DueloEnLinea({ inicial, avatarId, nombre, alAplicar, alSalir }: 
     aplicado.current=true;
     setAviso(null);
     try{
+      if(vista.aplicado){
+        setCambio(vista.rpCambio??0);
+        alAplicar(0,null);
+        return;
+      }
       const delta=await aplicarResultado(vista.id);
       if(delta===null)throw new Error("Resultado pendiente");
       setCambio(delta);
@@ -113,12 +115,14 @@ export function DueloEnLinea({ inicial, avatarId, nombre, alAplicar, alSalir }: 
     if (!jugando || respuesta || vista.respondidas!==indice) return;
     let activo=true;
     let reloj:number|undefined;
-    setRelojListo(-1);
+    setRelojListo(-1);setPregunta(null);
     const salida=ahoraMs();
-    void iniciarTurnoRanked(vista.id,sesion,indice).then(({vista:actual,restanteMs:restante})=>{
+    void iniciarTurnoRanked(vista.id,sesion,indice).then(({vista:actual,restanteMs:restante,pregunta:recibida})=>{
       if(!activo)return;
       setVista(actual);
       if(actual.respondidas!==indice || actual.estado==="terminado" || actual.estado==="cancelado")return;
+      if(!recibida)throw new Error("No se recibió la pregunta");
+      setPregunta(recibida);
       const queda=Math.max(0,restante-(ahoraMs()-salida));
       inicio.current=ahoraMs()-(LIMITE_MS-queda);
       setRestanteMs(queda);setRelojListo(indice);setAviso(null);
@@ -134,11 +138,12 @@ export function DueloEnLinea({ inicial, avatarId, nombre, alAplicar, alSalir }: 
     setAviso(null);
     try {
       // El envío es idempotente; no hacemos una consulta extra antes de registrar.
-      const guardado=await responderDuelo(vista.id,sesion,posicion,r.bien);
+      const opcion=r.elegida===null?null:(pregunta?.opciones.indexOf(r.elegida)??-1);
+      const {vista:guardado,feedback}=await responderDuelo(vista.id,sesion,posicion,opcion);
       setVista(guardado);
-      if(guardado.respondidas>posicion && r.bien){
-        const obtenido=Math.max(0,guardado.puntos-vista.puntos);
-        setRespuesta(prev=>prev?{...prev,puntos:obtenido,bien:obtenido>0,elegida:obtenido>0?prev.elegida:null}:prev);
+      if(feedback){
+        setRespuesta(prev=>prev?{...prev,feedback,puntos:feedback.puntos,bien:feedback.bien,elegida:feedback.expirada?null:prev.elegida}:prev);
+        if(ajustes.sonido)(feedback.bien?reproducirAcierto:reproducirError)();
       }
       if(guardado.respondidas<=posicion && guardado.estado==="jugando")setAviso("Tu respuesta aún no está confirmada. Reintenta el envío.");
     } catch {
@@ -146,13 +151,11 @@ export function DueloEnLinea({ inicial, avatarId, nombre, alAplicar, alSalir }: 
     } finally {enVuelo.current=false;setEnviando(false);}
   }
   function resolver(elegida: string | null, ms: number) {
-    if (!pregunta || respuesta || relojListo!==indice || finalizando.current || bloqueada.current===indice || confirmada) return;
+    if (!pregunta || respuesta || relojListo!==indice || salidaConfirmada || finalizando.current || bloqueada.current===indice || confirmada) return;
     bloqueada.current=indice;
     const tiempo=Math.max(0,Math.min(LIMITE_MS,ms));
-    const bien = elegida === pregunta.respuesta && ms<=LIMITE_MS;
-    const r={elegida:ms>LIMITE_MS?null:elegida,bien,puntos:puntosPor(bien,tiempo),ms:tiempo};
+    const r={elegida:ms>LIMITE_MS?null:elegida,bien:false,puntos:0,ms:tiempo};
     setRespuesta(r);
-    if (ajustes.sonido) (bien ? reproducirAcierto : reproducirError)();
     void enviar(r,indice);
   }
   useEffect(()=>{
@@ -176,17 +179,17 @@ export function DueloEnLinea({ inicial, avatarId, nombre, alAplicar, alSalir }: 
   }, [agotado]);
 
   function siguiente() {
-    if (!confirmada || enviando) return;
+    if (!confirmada || !respuesta?.feedback || enviando) return;
     setAviso(null);
     setRespuesta(null);
     setRestanteMs(LIMITE_MS);
-    setRelojListo(-1);
+    setRelojListo(-1);setPregunta(null);
     setIndice(vista.respondidas);
   }
 
   async function finalizarSalida():Promise<boolean> {
     if(finalizando.current)return false;
-    finalizando.current=true;setSaliendo(true);setAviso(null);
+    finalizando.current=true;setSalidaConfirmada(true);setSaliendo(true);setAviso(null);
     try {
       const v=await abandonarDuelo(vista.id);
       setVista(v);setIndice(v.total);setRespuesta(null);
@@ -218,7 +221,7 @@ export function DueloEnLinea({ inicial, avatarId, nombre, alAplicar, alSalir }: 
     }
   }
 
-  const rival = vista.rival;
+  const rival = vista.rival && esBot ? {...vista.rival,nombre:crearBotRanked(vista.rival.rango,0).nombre,avatar:crearBotRanked(vista.rival.rango,0).avatarId} : vista.rival;
 
   // ── Resultado ───────────────────────────────────────────────
   if (terminado) {
@@ -228,7 +231,7 @@ export function DueloEnLinea({ inicial, avatarId, nombre, alAplicar, alSalir }: 
     return (
       <section className="mx-auto grid max-w-5xl grid-cols-1 gap-4 py-2 lg:grid-cols-[minmax(0,1.2fr)_minmax(0,0.8fr)] lg:items-center">
         <div>
-          <p className="font-display text-lg font-bold text-tinta-suave">Duelo en línea contra {rival?.nombre ?? "un estudiante"}</p>
+          <p className="font-display text-lg font-bold text-tinta-suave">Duelo contra {rival?.nombre ?? "un estudiante"}</p>
           <h1 className="ancho-75 mt-1 text-[clamp(2.4rem,4.8vw,3.4rem)] font-semibold leading-[1.02]">{titulo}</h1>
           <dl className="mt-4 grid grid-cols-2 gap-3">
             <div className="rounded-2xl bg-tarjeta px-4 py-3 shadow-suave">
@@ -281,10 +284,10 @@ export function DueloEnLinea({ inicial, avatarId, nombre, alAplicar, alSalir }: 
     );
   }
 
-  const marcador = <MarcadorArena modo="Ranked · En línea" jugador={{nombre,avatar:avatarId,puntos:vista.puntos,detalle:`${Math.min(vista.respondidas,vista.total)}/${vista.total} respondidas`,animo:respuesta?(respuesta.bien?"celebra":"triste"):"atenta"}} rival={{nombre:rival?.nombre??"Esperando rival",avatar:rival?.avatar,puntos:rival?rival.puntos:"–",detalle:rival?`${Math.min(rival.respondidas,vista.total)}/${vista.total} respondidas`:"Aún no llega",pendiente:!rival}} segundos={jugando?segundosRestantes:undefined} fraccion={restanteMs/LIMITE_MS} respondida={Boolean(respuesta)}/>;
+  const marcador = <MarcadorArena modo={esBot?"Ranked · Claret Bot":"Ranked · En línea"} jugador={{nombre,avatar:avatarId,puntos:vista.puntos,detalle:`${Math.min(vista.respondidas,vista.total)}/${vista.total} respondidas`,animo:respuesta?(respuesta.bien?"celebra":"triste"):"atenta"}} rival={{nombre:rival?.nombre??"Esperando rival",avatar:rival?.avatar,puntos:rival?rival.puntos:"–",detalle:rival?`${Math.min(rival.respondidas,vista.total)}/${vista.total} respondidas`:"Aún no llega",pendiente:!rival}} segundos={jugando?segundosRestantes:undefined} fraccion={restanteMs/LIMITE_MS} respondida={Boolean(respuesta)}/>;
 
   // ── Sala de espera ──────────────────────────────────────────
-  if (!jugando && pregunta) {
+  if (!jugando && indice<vista.total && vista.respondidas<vista.total) {
     return (
       <section className="mx-auto max-w-3xl py-4">
         {marcador}
@@ -329,6 +332,7 @@ export function DueloEnLinea({ inicial, avatarId, nombre, alAplicar, alSalir }: 
               Si tu rival no llega, empieza ya: respondes tus {vista.total} preguntas ahora y{" "}
               {vista.privado ? "tu rival" : "quien acepte el reto"} juega las mismas después. El resultado te llega cuando termine.
             </p>
+            <p className="mt-3 text-sm text-white/80">Al empezar, salir o cambiar de pestaña cierra tu intento y conserva tus puntos.</p>
             <div className="mt-7 flex flex-wrap gap-3">
               <Boton tono="sol" tamano="lg" icono="play" onClick={() => setEmpezado(true)}>
                 Empezar ya
@@ -345,7 +349,7 @@ export function DueloEnLinea({ inicial, avatarId, nombre, alAplicar, alSalir }: 
   }
 
   // ── Esperando a que el rival termine ────────────────────────
-  if (!pregunta || vista.respondidas>=vista.total) {
+  if (indice>=vista.total || vista.respondidas>=vista.total) {
     return (
       <section className="mx-auto max-w-3xl py-4">
         {marcador}
@@ -367,7 +371,7 @@ export function DueloEnLinea({ inicial, avatarId, nombre, alAplicar, alSalir }: 
     );
   }
 
-  if(jugando && !respuesta && relojListo!==indice){
+  if(jugando && !respuesta && (relojListo!==indice||!pregunta)){
     return <section className="mx-auto max-w-xl rounded-2xl bg-tarjeta p-5 shadow-plana">
       <p role={aviso?"alert":"status"}>{aviso??"Preparando la pregunta…"}</p>
       {aviso&&<Boton tono="papel" className="mt-3" onClick={()=>setReintento(n=>n+1)}>Reintentar</Boton>}
@@ -375,13 +379,14 @@ export function DueloEnLinea({ inicial, avatarId, nombre, alAplicar, alSalir }: 
     </section>;
   }
 
+  if(!pregunta)return null;
   // ── Pregunta ────────────────────────────────────────────────
 
   return (
     <section className="mx-auto max-w-4xl">
       {marcador}
 
-      <ProgresoArena indice={indice} total={preguntas.length}/>
+      <ProgresoArena indice={indice} total={vista.total}/>
 
       <AnimatePresence mode="wait" initial={false}>
         <motion.div
@@ -401,9 +406,9 @@ export function DueloEnLinea({ inicial, avatarId, nombre, alAplicar, alSalir }: 
           <div>
             <div role="radiogroup" aria-label="Opciones" className={unir("grid gap-2 sm:grid-cols-2",pregunta.opciones.every(o=>o.length<=20)?"grid-cols-2":"grid-cols-1")}>
               {pregunta.opciones.map((opcion, i) => {
-                const estado = !respuesta
+                const estado = !respuesta?.feedback
                   ? "normal"
-                  : opcion === pregunta.respuesta
+                  : i === respuesta.feedback.correcta
                     ? "correcta"
                     : opcion === respuesta.elegida
                       ? "fallida"
@@ -414,7 +419,7 @@ export function DueloEnLinea({ inicial, avatarId, nombre, alAplicar, alSalir }: 
                     type="button"
                     role="radio"
                     aria-checked={respuesta?.elegida === opcion}
-                    disabled={Boolean(respuesta)||confirmada||saliendo}
+                    disabled={Boolean(respuesta)||confirmada||saliendo||salidaConfirmada}
                     onClick={() => resolver(opcion, ahoraMs() - inicio.current)}
                     className={unir(
                       "tactil flex min-h-[3.25rem] min-w-0 items-center gap-2 rounded-xl border border-linea px-3 py-2 text-left text-base font-semibold leading-snug disabled:cursor-default sm:min-h-[4rem]",
@@ -439,13 +444,13 @@ export function DueloEnLinea({ inicial, avatarId, nombre, alAplicar, alSalir }: 
                 role="status"
               >
                 <span className={unir("numeros inline-block rounded-full px-3 py-1 font-bold", respuesta.bien ? "bg-menta" : "bg-error-claro")}>
-                  {respuesta.elegida === null ? "Se acabó tu tiempo" : respuesta.bien ? (confirmada?`Respuesta confirmada · +${respuesta.puntos} puntos`:"Correcta · pendiente de confirmar") : "Inténtalo en la próxima"}
+                  {!respuesta.feedback ? "Confirmando respuesta…" : respuesta.elegida === null ? "Se acabó tu tiempo" : respuesta.bien ? `Respuesta confirmada · +${respuesta.puntos} puntos` : "Inténtalo en la próxima"}
                 </span>
-                <p className="mt-2 text-sm leading-snug text-tinta-suave">{pregunta.explicacion}</p>
+                {respuesta.feedback&&<p className="mt-2 text-sm leading-snug text-tinta-suave">{respuesta.feedback.explicacion}</p>}
                 {!confirmada&&<p className="mt-3 text-sm text-tinta-suave">{enviando?"Confirmando con el servidor…":"Respuesta pendiente de confirmación"}</p>}
-                {!confirmada&&!enviando&&<Boton tono="papel" className="mt-3" onClick={()=>void enviar(respuesta,indice)}>Reintentar envío</Boton>}
-                <Boton tono="tinta" disabled={!confirmada||enviando||saliendo} onClick={siguiente} iconoFinal="flecha-der" className="mt-3" ancho autoFocus>
-                  {indice + 1 >= preguntas.length ? "Terminar" : "Siguiente pregunta"}
+                {!respuesta.feedback&&!enviando&&<Boton tono="papel" className="mt-3" onClick={()=>void enviar(respuesta,indice)}>Reintentar envío</Boton>}
+                <Boton tono="tinta" disabled={!confirmada||!respuesta.feedback||enviando||saliendo||salidaConfirmada} onClick={siguiente} iconoFinal="flecha-der" className="mt-3" ancho autoFocus>
+                  {indice + 1 >= vista.total ? "Terminar" : "Siguiente pregunta"}
                 </Boton>
               </motion.div>
             )}

@@ -2,7 +2,7 @@
 
 import { leerAlmacenRaw } from "@/lib/almacen";
 import { reproducirRecompensa } from "@/lib/sonido";
-import { use, useEffect, useRef, useState, type FormEvent } from "react";
+import { use, useEffect, useState, type FormEvent } from "react";
 import { browser } from "react-dom";
 import { motion } from "framer-motion";
 import { CaeYFlota, Escalon, Gira, ItemAnimado, Pliega } from "./Animados";
@@ -10,26 +10,22 @@ import { Aguila } from "../Aguila";
 import { Boton } from "../Boton";
 import { PantallaCarga } from "../Cargando";
 import { Icono } from "../Icono";
-import { DueloBot, SEGUNDOS_POR_PREGUNTA, type Desenlace, type MarcadorDuelo } from "./DueloBot";
+import { SEGUNDOS_POR_PREGUNTA } from "./DueloBot";
 import { DueloEnLinea } from "./DueloEnLinea";
-import { crearBotRanked, decidirRespuestaBot, type BotRanked } from "@/lib/botRanked";
+import { crearBotRanked } from "@/lib/botRanked";
 import {
   PREMIOS_LIGA,
   aplicarResultado,
   buscarDuelo,
   cerrarIntentosPreviosRanked,
-  parametrosDueloBot,
-  type DatosDueloBot,
+  crearDueloBotSeguro,
   crearSala,
   obtenerPanel,
   reclamarTemporada,
-  registrarDueloBot,
   unirseSala,
   type PanelRanked,
   type VistaDuelo,
 } from "@/lib/duelosRanked";
-import { nuevaSemilla } from "@/lib/leccion";
-import { SEMILLA_RANKED_V2, obtenerPreguntasRanked, type PreguntaRanked } from "@/lib/preguntasRanked";
 import { refrescarProgresoRemoto, useAvatarId, useEstadoRankedSincronizado } from "@/lib/progreso";
 import { RANGOS, RP_VICTORIA, estiloRango, progresoRango, rpDerrota } from "@/lib/rangos";
 import {
@@ -38,9 +34,7 @@ import {
   VENTANA_BOT_MS,
   ahoraMs,
   calcularRangoRanked,
-  normalizarVentanaBot,
   parsearEstadoRanked,
-  useReglasRanked,
   useRelojInicial,
   type EstadoRankedPerfil,
 } from "@/lib/ranked";
@@ -48,19 +42,9 @@ import { obtenerRankingRP, type AlcanceRankingRP, type FilaRankingRP } from "@/l
 import { refrescarInventario } from "@/lib/tienda";
 import { unir } from "@/lib/tema";
 import { usePerfil } from "@/lib/usePerfil";
-import { rpcAlCerrar,tokenRanked } from "@/lib/salidaRanked";
 
 const PREGUNTAS_POR_DUELO = 8;
 const NOMBRES_LIGA = RANGOS.map((r) => r.nombre) as string[];
-
-interface DueloContraBot {
-  intento: string;
-  preguntas: PreguntaRanked[];
-  bot: BotRanked;
-  semilla: number;
-  rpGanar: number;
-  rpPerder: number;
-}
 
 /** Ganar a un bot más fuerte da más RP; perder contra uno más débil cuesta más. */
 function rpContraBot(rp: number, rangoJugador: string, rangoBot: string) {
@@ -85,10 +69,8 @@ export function VistaRanked() {
   use(browser("El ranking y los duelos usan la sesión del navegador."));
   const { perfil, setPerfil, cargando } = usePerfil("estudiante");
   const [estado, cambiarEstado] = useEstadoRankedSincronizado();
-  const [reglas, guardarReglas] = useReglasRanked();
   const [avatarId] = useAvatarId();
   const reloj = useRelojInicial();
-  const [duelo, setDuelo] = useState<DueloContraBot | null>(null);
   const [online, setOnline] = useState<VistaDuelo | null>(null);
   const [panel, setPanel] = useState<PanelRanked | null | undefined>(undefined);
   const [vista, setVista] = useState<"jugar"|"tabla"|"historial">("jugar");
@@ -98,29 +80,16 @@ export function VistaRanked() {
   const [listo,setListo]=useState(false);
   const [errorInicio,setErrorInicio]=useState(false);
   const [reintentoInicio,setReintentoInicio]=useState(0);
-  const token=useRef<string|null>(null);
-  const botPendiente=useRef<DatosDueloBot|null>(null);
-  const claveBot=perfilId ? `educlaret:ranked:bot-pendiente:${perfilId}` : null;
-
   useEffect(()=>{
-    if(!perfilId||!claveBot)return;
+    if(!perfilId)return;
     let activo=true;
     setListo(false);setErrorInicio(false);
-    void (async()=>{
-      token.current=await tokenRanked();
-      await cerrarIntentosPreviosRanked();
-      let previo:DatosDueloBot|null=null;
-      try {previo=JSON.parse(localStorage.getItem(claveBot)??"null");}catch{}
-      if(previo?.intento){
-        const motivo=await registrarDueloBot(previo);
-        if(motivo && !motivo.startsWith("Ya jugaste"))throw new Error(motivo);
-        try{localStorage.removeItem(claveBot);}catch{}
-        await refrescarProgresoRemoto();
-      }
+    void cerrarIntentosPreviosRanked().then(async()=>{
+      await refrescarProgresoRemoto();
       if(activo){setListo(true);setVersionPanel(v=>v+1);}
-    })().catch(()=>{if(activo)setErrorInicio(true);});
+    }).catch(()=>{if(activo)setErrorInicio(true);});
     return()=>{activo=false;};
-  },[perfilId,claveBot,reintentoInicio]);
+  },[perfilId,reintentoInicio]);
 
   // Panel (historial, ligas, temporada) y resultados en línea que aún no se aplicaron.
   useEffect(() => {
@@ -158,62 +127,12 @@ export function VistaRanked() {
   }
 
   const { rango, siguiente, faltan, avance } = progresoRango(estado.rp);
-  const restantes = Math.max(0, MAX_PARTIDAS_BOT_POR_VENTANA - normalizarVentanaBot(reglas, reloj).botPartidasEnVentana);
+  const restantes = Math.max(0, MAX_PARTIDAS_BOT_POR_VENTANA - (panel?.historial??[]).filter(d=>d.modalidad==="bot"&&Date.parse(d.creadoEn)>reloj-VENTANA_BOT_MS).length);
   const recargarPanel = () => setVersionPanel((v) => v + 1);
 
-  function empezarBot(rangoBot: string) {
-    if(botPendiente.current){setAviso({tipo:"error",texto:"Hay un resultado por confirmar. Reintentando el guardado…"});void guardarDueloBot(botPendiente.current);return;}
-    const ahora = ahoraMs();
-    const r = normalizarVentanaBot(reglas, ahora);
-    if (r.botPartidasEnVentana >= MAX_PARTIDAS_BOT_POR_VENTANA) {
-      const minutos = Math.max(1, Math.ceil((r.botVentanaInicioMs + VENTANA_BOT_MS - ahora) / 60000));
-      setAviso({
-        tipo: "error",
-        texto: `Ya jugaste ${MAX_PARTIDAS_BOT_POR_VENTANA} duelos contra el bot. Vuelve en ${minutos} min o reta a un estudiante.`,
-      });
-      return;
-    }
-    setAviso(null);
-    guardarReglas({ ...r, botPartidasEnVentana: r.botPartidasEnVentana + 1 });
-    const semilla = SEMILLA_RANKED_V2 + nuevaSemilla();
-    const { ganar, perder } = rpContraBot(estado.rp, rango, rangoBot);
-    const nuevo:DueloContraBot={
-      intento:crypto.randomUUID(),
-      preguntas:obtenerPreguntasRanked(rangoBot,PREGUNTAS_POR_DUELO,semilla),
-      bot:crearBotRanked(rangoBot,RANGOS.find((x)=>x.nombre===rangoBot)?.desde??0),
-      semilla,rpGanar:ganar,rpPerder:perder,
-    };
-    const decisiones=nuevo.preguntas.map((p,i)=>decidirRespuestaBot(nuevo.bot,p,semilla+i));
-    const aciertosBot=decisiones.filter(d=>d.correcta&&d.tiempoMs<=14000).length;
-    const puntosBot=decisiones.reduce((n,d)=>n+(d.correcta&&d.tiempoMs<=14000?10+Math.max(0,Math.ceil((14000-d.tiempoMs)/1000)):0),0);
-    guardarParcial(nuevo,{puntos:0,aciertos:0,puntosBot,aciertosBot,total:nuevo.preguntas.length});
-    setDuelo(nuevo);
-    window.scrollTo({ top: 0 });
-  }
-
-  function guardarParcial(d:DueloContraBot,m:MarcadorDuelo){
-    const cambio=m.puntos>m.puntosBot?d.rpGanar:m.puntos<m.puntosBot?-d.rpPerder:0;
-    const datos:DatosDueloBot={intento:d.intento,bot:d.bot.rango,...m,rpCambio:cambio};
-    botPendiente.current=datos;
-    try{if(claveBot)localStorage.setItem(claveBot,JSON.stringify(datos));}catch{}
-    return datos;
-  }
-
-  function terminarBot(_d:Desenlace,m:MarcadorDuelo) {
-    if (!duelo) return;
-    void guardarDueloBot(guardarParcial(duelo,m));
-  }
-
-  async function guardarDueloBot(datos:DatosDueloBot):Promise<boolean> {
-    try{
-      const motivo=await registrarDueloBot(datos);
-      if(motivo){setAviso({tipo:"error",texto:motivo});return false;}
-      if(botPendiente.current?.intento===datos.intento)botPendiente.current=null;
-      try{if(claveBot && JSON.parse(localStorage.getItem(claveBot)??"null")?.intento===datos.intento)localStorage.removeItem(claveBot);}catch{}
-      await refrescarProgresoRemoto();
-      recargarPanel();
-      return true;
-    }catch{return false;}
+  async function empezarBot(rangoBot:string) {
+    if(!window.confirm("Cada pregunta dura 14 segundos. Si sales o cambias de pestaña, termina tu intento y conservas los puntos conseguidos. ¿Empezar?"))return;
+    await entrarEnLinea(()=>crearDueloBotSeguro(rangoBot));
   }
 
   async function entrarEnLinea(accion: () => Promise<VistaDuelo>) {
@@ -264,30 +183,6 @@ export function VistaRanked() {
     } catch (e) {
       setAviso({ tipo: "error", texto: e instanceof Error ? e.message : "No se pudo reclamar." });
     }
-  }
-
-  if (duelo) {
-    return (
-      <div style={estiloRango(duelo.bot.rango)} className="min-h-dvh bg-gradient-to-b from-(--e-claro) to-papel px-3 pb-24 pt-3 sm:px-6 sm:pt-6 lg:px-10">
-        <DueloBot
-          preguntas={duelo.preguntas}
-          bot={duelo.bot}
-          semilla={duelo.semilla}
-          avatarId={avatarId}
-          rpGanar={duelo.rpGanar}
-          rpPerder={duelo.rpPerder}
-          alTerminar={terminarBot}
-          alSalir={() => setDuelo(null)}
-          alGuardarParcial={m=>{guardarParcial(duelo,m);}}
-          alRendirse={async m=>{
-            const ok=await guardarDueloBot(guardarParcial(duelo,m));
-            if(ok)setDuelo(null);
-            return ok;
-          }}
-          alCerrar={()=>{if(botPendiente.current)rpcAlCerrar("registrar_duelo_bot_ranked_v2",parametrosDueloBot(botPendiente.current),token.current);}}
-        />
-      </div>
-    );
   }
 
   if (online) {
@@ -513,6 +408,7 @@ function Arena({ rango, rp, restantes, panel, alBuscar, alCrearSala, alUnirse, a
         Elige tu duelo
       </h2>
       <p className="relative z-[2] mt-2 text-sm text-white/75">{PREGUNTAS_POR_DUELO} preguntas · {SEGUNDOS_POR_PREGUNTA} s por pregunta</p>
+      <p className="relative z-[2] mt-2 text-xs text-white/75">Salir o cambiar de pestaña cierra tu intento.</p>
       <div role="tablist" aria-label="Tipo de duelo" className="relative z-[2] mt-3 grid grid-cols-2 gap-2">
         {pestana("online", "grupo", "Jugador real", "En vivo o diferido")}
         {pestana("bot", "rayo", "Claret Bot", "Rival simulado")}
@@ -635,7 +531,7 @@ function Arena({ rango, rp, restantes, panel, alBuscar, alCrearSala, alUnirse, a
               </p>
             </div>
             <div className="flex flex-col items-start gap-2 sm:items-end">
-              <Boton tono="sol" tamano="lg" icono="play" onClick={() => alRetarBot(botElegido)} disabled={restantes === 0}>
+              <Boton tono="sol" tamano="lg" icono="play" onClick={() => conectar(async()=>{await alRetarBot(botElegido);})} disabled={restantes === 0||ocupado}>
                 Retar
               </Boton>
               <p className="numeros text-[0.85rem] font-medium text-white/60">

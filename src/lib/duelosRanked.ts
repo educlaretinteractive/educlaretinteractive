@@ -92,6 +92,7 @@ export function mensajeErrorDuelo(error: unknown): string {
   const m =
     error && typeof error === "object" && "message" in error ? String((error as { message: unknown }).message) : "";
   if (/actualiza EduClaret/i.test(m)) return "Actualiza EduClaret para unirte a esta sala.";
+  if (/3 duelos contra el bot/i.test(m)) return "Ya jugaste 3 duelos contra el bot. Espera unos minutos o reta a un estudiante.";
   if (/3 retos/i.test(m)) return "Ya tienes 3 retos esperando rival. Juega uno de esos o espera a que alguien los acepte.";
   if (/solo los estudiantes/i.test(m)) return "Los duelos ranked son solo para estudiantes.";
   if (/llena/i.test(m)) return "Esa sala ya tiene dos jugadores.";
@@ -117,52 +118,32 @@ export const unirseSala = (codigo: string) => rpcVista("unirse_sala_ranked_v2", 
 export const estadoDuelo = (id: string) => rpcVista("estado_duelo_ranked", { p_duelo: id });
 export const abandonarDuelo = (id: string) => rpcVista("abandonar_duelo_ranked", { p_duelo: id });
 
-export async function iniciarTurnoRanked(id: string, sesion: string, indice: number) {
-  const {data,error}=await supabase.rpc("iniciar_turno_ranked",{p_duelo:id,p_sesion:sesion,p_indice:indice});
+export interface PreguntaTurno {id:string;categoria:string;enunciado:string;opciones:string[]}
+export interface FeedbackRanked {correcta:number;bien:boolean;puntos:number;explicacion:string;expirada:boolean}
+export const crearDueloBotSeguro=(rango:string)=>rpcVista("crear_duelo_bot_seguro",{p_rango:rango});
+export async function iniciarTurnoRanked(id:string,sesion:string,indice:number) {
+  const {data,error}=await supabase.rpc("iniciar_turno_ranked_v4",{p_duelo:id,p_sesion:sesion,p_indice:indice});
   const vista=parsearVista(data?.vista);
   if(error||!vista)throw new Error(mensajeErrorDuelo(error));
-  return {vista, restanteMs:Math.max(0,Math.min(14000,num(data.restante_ms)))};
+  const pregunta=(data.pregunta??null) as PreguntaTurno|null;
+  return {vista,pregunta,restanteMs:Math.max(0,Math.min(14000,num(data.restante_ms)))};
 }
 export async function cerrarIntentosPreviosRanked() {
   const {error}=await supabase.rpc("cerrar_intentos_previos_ranked");
   if(error)throw new Error(mensajeErrorDuelo(error));
 }
-export const responderDuelo = (id: string, sesion: string, indice: number, correcta: boolean) =>
-  rpcVista("responder_duelo_ranked_v3", {p_duelo:id,p_sesion:sesion,p_indice:indice,p_correcta:correcta});
+export async function responderDuelo(id:string,sesion:string,indice:number,opcion:number|null){
+  const {data,error}=await supabase.rpc("responder_duelo_ranked_v4",{p_duelo:id,p_sesion:sesion,p_indice:indice,p_opcion:opcion});
+  const vista=parsearVista(data?.vista);
+  if(error||!vista)throw new Error(mensajeErrorDuelo(error));
+  return {vista, feedback:(data.feedback??null) as FeedbackRanked|null};
+}
 
 /** Devuelve el cambio de RP la primera vez; null si ya se aplicó o aún no termina. */
 export async function aplicarResultado(id: string): Promise<number | null> {
   const { data, error } = await supabase.rpc("aplicar_resultado_duelo", { p_duelo: id });
   if (error || data === null || data === undefined) return null;
   return num(data);
-}
-
-export interface DatosDueloBot {
-  intento: string;
-  bot: string;
-  puntos: number;
-  puntosBot: number;
-  aciertos: number;
-  aciertosBot: number;
-  total: number;
-  rpCambio: number;
-}
-
-export function parametrosDueloBot(d: DatosDueloBot) {
-  return {p_intento:d.intento,p_bot:d.bot,p_puntos:Math.max(0,Math.min(300,Math.round(d.puntos))),
-    p_puntos_bot:Math.max(0,Math.min(300,Math.round(d.puntosBot))),p_aciertos:d.aciertos,p_aciertos_bot:d.aciertosBot,
-    p_total:d.total,p_rp_cambio:Math.max(-200,Math.min(60,Math.round(d.rpCambio)))};
-}
-/**
- * Guarda el duelo contra el bot y aplica su RP en el servidor.
- * Devuelve null si quedó guardado o el motivo por el que no se aceptó.
- */
-export async function registrarDueloBot(d: DatosDueloBot): Promise<string | null> {
-  const { error } = await supabase.rpc("registrar_duelo_bot_ranked_v2", parametrosDueloBot(d));
-  if (!error) return null;
-  return error.message.startsWith("Ya jugaste")
-    ? error.message
-    : "No pudimos guardar el duelo. Tu RP se mantiene como estaba.";
 }
 
 /** Con 900 RP o más, el servidor reinicia el RP y sube un prestigio. Devuelve el progreso guardado. */
