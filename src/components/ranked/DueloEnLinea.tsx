@@ -254,7 +254,7 @@ export function DueloEnLinea({ inicial, avatarId, nombre, alAplicar, alSalir }: 
           </dl>
           <div className="mt-5 grid grid-cols-2 gap-3"><div className="rounded-2xl bg-tarjeta p-4 shadow-plana"><p className="text-sm text-tinta-suave">Aciertos</p><strong className="text-2xl">{vista.aciertos}/{vista.total}</strong></div><div className="rounded-2xl bg-tarjeta p-4 shadow-plana"><p className="text-sm text-tinta-suave">Precisión de respuestas enviadas</p><strong className="text-2xl">{vista.respondidas?Math.round(100*vista.aciertos/vista.respondidas)+"%":"—"}</strong></div></div>
           {aviso&&<div className="mt-3"><p role="alert" className="text-sm">{aviso}</p><Boton tono="papel" onClick={()=>void confirmarResultado()}>Reintentar confirmación</Boton></div>}
-          <p className="mt-3 text-sm text-tinta-suave">Los aciertos y el tiempo restante determinan el marcador. Los RP se registran cuando el servidor cierra el duelo.</p>
+          <p className="mt-3 text-sm text-tinta-suave">Los aciertos y el tiempo determinan el marcador. Solo los duelos con participación suficiente suman RP.</p>
           <div className="mt-5 flex flex-wrap gap-3"><EnlaceBoton href="/practica" tono="papel">Practicar sin reloj</EnlaceBoton><Boton tono="tinta" tamano="lg" icono="flecha-izq" onClick={alSalir}>
             Volver a la arena
           </Boton></div>
@@ -332,7 +332,7 @@ export function DueloEnLinea({ inicial, avatarId, nombre, alAplicar, alSalir }: 
               Si tu rival no llega, empieza ya: respondes tus {vista.total} preguntas ahora y{" "}
               {vista.privado ? "tu rival" : "quien acepte el reto"} juega las mismas después. El resultado te llega cuando termine.
             </p>
-            <p className="mt-3 text-sm text-white/80">Al empezar, salir o cambiar de pestaña cierra tu intento y conserva tus puntos.</p>
+            <p className="mt-3 text-sm text-white/80">Tienes hasta 4 minutos. Salir o cambiar de pestaña cierra tu intento y conserva tus puntos.</p>
             <div className="mt-7 flex flex-wrap gap-3">
               <Boton tono="sol" tamano="lg" icono="play" onClick={() => setEmpezado(true)}>
                 Empezar ya

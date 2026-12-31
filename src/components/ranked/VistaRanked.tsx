@@ -49,6 +49,7 @@ const NOMBRES_LIGA = RANGOS.map((r) => r.nombre) as string[];
 /** Ganar a un bot más fuerte da más RP; perder contra uno más débil cuesta más. */
 function rpContraBot(rp: number, rangoJugador: string, rangoBot: string) {
   const diferencia = NOMBRES_LIGA.indexOf(rangoBot) - NOMBRES_LIGA.indexOf(rangoJugador);
+  if (diferencia < -1) return { ganar: 0, perder: 0 };
   const ganar = Math.max(4, Math.min(28, RP_VICTORIA + diferencia * 4));
   const factor = Math.min(1.6, Math.max(0.4, 1 - diferencia * 0.25));
   const perder = Math.min(rp, Math.round(rpDerrota(rp) * factor));
@@ -417,7 +418,7 @@ function Arena({ rango, rp, restantes, panel, alBuscar, alCrearSala, alUnirse, a
         Elige tu duelo
       </h2>
       <p className="relative z-[2] mt-2 text-sm text-white/75">{PREGUNTAS_POR_DUELO} preguntas · {SEGUNDOS_POR_PREGUNTA} s por pregunta</p>
-      <p className="relative z-[2] mt-2 text-xs text-white/75">Salir o cambiar de pestaña cierra tu intento.</p>
+      <p className="relative z-[2] mt-2 text-xs text-white/75">Salir o cambiar de pestaña cierra tu intento. Tienes 4 min para terminar.</p>
       <div role="tablist" aria-label="Tipo de duelo" className="relative z-[2] mt-3 grid grid-cols-2 gap-2">
         {pestana("online", "grupo", "Jugador real", "En vivo o diferido")}
         {pestana("bot", "rayo", "Claret Bot", "Rival simulado")}
@@ -503,7 +504,7 @@ function Arena({ rango, rp, restantes, panel, alBuscar, alCrearSala, alUnirse, a
         </div>
       ) : (
         <div id="panel-arena-bot" role="tabpanel" aria-labelledby="arena-bot" className="relative z-[2] mt-4">
-          <p className="text-white/70">Elige a qué Claret Bot retas. Cuanto más fuerte, más RP ganas.</p>
+          <p className="text-white/70">Elige a qué Claret Bot retas. Los rivales muy inferiores no dan ni quitan RP.</p>
           <div role="radiogroup" aria-label="Rival" className="mt-3 grid grid-cols-3 gap-2 sm:grid-cols-5">
             {NOMBRES_LIGA.map((liga) => {
               const bot = crearBotRanked(liga, 0);

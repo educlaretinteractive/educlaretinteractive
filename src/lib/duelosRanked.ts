@@ -93,6 +93,8 @@ export function mensajeErrorDuelo(error: unknown): string {
     error && typeof error === "object" && "message" in error ? String((error as { message: unknown }).message) : "";
   if (/actualiza EduClaret/i.test(m)) return "Actualiza EduClaret para unirte a esta sala.";
   if (/3 duelos contra el bot/i.test(m)) return "Ya jugaste 3 duelos contra el bot. Espera unos minutos o reta a un estudiante.";
+  if (/demasiados|espera unos minutos/i.test(m)) return "Demasiados intentos seguidos. Espera unos minutos y vuelve a intentarlo.";
+  if (/sala no disponible/i.test(m)) return "Esa sala ya no está disponible.";
   if (/3 retos/i.test(m)) return "Ya tienes 3 retos esperando rival. Juega uno de esos o espera a que alguien los acepte.";
   if (/solo los estudiantes/i.test(m)) return "Los duelos ranked son solo para estudiantes.";
   if (/llena/i.test(m)) return "Esa sala ya tiene dos jugadores.";
@@ -106,6 +108,7 @@ export function mensajeErrorDuelo(error: unknown): string {
 async function rpcVista(nombre: string, args?: Record<string, unknown>): Promise<VistaDuelo> {
   const { data, error } = await supabase.rpc(nombre, args);
   if (error) throw new Error(mensajeErrorDuelo(error));
+  if (data && typeof data.error === "string") throw new Error(mensajeErrorDuelo({message:data.error}));
   const vista = parsearVista(data);
   if (!vista) throw new Error("No se pudo conectar con el duelo. Inténtalo de nuevo.");
   return vista;
