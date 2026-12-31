@@ -18,7 +18,8 @@ export interface ResultadoPractica {
 
 interface PropsMotor {
   items: ItemPractica[];
-  alResponder: (item: ItemPractica, correcta: boolean) => void;
+  alResponder: (item: ItemPractica, correcta: boolean, respuesta?: string) => void;
+  tareaVerificada?: boolean;
   alTerminar: (resultados: ResultadoPractica[]) => void;
   alSalir: () => void;
 }
@@ -26,7 +27,7 @@ interface PropsMotor {
 const ELOGIOS = ["¡Bien!", "¡Exacto!", "¡Así se dice!", "¡Perfecto!", "¡Eso es!"];
 
 /** Ronda de práctica libre: sin vidas ni XP, con corrección inmediata. */
-export function MotorPractica({ items, alResponder, alTerminar, alSalir }: PropsMotor) {
+export function MotorPractica({ items, alResponder, alTerminar, alSalir, tareaVerificada = false }: PropsMotor) {
   const reducir = useReducedMotion();
   const [ajustes] = useAjustesClaret();
   const [indice, setIndice] = useState(0);
@@ -87,7 +88,7 @@ export function MotorPractica({ items, alResponder, alTerminar, alSalir }: Props
       if (c.correcta) (seguidas.current >= 3 ? () => reproducirRacha(seguidas.current - 3) : reproducirAcierto)();
       else reproducirError();
     }
-    alResponder(item, c.correcta);
+    alResponder(item, c.correcta, valor);
   }
 
   function autoevaluar(bien: boolean) {
@@ -103,6 +104,7 @@ export function MotorPractica({ items, alResponder, alTerminar, alSalir }: Props
       if (bien) reproducirAcierto();
       else reproducirError();
     }
+    // Self-assessment is local only; it is not evidence of a submitted answer.
     alResponder(item, bien);
   }
 
@@ -140,13 +142,13 @@ export function MotorPractica({ items, alResponder, alTerminar, alSalir }: Props
       () => {
         if (!vigente()) return;
         setSinMicro(true);
-        setAviso("No pudimos usar el micrófono. Dilo en voz alta y marca cómo te salió.");
+        setAviso(tareaVerificada ? "No pudimos usar el micrófono. Escribe tu respuesta como alternativa." : "No pudimos usar el micrófono. Autoevalúate sin registrar el resultado.");
       },
       () => { if (vigente()) setEscuchando(false); }
     );
     if (!r) {
       setSinMicro(true);
-      setAviso("Este navegador no reconoce voz. Dilo en voz alta y marca cómo te salió.");
+      setAviso(tareaVerificada ? "Este navegador no reconoce voz. Escribe tu respuesta como alternativa." : "Este navegador no reconoce voz. Autoevalúate sin registrar el resultado.");
       return;
     }
     reconocimiento.current = r;
@@ -428,7 +430,7 @@ export function MotorPractica({ items, alResponder, alTerminar, alSalir }: Props
                     Escuchar modelo
                   </Boton>
                 </div>
-                {respuesta && (
+                {respuesta && (!sinMicro || resuelto) && (
                   <p className="rounded-2xl bg-tarjeta px-4 py-3 shadow-plana">
                     <span className="text-tinta-suave">Te entendimos: </span>
                     <span lang="en" className="font-bold">
@@ -436,7 +438,14 @@ export function MotorPractica({ items, alResponder, alTerminar, alSalir }: Props
                     </span>
                   </p>
                 )}
-                {sinMicro && !resuelto && (
+                {sinMicro && !resuelto && tareaVerificada && (
+                  <div className="w-full space-y-3">
+                    <label htmlFor="respuesta-alternativa" className="block text-sm font-semibold">Alternativa escrita</label>
+                    <input id="respuesta-alternativa" className="w-full rounded-xl border border-linea bg-tarjeta px-4 py-3" value={respuesta} onChange={e=>setRespuesta(e.target.value)} maxLength={2000} onKeyDown={e=>{if(e.key==="Enter"){e.preventDefault();comprobar(respuesta);}}}/>
+                    <Boton tono="tinta" disabled={!respuesta.trim()} onClick={()=>comprobar(respuesta)}>Comprobar</Boton>
+                  </div>
+                )}
+                {sinMicro && !resuelto && !tareaVerificada && (
                   <div className="flex flex-wrap gap-3">
                     <Boton tono="menta" icono="check" onClick={() => autoevaluar(true)}>
                       Me salió bien

@@ -79,8 +79,8 @@ export function VistaHabilidad() {
   const necesitaAudio = habilidad === "listening" || habilidad === "speaking";
   const items = repaso ? itemsRepaso : ronda;
 
-  function registrar(item: ItemPractica, correcta: boolean) {
-    if (perfil) encolarRespuestaPractica(perfil.id,item,correcta);
+  function registrar(item: ItemPractica, correcta: boolean, respuesta?:string) {
+    if (perfil) encolarRespuestaPractica(perfil.id,item,correcta,respuesta);
   }
 
   function empezar(nivelRonda = nivel) {
@@ -145,6 +145,7 @@ export function VistaHabilidad() {
           </div>
         </div>
 
+        {cola.antiguas>0 && <p role="status" className="mt-4 text-sm text-tinta-suave">Las respuestas antiguas pendientes no incluían el texto para verificar. Puedes volver a practicarlas.</p>}
         {cola.pendientes > 0 && (
           <div role="status" className="mt-6 rounded-2xl bg-sol-claro px-5 py-3 font-medium">
             {cola.pendientes} {cola.pendientes===1?"respuesta pendiente":"respuestas pendientes"} de sincronizar.

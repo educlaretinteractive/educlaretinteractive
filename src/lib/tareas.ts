@@ -201,18 +201,15 @@ export async function miTarea(id: string): Promise<TareaEstudiante> {
   return parsearTareaEstudiante(data as Crudo);
 }
 
-export async function responderTarea(tareaId: string, item: ItemPractica, correcta: boolean, envio: string): Promise<boolean> {
+export async function responderTarea(tareaId: string, item: ItemPractica, respuesta: string, envio: string): Promise<{correcta:boolean}|null> {
   const {data:{session}}=await supabase.auth.getSession();
-  if (!session) return false;
-  const { error } = await supabase.rpc("responder_tarea_practica_v2", {
-    p_usuario:session.user.id, p_envio:envio,
-    p_tarea: tareaId,
-    p_habilidad: item.habilidad,
-    p_item_id: item.id,
-    p_correcta: correcta,
-  });
-  if(error?.message.includes("Tarea vencida")) throw new Error("Tarea vencida");
-  return !error;
+  if (!session) return null;
+  const { data, error } = await supabase.functions.invoke("calificar-practica", {body:{
+    usuario:session.user.id,envio,tarea:tareaId,habilidad:item.habilidad,item:item.id,respuesta,
+  }});
+  if(data?.error === "Tarea vencida") throw new Error("Tarea vencida");
+  if(error || data?.ok!==true || typeof data.correcta!=="boolean") return null;
+  return {correcta:data.correcta};
 }
 
 // ── Utilidades ──────────────────────────────────────────────

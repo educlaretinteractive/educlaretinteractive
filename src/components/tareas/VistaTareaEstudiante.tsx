@@ -27,7 +27,7 @@ import {
 import { unir } from "@/lib/tema";
 import { usePerfil } from "@/lib/usePerfil";
 
-type Pendiente = { clave: string; correcta: boolean; sello: string };
+type Pendiente = { clave: string; correcta: boolean; respuesta: string; sello: string };
 
 type Fase = "inicio" | "jugando" | "final";
 
@@ -45,6 +45,7 @@ export function VistaTareaEstudiante() {
   const [sincronizando, setSincronizando] = useState(false);
   const [falloSync, setFalloSync] = useState(false);
   const [persistencia, setPersistencia] = useState(true);
+  const [antiguas,setAntiguas] = useState(false);
   const [intento, setIntento] = useState(0);
   const colaRef = useRef<Pendiente[]>([]);
   const ocupada = useRef(false);
@@ -67,10 +68,14 @@ export function VistaTareaEstudiante() {
     setTarea(undefined);
     setFase("inicio");
     setFalloSync(false);
+    setAntiguas(false);
     let guardadas: Pendiente[] = [];
     try {
       const datos: unknown = JSON.parse(localStorage.getItem(claveCola)??"[]");
-      if (Array.isArray(datos)) guardadas = datos.filter((p): p is Pendiente => Boolean(p && typeof p.clave==="string" && typeof p.correcta==="boolean" && typeof p.sello==="string"));
+      if (Array.isArray(datos)) {
+        guardadas = datos.filter((p): p is Pendiente => Boolean(p && typeof p.clave==="string" && typeof p.correcta==="boolean" && typeof p.sello==="string" && typeof p.respuesta==="string" && p.respuesta.trim()));
+        if(guardadas.length<datos.length){setAntiguas(true);localStorage.setItem(claveCola,JSON.stringify(guardadas));}
+      }
     } catch { setPersistencia(false); }
     colaRef.current = guardadas;
     setCola(guardadas);
@@ -107,9 +112,10 @@ export function VistaTareaEstudiante() {
       setSincronizando(true);
       let ok = false;
       let vencida = false;
-      try { ok = await responderTarea(tarea.id, item, pendiente.correcta, pendiente.sello); } catch (e) { vencida = e instanceof Error && e.message === "Tarea vencida"; }
+      let verificada=false;
+      try { const resultado=await responderTarea(tarea.id, item, pendiente.respuesta, pendiente.sello); ok=resultado!==null; verificada=resultado?.correcta===true; } catch (e) { vencida = e instanceof Error && e.message === "Tarea vencida"; }
       if (!ok && pendiente.correcta) {
-        try { const actual = await miTarea(tarea.id); ok = actual.respuestas[pendiente.clave]===true; } catch { /* sin conexión */ }
+        try { const actual = await miTarea(tarea.id); ok = actual.respuestas[pendiente.clave]===true; verificada=ok; } catch { /* sin conexión */ }
       }
       ocupada.current = false;
       if (!activo) { setSincronizando(false); setIntento(n=>n+1); return; }
@@ -117,7 +123,7 @@ export function VistaTareaEstudiante() {
       if (vencida && !ok) { setError("La entrega venció antes de sincronizar estas respuestas."); guardarCola([]); setFase("inicio"); setFalloSync(false); return; }
       setFalloSync(!ok);
       if (ok) {
-        setTarea(actual => actual && actual.id===tarea.id ? {...actual,respuestas:{...actual.respuestas,[pendiente.clave]:Boolean(actual.respuestas[pendiente.clave]||pendiente.correcta)}} : actual);
+        setTarea(actual => actual && actual.id===tarea.id ? {...actual,respuestas:{...actual.respuestas,[pendiente.clave]:Boolean(actual.respuestas[pendiente.clave]||verificada)}} : actual);
         guardarCola(colaRef.current.filter(p=>p.sello!==pendiente.sello));
       } else setIntento(n=>n+1);
     }, falloSync ? 6000 : 0);
@@ -151,6 +157,7 @@ export function VistaTareaEstudiante() {
   const posibles = aciertos + pendientes.length;
   const estadoSync = <div aria-live="polite" className="mt-4 rounded-xl bg-papel px-4 py-3 text-sm font-medium text-tinta">
     {cola.length ? (falloSync ? `${cola.length} por sincronizar. Reintentaremos automáticamente.` : sincronizando ? "Guardando respuestas…" : `${cola.length} respuesta(s) pendiente(s).`) : "Progreso confirmado por el servidor."}
+    {antiguas && <p role="status">Las respuestas antiguas sin texto no se pudieron verificar. Vuelve a responder esos ejercicios.</p>}
     {!persistencia && cola.length>0 && <p role="alert">No se pudo guardar en este dispositivo. Mantén abierta la tarea hasta sincronizar.</p>}
     {falloSync && <button type="button" className="ml-2 underline" disabled={sincronizando} onClick={()=>{setFalloSync(false);setIntento(n=>n+1);}}>Reintentar</button>}
   </div>;
@@ -166,11 +173,12 @@ export function VistaTareaEstudiante() {
     window.scrollTo({ top: 0 });
   }
 
-  function registrar(item: ItemPractica, correcta: boolean) {
+  function registrar(item: ItemPractica, correcta: boolean, respuesta?: string) {
+    if(!respuesta?.trim()) return;
     const clave = claveEjercicio({ habilidad: item.habilidad, item: item.id });
     const anterior = colaRef.current.find(p=>p.clave===clave&&p.correcta)??colaRef.current.find(p=>p.clave===clave);
     if (anterior?.correcta || (!correcta && anterior)) return;
-    const nueva = {clave, correcta, sello:crypto.randomUUID()};
+    const nueva = {clave, correcta, respuesta, sello:crypto.randomUUID()};
     guardarCola([...colaRef.current, nueva]);
   }
 
@@ -181,6 +189,7 @@ export function VistaTareaEstudiante() {
         <MotorPractica
           key={ronda.map((i) => i.id).join("|")}
           items={ronda}
+          tareaVerificada
           alResponder={registrar}
           alTerminar={(r) => {
             setResultados(r);
