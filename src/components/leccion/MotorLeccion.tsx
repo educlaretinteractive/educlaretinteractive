@@ -9,6 +9,7 @@ import { Aguila } from "../Aguila";
 import { Boton } from "../Boton";
 import { Icono } from "../Icono";
 import { VidasLeccion } from "../GraficosProducto";
+import { anotarRespuestaVerificable } from "@/lib/colaCaminoVerificado";
 import { PremioSeccion } from "./PremioSeccion";
 import { OrdenarPalabras, RelacionarPares } from "./ActividadesInteractivas";
 import { escribirAlmacen } from "@/lib/almacen";
@@ -140,14 +141,15 @@ export function MotorLeccion({
   const finalizar = useCallback(
     async (aciertosFinal: number, saltadosFinal: number) => {
       setFase("registrando");
-      const totalValido = Math.max(1, total - saltadosFinal);
+      setAviso(null);
       let r:ResultadoSeccion;
       try {
         if(perfilActual()?.id!==perfil.id)throw new Error("Cuenta cambiada");
         await prepararFinLeccion();
-        r = await registrarSeccion(perfil.id, seccion, Math.min(aciertosFinal, totalValido), totalValido);
+        r = await registrarSeccion(perfil.id, seccion, partida.semilla);
         if(perfilActual()?.id!==perfil.id)throw new Error("Cuenta cambiada");
-      } catch {
+      } catch (error) {
+        setAviso(error instanceof Error ? error.message : "No pudimos confirmar tus puntos.");
         setFase("errorGuardado");
         return;
       }
@@ -184,7 +186,7 @@ export function MotorLeccion({
       setPremio(r);
       setFase("terminada");
     },
-    [total, perfil.id, seccion, setPerfil, completadasPrevias, etapaDesbloqueada, cambiarEtapa]
+    [total, perfil.id, seccion, partida.semilla, setPerfil, completadasPrevias, etapaDesbloqueada, cambiarEtapa]
   );
 
   // Cada ejercicio avanza una sola vez, aunque dos eventos lleguen en el mismo instante:
@@ -218,6 +220,7 @@ export function MotorLeccion({
     ultimaCorreccion.current = indice;
     cancelarVoz(); setEscuchando(false);
     const correcto = esRespuestaCorrecta(ejercicio, respuesta);
+    anotarRespuestaVerificable(perfil.id,seccion.id,partida.semilla,indice,respuesta);
     void registrarRespuestaCamino({usuario_id:perfil.id,seccion_id:seccion.id,semilla:partida.semilla,posicion:indice,ejercicio,resultado:correcto?"correcta":"incorrecta",respuesta:correcto||ejercicio.tipo==="hablar"?null:respuesta.slice(0,1000)}).catch(()=>{});
     void guardarLeccionEnCurso({ seccionId: seccion.id, semilla: partida.semilla, indice: indice + 1,
       aciertos: aciertos + Number(correcto), vidas: vidas - Number(!correcto) },perfil.id);
@@ -248,6 +251,7 @@ export function MotorLeccion({
     if (resultado !== null || fase !== "jugando" || ultimaCorreccion.current === indice) return;
     ultimaCorreccion.current = indice;
     cancelarVoz();
+    if(ejercicio)anotarRespuestaVerificable(perfil.id,seccion.id,partida.semilla,indice,null);
     if(ejercicio)void registrarRespuestaCamino({usuario_id:perfil.id,seccion_id:seccion.id,semilla:partida.semilla,posicion:indice,ejercicio,resultado:"omitida",respuesta:null}).catch(()=>{});
     setMarcas((m) => [...m, "salto"]);
     setSaltados((s) => s + 1);
@@ -323,8 +327,8 @@ export function MotorLeccion({
       <PremioSeccion
         seccion={seccion}
         premio={premio}
-        aciertos={Math.min(aciertos, Math.max(1, total - saltados))}
-        total={Math.max(1, total - saltados)}
+        aciertos={premio.aciertosVerificados}
+        total={premio.totalVerificado}
         siguienteId={siguienteId}
         alRepetir={alReiniciar}
       />
@@ -356,8 +360,9 @@ export function MotorLeccion({
 
   if (!ejercicio) return <main className="mx-auto grid min-h-dvh max-w-lg content-center gap-5 p-6">
     <h1 className="font-display text-3xl font-semibold">Terminaste las preguntas</h1>
-    <p role={fase==="errorGuardado"?"alert":undefined}>{fase==="errorGuardado"?"No pudimos guardar tu progreso. Comprueba tu conexión y vuelve a intentarlo.":"Confirma el resultado para registrar tu progreso."}</p>
+    <p role={fase==="errorGuardado"?"alert":undefined}>{fase==="errorGuardado"?(aviso??"No pudimos guardar tu progreso. Comprueba tu conexión y vuelve a intentarlo."):"Confirma el resultado para registrar tu progreso."}</p>
     <Boton tono="etapa" disabled={fase === "registrando"} onClick={() => void finalizar(aciertos, saltados)}>{fase === "registrando" ? "Guardando…" : "Ver resultado"}</Boton>
+    {fase==="errorGuardado"&&<Boton tono="papel" onClick={alReiniciar}>Empezar otro intento</Boton>}
   </main>;
 
   const correcta = ejercicio.respuestaCorrecta;

@@ -45,10 +45,10 @@ export function Bitacora({ perfil, racha, resumen, pendientes, alReintentar }: P
         <div className="rounded-2xl bg-sol-claro p-4 ring-1 ring-inset ring-sol/60">
           <p className="font-display font-semibold">
             <span className="numeros">{pendientes}</span>{" "}
-            {pendientes === 1 ? "sección espera conexión" : "secciones esperan conexión"}
+            {pendientes === 1 ? "sección anterior sin confirmar" : "secciones anteriores sin confirmar"}
           </p>
           <p className="mt-1 text-[0.9rem] text-tinta-suave">
-            Las guardamos en este dispositivo. Se suben solas cuando vuelva internet.
+            Vuelve a realizar esas secciones para confirmar tus respuestas. Tu progreso confirmado no cambia.
           </p>
           <button
             type="button"
@@ -56,7 +56,7 @@ export function Bitacora({ perfil, racha, resumen, pendientes, alReintentar }: P
             className="mt-2 inline-flex items-center gap-1.5 text-[0.9rem] font-semibold underline underline-offset-4"
           >
             <Icono nombre="recargar" tamano={16} />
-            Reintentar ahora
+            Actualizar progreso
           </button>
         </div>
       )}

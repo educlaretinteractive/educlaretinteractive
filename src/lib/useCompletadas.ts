@@ -22,15 +22,14 @@ export function useSeccionesCompletadas(
   delServidor: Readonly<Record<string, SeccionHecha>>
 ) {
   const [locales] = useAlmacen(CLAVE_SECCIONES_COMPLETADAS, SIN_IDS, parsearIds);
-  const pendientes = usuarioId ? Object.keys(leerColaPendiente(usuarioId)) : SIN_IDS;
-  const clavePendientes = pendientes.join(",");
+  const pendientes = usuarioId ? Object.keys(leerColaPendiente(usuarioId)).filter(id=>!delServidor[id]) : SIN_IDS;
 
   const completadas = useMemo(() => {
     const conjunto = new Set<string>(locales);
     for (const id of Object.keys(delServidor)) conjunto.add(id);
-    for (const id of clavePendientes ? clavePendientes.split(",") : []) conjunto.add(id);
+
     return conjunto;
-  }, [locales, delServidor, clavePendientes]);
+  }, [locales, delServidor]);
 
   return { completadas, pendientes, hayLocales: locales.length > 0 };
 }

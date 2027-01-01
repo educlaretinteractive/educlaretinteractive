@@ -12,13 +12,8 @@ import {
   type EjercicioExtendido,
   type SeccionExtendida,
 } from "./contenidoExtendido";
-import {
-  encolarSeccionPendiente,
-  leerColaPendiente,
-  marcarXpPendiente,
-  quitarDeColaPendiente,
-  quitarXpPendiente,
-} from "./xpPendiente";
+import { quitarDeColaPendiente, quitarXpPendiente } from "./xpPendiente";
+import { sincronizarCamino, sincronizarTodasCamino } from "./colaCaminoVerificado";
 
 export const VIDAS_LECCION = 5;
 
@@ -99,6 +94,8 @@ export interface ResultadoSeccion {
   diamanticosTotal: number | null;
   congelantes: number | null;
   completadas: string[] | null;
+  aciertosVerificados: number;
+  totalVerificado: number;
   mejorAciertos: number | null;
   intentos: number | null;
 }
@@ -113,106 +110,19 @@ function idsValidos(valor: unknown): string[] | null {
     : null;
 }
 
-async function llamarRegistro(
-  seccionId: string,
-  aciertos: number,
-  total: number,
-  xp: number
-): Promise<Record<string, unknown> | null> {
-  try {
-    const { data, error } = await supabase.rpc("registrar_seccion_extendida", {
-      p_seccion_id: seccionId,
-      p_aciertos: aciertos,
-      p_total: total,
-      p_xp: xp,
-    });
-    if (error || !data || typeof data !== "object") return null;
-    return data as Record<string, unknown>;
-  } catch {
-    return null;
-  }
+export async function registrarSeccion(usuarioId:string,seccion:SeccionExtendida,semilla:number):Promise<ResultadoSeccion>{
+ const {data:{session}}=await supabase.auth.getSession();
+ if(session?.user.id!==usuarioId)throw new Error("La cuenta cambió. Vuelve a iniciar sesión.");
+ if(!await sincronizarCamino(usuarioId,seccion.id,semilla))throw new Error("Respuestas guardadas. Conéctate para confirmar tus puntos.");
+ const {data:remoto,error}=await supabase.rpc("camino_finalizar_verificado",{p_seccion:seccion.id,p_semilla:semilla});
+ if(error||!remoto)throw new Error("No pudimos confirmar tus puntos. Inténtalo de nuevo.");
+ if(remoto.error)throw new Error(remoto.error==="respuestas_pendientes"?"Faltan respuestas verificadas. Vuelve a abrir la sección para recuperarlas.":"Este intento no se pudo confirmar. Vuelve a empezar.");
+ quitarXpPendiente(usuarioId,seccion.id);quitarDeColaPendiente(usuarioId,seccion.id);
+ const esNueva=remoto.es_nueva===true;
+ return {origen:esNueva?"servidor":"repetida",esNueva,xpGanado:esNueva?numero(remoto.xp_ganado)??0:0,diamanticosGanados:esNueva?numero(remoto.diamanticos_ganados)??0:0,congelanteUsado:remoto.congelante_usado===true,xpTotal:numero(remoto.xp_total),nivel:numero(remoto.nivel),racha:numero(remoto.racha_dias),diamanticosTotal:numero(remoto.diamanticos_total),congelantes:numero(remoto.congelantes_racha),completadas:idsValidos(remoto.secciones_completadas),mejorAciertos:numero(remoto.mejor_aciertos),intentos:numero(remoto.intentos),aciertosVerificados:numero(remoto.aciertos_verificados)??0,totalVerificado:numero(remoto.total_verificado)??16};
 }
-
-/**
- * Registra la sección en Supabase. Si el servidor no responde, la deja en cola
- * y concede el XP una sola vez en este dispositivo hasta que se sincronice.
- */
-export async function registrarSeccion(
-  usuarioId: string,
-  seccion: SeccionExtendida,
-  aciertos: number,
-  total: number
-): Promise<ResultadoSeccion> {
-  const {data:{session}}=await supabase.auth.getSession();
-  if(session?.user.id!==usuarioId)throw new Error("La cuenta cambió. Vuelve a iniciar sesión.");
-  const remoto = await llamarRegistro(seccion.id, aciertos, total, seccion.xp);
-
-  if (remoto) {
-    quitarXpPendiente(usuarioId, seccion.id);
-    quitarDeColaPendiente(usuarioId, seccion.id);
-    const esNueva = remoto.es_nueva === true;
-    return {
-      origen: esNueva ? "servidor" : "repetida",
-      esNueva,
-      xpGanado: esNueva ? numero(remoto.xp_ganado) ?? 0 : 0,
-      diamanticosGanados: esNueva ? numero(remoto.diamanticos_ganados) ?? 0 : 0,
-      congelanteUsado: remoto.congelante_usado === true,
-      xpTotal: numero(remoto.xp_total),
-      nivel: numero(remoto.nivel),
-      racha: numero(remoto.racha_dias),
-      diamanticosTotal: numero(remoto.diamanticos_total),
-      congelantes: numero(remoto.congelantes_racha),
-      completadas: idsValidos(remoto.secciones_completadas),
-      mejorAciertos: numero(remoto.mejor_aciertos),
-      intentos: numero(remoto.intentos),
-    };
-  }
-
-  encolarSeccionPendiente(usuarioId, seccion.id, { aciertos, total, xp: seccion.xp });
-  const primeraVez = marcarXpPendiente(usuarioId, seccion.id, seccion.xp);
-  return {
-    origen: primeraVez ? "local" : "repetida",
-    esNueva: primeraVez,
-    xpGanado: primeraVez ? seccion.xp : 0,
-    diamanticosGanados: 0,
-    congelanteUsado: false,
-    xpTotal: null,
-    nivel: null,
-    racha: null,
-    diamanticosTotal: null,
-    congelantes: null,
-    completadas: null,
-    mejorAciertos: aciertos,
-    intentos: null,
-  };
-}
-
-let sincronizando = false;
-
-/** Reintenta las secciones que quedaron en cola. Devuelve cuántas se confirmaron. */
-export async function sincronizarSeccionesPendientes(usuarioId: string): Promise<number> {
-  if (sincronizando || !usuarioId) return 0;
-  sincronizando = true;
-  let confirmadas = 0;
-  try {
-    const cola = leerColaPendiente(usuarioId);
-    for (const [seccionId, datos] of Object.entries(cola)) {
-      const {data:{session}}=await supabase.auth.getSession();
-      if(session?.user.id!==usuarioId)break;
-      if (!esIdSeccionValido(seccionId)) {
-        quitarDeColaPendiente(usuarioId, seccionId);
-        continue;
-      }
-      const remoto = await llamarRegistro(seccionId, datos.aciertos, datos.total, datos.xp);
-      if (!remoto) break;
-      quitarDeColaPendiente(usuarioId, seccionId);
-      quitarXpPendiente(usuarioId, seccionId);
-      confirmadas += 1;
-    }
-  } finally {
-    sincronizando = false;
-  }
-  return confirmadas;
+export async function sincronizarSeccionesPendientes(usuarioId:string):Promise<number>{
+ await sincronizarTodasCamino(usuarioId);return 0;
 }
 
 // ─────────────────────────────────────────────────────────────

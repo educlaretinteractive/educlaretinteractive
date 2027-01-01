@@ -112,8 +112,5 @@ export function quitarDeColaPendiente(usuarioId: string, seccionId: string): voi
 export function perfilConXpPendiente<
   T extends { id: string; xp_total: number; nivel: number }
 >(perfil: T): T {
-  const extra = totalXpPendiente(perfil.id);
-  if (!extra) return perfil;
-  const xp_total = perfil.xp_total + extra;
-  return { ...perfil, xp_total, nivel: 1 + Math.floor(xp_total / 100) };
+  return perfil;
 }

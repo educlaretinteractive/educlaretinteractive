@@ -1,5 +1,6 @@
 "use client";
 
+import { notasCamino } from "@/lib/colaCaminoVerificado";
 import { tituloMision } from "@/lib/misionesCamino";
 
 import { use, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
@@ -99,7 +100,12 @@ function SeccionPorId({ id }: { id: string }) {
       if (!montado.current || perfilActual()?.id !== propietario) return;
       if (version && !banco?.ejercicios) throw new Error("No se pudo recuperar la versión de tu lección.");
       const semilla = banco?.ejercicios ? semillaVersion(banco.id, nuevaSemillaLeccion()) : nuevaSemillaLeccion();
-      const inicial = desde ?? { semilla, indice: 0, aciertos: 0, vidas: VIDAS_LECCION };
+      let inicial = desde ?? { semilla, indice: 0, aciertos: 0, vidas: VIDAS_LECCION };
+      if(desde&&desde.indice>0){
+        const notas=await Promise.race([notasCamino(propietario,id,desde.semilla).catch(()=>null),new Promise<null>(r=>setTimeout(()=>r(null),2500))]);
+        if(notas){let indice=0,aciertos=0,vidas=VIDAS_LECCION;const porPos=new Map(notas.map(n=>[n.posicion,n.nota]));while(porPos.has(indice)&&vidas>0){const n=porPos.get(indice++);if(n===1)aciertos++;if(n===0)vidas--;}inicial={...desde,indice,aciertos,vidas};}
+      }
+      if (!montado.current || perfilActual()?.id !== propietario) return;
       const partidaNueva = { ...inicial, bancoPublicado: banco?.ejercicios ?? undefined };
       setPartida(partidaNueva);
       setIntento(n => n + 1);

@@ -146,7 +146,7 @@ export function VistaCamino() {
               <Aguila personaje={avatarId} tamano={72} animo="feliz" decorativa className="shrink-0 max-[359px]:hidden"/>
             </Link>
           )}
-          {!progresoMovil && pendientes.length>0 && <button type="button" className="mt-2 min-h-11 text-left text-sm font-semibold text-cobalto-hondo lg:hidden" onClick={()=>setProgresoMovil(true)}>Progreso sin sincronizar · Revisar</button>}
+          {!progresoMovil && pendientes.length>0 && <button type="button" className="mt-2 min-h-11 text-left text-sm font-semibold text-cobalto-hondo lg:hidden" onClick={()=>setProgresoMovil(true)}>Secciones anteriores sin confirmar · Revisar</button>}
 
           {siguiente && (
             <div className="relative mt-3 hidden overflow-hidden rounded-[1.65rem] lg:block bg-tarjeta p-3 text-tinta shadow-suave sm:p-6">
