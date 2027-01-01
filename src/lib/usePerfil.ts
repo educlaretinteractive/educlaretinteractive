@@ -33,7 +33,7 @@ function sincronizarCookie(perfil: Perfil | null) {
     return;
   }
   const valor = `${perfil.rol}:${accesoActivo(perfil) ? 1 : 0}`;
-  document.cookie = `educlaret_acceso=${encodeURIComponent(valor)}; path=/; max-age=3600; SameSite=Lax`;
+  document.cookie = `educlaret_acceso=${encodeURIComponent(valor)}; path=/; max-age=3600; SameSite=Lax${window.location.protocol === "https:" ? "; Secure" : ""}`;
 }
 
 function poner(siguiente: EstadoPerfil) {
@@ -157,7 +157,7 @@ export function usePerfil(rolRequerido?: Rol | Rol[]) {
     }
 
     if (
-      roles?.includes("estudiante") &&
+      roles &&
       !accesoActivo(perfil) &&
       ruta !== "/activar"
     ) {

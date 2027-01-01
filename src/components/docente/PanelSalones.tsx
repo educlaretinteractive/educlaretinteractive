@@ -34,7 +34,9 @@ const TONO_ESTADO: Record<EstadoCodigo, string> = {
 };
 
 function escaparCsv(valor: string | number | null | undefined): string {
-  return `"${String(valor ?? "").replace(/"/g, '""')}"`;
+  const texto = String(valor ?? "");
+  const seguro = /^[\s\uFEFF]*[=+\-@]/.test(texto) || /^[\t\r\n]/.test(texto) ? "'" + texto : texto;
+  return `"${seguro.replace(/"/g, '""')}"`;
 }
 
 interface Datos {
@@ -77,7 +79,12 @@ export function PanelSalones({ esAdmin }: { esAdmin: boolean }) {
       listarProfesoresSalon(grado, letra).catch(() => [] as ProfesorSalon[]),
     ])
       .then(([resumen, filas, profesores]) => {
-        if (activo) setDatos({ clave, resumen, filas, profesores, error: null });
+        if (!activo) return;
+        setDatos({ clave, resumen, filas, profesores, error: null });
+        if (!esAdmin && resumen.length && !resumen.some((s) => s.grado === grado && s.letra === letra)) {
+          setGrado(resumen[0].grado);
+          setLetra(resumen[0].letra);
+        }
       })
       .catch((err: unknown) => {
         if (activo) {
@@ -93,13 +100,15 @@ export function PanelSalones({ esAdmin }: { esAdmin: boolean }) {
     return () => {
       activo = false;
     };
-  }, [grado, letra, clave]);
+  }, [grado, letra, clave, esAdmin]);
 
   const cargando = datos?.clave !== clave;
   const resumen = datos?.resumen ?? [];
   const filas = useMemo(() => (datos && datos.clave === clave ? datos.filas : []), [datos, clave]);
   const profesores = datos && datos.clave === clave ? datos.profesores : [];
   const seleccionado = resumen.find((s) => s.grado === grado && s.letra === letra);
+  const gradosDisponibles = esAdmin ? GRADOS : [...new Set(resumen.map((s) => s.grado))];
+  const seccionesDisponibles = esAdmin ? SECCIONES : resumen.filter((s) => s.grado === grado).map((s) => s.letra);
 
   const filasVisibles = useMemo(() => {
     const texto = busqueda.trim().toLowerCase();
@@ -135,6 +144,7 @@ export function PanelSalones({ esAdmin }: { esAdmin: boolean }) {
 
   function generar(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
+    if (!seleccionado) { setAviso({ ok: false, texto: "Pide a un administrador que te asigne un salón." }); return; }
     if (cantidad < 1 || cantidad > 40) {
       setAviso({ ok: false, texto: "Genera entre 1 y 40 códigos a la vez." });
       return;
@@ -235,10 +245,14 @@ export function PanelSalones({ esAdmin }: { esAdmin: boolean }) {
               <select
                 id="grado"
                 value={grado}
-                onChange={(e) => elegirSalon(Number(e.target.value), letra)}
+                onChange={(e) => {
+                  const g = Number(e.target.value);
+                  const primera = resumen.find((s) => s.grado === g)?.letra;
+                  elegirSalon(g, esAdmin ? letra : primera ?? letra);
+                }}
                 className={unir(CAMPO, "w-28")}
               >
-                {GRADOS.map((g) => (
+                {gradosDisponibles.map((g) => (
                   <option key={g} value={g}>
                     {g}.º
                   </option>
@@ -248,7 +262,7 @@ export function PanelSalones({ esAdmin }: { esAdmin: boolean }) {
             <fieldset>
               <legend className={ETIQUETA}>Sección</legend>
               <div className="flex gap-1.5">
-                {SECCIONES.map((s) => (
+                {seccionesDisponibles.map((s) => (
                   <label
                     key={s}
                     className={unir(
@@ -272,6 +286,7 @@ export function PanelSalones({ esAdmin }: { esAdmin: boolean }) {
             </fieldset>
           </div>
 
+          {!cargando && !esAdmin && resumen.length === 0 && <p role="status" className="mt-4 text-tinta-suave">Pide a un administrador que te asigne un salón.</p>}
           {resumen.length > 0 && (
             <ul className="mt-5 grid grid-cols-3 gap-2 sm:grid-cols-4" aria-label="Salones con códigos">
               {resumen.map((s) => {
@@ -372,7 +387,7 @@ export function PanelSalones({ esAdmin }: { esAdmin: boolean }) {
                 />
               </div>
             </details>
-            <Boton tono="sol" tamano="lg" type="submit" icono="mas" disabled={procesando} className="w-fit">
+            <Boton tono="sol" tamano="lg" type="submit" icono="mas" disabled={procesando || !seleccionado} className="w-fit">
               {cantidad === 1 ? "Generar un código" : `Generar ${cantidad} códigos`}
             </Boton>
           </form>
@@ -432,7 +447,7 @@ export function PanelSalones({ esAdmin }: { esAdmin: boolean }) {
               ))}
             </ul>
           )}
-          <Boton
+          {esAdmin && <Boton
             tono="papel"
             tamano="sm"
             icono="grupo"
@@ -446,7 +461,7 @@ export function PanelSalones({ esAdmin }: { esAdmin: boolean }) {
             }
           >
             Asignarme a {salon}
-          </Boton>
+          </Boton>}
           {esAdmin && (
             <form onSubmit={asignarDocente} className="mt-5 grid gap-2 border-t-2 border-papel-hondo pt-5">
               <label htmlFor="correo-docente" className={ETIQUETA}>
