@@ -23,9 +23,13 @@ function rechazo(mensaje: string, estado = 400, validacion = true) {
 export async function POST(request: Request) {
   if (!url || !anon) return rechazo("El registro no está disponible en este momento.", 503);
 
+  const maxBytes = 16_384;
+  if (Number(request.headers.get("content-length") ?? 0) > maxBytes) return rechazo("Solicitud demasiado grande.", 413);
   let cuerpo: Record<string, unknown>;
   try {
-    const crudo = (await request.json()) as unknown;
+    const texto = await request.text();
+    if (new TextEncoder().encode(texto).byteLength > maxBytes) return rechazo("Solicitud demasiado grande.", 413);
+    const crudo = JSON.parse(texto) as unknown;
     if (!crudo || typeof crudo !== "object" || Array.isArray(crudo)) throw new Error("forma");
     cuerpo = crudo as Record<string, unknown>;
   } catch {
@@ -45,6 +49,7 @@ export async function POST(request: Request) {
     return rechazo("La verificación de seguridad no es válida. Inténtalo de nuevo.");
   }
 
+  if (process.env.NEXT_PUBLIC_TURNSTILE_SITEKEY && !captchaToken) return rechazo("Completa la verificación de seguridad.");
   const nombreLimpio = limpiarNombre(nombre);
   const vNombre = validarNombre(nombreLimpio);
   if (!vNombre.valido) return rechazo(vNombre.mensaje);
@@ -60,7 +65,7 @@ export async function POST(request: Request) {
       data: codigo
         ? { nombre_completo: nombreLimpio, codigo_acceso: (codigo as string).toUpperCase() }
         : { nombre_completo: nombreLimpio },
-      emailRedirectTo: `${new URL(request.url).origin}/auth/confirmar`,
+      emailRedirectTo: `${process.env.NODE_ENV === "production" ? "https://educlaret.vercel.app" : new URL(request.url).origin}/auth/confirmar`,
     },
   });
 

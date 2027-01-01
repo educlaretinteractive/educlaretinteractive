@@ -297,7 +297,7 @@ export async function revocarCodigo(id: string, restringirAcceso: boolean): Prom
 export async function regenerarCodigo(id: string): Promise<string> {
   const { data, error } = await supabase.rpc("regenerar_codigo_acceso", { p_id: id });
   if (error) throw new Error(mensajeRpc(error, "regenerar el código"));
-  const codigo = comoArreglo<{ codigo: string }>(data)[0]?.codigo;
+  const codigo = typeof data === "string" ? data : comoArreglo<{ codigo: string }>(data)[0]?.codigo;
   if (!codigo) throw new Error("No se pudo regenerar el código. Inténtalo de nuevo.");
   return codigo;
 }

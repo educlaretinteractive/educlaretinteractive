@@ -28,7 +28,7 @@ export function VistaActivar() {
   const { normalizado, info, validando, formatoValido } = useValidacionCodigo(codigo);
 
   useEffect(() => {
-    if (!cargando && perfil && esStaff(perfil)) router.replace("/docente");
+    if (!cargando && perfil && esStaff(perfil) && accesoActivo(perfil)) router.replace("/docente");
   }, [cargando, perfil, router]);
 
   async function enviar(e: FormEvent<HTMLFormElement>) {
@@ -74,6 +74,17 @@ export function VistaActivar() {
 
   const yaActivo = accesoActivo(perfil);
   const nombre = perfil.nombre_completo.trim().split(/\s+/)[0] || "estudiante";
+
+  if (!yaActivo) {
+    return (
+      <main className="mx-auto flex min-h-dvh max-w-3xl flex-col justify-center gap-6 px-6 py-16">
+        <Aguila tamano={130} animo="atenta" decorativa />
+        <h1 className="ancho-85 text-3xl font-semibold">Tu acceso está suspendido.</h1>
+        <p className="max-w-md text-lg text-tinta-suave">Pide a un administrador que revise tu cuenta. Tu progreso se conserva.</p>
+        <Boton tono="tinta" tamano="lg" className="self-start" onClick={() => void salir()}>Cerrar sesión</Boton>
+      </main>
+    );
+  }
 
   return (
     <main className="mx-auto grid grid-cols-1 min-h-dvh max-w-6xl items-center gap-12 px-5 py-12 sm:px-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,0.9fr)] lg:gap-16">
